@@ -116,9 +116,30 @@ class OrderController extends ApiController
     public function payment(string $id): JsonResponse
     {
         $p = Payment::where('user_id', $this->user()->id)->findOrFail($id);
+        [$code, $reason] = self::paymentProblem($p);
 
         return response()->json(['data' => ['id' => $p->id, 'order_id' => $p->order_id, 'status' => $p->status->value, 'method' => $p->method,
-            'amount' => Money::of($p->amount)->jsonSerialize(), 'paid_at' => BusinessTime::iso($p->paid_at), 'failure_reason' => $p->status->value === 'failed' ? __('checkout.payment_failed') : null]]);
+            'amount' => Money::of($p->amount)->jsonSerialize(), 'paid_at' => BusinessTime::iso($p->paid_at),
+            // Why it did not go through, in words for the customer: the bank declined (with the bank's reason when SADAD gave one), the customer
+            // cancelled, or the time ran out. `confirming`: the customer's browser said "paid" and SADAD's confirmation is on its way.
+            'failure_code' => $code, 'failure_reason' => $reason,
+            'confirming' => ! $p->status->isSettled() && ! $p->status->isFinal() && data_get($p->metadata, 'browser_signal.status') === 'paid']]);
+    }
+
+    /** @return array{0: ?string, 1: ?string} the problem code and its sentence, for a payment that did not go through */
+    private static function paymentProblem(Payment $p): array
+    {
+        $failure = (array) data_get($p->metadata, 'last_failure', []);
+        $reason = is_string($failure['message'] ?? null) ? trim(strip_tags($failure['message'])) : '';
+
+        return match ($p->status->value) {
+            'failed' => ($failure['code'] ?? null) === 'cancelled_by_customer'
+                ? ['cancelled_by_customer', __('checkout.payment_cancelled_by_customer')]
+                : ['bank_declined', $reason !== '' ? __('checkout.payment_declined_reason', ['reason' => mb_substr($reason, 0, 80)]) : __('checkout.payment_declined')],
+            'cancelled' => ($failure['code'] ?? null) === 'cancelled_by_customer' ? ['cancelled_by_customer', __('checkout.payment_cancelled_by_customer')] : ['cancelled', __('checkout.payment_failed')],
+            'expired' => ['expired', __('checkout.payment_expired')],
+            default => [null, null],
+        };
     }
 
     public function pickupPass(string $id, string $fulfillmentId, PickupService $pickup): JsonResponse

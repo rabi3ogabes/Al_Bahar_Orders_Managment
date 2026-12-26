@@ -136,8 +136,8 @@ class _PaymentStatusScreenState extends ConsumerState<PaymentStatusScreen> {
         widget.orderNumber != null ? l10n.orderPlacedMessage(widget.orderNumber!) : null,
       ),
       'failed' => (Icons.cancel_rounded, palette.danger, l10n.paymentFailed, s?.failureReason),
-      'expired' => (Icons.timer_off_rounded, palette.warning, l10n.paymentExpired, null),
-      'cancelled' => (Icons.do_not_disturb_on_rounded, palette.muted, l10n.paymentCancelled, null),
+      'expired' => (Icons.timer_off_rounded, palette.warning, l10n.paymentExpired, s?.failureReason),
+      'cancelled' => (Icons.do_not_disturb_on_rounded, palette.muted, l10n.paymentCancelled, s?.failureReason),
       _ => (
         Icons.hourglass_top_rounded,
         palette.brass,

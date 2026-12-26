@@ -129,7 +129,9 @@ it('places a pickup order and a SADAD order (pending payment)', function () {
     $r = $this->svc->place($this->mgrA, $d->fresh(), $q->hash, 'pickup-key-'.str_repeat('b', 10));
     expect($r['order']->fulfillment_type)->toBe('pickup')->and($r['payment_link'])->toBeNull();
 
-    config(['platform.payments.sadad.enabled' => true]);
+    // SADAD is offered only when it is switched on AND has the keys to sign a payment.
+    config(['platform.payments.sadad.enabled' => true, 'platform.payments.sadad.merchant_id' => '1234567', 'platform.payments.sadad.secret_key' => 'test-secret',
+        'platform.payments.sadad.checkout_url' => 'https://sandbox.sadad.example/webpurchase']);
     $d2 = draftFor($this, $this->mgrA, $this->w->customer, 1);
     $res = placeStaff($this, $this->mgrA, $d2, 'sadad', 'sadad-key-'.str_repeat('c', 10));
     expect($res['order']->status->value)->toBe('pending_payment')->and($res['order']->payment_method)->toBe('sadad');

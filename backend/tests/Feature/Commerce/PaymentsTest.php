@@ -65,18 +65,20 @@ it('marks paid from a verified callback, confirms the order and keeps stock rese
 it('ignores duplicate and out-of-order callbacks', function () {
     $paid = ['ORDERID' => $this->payment->id, 'RESPCODE' => '1', 'TXNAMOUNT' => $this->payment->amount, 'transaction_number' => 'SD200'];
     sadadCallback($paid)->assertOk();
-    sadadCallback($paid)->assertOk()->assertJsonPath('status', 'duplicate');
+    sadadCallback($paid)->assertOk()->assertJsonPath('status', 'success')->assertJsonPath('outcome', 'duplicate');
     sadadCallback(['ORDERID' => $this->payment->id, 'RESPCODE' => '227', 'RESPMSG' => 'Failed', 'TXNAMOUNT' => $this->payment->amount, 'transaction_number' => 'SD200'])
-        ->assertOk()->assertJsonPath('status', 'ignored_out_of_order');
+        ->assertOk()->assertJsonPath('outcome', 'ignored_out_of_order');
     expect($this->payment->fresh()->status->value)->toBe('paid')->and(PaymentWebhookEvent::where('signature_valid', true)->count())->toBe(2)
         ->and($this->order->fresh()->paid_total)->toBe($this->payment->amount);
 });
 
 it('rejects invalid signatures and amount mismatches', function () {
-    $this->post('/webhooks/sadad', ['ORDERID' => $this->payment->id, 'RESPCODE' => '1', 'checksumhash' => 'forged'], ['Accept' => 'application/json'])->assertStatus(400);
+    // SADAD's rule: always answer 200 {"status":"success"}; a forged call changes nothing and is only recorded.
+    $this->post('/webhooks/sadad', ['ORDERID' => $this->payment->id, 'RESPCODE' => '1', 'checksumhash' => 'forged'], ['Accept' => 'application/json'])
+        ->assertOk()->assertJsonPath('status', 'success')->assertJsonPath('outcome', 'invalid_signature');
     expect($this->payment->fresh()->status->value)->toBe('pending');
 
-    sadadCallback(['ORDERID' => $this->payment->id, 'RESPCODE' => '1', 'TXNAMOUNT' => '1.00', 'transaction_number' => 'SD300'])->assertJsonPath('status', 'amount_mismatch');
+    sadadCallback(['ORDERID' => $this->payment->id, 'RESPCODE' => '1', 'TXNAMOUNT' => '1.00', 'transaction_number' => 'SD300'])->assertJsonPath('outcome', 'amount_mismatch');
     expect($this->payment->fresh()->status->value)->toBe('processing');
 });
 

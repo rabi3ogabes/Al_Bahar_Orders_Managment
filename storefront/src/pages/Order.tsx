@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Clock, Download, RotateCcw, XCircle, CreditCard } from 'lucide-react';
-import { ApiError } from '../lib/api';
+import { ApiError, get } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { useDocTitle } from '../lib/hooks';
@@ -34,6 +35,15 @@ export default function Order() {
   useDocTitle(o ? `${t('order.title')} ${o.number}` : t('order.title'));
   useEffect(() => { try { localStorage.removeItem('albahar.web_checkout'); } catch { /* ignore */ } }, []);
 
+  // Back from SADAD with a payment that did not go through: the server says why, in the customer's language (the bank's reason,
+  // a cancellation on SADAD's page, or the time running out), instead of one generic sentence.
+  const paymentId = sp.get('payment');
+  const payFailed = ['failed', 'expired'].includes(o?.payment_status ?? '');
+  const payment = useQuery({
+    queryKey: ['payment', paymentId], enabled: !!user && !!paymentId && payFailed, staleTime: 30_000,
+    queryFn: async () => (await get<{ data: { failure_reason: string | null } }>(`/payments/${paymentId}`)).data,
+  });
+
   const pay = usePay(id);
   const reorder = useReorder(id);
   const invoice = useInvoice(id, o?.number);
@@ -56,7 +66,7 @@ export default function Order() {
         <div className="rise mb-10 flex flex-col items-center rounded-[32px] bg-[linear-gradient(135deg,var(--brass-tint),var(--sand))] px-6 py-12 text-center">
           {failed ? <XCircle size={54} strokeWidth={1.3} className="text-danger" /> : awaiting ? <Clock size={54} strokeWidth={1.3} className="animate-pulse text-warning" /> : <CheckCircle2 size={54} strokeWidth={1.3} className="text-success" />}
           <h1 className="mt-4 text-[clamp(34px,5vw,56px)] leading-tight">{failed ? t('order.payment_failed') : awaiting ? t('order.confirming') : t('order.thanks')}</h1>
-          <p className="mt-2 max-w-md text-ink-soft">{failed ? t('order.payment_failed_text') : awaiting ? t('order.confirming_text') : t('order.thanks_text', { n: o.number })}</p>
+          <p className="mt-2 max-w-md text-ink-soft">{failed ? (payment.data?.failure_reason || t('order.payment_failed_text')) : awaiting ? t('order.confirming_text') : t('order.thanks_text', { n: o.number })}</p>
         </div>
       )}
 

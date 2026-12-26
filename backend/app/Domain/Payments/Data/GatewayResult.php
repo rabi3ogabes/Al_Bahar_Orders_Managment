@@ -13,6 +13,8 @@ final class GatewayResult
         public readonly ?string $amount = null,      // decimal string as reported by provider
         public readonly ?string $message = null,
         public readonly array $raw = [],
+        public readonly string $source = 'callback',       // webhook | browser | status_api | callback
+        public readonly ?string $failureCode = null,       // bank_declined | cancelled_by_customer | null
     ) {}
 
     public static function invalid(string $message, array $raw = []): self

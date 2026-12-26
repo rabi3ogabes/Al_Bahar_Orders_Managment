@@ -5,20 +5,33 @@ namespace App\Http\Controllers\Webhooks;
 use App\Domain\Fulfillment\Models\DeliveryProvider;
 use App\Domain\Fulfillment\Services\DeliveryService;
 use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Services\PaymentAlerts;
 use App\Domain\Payments\Services\PaymentService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\URL;
+use Throwable;
 
 class PaymentWebhookController extends Controller
 {
-    /** SADAD server-to-server callback. Always answers 200 for authentic events so the provider stops retrying. */
+    /**
+     * SADAD's server-to-server webhook (the URL registered in SADAD's merchant panel). ALWAYS answers HTTP 200 {"status":"success"}:
+     * anything else makes SADAD send it again. A forged signature, an unknown payment or our own error is recorded and raised as a payment
+     * alert instead (and the reconciliation finishes what was left half-done). `outcome` is for our logs and tests only.
+     */
     public function sadad(Request $request, PaymentService $payments): JsonResponse
     {
-        $result = $payments->handleCallback('sadad', $request);
+        try {
+            $outcome = $payments->handleCallback('sadad', $request)['status'];
+        } catch (Throwable $e) {
+            report($e);
+            app(PaymentAlerts::class)->raise('processing_error', 'webhook:'.hash('sha256', (string) $request->getContent()), details: ['error' => class_basename($e)]);
+            $outcome = 'error';
+        }
 
-        return response()->json(['received' => $result['ok'], 'status' => $result['status']], $result['ok'] ? 200 : 400);
+        return response()->json(['status' => 'success', 'outcome' => $outcome]);
     }
 
     /** Signed, short-lived page that auto-posts the SADAD hosted-checkout form (opened in the app's secure browser). */
@@ -31,14 +44,30 @@ class PaymentWebhookController extends Controller
             ->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
     }
 
-    /** Browser return page. Shows status only — never changes payment state. The app polls GET /payments/{id}. */
-    public function sadadReturn(Request $request): Response
+    /**
+     * Where SADAD sends the customer's browser back (CALLBACK_URL). Shows a waiting page that asks our server for the verdict for a few
+     * seconds before sending the customer back to the app or the web order page. A return signed by SADAD is applied like the webhook;
+     * an unsigned one never changes the payment ({@see PaymentService::handleBrowserReturn}).
+     */
+    public function sadadReturn(Request $request, PaymentService $payments): Response
     {
-        $payment = Payment::find($request->input('ORDERID') ?? $request->input('payment'));
+        $payment = $payments->handleBrowserReturn($request);
+        $locale = $payment?->order?->locale === 'ar' ? 'ar' : 'en';
 
-        return response()->view('payments.return', ['payment' => $payment, 'deepLink' => $payment ? 'albahar://payments/'.$payment->id.'/return' : 'albahar://orders',
-            'webLink' => $payment ? '/orders/'.$payment->order_id.'?payment='.$payment->id : '/account/orders'])
-            ->header('Cache-Control', 'no-store');
+        return response()->view('payments.return', [
+            'payment' => $payment, 'locale' => $locale,
+            'deepLink' => $payment ? 'albahar://payments/'.$payment->id.'/return' : 'albahar://orders',
+            'webLink' => $payment ? '/orders/'.$payment->order_id.'?payment='.$payment->id : '/account/orders',
+            'statusUrl' => $payment ? URL::temporarySignedRoute('payments.sadad.status', now()->addMinutes(15), ['payment' => $payment->id]) : null,
+        ])->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
+    }
+
+    /** The waiting page's question "is it decided yet?": status only, nothing personal, through a short-lived signed link. */
+    public function sadadStatus(Request $request, Payment $payment): JsonResponse
+    {
+        abort_unless($request->hasValidSignature() && $payment->provider === 'sadad', 403);
+
+        return response()->json(['status' => $payment->status->value])->header('Cache-Control', 'no-store');
     }
 
     public function delivery(Request $request, string $provider, DeliveryService $deliveries): JsonResponse

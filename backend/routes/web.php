@@ -24,7 +24,8 @@ Route::controller(PaymentWebhookController::class)->withoutMiddleware([VerifyCsr
     Route::post('webhooks/sadad', 'sadad')->middleware('throttle:webhooks')->name('webhooks.sadad');
     Route::post('webhooks/delivery/{provider}', 'delivery')->middleware('throttle:webhooks')->name('webhooks.delivery');
     Route::get('payments/sadad/{payment}/start', 'sadadStart')->name('payments.sadad.start');
-    Route::match(['get', 'post'], 'payments/sadad/return', 'sadadReturn')->name('payments.sadad.return');
+    Route::match(['get', 'post'], 'payments/sadad/return', 'sadadReturn')->middleware('throttle:60,1')->name('payments.sadad.return');
+    Route::get('payments/sadad/{payment}/status', 'sadadStatus')->middleware('throttle:60,1')->name('payments.sadad.status');
 });
 
 // ── Firebase web push service worker (served by Laravel so it carries the public Firebase settings saved in the dashboard) ──

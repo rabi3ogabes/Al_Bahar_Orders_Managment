@@ -45,6 +45,8 @@ it('works in the time zone of Qatar when the times arrive in UTC', function () {
 });
 
 it('skips a closed day, a break, a holiday and follows overnight hours', function () {
+    // The clock only loads holidays that ended in the last two weeks: "now" is the week these dates describe, not the day the suite runs.
+    $this->travelTo(qatar('2026-11-24 12:00'));
     $hours = [];
     foreach (range(0, 6) as $dow) {
         $hours[$dow] = ['is_closed' => false, 'opens_at' => '10:00', 'closes_at' => '22:00', 'break_starts_at' => '14:00', 'break_ends_at' => '15:00'];

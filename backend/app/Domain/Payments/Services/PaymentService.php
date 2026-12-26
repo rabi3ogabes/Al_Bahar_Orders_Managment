@@ -19,6 +19,7 @@ use App\Domain\Payments\Data\GatewayResult;
 use App\Domain\Payments\Enums\PaymentStatus as PS;
 use App\Domain\Payments\Events\PaymentStatusChanged;
 use App\Domain\Payments\Gateways\OfflineGateway;
+use App\Domain\Payments\Gateways\SadadAmount;
 use App\Domain\Payments\Gateways\SadadGateway;
 use App\Domain\Payments\Models\CashCollection;
 use App\Domain\Payments\Models\Payment;
@@ -33,6 +34,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Payment lifecycle. The customer client can never change payment state: only verified provider callbacks,
@@ -40,7 +42,7 @@ use Illuminate\Support\Facades\DB;
  */
 class PaymentService
 {
-    public function __construct(private readonly AuditLogger $audit, private readonly AccessControl $access) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly AccessControl $access, private readonly PaymentAlerts $alerts) {}
 
     public function gateway(string $method): PaymentGateway
     {
@@ -106,7 +108,11 @@ class PaymentService
         });
     }
 
-    /** Handle a provider callback/webhook. Idempotent: duplicate events are acknowledged and ignored. */
+    /**
+     * Handle the provider's server-to-server webhook. Idempotent: a copy already processed is acknowledged and ignored; a copy we stored but
+     * failed to finish is finished now. Never throws for the provider: every failure is recorded and raised as a payment alert, and the
+     * controller always answers 200 so SADAD stops retrying (the scheduled reconciliation picks up anything left half-done).
+     */
     public function handleCallback(string $provider, Request $request): array
     {
         $gateway = $this->gateway($provider);
@@ -117,30 +123,162 @@ class PaymentService
             PaymentWebhookEvent::firstOrCreate(['provider' => $provider, 'provider_event_id' => 'invalid:'.$payloadHash], [
                 'payload' => $this->boundedPayload(Redactor::redact($request->all())), 'signature_valid' => false, 'status' => 'failed', 'error' => $result->message, 'ip' => $request->ip(), 'payload_hash' => $payloadHash]);
             $this->audit->log('payment.webhook_rejected', 'PaymentWebhookEvent', [], [], ['provider' => $provider, 'reason' => $result->message, 'ip' => $request->ip()]);
+            $this->alerts->raise('invalid_checksum', $provider.':'.$request->ip().':'.now()->format('Y-m-d'), details: ['reason' => $result->message, 'ip' => $request->ip()]);
 
             return ['ok' => false, 'status' => 'invalid_signature'];
         }
 
+        return $this->process($provider, $result, $payloadHash, $request->ip());
+    }
+
+    /**
+     * The customer's browser back from SADAD (CALLBACK_URL). A return whose SADAD checksum verifies is processed exactly like the webhook (the
+     * two are idempotent with each other). One that does not verify NEVER changes the payment: a "paid" claim is remembered on the payment so
+     * the reconciliation chases it (status check, then a critical alert if SADAD never confirms), and a status check is started after the
+     * response — never during the page load.
+     */
+    public function handleBrowserReturn(Request $request): ?Payment
+    {
+        $ref = SadadGateway::reference($request->input('ORDERID') ?? $request->input('payment'));
+        $payment = $ref ? Payment::where('provider', 'sadad')->find($ref) : null;
+        if (! $request->isMethod('post')) {
+            return $payment; // a plain link (GET) is only the waiting page
+        }
         try {
-            $event = DB::transaction(fn () => PaymentWebhookEvent::create(['provider' => $provider, 'provider_event_id' => $result->eventId ?: $payloadHash, 'payload_hash' => $payloadHash,
-                'payload' => Redactor::redact($result->raw), 'signature_valid' => true, 'status' => 'received', 'ip' => $request->ip()]));
-        } catch (UniqueConstraintViolationException) {
-            return ['ok' => true, 'status' => 'duplicate'];
+            $result = app(SadadGateway::class)->verifyBrowserReturn($request);
+            if ($result->authentic && $result->paymentReference !== null) {
+                $this->process('sadad', $result, hash('sha256', (string) json_encode($request->all())), $request->ip());
+
+                return $payment?->fresh();
+            }
+            if ($payment && in_array($payment->status, [PS::Pending, PS::Processing, PS::Failed], true) && (string) $request->input('RESPCODE') === '1') {
+                $payment->forceFill(['metadata' => array_merge($payment->metadata ?? [], ['browser_signal' => [
+                    'status' => 'paid', 'verified' => false, 'at' => now()->toIso8601String(),
+                ]])])->save();
+                $id = $payment->id;
+                dispatch(function () use ($id) {
+                    if (($p = Payment::find($id)) && ($r = app(SadadGateway::class)->fetchStatus($p))) {
+                        app(PaymentService::class)->apply($p, $r, 'status_check');
+                    }
+                })->afterResponse();
+            }
+        } catch (Throwable $e) {
+            report($e); // the waiting page still shows; the webhook and the reconciliation decide
         }
 
-        $payment = $result->paymentReference ? Payment::find($result->paymentReference) : null;
-        if (! $payment || $payment->provider !== $provider) {
+        return $payment;
+    }
+
+    /**
+     * One verified provider result → the payment, once. Shared by the webhook, the verified browser return and the reconciliation.
+     *
+     * @return array{ok: bool, status: string}
+     */
+    public function process(string $provider, GatewayResult $result, string $payloadHash, ?string $ip): array
+    {
+        $eventId = $result->eventId ?: $payloadHash;
+        try {
+            $event = DB::transaction(fn () => PaymentWebhookEvent::create(['provider' => $provider, 'provider_event_id' => $eventId, 'payload_hash' => $payloadHash,
+                'payload' => Redactor::redact($result->raw + ['_source' => $result->source]), 'signature_valid' => true, 'status' => 'received', 'ip' => $ip]));
+        } catch (UniqueConstraintViolationException) {
+            $event = PaymentWebhookEvent::where('provider', $provider)->where('provider_event_id', $eventId)->first();
+            if (! $event || in_array($event->status, ['processed', 'ignored', 'unmatched'], true) || $event->attempts >= 5) {
+                return ['ok' => true, 'status' => 'duplicate'];
+            }
+            // We stored this copy before but never finished it (an error half-way): finish it now instead of calling it a duplicate.
+        }
+        $event->forceFill(['attempts' => $event->attempts + 1])->save();
+
+        $payment = $this->resolvePayment($provider, $result);
+        if (! $payment) {
+            if ($result->status === 'paid') {
+                // SADAD says a customer paid and we cannot tell which payment it is: a person must look now.
+                $this->alerts->raise('charged_no_order', $result->providerReference ?? $payloadHash, null, $result->providerReference, SadadAmount::normalized('0', $result->amount),
+                    ['reference_sent' => $result->raw['websiteRefNo'] ?? $result->raw['ORDERID'] ?? null, 'source' => $result->source]);
+                $event->update(['status' => 'unmatched', 'error' => 'unknown_payment', 'processed_at' => now()]);
+
+                return ['ok' => true, 'status' => 'unmatched'];
+            }
             $event->update(['status' => 'ignored', 'error' => 'unknown_payment', 'processed_at' => now()]);
 
             return ['ok' => true, 'status' => 'ignored'];
         }
 
-        // Prefer an authoritative server-to-server confirmation when the provider offers one.
-        $confirmed = $result->status === 'paid' ? ($gateway->fetchStatus($payment) ?? $result) : $result;
-        $outcome = $this->apply($payment, $confirmed, 'callback', $result->raw);
-        $event->update(['status' => 'processed', 'payment_id' => $payment->id, 'processed_at' => now()]);
+        try {
+            $confirmed = $this->confirmWithProvider($provider, $payment, $result);
+            $outcome = $confirmed === null ? 'conflicting_result' : $this->apply($payment, $confirmed, $result->source === 'status_api' ? 'status_check' : 'callback', $result->raw);
+            $event->update(['status' => 'processed', 'payment_id' => $payment->id, 'processed_at' => now(), 'error' => $confirmed === null ? 'conflicting_result' : null]);
 
-        return ['ok' => true, 'status' => $outcome];
+            return ['ok' => true, 'status' => $outcome];
+        } catch (Throwable $e) {
+            report($e);
+            // Written after the rollback, so the record survives it.
+            $event->update(['status' => 'failed', 'payment_id' => $payment->id, 'error' => mb_substr(class_basename($e).': '.$e->getMessage(), 0, 500)]);
+            $fresh = $payment->fresh();
+            if ($fresh && $fresh->status->isSettled()) {
+                $this->alerts->raise('order_followup_failed', $payment->id.':'.$eventId, $fresh, $result->providerReference, details: ['error' => class_basename($e)]);
+
+                return ['ok' => true, 'status' => 'paid'];
+            }
+            $this->alerts->raise('processing_error', $payment->id.':'.$eventId, $payment, $result->providerReference, SadadAmount::normalized(Money::of($payment->amount)->toDecimal(), $result->amount),
+                ['error' => class_basename($e), 'provider_status' => $result->status]);
+
+            return ['ok' => true, 'status' => 'error'];
+        }
+    }
+
+    /**
+     * Which payment a provider result is about: our reference (the payment UUID) first; then SADAD's transaction number (8+ characters) as
+     * already recorded; last, for a payment SADAD says succeeded with an unusable reference (the SDK's dummy 1234567890), the one SADAD payment
+     * with that exact amount from the last 30 minutes — and only if all candidates belong to ONE customer. Otherwise nothing (and an alert).
+     */
+    private function resolvePayment(string $provider, GatewayResult $r): ?Payment
+    {
+        if ($r->paymentReference && ($p = Payment::where('provider', $provider)->find($r->paymentReference))) {
+            return $p;
+        }
+        if (SadadGateway::matchable($r->providerReference)) {
+            $p = Payment::where('provider', $provider)->where('provider_reference', $r->providerReference)->first();
+            $p ??= Payment::where('provider', $provider)->whereIn('id', PaymentTransaction::where('transaction_reference', $r->providerReference)->select('payment_id'))->first();
+            if ($p) {
+                return $p;
+            }
+        }
+        if ($r->status !== 'paid' || SadadAmount::parse($r->amount) === null) {
+            return null;
+        }
+        /** @var Collection<int, Payment> $candidates */
+        $candidates = Payment::where('provider', $provider)->whereIn('status', [PS::Pending->value, PS::Processing->value, PS::Failed->value])
+            ->where('created_at', '>=', now()->subMinutes(30))->orderByDesc('created_at')->limit(50)->get()
+            ->filter(fn (Payment $p) => SadadAmount::compare(Money::of($p->amount)->toDecimal(), $r->amount) === SadadAmount::MATCH)->values();
+        if ($candidates->isEmpty() || $candidates->pluck('user_id')->unique()->count() !== 1) {
+            return null;
+        }
+
+        return $candidates->first(fn (Payment $p) => $p->status !== PS::Failed) ?? $candidates->first();
+    }
+
+    /**
+     * A "paid" is double-checked with SADAD's status API when it is available. The API agreeing (or being unable to say) keeps the signed
+     * result; the API saying "failed" for a payment the signed message calls paid is a contradiction: nothing is applied and finance is told.
+     */
+    private function confirmWithProvider(string $provider, Payment $payment, GatewayResult $result): ?GatewayResult
+    {
+        if ($result->status !== 'paid' || $result->source === 'status_api') {
+            return $result;
+        }
+        $api = $this->gateway($provider)->fetchStatus($payment);
+        if ($api === null || in_array($api->status, ['pending', 'unknown'], true)) {
+            return $result;
+        }
+        if ($api->status === 'paid') {
+            return new GatewayResult(true, 'paid', $result->eventId, $payment->id, $result->providerReference ?? $api->providerReference,
+                $result->amount ?? $api->amount, $result->message, $result->raw + ['status_api' => $api->raw], $result->source);
+        }
+        $this->alerts->raise('conflicting_result', $payment->id.':'.($result->providerReference ?? ''), $payment, $result->providerReference, null,
+            ['signed_message' => 'paid', 'status_api' => $api->status]);
+
+        return null;
     }
 
     /** Unauthenticated callers can post anything: keep a forged payload small so the audit table cannot be filled with junk. */
@@ -149,19 +287,57 @@ class PaymentService
         return strlen((string) json_encode($payload)) > 8000 ? ['truncated' => true, 'keys' => array_slice(array_map('strval', array_keys($payload)), 0, 50)] : $payload;
     }
 
-    /** Re-check pending online payments with the provider (scheduled; resolves ambiguous/missed callbacks). */
+    /**
+     * The scheduled rescue (every 5 minutes, one run at a time): re-checks pending online payments with SADAD's status API, finishes webhook
+     * copies that were stored but failed half-way, and raises a critical alert for every payment the customer's browser said was paid but
+     * SADAD has not confirmed within 10 minutes.
+     */
     public function reconcilePending(): int
     {
         $n = 0;
         Payment::where('provider', 'sadad')->whereIn('status', [PS::Pending->value, PS::Processing->value])->where('created_at', '<', now()->subMinutes(3))
             ->limit(200)->get()->each(function (Payment $p) use (&$n) {
-                if ($r = $this->gateway('sadad')->fetchStatus($p)) {
-                    $this->apply($p, $r, 'status_check');
-                    $n++;
+                try {
+                    if ($r = $this->gateway('sadad')->fetchStatus($p)) {
+                        $this->apply($p, $r, 'status_check');
+                        $n++;
+                    }
+                } catch (Throwable $e) {
+                    report($e);
                 }
+            });
+        $n += $this->retryStoredEvents();
+        $this->chaseBrowserSignals();
+
+        return $n;
+    }
+
+    /** Webhook copies we verified and stored but could not finish (an error half-way): processed again, at most five times each. */
+    public function retryStoredEvents(): int
+    {
+        $n = 0;
+        PaymentWebhookEvent::where('provider', 'sadad')->where('signature_valid', true)->whereIn('status', ['received', 'failed'])->where('attempts', '<', 5)
+            ->where('created_at', '<', now()->subMinutes(2))->orderBy('created_at')->limit(50)->get()
+            ->each(function (PaymentWebhookEvent $e) use (&$n) {
+                $result = app(SadadGateway::class)->fromStoredPayload((array) $e->payload);
+                $this->process('sadad', $result, $e->payload_hash, $e->ip);
+                $n++;
             });
 
         return $n;
+    }
+
+    /** The browser said "paid" (unsigned) and SADAD has been silent for 10 minutes: a person checks SADAD's dashboard. */
+    private function chaseBrowserSignals(): void
+    {
+        Payment::where('provider', 'sadad')->whereIn('status', [PS::Pending->value, PS::Processing->value, PS::Failed->value])
+            ->whereRaw("metadata->'browser_signal'->>'status' = 'paid'")->where('created_at', '>', now()->subDays(2))->limit(100)->get()
+            ->each(function (Payment $p) {
+                $at = (string) data_get($p->metadata, 'browser_signal.at', '');
+                if ($at !== '' && now()->diffInMinutes($at, true) >= 10) {
+                    $this->alerts->raise('browser_paid_unconfirmed', $p->id, $p, null, Money::of($p->amount)->toDecimal(), ['since' => $at]);
+                }
+            });
     }
 
     /** Staff-triggered status check for one online payment (same path as the scheduled reconciliation). */
@@ -194,35 +370,97 @@ class PaymentService
         return $payment;
     }
 
-    /** Apply a verified provider result to a payment under lock, respecting the state machine. */
+    /**
+     * Apply a verified provider result to a payment under lock, respecting the state machine. The ONE function that turns SADAD's word into
+     * money state; the webhook, the browser return, the status checks and the reconciliation all come through here.
+     *
+     *  - paid, amount right → paid (the order is confirmed by markPaid). An amount SADAD did not send or that cannot be read → paid, with a
+     *    warning alert (field names only). A different amount → held as `processing`, critical alert, never paid silently.
+     *  - paid on an attempt that was declined or replaced by a retry, while the order still waits for its money → the attempt is REOPENED and
+     *    paid (SADAD lets the customer try another card under the same reference), and the order's other open attempts are cancelled.
+     *  - paid while another attempt of the order is already paid → duplicate charge: critical alert (refund), nothing else changes.
+     *  - paid after the order was cancelled/expired → late capture: critical alert, the order is never resurrected automatically.
+     *  - failed/cancelled never override a settled payment.
+     * Alerts are raised after the transaction, so a rollback never takes them away.
+     */
     public function apply(Payment $payment, GatewayResult $r, string $type, array $raw = []): string
     {
-        return DB::transaction(function () use ($payment, $r, $type, $raw) {
+        $alerts = [];
+        $outcome = DB::transaction(function () use ($payment, $r, $type, $raw, &$alerts) {
             $p = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
-            $this->transaction($p, $type, $p->provider, $r->status, $r->providerReference, null, $raw ?: $r->raw, $r->amount);
+            $this->transaction($p, $type, $p->provider, $r->status, $r->providerReference, null, $raw ?: $r->raw, $r->amount !== null ? SadadAmount::normalized(Money::of($p->amount)->toDecimal(), $r->amount) : null);
+            $ref = $r->providerReference;
 
             if ($r->status === 'paid') {
+                $order = $p->order_id ? Order::whereKey($p->order_id)->lockForUpdate()->first() : null;
+                $paidSibling = $order ? Payment::where('order_id', $order->id)->whereKeyNot($p->id)->whereIn('status', [PS::Paid->value, PS::PartiallyRefunded->value, PS::Refunded->value])->exists() : false;
                 if ($p->status->isSettled()) {
+                    if ($ref !== null && $p->provider_reference !== null && $ref !== $p->provider_reference && SadadGateway::matchable($ref)) {
+                        $alerts[] = ['duplicate_charge', $ref, $p, $ref, $r->amount, ['already_paid_with' => $p->provider_reference]];
+
+                        return 'duplicate_charge';
+                    }
+
                     return 'already_paid';
                 }
-                if ($p->status->isFinal()) {
-                    // Money captured after the attempt expired/was cancelled (very late callback). The order and stock are
-                    // already released, so never resurrect it: flag for finance to refund/reconcile, and acknowledge.
-                    $p->forceFill(['metadata' => array_merge($p->metadata ?? [], ['late_capture' => [
-                        'provider_reference' => $r->providerReference, 'amount' => $r->amount, 'at' => now()->toIso8601String(),
-                    ]])])->save();
-                    $this->audit->log('payment.late_capture_review', $p, [], ['amount' => $r->amount, 'reference' => $r->providerReference]);
+                if ($paidSibling) {
+                    $this->flag($p, 'duplicate_charge', ['provider_reference' => $ref, 'amount' => $r->amount]);
+                    $alerts[] = ['duplicate_charge', $ref ?? $p->id, $p, $ref, $r->amount, ['order_already_paid' => true]];
 
-                    return 'late_capture_review';
+                    return 'duplicate_charge';
                 }
-                if ($r->amount !== null && ! Money::of($r->amount)->equals(Money::of($p->amount))) {
+                if ($ref !== null && Payment::where('provider', $p->provider)->where('provider_reference', $ref)->whereKeyNot($p->id)->exists()) {
+                    $alerts[] = ['transaction_already_used', $ref, $p, $ref, $r->amount, []];
+
+                    return 'transaction_already_used';
+                }
+                $amountCheck = $r->amount === null ? SadadAmount::UNVERIFIABLE : SadadAmount::compare(Money::of($p->amount)->toDecimal(), $r->amount);
+                // The order's own total must match too (it is what the customer receives), not only the amount the attempt was opened with.
+                if ($amountCheck === SadadAmount::MATCH && $order && $p->payable_type === 'order' && $order->status === OrderStatus::PendingPayment
+                    && SadadAmount::compare(Money::of($order->grand_total)->minus(Money::of($order->paid_total))->toDecimal(), $r->amount) === SadadAmount::MISMATCH) {
+                    $amountCheck = SadadAmount::MISMATCH;
+                }
+
+                if ($p->status->isFinal()) {
+                    $failedRefs = PaymentTransaction::where('payment_id', $p->id)->whereIn('status', ['failed', 'cancelled'])->whereNotNull('transaction_reference')->pluck('transaction_reference');
+                    $sameAsFailure = $ref !== null && $failedRefs->contains($ref);
+                    $reopenable = $order && $order->status === OrderStatus::PendingPayment && $p->status !== PS::Expired && $p->status !== PS::Refunded && ! $sameAsFailure;
+                    if ($sameAsFailure) {
+                        $alerts[] = ['conflicting_result', $p->id.':'.$ref, $p, $ref, $r->amount, ['was' => $p->status->value]];
+
+                        return 'conflicting_result';
+                    }
+                    if (! $reopenable) {
+                        // Money captured after the order was cancelled or expired. The order and stock are already released, so never resurrect it:
+                        // finance refunds or re-creates it with the customer.
+                        $this->flag($p, 'late_capture', ['provider_reference' => $ref, 'amount' => $r->amount]);
+                        $this->audit->log('payment.late_capture_review', $p, [], ['amount' => $r->amount, 'reference' => $ref]);
+                        $alerts[] = ['charged_no_order', $ref ?? $p->id, $p, $ref, $r->amount, ['order_status' => $order?->status->value]];
+
+                        return 'late_capture_review';
+                    }
+                    $was = $p->status->value;
+                    $p->forceFill(['status' => PS::Pending, 'failed_at' => null, 'failure_reason' => null,
+                        'metadata' => array_merge($p->metadata ?? [], ['reopened' => ['from' => $was, 'provider_reference' => $ref, 'at' => now()->toIso8601String()]])])->save();
+                    $this->audit->log('payment.reopened', $p, ['status' => $was], ['status' => PS::Pending->value], ['reference' => $ref]);
+                    foreach (Payment::where('order_id', $p->order_id)->whereKeyNot($p->id)->whereIn('status', [PS::Pending->value, PS::Processing->value])->lockForUpdate()->get() as $other) {
+                        $this->setStatus($other, PS::Cancelled, 'superseded_by_paid_attempt');
+                    }
+                }
+
+                if ($amountCheck === SadadAmount::MISMATCH) {
                     // Never accept a different amount silently: hold for finance review.
                     $this->setStatus($p, PS::Processing, 'amount_mismatch');
                     $this->audit->log('payment.amount_mismatch', $p, [], ['expected' => $p->amount, 'reported' => $r->amount]);
+                    $alerts[] = ['amount_mismatch', $ref ?? $p->id, $p, $ref, SadadAmount::normalized(Money::of($p->amount)->toDecimal(), $r->amount), ['expected' => $p->amount]];
 
                     return 'amount_mismatch';
                 }
-                $this->markPaid($p, $r->providerReference);
+                $this->markPaid($p, $ref, null);
+                if ($amountCheck === SadadAmount::UNVERIFIABLE) {
+                    // Recorded, not treated as an underpayment. Field names only, never their values.
+                    $alerts[] = ['amount_unverifiable', $ref ?? $p->id, $p, $ref, null, ['fields' => array_slice(array_map('strval', array_keys($r->raw)), 0, 40)]];
+                }
 
                 return 'paid';
             }
@@ -231,6 +469,10 @@ class PaymentService
                 if ($p->status->isSettled() || $p->status->isFinal()) {
                     return 'ignored_out_of_order';
                 }
+                $p->forceFill(['metadata' => array_merge($p->metadata ?? [], ['last_failure' => [
+                    'code' => $r->failureCode ?? ($r->status === 'cancelled' ? 'cancelled_by_customer' : 'bank_declined'), 'message' => $r->message,
+                    'provider_reference' => $ref, 'at' => now()->toIso8601String(),
+                ]])]);
                 $this->setStatus($p, $r->status === 'failed' ? PS::Failed : PS::Cancelled, $r->message);
 
                 return $r->status;
@@ -241,6 +483,17 @@ class PaymentService
 
             return 'pending';
         });
+        foreach ($alerts as [$code, $dedupe, $p, $ref, $amount, $details]) {
+            $this->alerts->raise($code, (string) $dedupe, $p, $ref, $amount !== null ? SadadAmount::normalized('0', $amount) : null, $details);
+        }
+
+        return $outcome;
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private function flag(Payment $p, string $key, array $data): void
+    {
+        $p->forceFill(['metadata' => array_merge($p->metadata ?? [], [$key => $data + ['at' => now()->toIso8601String()]])])->save();
     }
 
     public function markPaid(Payment $p, ?string $providerReference = null, ?Money $amount = null): void
@@ -279,6 +532,15 @@ class PaymentService
                     }
                 }
                 if ($order->fresh()->payment_status->isSettled()) {
+                    return;
+                }
+                // The customer's browser said they paid and SADAD has not confirmed yet: do not cancel an order the customer may have paid for.
+                // It waits (a day at most) and finance is alerted (chaseBrowserSignals) to check SADAD's dashboard.
+                $claimed = Payment::where('order_id', $order->id)->whereIn('status', ['pending', 'processing', 'failed'])->get()
+                    ->first(fn (Payment $p) => data_get($p->metadata, 'browser_signal.status') === 'paid' && now()->diffInHours((string) data_get($p->metadata, 'browser_signal.at'), true) < 24);
+                if ($claimed) {
+                    $this->alerts->raise('browser_paid_unconfirmed', $claimed->id, $claimed, null, Money::of($claimed->amount)->toDecimal(), ['since' => data_get($claimed->metadata, 'browser_signal.at'), 'held_from_expiry' => true]);
+
                     return;
                 }
                 Payment::where('order_id', $order->id)->whereIn('status', ['pending', 'processing'])->get()->each(fn ($p) => $this->setStatus($p, PS::Expired, 'payment_window_elapsed'));

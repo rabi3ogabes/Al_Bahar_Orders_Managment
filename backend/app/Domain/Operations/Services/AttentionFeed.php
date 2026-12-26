@@ -100,6 +100,7 @@ final class AttentionFeed
             ->concat($this->assemblyItems($user, $branches))
             ->concat($this->cashItems($user, $branches))
             ->concat($this->cashShiftItems($user, $branches))
+            ->concat($this->paymentAlertItems($user))
             ->concat($this->systemItems($user));
 
         if ($branchId !== null && $branchId !== '' && $branches->has($branchId)) {
@@ -294,7 +295,7 @@ final class AttentionFeed
 
     private const ICONS = [
         'assembly' => 'package', 'unaccepted' => 'bag', 'stuck' => 'package', 'undispatched' => 'truck', 'driver_silent' => 'phone', 'delivery_failed' => 'alert', 'pickup_waiting' => 'qr',
-        'cancellation' => 'x', 'refund' => 'refund', 'claim' => 'package', 'substitution' => 'bag', 'cash' => 'cash', 'cash_shift' => 'scale', 'queue' => 'settings', 'campaign' => 'megaphone',
+        'cancellation' => 'x', 'refund' => 'refund', 'claim' => 'package', 'substitution' => 'bag', 'cash' => 'cash', 'cash_shift' => 'scale', 'queue' => 'settings', 'campaign' => 'megaphone', 'payment_alert' => 'credit-card',
     ];
 
     // ── Cancellation requests awaiting a manager ─────────────────────────────────────────────────────────────────────
@@ -607,6 +608,31 @@ final class AttentionFeed
                 label: __('ops_live.cat.cash_shift.missing'), detail: trans_choice('ops_live.detail.shift_missing', (int) $d->n, ['amount' => Money::of((string) $d->total)->format(), 'count' => (int) $d->n]),
                 state: $state, age: new OpsAge('cash_shift', $state, $minutes, $minutes, OpsClock::label($minutes), $end), branchId: (string) $d->branch_id,
                 branchCode: $branches->get((string) $d->branch_id)?->code, action: $link, subjectIsNumber: false,
+            );
+        }
+
+        return $items;
+    }
+
+    // ── Payment alerts (payments.view, all branches): a customer's money the system could not settle alone ───────────
+
+    /** @return list<AttentionItem> */
+    private function paymentAlertItems(User $user): array
+    {
+        if (! $this->acl->allowsGlobally($user, 'payments.view') || ! $this->exists('payment_alerts', 'severity')) {
+            return [];
+        }
+        $rows = DB::table('payment_alerts')->whereNull('resolved_at')->where('severity', 'critical')->orderBy('first_seen_at')->limit(self::CAP)
+            ->get(['id', 'code', 'first_seen_at', 'provider_reference']);
+        $items = [];
+        foreach ($rows as $a) {
+            $since = CarbonImmutable::parse((string) $a->first_seen_at);
+            $minutes = max(0, intdiv(CarbonImmutable::now()->getTimestamp() - $since->getTimestamp(), 60));
+            $items[] = new AttentionItem(
+                id: 'payment_alert:'.$a->id, category: 'payment_alert', icon: self::ICONS['payment_alert'], subject: __('payment_alerts.code.'.$a->code), label: __('ops_live.cat.payment_alert.label'),
+                detail: __('payment_alerts.action.'.$a->code), state: OpsAge::RED, age: new OpsAge('payment_alert', OpsAge::RED, $minutes, $minutes, OpsClock::label($minutes), $since),
+                branchId: null, branchCode: null, action: ['type' => 'link', 'label' => __('ops_live.action.open_payment_alerts'), 'url' => route('admin.payment-alerts.index')],
+                subjectIsNumber: false,
             );
         }
 

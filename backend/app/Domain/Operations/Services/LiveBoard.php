@@ -254,7 +254,13 @@ final class LiveBoard
             }
         }
 
-        return collect($out);
+        /** @var Collection<string, array{state: string, counted: int, wall: int, since: CarbonImmutable|null}> $answers */
+        $answers = new Collection;
+        foreach ($out as $partId => $answer) {
+            $answers->put((string) $partId, $answer);
+        }
+
+        return $answers;
     }
 
     // ── Lanes and cards ──────────────────────────────────────────────────────────────────────────────────────────

@@ -16,6 +16,7 @@ use App\Domain\Marketing\Services\LoyaltyService;
 use App\Domain\Marketing\Services\PromotionEngine;
 use App\Domain\Orders\Models\Cart;
 use App\Domain\Orders\Models\UserAddress;
+use App\Domain\Payments\Gateways\SadadConfig;
 use App\Domain\Pricing\Services\PriceResolver;
 use App\Domain\Settings\Services\Settings;
 use App\Support\AlternatePhone;
@@ -375,7 +376,7 @@ class QuoteService
     {
         $grand = $q->grandTotal();
         $branches = collect($q->plans)->pluck('branch');
-        $sadad = (bool) config('platform.payments.sadad.enabled');
+        $sadad = app(SadadConfig::class)->usable(); // dashboard switch (or SADAD_ENABLED) AND the keys to sign a payment
         $codReason = null;
         $codLimits = null;
         if ($q->fulfillmentType !== 'delivery') {

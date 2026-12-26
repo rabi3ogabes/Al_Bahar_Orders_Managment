@@ -200,7 +200,9 @@ it('releases the units when the order is cancelled, and a second cancel releases
 });
 
 it('releases the units of an unpaid online order that expired', function () {
-    config(['platform.payments.sadad' => array_merge(config('platform.payments.sadad'), ['enabled' => true])]);
+    // SADAD is offered only when it is switched on AND has the keys to sign a payment.
+    config(['platform.payments.sadad' => array_merge(config('platform.payments.sadad'), ['enabled' => true, 'merchant_id' => '1234567', 'secret_key' => 'test-secret',
+        'checkout_url' => 'https://sandbox.sadad.example/webpurchase'])]);
     makeDeal();
     dealAddToCart($this->w->v1->id, 2);
     $order = dealOrderOf(placeDealOrder(['payment_method' => 'sadad'])->assertCreated());

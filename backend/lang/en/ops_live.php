@@ -48,6 +48,7 @@ return [
         'cash_shift' => ['label' => 'Cash shift still open', 'missing' => 'Cash received with no shift open'],
         'queue' => ['label' => 'Background jobs failed', 'subject' => 'System'],
         'campaign' => ['label' => 'Campaign is not moving'],
+        'payment_alert' => ['label' => 'Payment alert: customer money'],
     ],
     'action' => [
         'open_order' => 'Open order',
@@ -62,6 +63,7 @@ return [
         'close_shift' => 'Open cash shifts',
         'open_dashboard' => 'Open dashboard',
         'open_campaigns' => 'Open campaigns',
+        'open_payment_alerts' => 'Open payment alerts',
     ],
     'detail' => ['driver' => 'Driver :name', 'campaign_stuck' => 'No progress for :time', 'shift_open' => 'The drawer has been open for :time. Count it and close the shift.',
         'shift_missing' => '{1} :amount was received in 1 hand-in while no cash shift was open.|[2,*] :amount was received in :count hand-ins while no cash shift was open.'],
