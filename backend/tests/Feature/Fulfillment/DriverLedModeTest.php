@@ -4,6 +4,7 @@ use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Branches\Models\BranchEmployee;
 use App\Domain\Fulfillment\Events\DriverJobUpdated;
 use App\Domain\Fulfillment\Models\Delivery;
+use App\Domain\Fulfillment\Services\DeliveryService;
 use App\Domain\Fulfillment\Services\DispatchService;
 use App\Domain\Notifications\Models\Notification;
 use App\Domain\Orders\Events\OrderStatusChanged;
@@ -310,4 +311,19 @@ it('offers "Change driver" on the live board for a driver-led order', function (
 
     Livewire::test(LiveBoardPage::class)->assertSee(__('driver_led.badge'))->assertSee(__('driver_led.change'))
         ->call('changeDriver', $job->id)->assertSee(__('driver_led.current'));
+});
+
+it('gives a driver-led order to the next pool driver when the one who accepted it gives it up', function () {
+    $w = commerceWorld();
+    $drivers = collect([poolDriver($w), poolDriver($w)]);
+    ledOn();
+    $f = ledOrder($w);
+    $first = jobOf($f);
+    $giver = $drivers->firstWhere('id', $first->driver_id);
+    app(DeliveryService::class)->accept($first, $giver);
+    app(DeliveryService::class)->cancel($first->fresh(), $giver, 'car broke down');
+
+    $next = $f->fresh()->activeDelivery();
+    expect($next->id)->not->toBe($first->id)->and($next->driver_led)->toBeTrue()->and($next->status->value)->toBe('assigned')
+        ->and($next->driver_id)->not->toBe($giver->id);
 });

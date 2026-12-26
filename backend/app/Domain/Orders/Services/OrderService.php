@@ -5,6 +5,7 @@ namespace App\Domain\Orders\Services;
 use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Branches\Services\SlotService;
 use App\Domain\Deals\Services\DealService;
+use App\Domain\Fulfillment\Enums\DeliveryStatus;
 use App\Domain\Fulfillment\Services\DeliveryService;
 use App\Domain\Fulfillment\Services\DispatchService;
 use App\Domain\Fulfillment\Services\DriverLed;
@@ -115,6 +116,11 @@ class OrderService
                 throw DomainException::make('invalid_state_transition', 409, ['from' => __('status.'.$from->value)]);
             }
 
+            if ($to === FS::Cancelled && $this->goodsAreOut($f)) {
+                // A failed attempt: the goods are still with the driver or the courier. They are recorded back at the branch first (which puts them on the shelf again).
+                throw OpsError::make('order_partly_handed_over', 409);
+            }
+
             // Side-effects.
             if (in_array($to, [FS::Dispatched, FS::OutForDelivery], true) && ! $from->stockHandedOver()) {
                 $this->consumeAll($f, $actor);
@@ -129,6 +135,9 @@ class OrderService
                 app(DealService::class)->lockForOrder($order->id);
             }
             if ($to === FS::Cancelled) {
+                if ($from === FS::Failed) {
+                    $this->restockReturn($f, $actor); // the failed attempt had taken the goods off the shelf and they are at the branch again
+                }
                 $this->releaseAll($f, $actor, $reason ?? 'cancelled');
                 // The delivery that has not left the branch is cancelled with the parcel, so no driver is sent for goods that are no longer going anywhere.
                 app(DeliveryService::class)->cancelForFulfillment($f, $actor, $reason ?? '');
@@ -160,6 +169,10 @@ class OrderService
             if ($to === FS::Cancelled && ! $moneySettled) {
                 $this->settleCancelledParcel($f, $order, $actor, $reason ?? 'cancelled');
             }
+            if ($to === FS::Returned && $from === FS::Failed) {
+                // The customer never got it: the money follows as for a cancelled part. (A return after the delivery has its own refund flow.)
+                $this->settleCancelledParcel($f, $order, $actor, $reason ?? 'returned_to_branch', 'order.returned_undelivered');
+            }
             if ($to === FS::Ready && $f->type === 'delivery') {
                 // Auto-dispatch branches hand the delivery to a driver as soon as it is ready; a failure never blocks the order.
                 DB::afterCommit(fn () => rescue(fn () => app(DispatchService::class)->onFulfillmentReady($f->fresh()), report: true));
@@ -182,14 +195,29 @@ class OrderService
 
     /**
      * True when goods of the order already left the branch: a part dispatched, out for delivery, delivered or collected, or a pickup part handed
-     * over in part (the part stays `pickup_ready` until everything is collected). Cancelled parts do not count.
+     * over in part (the part stays `pickup_ready` until everything is collected). A part whose delivery failed counts until its goods are back
+     * (see goodsAreOut). Cancelled parts do not count.
      */
     public function partlyHandedOver(Order $order): bool
     {
+        if (OrderFulfillment::where('order_id', $order->id)->where('status', FS::Failed->value)->get()->contains(fn (OrderFulfillment $f) => $this->goodsAreOut($f))) {
+            return true;
+        }
+
         return OrderFulfillment::where('order_id', $order->id)->where('status', '!=', FS::Cancelled->value)->where(function ($q) {
             $q->whereIn('status', [FS::Dispatched->value, FS::OutForDelivery->value, FS::Delivered->value, FS::PickedUp->value])
                 ->orWhere(fn ($p) => $p->where('status', FS::PickupReady->value)->whereHas('items', fn ($i) => $i->where('quantity_handed_over', '>', 0)));
         })->exists();
+    }
+
+    /**
+     * A part whose delivery failed and whose goods are still with the driver or the courier. False once the job was given out again from the branch
+     * (a rescheduled delivery that waits for a driver, or has one who has not collected it) or has no delivery under way.
+     */
+    public function goodsAreOut(OrderFulfillment $f): bool
+    {
+        return $f->status === FS::Failed && in_array($f->deliveries()->latest('created_at')->first()?->status,
+            [DeliveryStatus::PickedUp, DeliveryStatus::OutForDelivery, DeliveryStatus::Failed, DeliveryStatus::Rescheduled, DeliveryStatus::Returning], true);
     }
 
     /**
@@ -355,27 +383,28 @@ class OrderService
     }
 
     /** What the cancellation of a whole order does once its parts are cancelled: the payment is voided or refunded, loyalty and coupon use are reversed. */
-    private function finishOrderCancellation(Order $order, ?User $actor, string $reasonCode, ?string $reason): void
+    private function finishOrderCancellation(Order $order, ?User $actor, string $reasonCode, ?string $reason, string $auditEvent = 'order.cancelled'): void
     {
         app(PaymentService::class)->onOrderCancelled($order, $actor, $reasonCode);
         if ($order->user) {
             app(LoyaltyService::class)->reverseForOrder($order->user, $order->id, 'Order cancelled');
         }
         app(PromotionEngine::class)->reverseUsage($order->id);
-        $this->audit->log('order.cancelled', $order, [], ['reason_code' => $reasonCode, 'reason' => $reason], actor: $actor);
+        $this->audit->log($auditEvent, $order, [], ['reason_code' => $reasonCode, 'reason' => $reason], actor: $actor);
     }
 
     /**
-     * One part of the order was cancelled on its own (a manager, in the dashboard or the staff API). The money follows: when it was the last part the
-     * whole order is cancelled and ends like cancelOrder(); otherwise PaymentService::parcelCancelled() takes that part's share off what is owed
+     * One part of the order was cancelled on its own (a manager, in the dashboard or the staff API), or came back to the branch without ever reaching
+     * the customer. The money follows: when no other part is still to come or was received, the whole order is cancelled and ends like cancelOrder(); otherwise PaymentService::parcelCancelled() takes that part's share off what is owed
      * (cash on delivery) or asks finance to refund it (already paid), never more than the part's share.
      */
-    private function settleCancelledParcel(OrderFulfillment $f, Order $order, ?User $actor, string $reason): void
+    private function settleCancelledParcel(OrderFulfillment $f, Order $order, ?User $actor, string $reason, string $auditEvent = 'order.cancelled'): void
     {
         $order = Order::findOrFail($order->id);
         $live = OrderFulfillment::where('order_id', $order->id)->where('status', '!=', FS::Cancelled->value)->get();
-        if ($live->isEmpty()) {
-            $this->finishOrderCancellation($order, $actor, $reason, null);
+        $neverReceived = fn (OrderFulfillment $p) => $p->status === FS::Returned && $p->delivered_at === null && $p->picked_up_at === null;
+        if ($live->every($neverReceived)) {
+            $this->finishOrderCancellation($order, $actor, $reason, null, $auditEvent);
 
             return;
         }
