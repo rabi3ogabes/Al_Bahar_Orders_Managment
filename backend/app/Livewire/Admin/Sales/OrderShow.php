@@ -7,6 +7,7 @@ use App\Domain\Fulfillment\Models\Delivery;
 use App\Domain\Fulfillment\Models\DeliveryProvider;
 use App\Domain\Fulfillment\Models\DriverProfile;
 use App\Domain\Fulfillment\Services\DeliveryService;
+use App\Domain\Fulfillment\Services\DriverLed;
 use App\Domain\Fulfillment\Services\DriverPosition;
 use App\Domain\Fulfillment\Services\Eta\EtaService;
 use App\Domain\Fulfillment\Services\PickupService;
@@ -261,6 +262,9 @@ class OrderShow extends Component
         }
     }
 
+    #[On('driver-changed')]
+    public function driverChanged(): void {}
+
     /** The "Adjust items" window changed the order (or found it already changed): show what it is now, and tell the list behind a side window. */
     #[On('order-adjusted')]
     public function adjusted(): void
@@ -293,7 +297,9 @@ class OrderShow extends Component
         foreach ($o->fulfillments as $f) {
             $next = collect($f->status->allowedNext());
             $a = [];
-            if ($at('orders.edit', $f->branch_id) && $o->status->value !== 'pending_payment') {
+            $led = app(DriverLed::class)->isLed($f);
+            $mayMove = ! $led || app(DriverLed::class)->isAdmin($u); // a driver-led part is moved by its driver (or an administrator)
+            if ($mayMove && $at('orders.edit', $f->branch_id) && $o->status->value !== 'pending_payment') {
                 foreach (self::DIRECT as $step) {
                     if ($next->contains($step) && ! ($step === FS::Ready && $f->type === 'pickup')) {
                         $a[] = ['action' => 'transition', 'to' => $step->value];
@@ -304,7 +310,7 @@ class OrderShow extends Component
                 $a[] = ['action' => 'pickup_ready'];
             }
             $active = $f->activeDelivery();
-            if ($f->type === 'delivery' && $f->status === FS::Ready && (! $active || ! $active->status->isActive()) && $at('deliveries.create', $f->branch_id)) {
+            if ($mayMove && $f->type === 'delivery' && $f->status === FS::Ready && (! $active || ! $active->status->isActive()) && $at('deliveries.create', $f->branch_id)) {
                 $a[] = ['action' => 'delivery'];
             }
             $actions[$f->id] = [
@@ -313,6 +319,7 @@ class OrderShow extends Component
                 'cancel' => $next->contains(FS::Cancelled) && $at('orders.approve', $f->branch_id) && $parcelCount > 1,
                 'return' => in_array($f->status, [FS::Delivered, FS::PickedUp], true) && $at(OrderService::permissionFor(FS::Returned), $f->branch_id),
                 'delivery' => $active,
+                'driver_led' => $led,
                 'scan' => $f->type === 'pickup' && in_array($f->pickup?->status, ['ready', 'partially_collected'], true) && $at('pickup.approve', $f->branch_id),
                 // A part waiting at the counter: a new pass (pickup.edit) when the customer's expired or was lost, and a manager's hand-over without the pass (pickup.approve).
                 'reissue' => $f->type === 'pickup' && $f->status === FS::PickupReady && in_array($f->pickup?->status, ['ready', 'partially_collected'], true) && $at('pickup.edit', $f->branch_id),
@@ -415,6 +422,7 @@ class OrderShow extends Component
         $status = Lang::has('status.'.$to) ? __('status.'.$to) : Str::headline($to);
 
         return match ($kind) {
+            'driver' => __('driver_led.history', ['from' => $meta['from'] ?? '—', 'to' => $meta['to'] ?? '—']),
             'items_changed' => __('sales_admin.hist_items_changed', ['branch' => $branch ?? '—', 'n' => $meta['revision'] ?? '']),
             'payment' => __('sales_admin.hist_payment', ['status' => $status]),
             'fulfillment' => __('sales_admin.hist_fulfillment', ['branch' => $branch ?? '—', 'status' => $status]),

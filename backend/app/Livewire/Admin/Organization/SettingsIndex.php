@@ -155,6 +155,11 @@ class SettingsIndex extends Component
                 'alerts.quiet_end' => ['type' => 'text', 'rules' => ['nullable', 'date_format:H:i', 'required_with:values.notifications.alerts__quiet_start'], 'dir' => 'ltr'],
             ],
             'ops_clock' => self::opsClockSchema() + self::dispatchSchema(),
+            // The switch and the list of drivers act at once and are drawn above the form (DriverLedSettings); only the limit is saved with the button.
+            'dispatch' => [
+                DispatchSettings::DRIVER_LED_MAX_ACTIVE => ['type' => 'int', 'rules' => ['required', 'integer', 'min:0', 'max:50'], 'default' => 0,
+                    'label' => 'driver_led.max_label', 'hint' => 'driver_led.max_hint', 'messages' => []],
+            ],
             'printing' => self::printingSchema(),
             'integrations' => [
                 'payments.sadad.enabled' => ['type' => 'bool', 'rules' => ['boolean']],

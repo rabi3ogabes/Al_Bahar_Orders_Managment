@@ -62,7 +62,11 @@ class OrderActionButtons extends ConsumerStatefulWidget {
   static String? _stepFor(QueueOrder o, bool canEdit) => canEdit ? o.nextStep : null;
 
   static bool _canAssign(QueueOrder o, bool canAssign) =>
-      canAssign && o.status == 'ready' && o.deliveryStatus != 'picked_up' && o.deliveryStatus != 'out_for_delivery';
+      canAssign &&
+      !o.driverLed &&
+      o.status == 'ready' &&
+      o.deliveryStatus != 'picked_up' &&
+      o.deliveryStatus != 'out_for_delivery';
 
   static bool _canReturn(QueueOrder o, bool canReturn) => canReturn && o.status == 'failed' && o.deliveryId != null;
 
@@ -312,7 +316,7 @@ class _OrderDetails extends ConsumerWidget {
     final pickup = o.isPickup;
     final driverPhone = o.driverId == null
         ? null
-        : ref.watch(staffDriversProvider).value?.where((d) => d.id == o.driverId).firstOrNull?.phone;
+        : o.driverPhone ?? ref.watch(staffDriversProvider).value?.where((d) => d.id == o.driverId).firstOrNull?.phone;
     final showDelivery =
         !pickup &&
         (o.driverName != null || const {'ready', 'dispatched', 'out_for_delivery', 'failed'}.contains(o.status));
@@ -326,6 +330,10 @@ class _OrderDetails extends ConsumerWidget {
           const Gap(AppSpace.md),
         ],
         if (o.waiting != null) ...[WaitingBanner(waiting: o.waiting!), const Gap(AppSpace.md)],
+        if (o.driverLed) ...[
+          Text(t.driverRunsOrder, style: context.text.bodyMedium?.copyWith(color: p.muted)),
+          const Gap(AppSpace.md),
+        ],
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.md),
           child: Wrap(
@@ -409,7 +417,7 @@ class _OrderDetails extends ConsumerWidget {
           ),
         PanelItems(items: o.items, count: o.itemsCount),
         // Something is short on the shelf: only while the branch is accepting or preparing the order, and only for those who may edit it.
-        if (canEdit && AdjustEntry.appliesTo(o)) AdjustEntry(order: o),
+        if (canEdit && !o.driverLed && AdjustEntry.appliesTo(o)) AdjustEntry(order: o),
         PanelSection(
           title: t.orderSection,
           children: [

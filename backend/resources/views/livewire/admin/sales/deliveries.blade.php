@@ -86,7 +86,10 @@
                                     @if ($this->can('orders.view', $d->branch_id))
                                         <a href="{{ route('admin.print.note.part', $d->order_fulfillment_id) }}" target="_blank" rel="noopener" class="btn-ghost btn-sm max-md:min-h-11" title="{{ __('print_docs.ui.delivery_note') }}"><x-icon name="printer" class="size-4" /><span class="sr-only">{{ __('print_docs.ui.delivery_note') }}</span></a>
                                     @endif
-                                    @if ($canAssign && in_array($st, ['pending', 'assigned', 'accepted', 'rescheduled'], true) && $d->mode === 'internal')
+                                    @if ($d->mode === 'internal' && (in_array($st, ['picked_up', 'out_for_delivery', 'failed'], true) || ($st === 'rescheduled' && $d->picked_up_at)))
+                                        <livewire:admin.sales.change-driver :delivery-id="$d->id" :key="'cd-'.$d->id.'-'.$st.'-'.$d->driver_id" />
+                                    @endif
+                                    @if ($canAssign && $d->mode === 'internal' && (in_array($st, ['pending', 'assigned', 'accepted'], true) || ($st === 'rescheduled' && ! $d->picked_up_at)))
                                         <button type="button" wire:click="open('assign', '{{ $d->id }}')" class="btn-secondary btn-sm max-md:min-h-11"><x-icon name="user" class="size-4" />{{ $d->driver_id ? __('sales_admin.reassign') : __('sales_admin.assign_driver') }}</button>
                                     @endif
                                     @if ($canEdit && $d->mode === 'provider' && $d->last_error && $st === 'pending')

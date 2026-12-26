@@ -393,6 +393,10 @@ class _JobCardState extends ConsumerState<_JobCard> {
               StatusChip(label: t.statusLabel(job.status), tone: toneForOpsStatus(job.status)),
             ],
           ),
+          if (job.toCollect && job.branchName.isNotEmpty) ...[
+            const Gap(AppSpace.xs),
+            StatusChip(label: t.collectFrom(job.branchName), tone: StatusTone.accent, icon: Icons.storefront_rounded),
+          ],
           const Gap(AppSpace.xs),
           Text(job.customerName, style: context.text.titleSmall),
           const Gap(2),

@@ -13,6 +13,19 @@ Set per branch in the admin panel: **Branches > (branch) > Services > Who assign
 
 Branch employees can also change the driver in automatic mode.
 
+## Drivers run delivery orders (driver-led)
+
+A company-wide switch, **Settings > Dispatch > Drivers run delivery orders** (`dispatch.driver_led`, off by default; saved at once and audited). Off means nothing on this page changes. The same screen holds the **driver pool** (per branch employee who is a delivery driver, `branch_employees.direct_orders`; needs `deliveries.assign` on that branch) and the optional limit `dispatch.driver_led_max_active` (open deliveries per driver; `0` = no limit).
+
+- **When.** A delivery order becomes *confirmed* (paid online, or cash on delivery confirmed): its delivery is created at once, marked `deliveries.driver_led`, and given to the on-duty pool driver of the branch with the fewest open deliveries (assigned, accepted, picked up, out for delivery); the one idle longest wins a tie. Pickup orders are never driver-led. Orders already confirmed when the switch is turned on are not picked up.
+- **Nobody free.** With no pool driver on duty (or all at the limit) the delivery waits; branch managers and company-wide dispatchers are told, and it is assigned when a pool driver goes on duty or frees up. The accept timeout, "I can't take this" and the attempt limit of the watchdog work as before, within the pool.
+- **The driver's steps move the order.** Accept: part *accepted*. Pickup: *preparing*, *ready*, *dispatched*. Out for delivery, delivered and failed as usual. Cash, proof, assembly and positions are unchanged.
+- **The branch follows up only.** On a driver-led part, branch steps (accept, prepare, ready, assign) answer `409 driver_led_branch`; only people with `deliveries.assign` company-wide may act. The staff app lists these orders in a read-only **Follow-up** tab with status, driver, call button and time since confirmation. Older apps show them as before and get the error if they press a step. Items, cancellation and returns are not restricted.
+- **Change driver.** Order page, delivery list and live board: *Change driver* (pool first, on-duty dot, open count). Allowed while waiting, assigned, accepted, picked up, out for delivery, failed or rescheduled. Once the goods are with the driver the dialog asks for confirmation that they will be handed over and the stage is kept. Audited, written to the order history, both drivers told. A driver-led delivery can only be changed by company-wide dispatchers.
+- **Turning it off** affects new orders only: deliveries already marked driver-led keep behaving this way until they finish.
+
+API additions (all additive): `driver_led` on driver jobs and `dispatch/queue` rows; rows also carry `confirmed_at` and `delivery.driver.phone`; `dispatch/queue?driver_led=1` filters; `dispatch/overview` carries `driver_led` (switch) and `driver_led_counts` (`new`, `preparing`, `ready`, `out_for_delivery`, `failed`), both only while the switch is on or driver-led parts are still open. Code: `DriverLed`, `DispatchService::onOrderConfirmed`, `DeliveryService::changeDriver`, listener `AssignDriverLedOrder`; tests `tests/Feature/Fulfillment/DriverLedModeTest.php`.
+
 ## People
 
 - A branch can have **several employees** (roles such as *Order Manager* or *Branch Manager*) and **several drivers**.

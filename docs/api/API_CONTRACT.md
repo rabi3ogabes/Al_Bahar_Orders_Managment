@@ -556,3 +556,11 @@ Answers for the requester: `403 approval_segregation` while another active team 
 Staff apps only. Guide: [SCALE_PROOF.md](../guides/SCALE_PROOF.md). Additive and compatible: same fields, same order, same page links.
 
 `GET /admin/orders` is paged like before, but its `total` (and so `last_page`) is counted **up to 10,000**: a list with more rows than that answers `total: 10000`. An exact count of a table with millions of rows would read all of it on every page. Narrow the list with `status`, `payment_status`, `search` or `branch_id` to see a smaller exact total. A page beyond the 10,000th row is empty.
+
+## 16. Staff API: drivers run delivery orders
+Driver and staff apps. Guide: [DISPATCH.md](../operations/DISPATCH.md). Additive; with the dashboard switch off, values are `false` and behaviour is unchanged.
+
+- Driver jobs (`GET /admin/dispatch/driver/jobs`, `/{id}`): `driver_led` (bool). Such a job can arrive before the goods are ready; `pickup` moves the order through preparing and ready.
+- `GET /admin/dispatch/queue`: rows add `driver_led`, `confirmed_at` (ISO 8601 or null) and `delivery.driver.phone`; `driver_led=1` returns only those.
+- `GET /admin/dispatch/overview`: `driver_led` (bool, the switch) and `driver_led_counts: {new, preparing, ready, out_for_delivery, failed}` (driver-led parts included in the counts above them). Both keys are present only while the switch is on or driver-led parts are still open.
+- `409 driver_led_branch`: a branch step (`fulfillments/{id}/transition`, `dispatch/fulfillments/{id}/assign`, delivery steps by someone who is not the driver) on a driver-led part by a person without company-wide `deliveries.assign`.

@@ -11,6 +11,7 @@ namespace App\Domain\Operations\Support;
  *  - `stage`   what it is waiting for, a key of ops_board.stage.* ("Waiting to be accepted", "Driver named, not accepted yet" ...)
  *  - `age`     the order clock of that wait (OpsClock), or a plain "out for 25 min" for a delivery on the road, or null when nobody has to act
  *  - `due`     what has to be collected for this part in cash (cash on delivery or pay at pickup), already formatted, or null
+ *  - `changeDriver` the id of the driver-led delivery this viewer may hand to another driver (the board opens the window itself), or null
  *  - `assign`  where to name or change the driver (the Deliveries page filtered to this order), or null when the viewer may not
  */
 final class BoardCard
@@ -38,6 +39,8 @@ final class BoardCard
         public readonly ?string $note,
         public readonly bool $canAccept,
         public readonly ?string $assign,
+        public readonly bool $driverLed = false,
+        public readonly ?string $changeDriver = null,
     ) {}
 
     /** The urgency used to sort a lane and to colour the card: ok, amber or red. */

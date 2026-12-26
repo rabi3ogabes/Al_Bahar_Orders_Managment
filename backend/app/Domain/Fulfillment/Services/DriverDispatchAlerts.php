@@ -4,8 +4,10 @@ namespace App\Domain\Fulfillment\Services;
 
 use App\Domain\Fulfillment\Models\Delivery;
 use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Services\AccessControl;
 use App\Domain\Operations\Services\StaffAlerts;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Tells the branch managers (and whoever may assign drivers there) when the driver side of dispatch needs a person: a driver handed a job back,
@@ -15,7 +17,7 @@ use Illuminate\Support\Collection;
  */
 final class DriverDispatchAlerts
 {
-    public function __construct(private readonly StaffAlerts $alerts) {}
+    public function __construct(private readonly StaffAlerts $alerts, private readonly AccessControl $access) {}
 
     /**
      * A driver handed a job back. $next is the driver the system gave it to at once (null: nobody); $auto says the branch gives jobs out by itself,
@@ -48,6 +50,20 @@ final class DriverDispatchAlerts
     }
 
     /**
+     * A driver-led order found no driver: nobody who receives orders directly is on duty, or they are all at the limit ($full). The branch's managers and
+     * the company-wide dispatchers are told.
+     */
+    public function noDirectDriver(Delivery $delivery, bool $full): int
+    {
+        $number = $this->number($delivery);
+
+        return $this->send($delivery->branch_id, $delivery, 'no_direct', fn (string $locale) => [
+            'title' => __('driver_led.push_no_driver_title', ['number' => $number], $locale),
+            'body' => __($full ? 'driver_led.push_full_body' : 'driver_led.push_no_driver_body', [], $locale),
+        ], admins: true);
+    }
+
+    /**
      * A driver on duty has not been heard from for $minutes minutes, so he was set off duty. Jobs he already accepted stay his (flagged here, never
      * taken away): $carrying of them are with him now.
      *
@@ -69,11 +85,18 @@ final class DriverDispatchAlerts
     /**
      * @param  \Closure(string): array{title: string, body: string}  $text
      * @param  array<string, string|null>  $extra
+     * @param  bool  $admins  also the people who dispatch for every branch
      */
-    private function send(string $branchId, ?Delivery $delivery, string $kind, \Closure $text, array $extra = []): int
+    private function send(string $branchId, ?Delivery $delivery, string $kind, \Closure $text, array $extra = [], bool $admins = false): int
     {
         /** @var Collection<int, User> $people */
         $people = $this->alerts->recipients($branchId, ['deliveries.assign', 'orders.approve']);
+        if ($admins || $delivery?->driver_led) {
+            /** @var Collection<int, User> $global */
+            $global = User::query()->whereIn('id', DB::table('user_roles')->whereNull('branch_id')->select('user_id'))->get()
+                ->filter(fn (User $u) => $this->access->allowsGlobally($u, 'deliveries.assign'))->values();
+            $people = $people->merge($global)->unique('id')->values();
+        }
         if ($people->isEmpty()) {
             return 0;
         }

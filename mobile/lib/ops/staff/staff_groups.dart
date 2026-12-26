@@ -19,6 +19,9 @@ const kTodoStages = ['new', 'preparing', 'ready'];
 /// The stages of the "On the way" tab: a failed delivery first, so it can never be missed.
 const kWayStages = ['failed', 'out'];
 
+/// The stages of the "Follow-up" tab (the driver-led parts): what needs a person first, then by how far the order has got.
+const kFollowStages = ['failed', 'out', 'ready', 'preparing', 'new'];
+
 /// The stages of the Pickup list of the "To do" tab: new, being prepared, ready for the customer to collect.
 const kPickupStages = ['new', 'preparing', 'ready'];
 
@@ -75,13 +78,14 @@ StageRows combineStages(
   Map<String, AsyncValue<List<QueueOrder>>> parts, {
   Set<String> more = const {},
   Set<String> loadingMore = const {},
+  bool Function(QueueOrder)? keep,
 }) {
   final rows = <String, List<QueueOrder>>{};
   Object? error;
   for (final e in parts.entries) {
     final v = e.value;
     final value = v.value;
-    if (v.hasValue && value != null) rows[e.key] = oldestFirst(value);
+    if (v.hasValue && value != null) rows[e.key] = oldestFirst(keep == null ? value : value.where(keep).toList());
     if (v.hasError) error ??= v.error;
   }
   return StageRows(

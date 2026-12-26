@@ -117,6 +117,7 @@ return [
     'pickup_payment_required' => 'Collect :amount before handing over.',
     'delivery_provider_unavailable' => 'This delivery provider isn\'t available.',
     'delivery_exists' => 'A delivery is already active for this fulfillment.',
+    'driver_led_branch' => 'The driver runs this order. The branch can only follow it up.',
     'driver_not_eligible' => 'This employee isn\'t an active driver at the branch.',
     'location_out_of_area' => 'That position is too far outside Qatar to be a real delivery position.',
     'location_too_old' => 'That position is too old to use. Send a fresh GPS reading.',

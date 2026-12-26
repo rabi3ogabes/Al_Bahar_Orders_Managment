@@ -13,6 +13,7 @@ use App\Livewire\Admin\Sales\Concerns\PeeksAtOrder;
 use App\Support\BusinessTime;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -81,6 +82,24 @@ class LiveBoardPage extends Component
             $this->peekOrder($this->viewId, quiet: true);
         }
     }
+
+    /** The delivery whose "Change driver" window is open. */
+    #[Locked]
+    public string $driverChange = '';
+
+    /** Counts the openings, so asking again for the same delivery opens the window again. */
+    #[Locked]
+    public int $driverChangeSeq = 0;
+
+    public function changeDriver(string $deliveryId): void
+    {
+        abort_if($this->wall || $this->wallOnly() || ! Str::isUuid($deliveryId), 403);
+        $this->driverChange = $deliveryId;
+        $this->driverChangeSeq++;
+    }
+
+    #[On('driver-changed')]
+    public function driverChanged(): void {}
 
     /** A wall display account changes nothing on the page, not even what it shows: every update from its browser is refused. */
     public function updating(string $property): void

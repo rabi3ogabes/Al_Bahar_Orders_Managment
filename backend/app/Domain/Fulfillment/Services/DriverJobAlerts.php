@@ -26,6 +26,12 @@ class DriverJobAlerts
         $this->send($driverId, $orderNumber, 'ops_integrity.push.job_removed', 'removed');
     }
 
+    /** A job already on the road was handed to this driver (the goods change hands). */
+    public function handedOver(string $driverId, string $orderNumber): void
+    {
+        $this->send($driverId, $orderNumber, 'driver_led.push_handed', 'handed');
+    }
+
     private function send(string $driverId, string $orderNumber, string $key, string $job): void
     {
         if (! $this->fcm->configured()) {

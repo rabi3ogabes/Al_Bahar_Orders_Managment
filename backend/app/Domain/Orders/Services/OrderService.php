@@ -7,6 +7,7 @@ use App\Domain\Branches\Services\SlotService;
 use App\Domain\Deals\Services\DealService;
 use App\Domain\Fulfillment\Services\DeliveryService;
 use App\Domain\Fulfillment\Services\DispatchService;
+use App\Domain\Fulfillment\Services\DriverLed;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\AccessControl;
 use App\Domain\Inventory\Enums\MovementType;
@@ -77,6 +78,10 @@ class OrderService
     {
         if (! $system && ! $this->access->allows($actor, self::permissionFor($to), $fulfillment->branch_id)) {
             throw DomainException::make('branch_forbidden', 403);
+        }
+
+        if (! $system && ! in_array($to, [FS::Cancelled, FS::Returned], true)) {
+            app(DriverLed::class)->assertBranchMayAct($fulfillment, $actor); // a driver-led part is moved by its driver, not by the branch
         }
 
         return DB::transaction(function () use ($fulfillment, $to, $actor, $reason, $meta, $system, $moneySettled) {

@@ -158,5 +158,8 @@
 
     @unless ($wall)
         @include('livewire.admin.sales.partials.order-peek')
+        @if ($driverChange !== '')
+            <livewire:admin.sales.change-driver :delivery-id="$driverChange" :trigger="false" :auto-open="true" :key="'board-cd-'.$driverChange.'-'.$driverChangeSeq" />
+        @endif
     @endunless
 </div>

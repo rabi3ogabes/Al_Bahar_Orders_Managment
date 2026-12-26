@@ -13,7 +13,7 @@ class BranchEmployee extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['is_active' => 'boolean', 'is_delivery_driver' => 'boolean'];
+    protected $casts = ['is_active' => 'boolean', 'is_delivery_driver' => 'boolean', 'direct_orders' => 'boolean'];
 
     /** @return BelongsTo<Branch, $this> */
     public function branch(): BelongsTo

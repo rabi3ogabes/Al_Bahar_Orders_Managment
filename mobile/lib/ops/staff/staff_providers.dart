@@ -408,11 +408,15 @@ final staffQueueViewProvider = Provider.autoDispose.family<AsyncValue<List<Queue
   return (more: more, loadingMore: loading);
 }
 
+/// A part is in the work tabs or, when its driver runs it, in Follow-up: never in both.
+bool _branchRun(QueueOrder r) => !r.driverLed;
+
 /// The rows of the "To do" tab (new, preparing, ready) as the screen shows them, the real-time messages already laid over each stage.
 final staffTodoViewProvider = Provider.autoDispose<StageRows>((ref) {
   final paging = _paging(ref, kTodoStages);
   return combineStages(
     {for (final s in kTodoStages) s: ref.watch(staffQueueViewProvider(s))},
+    keep: _branchRun,
     more: paging.more,
     loadingMore: paging.loadingMore,
   );
@@ -423,6 +427,18 @@ final staffWayViewProvider = Provider.autoDispose<StageRows>((ref) {
   final paging = _paging(ref, kWayStages);
   return combineStages(
     {for (final s in kWayStages) s: ref.watch(staffQueueViewProvider(s))},
+    keep: _branchRun,
+    more: paging.more,
+    loadingMore: paging.loadingMore,
+  );
+});
+
+/// The rows of the "Follow-up" tab: the parts their drivers run, from every delivery stage.
+final staffFollowViewProvider = Provider.autoDispose<StageRows>((ref) {
+  final paging = _paging(ref, kFollowStages);
+  return combineStages(
+    {for (final s in kFollowStages) s: ref.watch(staffQueueViewProvider(s))},
+    keep: (r) => r.driverLed,
     more: paging.more,
     loadingMore: paging.loadingMore,
   );

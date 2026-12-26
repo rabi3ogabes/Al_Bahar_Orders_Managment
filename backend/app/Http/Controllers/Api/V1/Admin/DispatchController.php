@@ -7,6 +7,7 @@ use App\Domain\Checkout\Support\Assembly;
 use App\Domain\Fulfillment\Models\Delivery;
 use App\Domain\Fulfillment\Services\DispatchService;
 use App\Domain\Fulfillment\Services\DriverJobPresenter;
+use App\Domain\Fulfillment\Services\DriverLed;
 use App\Domain\Fulfillment\Services\DriverPosition;
 use App\Domain\Identity\Models\User;
 use App\Domain\Orders\Enums\FulfillmentStatus as FS;
@@ -153,6 +154,14 @@ class DispatchController extends ApiController
         $pickups = $this->parts($branch, true, 'pickup');
         $pickupCount = fn (array $s) => (clone $pickups)->whereIn('status', $s)->count();
         $drivers = $this->dispatch->branchDrivers($branch);
+        $led = fn (array $s) => (clone $f)->whereIn('status', $s)->whereHas('deliveries', fn ($q) => $q->where('driver_led', true)->whereNotIn('status', ['cancelled', 'returned']))->count();
+
+        // "Drivers run delivery orders": the two keys exist only while the switch is on or driver-led parts are still open, so with
+        // it off the answer is exactly what it was. The counts are the driver-led share of the counts above them.
+        $enabled = app(DriverLed::class)->enabled();
+        $counts = ['new' => $led(['pending']), 'preparing' => $led(['accepted', 'preparing']), 'ready' => $led(['ready']),
+            'out_for_delivery' => $led(['dispatched', 'out_for_delivery']), 'failed' => $led(['failed'])];
+        $driverLed = $enabled || array_sum($counts) > 0 ? ['driver_led' => $enabled, 'driver_led_counts' => $counts] : [];
 
         return response()->json(['data' => [
             'branch' => ['id' => $branch->id, 'name' => $branch->localized('name'), 'dispatch_mode' => $branch->dispatch_mode],
@@ -164,7 +173,7 @@ class DispatchController extends ApiController
             'pickup' => ['new' => $pickupCount(['pending']), 'preparing' => $pickupCount(['accepted', 'preparing']), 'ready' => $pickupCount(['pickup_ready'])],
             'branches' => $staff->branches($this->user()),
             'can' => $staff->can($this->user(), $branch->id),
-        ]]);
+        ] + $driverLed]);
     }
 
     /**
@@ -179,7 +188,7 @@ class DispatchController extends ApiController
     public function queue(Request $request, StaffQueue $staff): JsonResponse
     {
         $branch = $this->branchFor($request, 'orders.view');
-        $v = $request->validate(['type' => 'nullable|in:delivery,pickup', 'page' => 'nullable|integer|min:1|max:10000', 'per_page' => 'nullable|integer|min:1|max:100']);
+        $v = $request->validate(['type' => 'nullable|in:delivery,pickup', 'driver_led' => 'nullable|boolean', 'page' => 'nullable|integer|min:1|max:10000', 'per_page' => 'nullable|integer|min:1|max:100']);
         $type = $v['type'] ?? null;
         $includePickup = $request->boolean('include_pickup') || $type === 'pickup';
         $stages = ['new' => ['pending'], 'preparing' => ['accepted', 'preparing'], 'ready' => $includePickup ? ['ready', 'pickup_ready'] : ['ready'], 'out' => ['dispatched', 'out_for_delivery'], 'failed' => ['failed']];
@@ -187,7 +196,9 @@ class DispatchController extends ApiController
         $paged = isset($v['page']) || isset($v['per_page']);
         $perPage = $paged ? (int) ($v['per_page'] ?? 50) : 100;
         $page = (int) ($v['page'] ?? 1);
-        $rows = $this->parts($branch, $includePickup, $type)->with(['order', 'deliveries.driver:id,name', 'items', 'pickup'])
+        $ledOnly = $request->boolean('driver_led');
+        $rows = $this->parts($branch, $includePickup, $type)->with(['order', 'deliveries.driver:id,name,phone', 'items', 'pickup'])
+            ->when($ledOnly, fn ($q) => $q->whereHas('deliveries', fn ($d) => $d->where('driver_led', true)->whereNotIn('status', ['cancelled', 'returned'])))
             ->whereIn('status', $stages[$stage] ?? array_merge(...array_values($stages)))
             // The longest wait first: a new part from when it was placed, a part being prepared from when it was accepted, a ready one from when it became ready.
             ->orderByRaw("coalesce(case when order_fulfillments.status in ('accepted', 'preparing') then order_fulfillments.accepted_at when order_fulfillments.status in ('ready', 'pickup_ready') then order_fulfillments.ready_at end, order_fulfillments.created_at)")
@@ -200,6 +211,7 @@ class DispatchController extends ApiController
 
         return response()->json(['data' => $rows->map(function (OrderFulfillment $f) use ($extras, $waiting) {
             $d = $f->activeDelivery();
+            $led = $d !== null && $d->driver_led && $d->status->isActive();
 
             return [
                 'fulfillment_id' => $f->id, 'order_id' => $f->order_id, 'type' => $f->type, 'seq' => (int) $f->order->progress_seq, 'status' => $f->status->value, 'number' => $f->order->number, 'placed_at' => BusinessTime::iso($f->order->placed_at),
@@ -208,10 +220,12 @@ class DispatchController extends ApiController
                 // Only what is still to be prepared and delivered (lines the branch removed or swapped out are not listed); the counters tell the app the order was changed.
                 'items_count' => (int) $f->items->sum(fn ($i) => max(0, (int) $i->quantity - (int) $i->quantity_cancelled)), 'items' => $this->itemRows($f->items),
                 'was_adjusted' => $f->order->wasAdjusted(), 'adjustment_count' => (int) $f->order->adjustment_count, 'can_adjust' => in_array($f->status, [FS::Accepted, FS::Preparing], true),
+                // Driver-led: the branch only follows the part up (no accept / prepare / ready / assign). See docs/api/API_CONTRACT.md.
+                'driver_led' => $led, 'confirmed_at' => BusinessTime::iso($f->order->confirmed_at),
                 'waiting_for_customer' => $waiting[$f->id] ?? null,
                 'payment_method' => $f->order->payment_method, 'grand_total' => $f->order->grand_total,
                 'scheduled_for' => BusinessTime::iso($f->slot_date ?? null),
-                'delivery' => $d ? ['id' => $d->id, 'status' => $d->status->value, 'driver' => $d->driver ? ['id' => $d->driver->id, 'name' => $d->driver->name] : null] : null,
+                'delivery' => $d ? ['id' => $d->id, 'status' => $d->status->value, 'driver' => $d->driver ? ['id' => $d->driver->id, 'name' => $d->driver->name, 'phone' => $d->driver->phone] : null] : null,
             ] + $extras[$f->id];
         })->values(), 'meta' => ['page' => $page, 'per_page' => $perPage, 'has_more' => $more, 'next' => $more ? $page + 1 : null]]);
     }

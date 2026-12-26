@@ -15,6 +15,7 @@ use App\Livewire\Admin\Concerns\WithAdminTable;
 use App\Livewire\Admin\Sales\Concerns\PeeksAtOrder;
 use App\Support\BusinessTime;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -184,6 +185,9 @@ class DeliveryIndex extends Component
         return tap(Delivery::query()->whereIn('status', $statuses)->when($lane === 'done', fn ($q) => $q->where('updated_at', '>=', now()->subDay())),
             fn ($q) => $scope->apply($q->getQuery(), 'branch_id'));
     }
+
+    #[On('driver-changed')]
+    public function driverChanged(): void {}
 
     public function render()
     {

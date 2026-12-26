@@ -13,6 +13,7 @@ use App\Domain\Fulfillment\Models\DeliveryProof;
 use App\Domain\Fulfillment\Models\DeliveryProvider;
 use App\Domain\Fulfillment\Models\DeliveryProviderEvent;
 use App\Domain\Fulfillment\Models\DeliveryStatusHistory;
+use App\Domain\Fulfillment\Models\DriverProfile;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\AccessControl;
 use App\Domain\Orders\Enums\FulfillmentStatus as FS;
@@ -63,6 +64,7 @@ class DeliveryService
         if ($f->type !== 'delivery') {
             throw DomainException::make('invalid_state_transition', 409, ['from' => $f->type]);
         }
+        $this->led()->assertBranchMayAct($f, $staff);
         if ($f->activeDelivery() && $f->activeDelivery()->status->isActive()) {
             throw DomainException::make('delivery_exists', 409);
         }
@@ -86,7 +88,7 @@ class DeliveryService
     }
 
     /** Delivery created by the system (auto dispatch), without a staff actor. */
-    public function createSystem(OrderFulfillment $f): Delivery
+    public function createSystem(OrderFulfillment $f, bool $driverLed = false): Delivery
     {
         $codAmount = CodSplit::expectedFor($f->order, $f)->toDecimal();
         $scheduledFor = $f->delivery_slot_id && $f->slot_date ? $this->slots->startsAt($f->delivery_slot_id, $f->slot_date->toDateString()) : null;
@@ -94,6 +96,7 @@ class DeliveryService
             'order_fulfillment_id' => $f->id, 'branch_id' => $f->branch_id, 'mode' => 'internal', 'status' => DS::Pending,
             'tracking_number' => 'ABD'.now()->format('ymd').Str::upper(Str::random(6)), 'quoted_fee' => $f->delivery_fee,
             'cod_amount' => $codAmount, 'requires_proof' => true, 'scheduled_for' => $scheduledFor ? BusinessTime::toUtc($scheduledFor) : null,
+            'driver_led' => $driverLed,
         ]);
         $this->log($delivery, null, DS::Pending, null, 'system', 'created automatically');
 
@@ -152,6 +155,9 @@ class DeliveryService
         return DB::transaction(function () use ($delivery, $driver, $staff) {
             [$f, $d] = $this->lockJob($delivery);
             $this->assertLive($f, $d);
+            if ($d->driver_led && ! $this->led()->isAdmin($staff)) {
+                throw DomainException::make('driver_led_branch', 409);
+            }
             if (! in_array($d->status, [DS::Pending, DS::Assigned, DS::Accepted, DS::Rescheduled], true)) {
                 throw DomainException::make('invalid_state_transition', 409, ['from' => __('status.'.$d->status->value)]);
             }
@@ -172,6 +178,9 @@ class DeliveryService
             }
             $this->audit->log('delivery.assigned', $d, ['driver_id' => $previous, 'status' => $from->value], ['driver_id' => $driver->id], branchId: $d->branch_id, actor: $staff);
             if ($previous !== null && $previous !== $driver->id) {
+                if ($d->driver_led) {
+                    $this->recordDriverChange($f, $previous, $driver, $staff);
+                }
                 $number = (string) $f->order->number;
                 DB::afterCommit(fn () => rescue(fn () => app(DriverJobAlerts::class)->removed($previous, $number), report: true));
             }
@@ -180,10 +189,76 @@ class DeliveryService
         });
     }
 
+    /**
+     * The dashboard's "Change driver", for any delivery that is not finished. While the goods are still at the branch it is an ordinary assignment (the
+     * new driver accepts it); once the driver has them (picked up, out, failed, rescheduled) the job keeps its stage and only changes hands.
+     */
+    public function changeDriver(Delivery $delivery, User $driver, User $staff): Delivery
+    {
+        $this->authorize($staff, 'deliveries.assign', $delivery->branch_id);
+        $isDriver = BranchEmployee::where('branch_id', $delivery->branch_id)->where('user_id', $driver->id)->where('is_active', true)->where('is_delivery_driver', true)->exists();
+        if (! $isDriver || ! $driver->isActive()) {
+            throw DomainException::make('driver_not_eligible', 422);
+        }
+
+        return DB::transaction(function () use ($delivery, $driver, $staff) {
+            [$f, $d] = $this->lockJob($delivery);
+            $this->assertLive($f, $d);
+            if ($d->driver_led && ! $this->led()->isAdmin($staff)) {
+                throw DomainException::make('driver_led_branch', 409);
+            }
+            if (! self::goodsWithDriver($d)) {
+                $previous = $d->driver_id;
+                $given = $this->assignDriver($d, $driver, $staff);
+                if (! $d->driver_led && $previous !== null && $previous !== $driver->id) {
+                    $this->recordDriverChange($f, $previous, $driver, $staff);
+                }
+                DriverProfile::query()->where('user_id', $driver->id)->update(['last_assigned_at' => now()]);
+
+                return $given;
+            }
+            if ($d->driver_id === $driver->id) {
+                return $d;
+            }
+            $previous = $d->driver_id;
+            $d->update(['driver_id' => $driver->id, 'assigned_at' => now(), 'arrived_at' => null, 'nearby_at' => null]);
+            $this->log($d, $d->status, $d->status, $staff, 'staff', 'reassigned to '.$driver->name);
+            $this->audit->log('delivery.driver_changed', $d, ['driver_id' => $previous], ['driver_id' => $driver->id, 'status' => $d->status->value], ['order' => $f->order->number], branchId: $d->branch_id, actor: $staff);
+            $number = (string) $f->order->number;
+            if ($previous !== null) {
+                $this->recordDriverChange($f, $previous, $driver, $staff);
+                DB::afterCommit(fn () => rescue(fn () => app(DriverJobAlerts::class)->removed($previous, $number), report: true));
+            }
+            $driverId = $driver->id;
+            DB::afterCommit(fn () => rescue(fn () => app(DriverJobAlerts::class)->handedOver($driverId, $number), report: true));
+
+            return $d->fresh();
+        });
+    }
+
+    /** The goods have left the branch with the current driver. */
+    public static function goodsWithDriver(Delivery $d): bool
+    {
+        return in_array($d->status, [DS::PickedUp, DS::OutForDelivery, DS::Failed, DS::Rescheduled], true) && $d->picked_up_at !== null;
+    }
+
+    /** "Driver changed from A to B" in the order's timeline (staff only). */
+    private function recordDriverChange(OrderFulfillment $f, string $previousId, User $driver, User $staff): void
+    {
+        $this->orders->history($f->order, $f, 'driver', null, 'driver_changed', $staff, null,
+            ['from' => (string) User::query()->whereKey($previousId)->value('name'), 'to' => $driver->name], visible: false);
+    }
+
+    private function led(): DriverLed
+    {
+        return app(DriverLed::class);
+    }
+
     /** The assigned driver (or a dispatcher) accepts the job before collecting it from the branch. */
     public function accept(Delivery $delivery, User $actor): Delivery
     {
         $this->authorizeDriverOrStaff($delivery, $actor);
+        $this->led()->assertDriverOrAdmin($delivery, $actor);
 
         return DB::transaction(function () use ($delivery, $actor) {
             [$f, $d] = $this->lockJob($delivery);
@@ -196,6 +271,10 @@ class DeliveryService
             }
             $this->transition($d, DS::Accepted, $actor, $this->source($actor), 'accepted by '.$actor->name);
             $this->audit->log('delivery.accepted', $d, ['status' => DS::Assigned->value], ['status' => DS::Accepted->value], branchId: $d->branch_id, actor: $actor);
+            if ($d->driver_led) {
+                // Nobody at the branch moves a driver-led order: the driver's "accept" is what accepts the part.
+                $this->orders->advanceTo($f->fresh(), FS::Accepted, $actor);
+            }
 
             return $d->fresh();
         });
@@ -205,6 +284,7 @@ class DeliveryService
     public function pickUp(Delivery $delivery, User $actor): Delivery
     {
         $this->authorizeDriverOrStaff($delivery, $actor);
+        $this->led()->assertDriverOrAdmin($delivery, $actor);
 
         return DB::transaction(function () use ($delivery, $actor) {
             [$f, $d] = $this->lockJob($delivery);
@@ -224,6 +304,7 @@ class DeliveryService
     public function outForDelivery(Delivery $delivery, User $actor, ?float $lat = null, ?float $lng = null): Delivery
     {
         $this->authorizeDriverOrStaff($delivery, $actor);
+        $this->led()->assertDriverOrAdmin($delivery, $actor);
 
         return DB::transaction(function () use ($delivery, $actor, $lat, $lng) {
             [$f, $d] = $this->lockJob($delivery);
@@ -256,6 +337,7 @@ class DeliveryService
     public function deliver(Delivery $delivery, User $actor, ?string $recipientName = null, ?UploadedFile $proof = null, string $proofType = 'photo', ?array $cod = null, ?array $gps = null, bool $answersAssembly = false): Delivery
     {
         $this->authorizeDriverOrStaff($delivery, $actor);
+        $this->led()->assertDriverOrAdmin($delivery, $actor);
 
         return DB::transaction(function () use ($delivery, $actor, $recipientName, $proof, $proofType, $cod, $gps, $answersAssembly) {
             [$f, $d] = $this->lockJob($delivery);
@@ -314,6 +396,7 @@ class DeliveryService
     public function fail(Delivery $delivery, User $actor, string $reasonCode, ?string $notes = null, ?UploadedFile $photo = null, ?array $gps = null): Delivery
     {
         $this->authorizeDriverOrStaff($delivery, $actor);
+        $this->led()->assertDriverOrAdmin($delivery, $actor);
 
         return DB::transaction(function () use ($delivery, $actor, $reasonCode, $notes, $photo, $gps) {
             [$f, $d] = $this->lockJob($delivery);
@@ -621,6 +704,7 @@ class DeliveryService
     public function cancel(Delivery $delivery, User $staff, string $reason): Delivery
     {
         $this->authorizeDriverOrStaff($delivery, $staff);
+        $this->led()->assertDriverOrAdmin($delivery, $staff);
 
         return DB::transaction(function () use ($delivery, $staff, $reason) {
             [$f, $d] = $this->lockJob($delivery);

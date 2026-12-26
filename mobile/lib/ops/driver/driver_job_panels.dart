@@ -148,7 +148,10 @@ class _JobDetails extends ConsumerWidget {
             if (job.branchName.isNotEmpty)
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: AppSpace.xs, start: 30),
-                child: Text(t.pickupFrom(job.branchName), style: context.text.bodySmall),
+                child: Text(
+                  job.toCollect ? t.collectFrom(job.branchName) : t.pickupFrom(job.branchName),
+                  style: job.toCollect ? context.text.titleSmall : context.text.bodySmall,
+                ),
               ),
             if (!readOnly) ...[
               const Gap(AppSpace.md),

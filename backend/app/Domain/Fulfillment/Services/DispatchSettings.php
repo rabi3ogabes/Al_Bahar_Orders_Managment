@@ -8,6 +8,8 @@ use App\Domain\Settings\Services\Settings;
  * The few numbers the driver side of dispatch runs on. Each is a setting (group `dispatch`) with a plain default, so the owner can change it
  * without a release; a value that is not a positive whole number falls back to the default.
  *
+ *  - dispatch.driver_led           drivers run delivery orders from confirmation and the branch only follows up (off)
+ *  - dispatch.driver_led_max_active  a driver with this many active orders is skipped in that mode (0 = no limit)
  *  - dispatch.two_person_weight_kg  a parcel heavier than this (or any oversized line) needs two people
  *  - dispatch.accept_timeout_min    minutes a driver may take to accept a job before it is offered to someone else (0 switches it off)
  *  - dispatch.stale_duty_min        minutes without a sign of life after which a driver on duty is set off duty
@@ -30,6 +32,23 @@ final class DispatchSettings
     public const NEARBY_DISTANCE_M = 1500;
 
     public function __construct(private readonly Settings $settings) {}
+
+    public const DRIVER_LED = 'dispatch.driver_led';
+
+    public const DRIVER_LED_MAX_ACTIVE = 'dispatch.driver_led_max_active';
+
+    public function driverLed(): bool
+    {
+        return (bool) $this->settings->get(self::DRIVER_LED, false);
+    }
+
+    /** 0 = no limit. */
+    public function driverLedMaxActive(): int
+    {
+        $raw = $this->settings->get(self::DRIVER_LED_MAX_ACTIVE, 0);
+
+        return is_numeric($raw) && (int) $raw >= 1 ? (int) $raw : 0;
+    }
 
     public function twoPersonWeightKg(): float
     {

@@ -150,6 +150,7 @@ class DriverJob {
     this.seq = 0,
     this.context = DriverJobContext.empty,
     this.branchPhone,
+    this.driverLed = false,
   });
 
   factory DriverJob.fromJson(JsonMap j) => DriverJob(
@@ -170,6 +171,7 @@ class DriverJob {
     scheduledFor: asDate(j['scheduled_for']),
     items: OpsItem.listFrom(j['items']),
     context: DriverJobContext.fromJson(j),
+    driverLed: asBool(j['driver_led']),
   );
 
   final String id;
@@ -221,6 +223,7 @@ class DriverJob {
     seq: seq,
     context: context.withArrived(at),
     branchPhone: branchPhone,
+    driverLed: driverLed,
   );
 
   /// The same job in another state (a real-time message said it moved).
@@ -242,6 +245,7 @@ class DriverJob {
     seq: seq ?? this.seq,
     context: context,
     branchPhone: branchPhone,
+    driverLed: driverLed,
   );
 
   /// The same job with the assembly answer the driver gave while it waits in the outbox (the delivery form then no longer asks for it).
@@ -263,7 +267,14 @@ class DriverJob {
     seq: seq,
     context: context.withAssembly(answer, reason: reason, note: note),
     branchPhone: branchPhone,
+    driverLed: driverLed,
   );
+
+  /// The driver runs this order: it can arrive before the goods are ready, and collecting them is the driver's own step.
+  final bool driverLed;
+
+  /// Where the driver still has to fetch the goods: a driver-led job he has not collected yet.
+  bool get toCollect => driverLed && (status == 'assigned' || status == 'accepted');
 
   bool get isCod => paymentMethod == 'cod' && codAmount > 0;
 
@@ -336,13 +347,26 @@ class StaffOverview {
     this.pickupReady = 0,
     this.branches = const [],
     this.can,
+    this.driverLed = false,
+    this.ledNew = 0,
+    this.ledPreparing = 0,
+    this.ledReady = 0,
+    this.ledOut = 0,
+    this.ledFailed = 0,
   });
 
   factory StaffOverview.fromJson(JsonMap j) {
     final b = asMap(j['branch']);
     final pickup = asMap(j['pickup']);
     final can = asMapOrNull(j['can']);
+    final led = asMap(j['driver_led_counts']);
     return StaffOverview(
+      driverLed: asBool(j['driver_led']),
+      ledNew: asInt(led['new']),
+      ledPreparing: asInt(led['preparing']),
+      ledReady: asInt(led['ready']),
+      ledOut: asInt(led['out_for_delivery']),
+      ledFailed: asInt(led['failed']),
       branchId: asString(b['id']),
       branchName: asString(b['name']),
       autoDispatch: asString(b['dispatch_mode']) == 'auto',
@@ -386,6 +410,18 @@ class StaffOverview {
   /// where the app falls back to the flat permission list.
   final Map<String, bool>? can;
 
+  /// "Drivers run delivery orders" is on (the Follow-up tab shows), and how many of the counts above are parts the driver runs.
+  final bool driverLed;
+  final int ledNew;
+  final int ledPreparing;
+  final int ledReady;
+  final int ledOut;
+  final int ledFailed;
+
+  /// Driver-led parts still open. The tab stays while there are any, also after the switch is turned off.
+  int get ledTotal => ledNew + ledPreparing + ledReady + ledOut + ledFailed;
+  bool get showFollowUp => driverLed || ledTotal > 0;
+
   /// Whether [key] is allowed at this branch, or null when the server did not say.
   bool? allows(String key) => can?[key];
 
@@ -419,6 +455,12 @@ class StaffOverview {
     pickupReady: pickupReady,
     branches: branches,
     can: can,
+    driverLed: driverLed,
+    ledNew: ledNew,
+    ledPreparing: ledPreparing,
+    ledReady: ledReady,
+    ledOut: ledOut,
+    ledFailed: ledFailed,
   );
 
   static int _atLeastZero(int n) => n < 0 ? 0 : n;
@@ -474,6 +516,9 @@ class QueueOrder {
     this.amountDue = '0.00',
     this.pickup,
     this.waiting,
+    this.driverLed = false,
+    this.driverPhone,
+    this.confirmedAt,
   });
 
   factory QueueOrder.fromJson(JsonMap j) {
@@ -505,6 +550,9 @@ class QueueOrder {
       amountDue: asString(j['amount_due'], '0.00'),
       pickup: PickupPass.maybeFrom(j['pickup']),
       waiting: WaitingForCustomer.maybeFrom(j['waiting_for_customer']),
+      driverLed: asBool(j['driver_led']),
+      driverPhone: asStringOrNull(driver?['phone']),
+      confirmedAt: asDate(j['confirmed_at']),
     );
   }
 
@@ -565,6 +613,10 @@ class QueueOrder {
     amountDue: amountDue,
     pickup: pickup,
     waiting: waiting,
+    driverLed: driverLed,
+    // Another driver: the number on this row is not theirs.
+    driverPhone: clearDriver || (driverId != null && driverId != this.driverId) ? null : driverPhone,
+    confirmedAt: confirmedAt,
   );
 
   /// `delivery` or `pickup` (an older server sends only deliveries).
@@ -585,6 +637,11 @@ class QueueOrder {
   /// Replacements the customer has not answered yet; null when none (and from an older server).
   final WaitingForCustomer? waiting;
 
+  /// The driver runs this delivery (accept to delivered): the branch only follows it up.
+  final bool driverLed;
+  final String? driverPhone;
+  final DateTime? confirmedAt;
+
   bool get isPickup => type == 'pickup';
   bool get cancellationOpen => cancellation?.open ?? false;
 
@@ -595,13 +652,15 @@ class QueueOrder {
   final List<OpsItem> items;
 
   /// Staff step for the order status: accept → start preparing → mark ready; then assign a driver.
-  String? get nextStep => switch (status) {
-    'pending' => 'accepted',
-    'accepted' => 'preparing',
-    // A pickup part is made ready by issuing its pass (its own button), not by this step.
-    'preparing' => isPickup ? null : 'ready',
-    _ => null,
-  };
+  String? get nextStep => driverLed
+      ? null
+      : switch (status) {
+          'pending' => 'accepted',
+          'accepted' => 'preparing',
+          // A pickup part is made ready by issuing its pass (its own button), not by this step.
+          'preparing' => isPickup ? null : 'ready',
+          _ => null,
+        };
 }
 
 /// One page of an order queue and whether another page follows it.

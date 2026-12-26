@@ -184,6 +184,17 @@
                         </div>
                     @endif
 
+                    @if ($d && $f->type === 'delivery')
+                        <div class="flex flex-wrap items-center gap-3 border-t border-sand-100 px-5 py-3 sm:px-6 dark:border-ink-800">
+                            @if ($act['driver_led'])
+                                <span class="badge-brass">{{ __('driver_led.badge') }}</span>
+                                <span class="text-xs text-ink-500">{{ __('driver_led.card_note') }}</span>
+                            @endif
+                            <span class="text-sm text-ink-600 dark:text-ink-300"><x-icon name="user" class="me-1 inline size-3.5" /><span dir="auto">{{ $d->driver?->name ?? __('sales_admin.unassigned') }}</span></span>
+                            <div class="ms-auto"><livewire:admin.sales.change-driver :delivery-id="$d->id" :key="'cd-'.$d->id.'-'.$d->status->value.'-'.$d->driver_id" /></div>
+                        </div>
+                    @endif
+
                     @if ($act['steps'] || $act['cancel'] || $act['return'] || $act['adjust'])
                         <div class="flex flex-col gap-2 border-t border-sand-100 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:px-6 dark:border-ink-800">
                             @if ($act['cancel'])<button type="button" wire:click="open('cancel_fulfillment', '{{ $f->id }}')" @class(['btn-ghost min-h-11 text-ruby-soft', 'sm:me-auto' => ! $act['adjust']])><x-icon name="x" class="size-4" />{{ __('sales_admin.cancel_branch_part') }}</button>@endif

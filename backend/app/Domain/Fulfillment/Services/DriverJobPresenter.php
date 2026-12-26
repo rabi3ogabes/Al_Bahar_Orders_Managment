@@ -110,6 +110,8 @@ final class DriverJobPresenter
             'arrived_at' => BusinessTime::iso($d->arrived_at),
             'can_decline' => $d->status->value === 'assigned',
             'redacted' => false,
+            // Sent to the driver as soon as the order was confirmed: the goods may not be ready yet, and the driver moves the order himself.
+            'driver_led' => (bool) $d->driver_led,
         ];
 
         if ($finished) {

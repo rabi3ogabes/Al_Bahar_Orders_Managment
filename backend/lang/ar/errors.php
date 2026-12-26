@@ -117,6 +117,7 @@ return [
     'pickup_payment_required' => 'حصّل :amount قبل التسليم.',
     'delivery_provider_unavailable' => 'شركة التوصيل هذه غير متاحة.',
     'delivery_exists' => 'يوجد توصيل نشط بالفعل لهذا الطلب.',
+    'driver_led_branch' => 'السائق يدير هذا الطلب، ويمكن للفرع متابعته فقط.',
     'driver_not_eligible' => 'هذا الموظف ليس سائقاً نشطاً في الفرع.',
     'location_out_of_area' => 'هذا الموقع بعيد جداً عن قطر ولا يمكن أن يكون موقع توصيل حقيقياً.',
     'location_too_old' => 'هذا الموقع قديم جداً ولا يمكن استخدامه. أرسل قراءة GPS حديثة.',

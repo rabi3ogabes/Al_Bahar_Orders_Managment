@@ -109,7 +109,7 @@ final class LiveBoard
         /** @var Collection<int, OrderFulfillment> $rows */
         $rows = $union->with([
             'order:id,number,status,payment_method,payment_status,grand_total,paid_total,currency,confirmed_at',
-            'deliveries:id,order_fulfillment_id,status,created_at,assigned_at,failed_at,picked_up_at,failure_reason,driver_id,cod_amount',
+            'deliveries:id,order_fulfillment_id,status,created_at,assigned_at,failed_at,picked_up_at,failure_reason,driver_id,cod_amount,mode,driver_led',
             'deliveries.driver:id,name',
             'slot:id,starts_at,ends_at',
             'pickup:id,order_fulfillment_id,token_expires_at,status',
@@ -316,6 +316,12 @@ final class LiveBoard
         $total = (int) (($ctx['partCount'] ?? collect())->get($f->order_id) ?? 1);
         $suffix = preg_match('/-(\d+)$/', $f->number, $m) === 1 ? (int) $m[1] : 1;
 
+        $live = $delivery !== null && $f->type === 'delivery' && $delivery->status->isActive();
+        $led = $live && $delivery->driver_led;
+        $mayMove = ! $led || ($user !== null && $this->acl->allowsGlobally($user, 'deliveries.assign'));
+        $mayChange = $live && $mayMove && $delivery->mode === 'internal' && $delivery->driver_id !== null && $can('deliveries.assign')
+            && ! in_array($delivery->status, [DeliveryStatus::Delivered, DeliveryStatus::Returning], true);
+
         return new BoardCard(
             id: $f->id, orderId: $order->id, number: $order->number, part: $total > 1 ? __('ops_board.part_of', ['n' => $suffix, 'total' => $total]) : null,
             branchId: $f->branch_id, branchCode: ($ctx['branches'] ?? collect())->get($f->branch_id)?->code,
@@ -324,8 +330,10 @@ final class LiveBoard
             when: $this->when($f, $delivery, $now), payment: $order->payment_method, due: $this->due($f, $order, $delivery, $total, $shares),
             driver: $delivery !== null && $f->type === 'delivery' ? $delivery->driver?->name : null,
             waitingCustomer: $d['waiting'], note: $stage === 'failed' ? $this->failure($delivery, $ctx['offers'] ?? []) : null,
-            canAccept: $f->status === FS::Pending && $order->status !== OrderStatus::CancellationRequested && $can('orders.edit'),
-            assign: $can('deliveries.view') ? $this->assignUrl($stage, $order->number) : null,
+            canAccept: $mayMove && $f->status === FS::Pending && $order->status !== OrderStatus::CancellationRequested && $can('orders.edit'),
+            assign: $mayMove && $can('deliveries.view') ? $this->assignUrl($stage, $order->number) : null,
+            driverLed: $led,
+            changeDriver: $mayChange ? $delivery->id : null,
         );
     }
 

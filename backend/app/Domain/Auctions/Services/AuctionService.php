@@ -14,6 +14,7 @@ use App\Domain\Branches\Services\DeliveryZoneResolver;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\Services\ExtraDeliveryFee;
 use App\Domain\Fulfillment\Models\PickupReservation;
+use App\Domain\Fulfillment\Services\DispatchService;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\AccessControl;
 use App\Domain\Inventory\Services\ReservationService;
@@ -175,6 +176,10 @@ class AuctionService
             $payment = app(PaymentService::class)->createForOrder($order, 'auction:'.$winner->id);
             app(OrderService::class)->history($order, null, 'order', null, $order->status->value, $user, 'auction_win', ['lot' => $lot->lot_number]);
             $winner->update(['order_id' => $order->id, 'confirmed_at' => now()]);
+            // A cash-on-delivery win is confirmed as soon as it is placed (no OrderPlaced event here); an online one is picked up when it is paid.
+            if (! $online) {
+                DB::afterCommit(fn () => rescue(fn () => app(DispatchService::class)->onOrderConfirmed($order->fresh()), report: true));
+            }
 
             return ['order' => $order, 'payment' => $payment];
         });

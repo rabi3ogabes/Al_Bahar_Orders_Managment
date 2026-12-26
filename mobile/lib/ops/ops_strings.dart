@@ -101,6 +101,14 @@ class OpsStrings {
   String get noOrders => _t('Nothing here right now', 'لا يوجد شيء هنا الآن');
 
   // Staff home: the three tabs, their lists and the Drivers switch
+  String get followUp => _t('Follow-up', 'متابعة');
+  String tabFollowLabel(int total, int failed) =>
+      [followUp, orderCount(total), if (failed > 0) _t('$failed failed', 'منها $failed تعذّر توصيلها')].join(_listJoin);
+  String get driverRunsOrder =>
+      _t('The driver runs this order. Follow it here.', 'السائق يدير هذا الطلب، تابعه من هنا.');
+  String get driversRunOrders => _t('Drivers run delivery orders.', 'السائقون يديرون طلبات التوصيل.');
+  String confirmedAgo(String age) => _t('Confirmed $age ago', 'تأكد قبل $age');
+  String get confirmedNow => _t('Confirmed just now', 'تأكد الآن');
   String get tabToDo => _t('To do', 'المطلوب');
   String get needsAttention => _t('Needs attention', 'تحتاج متابعة');
   String get listTab => _t('List', 'القائمة');
@@ -329,6 +337,7 @@ class OpsStrings {
   String get deliveryAddress => _t('Delivery address', 'عنوان التوصيل');
   String get copyAddress => _t('Copy address', 'نسخ العنوان');
   String get copied => _t('Copied', 'تم النسخ');
+  String collectFrom(String branch) => _t('Collect from branch $branch', 'استلم من فرع $branch');
   String pickupFrom(String branch) => _t('Pick up from $branch', 'الاستلام من $branch');
   String get payment => _t('Payment', 'الدفع');
   String get paymentCash => _t('Cash on delivery', 'الدفع عند الاستلام');

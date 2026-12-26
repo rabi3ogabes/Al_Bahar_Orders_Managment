@@ -6,14 +6,15 @@ import 'package:albahar_customer/ops/ops_models.dart';
 import 'package:albahar_customer/ops/ops_strings.dart';
 import 'package:flutter/material.dart';
 
-/// The tabs of the branch staff home, left to right. Three at most, all visible at once (no sideways scrolling): what the branch
+/// The tabs of the branch staff home, left to right (Follow-up only while drivers run delivery orders). Four at most, all visible at once (no sideways scrolling): what the branch
 /// has to do, what is on the road, and the drivers (list and map in one).
-enum StaffTab { todo, way, drivers }
+enum StaffTab { todo, way, follow, drivers }
 
 /// The tabs one account gets: the two order tabs always, the Drivers tab only with `deliveries.view`.
-List<StaffTab> staffTabsFor({required bool canSeeDrivers}) => [
+List<StaffTab> staffTabsFor({required bool canSeeDrivers, bool followUp = false}) => [
   StaffTab.todo,
   StaffTab.way,
+  if (followUp) StaffTab.follow,
   if (canSeeDrivers) StaffTab.drivers,
 ];
 
@@ -22,8 +23,10 @@ enum StaffBadgeTone { quiet, attention, danger }
 
 /// The tone of each tab's number from the branch counts: new orders light up To do, a failed delivery turns On the way red.
 StaffBadgeTone staffTabTone(StaffTab tab, StaffOverview? o) => switch (tab) {
-  StaffTab.todo => o != null && o.fresh + o.pickupNewVisible > 0 ? StaffBadgeTone.attention : StaffBadgeTone.quiet,
-  StaffTab.way => o != null && o.failed > 0 ? StaffBadgeTone.danger : StaffBadgeTone.quiet,
+  StaffTab.todo =>
+    o != null && o.fresh - o.ledNew + o.pickupNewVisible > 0 ? StaffBadgeTone.attention : StaffBadgeTone.quiet,
+  StaffTab.way => o != null && o.failed - o.ledFailed > 0 ? StaffBadgeTone.danger : StaffBadgeTone.quiet,
+  StaffTab.follow => o != null && o.ledFailed > 0 ? StaffBadgeTone.danger : StaffBadgeTone.quiet,
   StaffTab.drivers => StaffBadgeTone.quiet,
 };
 
@@ -31,8 +34,11 @@ StaffBadgeTone staffTabTone(StaffTab tab, StaffOverview? o) => switch (tab) {
 int? staffTabCount(StaffTab tab, StaffOverview? o) {
   if (o == null) return null;
   return switch (tab) {
-    StaffTab.todo => o.fresh + o.preparing + o.ready + o.pickupVisible,
-    StaffTab.way => o.out + o.failed,
+    // A live message can move a count before the next read brings the driver-led part of it: never below zero.
+    StaffTab.todo =>
+      _left(o.fresh, o.ledNew) + _left(o.preparing, o.ledPreparing) + _left(o.ready, o.ledReady) + o.pickupVisible,
+    StaffTab.way => _left(o.out, o.ledOut) + _left(o.failed, o.ledFailed),
+    StaffTab.follow => o.ledTotal,
     StaffTab.drivers => o.driversOnDuty,
   };
 }
@@ -51,9 +57,14 @@ PreferredSizeWidget? staffTabBar(BuildContext context, List<StaffTab> tabs, Staf
       StaffTab.todo => (
         Icons.checklist_rounded,
         t.tabToDo,
-        t.tabToDoLabel(count ?? 0, (o?.fresh ?? 0) + (o?.pickupNewVisible ?? 0)),
+        t.tabToDoLabel(count ?? 0, (o?.fresh ?? 0) - (o?.ledNew ?? 0) + (o?.pickupNewVisible ?? 0)),
       ),
-      StaffTab.way => (Icons.local_shipping_outlined, t.stageOut, t.tabWayLabel(count ?? 0, o?.failed ?? 0)),
+      StaffTab.way => (
+        Icons.local_shipping_outlined,
+        t.stageOut,
+        t.tabWayLabel(count ?? 0, (o?.failed ?? 0) - (o?.ledFailed ?? 0)),
+      ),
+      StaffTab.follow => (Icons.visibility_outlined, t.followUp, t.tabFollowLabel(count ?? 0, o?.ledFailed ?? 0)),
       StaffTab.drivers => (Icons.two_wheeler_rounded, t.drivers, t.tabDriversLabel(count ?? 0)),
     };
     return Tab(
@@ -201,3 +212,6 @@ class _StaffCountBadgeState extends State<StaffCountBadge> with SingleTickerProv
     );
   }
 }
+
+/// What of [total] is the branch's own work, without the parts their drivers run.
+int _left(int total, int led) => total > led ? total - led : 0;

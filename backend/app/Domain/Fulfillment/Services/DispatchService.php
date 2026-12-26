@@ -14,6 +14,8 @@ use App\Domain\Fulfillment\Models\DriverLocation;
 use App\Domain\Fulfillment\Models\DriverProfile;
 use App\Domain\Fulfillment\Services\Eta\EtaService;
 use App\Domain\Identity\Models\User;
+use App\Domain\Orders\Enums\OrderStatus;
+use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderFulfillment;
 use App\Support\BusinessTime;
 use App\Support\DomainException;
@@ -34,6 +36,9 @@ class DispatchService
 {
     /** Statuses in which a delivery still occupies its driver. */
     private const OPEN = ['assigned', 'accepted', 'picked_up', 'out_for_delivery', 'rescheduled', 'failed'];
+
+    /** Statuses that count as work in hand when a driver-led order looks for the least busy driver. */
+    private const ACTIVE = ['assigned', 'accepted', 'picked_up', 'out_for_delivery'];
 
     /** Statuses in which the driver is on the road for the delivery, most advanced first (the breadcrumb goes to the first one). */
     private const MOVING = ['out_for_delivery' => 3, 'picked_up' => 2, 'accepted' => 1];
@@ -254,14 +259,40 @@ class DispatchService
         ])->sortBy([['on_duty', 'desc'], ['open_jobs', 'asc'], ['name', 'asc']])->values();
     }
 
+    /** @return Collection<int, string> the drivers of the branch who may receive orders directly */
+    public function poolIds(string $branchId): Collection
+    {
+        return BranchEmployee::where('branch_id', $branchId)->where('is_active', true)->where('is_delivery_driver', true)->where('direct_orders', true)->pluck('user_id');
+    }
+
+    /**
+     * Active deliveries (assigned, accepted, picked up, out) per driver, whatever the branch.
+     *
+     * @param  Collection<int, string>  $driverIds
+     * @return Collection<string, int>
+     */
+    private function activeLoad(Collection $driverIds): Collection
+    {
+        return Delivery::query()->whereIn('driver_id', $driverIds)->whereIn('status', self::ACTIVE)->groupBy('driver_id')->selectRaw('driver_id, count(*) as n')
+            ->toBase()->pluck('n', 'driver_id')->map(fn ($n) => (int) $n);
+    }
+
     /**
      * Picks the best on-duty driver of the branch, or null when none is available.
      *
      * @param  list<string>  $excluding  drivers who must not get this job (they handed it back, or did not answer)
+     * @param  bool  $pool  only drivers who receive orders directly, ranked by their active deliveries, skipping one at the limit
      */
-    public function pickDriver(Branch $branch, array $excluding = []): ?User
+    public function pickDriver(Branch $branch, array $excluding = [], bool $pool = false): ?User
     {
         $onDuty = $this->branchDrivers($branch)->where('on_duty', true)->reject(fn (array $d) => in_array($d['id'], $excluding, true));
+        if ($pool) {
+            $allowed = $this->poolIds($branch->id);
+            $onDuty = $onDuty->filter(fn (array $d) => $allowed->contains($d['id']))->values();
+            $load = $this->activeLoad($onDuty->pluck('id'));
+            $cap = $this->config->driverLedMaxActive();
+            $onDuty = $onDuty->map(fn (array $d) => array_merge($d, ['open_jobs' => $load->get($d['id'], 0)]))->reject(fn (array $d) => $cap > 0 && $d['open_jobs'] >= $cap);
+        }
         if ($onDuty->isEmpty()) {
             return null;
         }
@@ -285,6 +316,43 @@ class DispatchService
     }
 
     /**
+     * "Drivers run delivery orders": the order is confirmed (paid online, or cash on delivery placed), so each delivery part gets its delivery now and
+     * the least busy driver who receives orders directly. Safe to call twice. Pickup parts are never touched.
+     */
+    public function onOrderConfirmed(Order $order): void
+    {
+        if (! $this->config->driverLed() || in_array($order->status, [OrderStatus::PendingPayment, OrderStatus::Cancelled], true)
+            || ($order->payment_method === 'sadad' && ! $order->payment_status->isSettled())) {
+            return;
+        }
+        $parts = OrderFulfillment::query()->where('order_id', $order->id)->where('type', 'delivery')
+            ->whereIn('status', ['pending', 'accepted', 'preparing', 'ready'])->orderBy('number')->get();
+        foreach ($parts as $part) {
+            $this->guarded(function () use ($part) {
+                $delivery = DB::transaction(function () use ($part) {
+                    $f = OrderFulfillment::query()->whereKey($part->id)->lockForUpdate()->firstOrFail();
+                    if (Delivery::query()->where('order_fulfillment_id', $f->id)->whereNotIn('status', ['cancelled', 'returned'])->exists()) {
+                        return null;
+                    }
+
+                    return $this->deliveries->createSystem($f, driverLed: true);
+                });
+                if ($delivery !== null && $this->autoAssign($delivery) === null) {
+                    $full = $this->poolIds($delivery->branch_id)->isNotEmpty()
+                        && DriverProfile::query()->whereIn('user_id', $this->poolIds($delivery->branch_id))->where('on_duty', true)->exists();
+                    $this->guarded(fn () => $this->alerts->noDirectDriver($delivery->loadMissing('fulfillment.order'), $full));
+                }
+            });
+        }
+    }
+
+    /** A driver-led job is always given out by the system; the others only where the branch chose automatic dispatch. */
+    private function givesItself(Delivery $delivery): bool
+    {
+        return $delivery->driver_led || Branch::query()->whereKey($delivery->branch_id)->value('dispatch_mode') === 'auto';
+    }
+
+    /**
      * Auto mode: gives a pending internal delivery to the best driver, never to one who handed this delivery back or did not answer for it.
      * Stays pending (staff see it) when nobody is on duty.
      */
@@ -294,14 +362,18 @@ class DispatchService
             return null;
         }
         $branch = Branch::findOrFail($delivery->branch_id);
-        $driver = $this->pickDriver($branch, DeliveryDecline::query()->where('delivery_id', $delivery->id)->pluck('driver_id')->all());
-        if (! $driver) {
-            return null;
-        }
 
-        return DB::transaction(function () use ($delivery, $driver) {
+        return DB::transaction(function () use ($delivery, $branch) {
+            // Two orders confirmed at the same moment must not both see the same driver as free: driver-led picks take turns.
+            if ($delivery->driver_led) {
+                DB::select('select pg_advisory_xact_lock(hashtext(?))', ['dispatch:driver-led']);
+            }
             $fresh = Delivery::whereKey($delivery->id)->lockForUpdate()->first();
-            if ($fresh->status !== DS::Pending) {
+            if ($fresh === null || $fresh->status !== DS::Pending) {
+                return null;
+            }
+            $driver = $this->pickDriver($branch, DeliveryDecline::query()->where('delivery_id', $fresh->id)->pluck('driver_id')->all(), $fresh->driver_led);
+            if (! $driver) {
                 return null;
             }
             $d = $this->deliveries->assignSystem($fresh, $driver);
@@ -312,11 +384,17 @@ class DispatchService
         });
     }
 
-    /** A driver just went on duty: hand them jobs that were waiting in auto-mode branches. */
+    /**
+     * A driver just went on duty (or finished an order, or joined the direct-orders list): hand out the jobs that were waiting, in auto-mode branches
+     * and, for driver-led jobs, in the branches where this driver receives orders directly.
+     */
     public function assignWaiting(User $driver): void
     {
-        $branches = Branch::whereIn('id', $this->driverBranchIds($driver))->where('dispatch_mode', 'auto')->pluck('id');
-        Delivery::whereIn('branch_id', $branches)->where('status', DS::Pending->value)->where('mode', 'internal')->orderBy('created_at')->limit(20)->get()
+        $auto = Branch::whereIn('id', $this->driverBranchIds($driver))->where('dispatch_mode', 'auto')->pluck('id');
+        $pool = BranchEmployee::where('user_id', $driver->id)->where('is_active', true)->where('is_delivery_driver', true)->where('direct_orders', true)->pluck('branch_id');
+        Delivery::query()->where('status', DS::Pending->value)->where('mode', 'internal')
+            ->where(fn ($q) => $q->where(fn ($w) => $w->where('driver_led', false)->whereIn('branch_id', $auto))->orWhere(fn ($w) => $w->where('driver_led', true)->whereIn('branch_id', $pool)))
+            ->orderBy('created_at')->limit(20)->get()
             ->each(fn (Delivery $d) => $this->autoAssign($d));
     }
 
@@ -331,7 +409,7 @@ class DispatchService
         if (! $changed) {
             return $d;
         }
-        $auto = Branch::query()->whereKey($d->branch_id)->value('dispatch_mode') === 'auto';
+        $auto = $this->givesItself($d);
         $next = null;
         if ($auto) {
             $given = null;
@@ -381,6 +459,16 @@ class DispatchService
             });
         }
 
+        // Driver-led jobs still waiting (nobody on duty, or everybody at the limit) get another try: a driver may have finished an order since.
+        $waiting = Delivery::query()->where('status', DS::Pending->value)->where('mode', 'internal')->where('driver_led', true)->orderBy('created_at')->limit(50)->get();
+        foreach ($waiting as $job) {
+            $this->guarded(function () use ($job) {
+                if (DeliveryDecline::query()->where('delivery_id', $job->id)->count() < $this->config->maxAutoAttempts()) {
+                    $this->autoAssign($job);
+                }
+            });
+        }
+
         return $out;
     }
 
@@ -410,7 +498,7 @@ class DispatchService
         $out['released']++;
         $fresh = ($job->fresh() ?? $job)->loadMissing('fulfillment.order');
         $attempts = DeliveryDecline::query()->where('delivery_id', $job->id)->where('reason', DeliveryDecline::TIMEOUT)->count();
-        $auto = Branch::query()->whereKey($job->branch_id)->value('dispatch_mode') === 'auto';
+        $auto = $this->givesItself($job);
         $spent = $reason === DeliveryDecline::TIMEOUT && $attempts >= $this->config->maxAutoAttempts();
         $next = null;
         if ($auto && ! $spent) {

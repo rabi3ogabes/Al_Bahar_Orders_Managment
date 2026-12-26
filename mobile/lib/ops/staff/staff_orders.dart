@@ -362,6 +362,85 @@ class StaffWayPage extends ConsumerWidget {
   }
 }
 
+/// The "Follow-up" tab: the delivery orders their drivers run, read only (who has it, where it stands, how long since it was confirmed).
+class StaffFollowPage extends ConsumerWidget {
+  const StaffFollowPage({super.key, required this.rights});
+  final StaffRights rights;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = OpsStrings.of(context);
+    final rows = ref.watch(staffFollowViewProvider);
+    return StageList(
+      rows: rows,
+      groups: groupsOf(rows, kFollowStages),
+      rights: rights,
+      empty: EmptyState(icon: Icons.inbox_outlined, title: t.noOrders, compact: true),
+      onMore: (stage) => ref.read(staffLaneDepthProvider(stage).notifier).more(),
+      onRefresh: () async {
+        ref.invalidate(staffOverviewProvider);
+        for (final s in kFollowStages) {
+          ref.invalidate(staffQueueProvider(s));
+        }
+        await Future.wait([for (final s in kFollowStages) ref.read(staffQueueProvider(s).future)]);
+      },
+      onRetry: () {
+        for (final s in kFollowStages) {
+          ref.invalidate(staffQueueProvider(s));
+        }
+      },
+    );
+  }
+}
+
+/// What a driver-led card adds: where the delivery stands, how long since the order was confirmed, and calling the driver.
+class _DriverLedFacts extends ConsumerWidget {
+  const _DriverLedFacts({required this.order});
+  final QueueOrder order;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = OpsStrings.of(context);
+    final o = order;
+    final at = o.confirmedAt;
+    final minutes = at == null ? null : ref.watch(staffTickProvider).difference(at).inMinutes;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AppSpace.xs,
+            runSpacing: AppSpace.xs,
+            children: [
+              if (o.deliveryStatus != null)
+                StatusChip(label: t.statusLabel(o.deliveryStatus!), tone: toneForOpsStatus(o.deliveryStatus!)),
+              if (minutes != null)
+                StatusChip(
+                  label: minutes < 1 ? t.confirmedNow : t.confirmedAgo(t.ageText(minutes)),
+                  tone: StatusTone.info,
+                  icon: Icons.schedule_rounded,
+                ),
+            ],
+          ),
+          if (o.driverPhone != null && o.driverName != null) ...[
+            const Gap(AppSpace.xs),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                key: ValueKey('call-driver-${o.fulfillmentId}'),
+                onPressed: () => dial(context, o.driverPhone),
+                icon: const Icon(Icons.call_rounded, size: 18),
+                label: Text('${t.call} ${o.driverName}', maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 // ── The grouped list both order tabs use ───────────────────────────────────────────────────────────────────────────────────
 
 /// A pull-to-refresh list of order cards grouped by stage. It keeps the last good rows (with a [StaleBanner]) when a refresh fails,
@@ -727,6 +806,7 @@ class _OrderCard extends ConsumerWidget {
                         icon: Icons.report_gmailerrorred_rounded,
                       ),
                     ),
+                  if (o.driverLed) _DriverLedFacts(order: o),
                   if (expired)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpace.xs),

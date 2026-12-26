@@ -33,6 +33,7 @@
         @endif
     </div>
     <p class="mt-1 font-medium text-ink-700 dark:text-sand-200 {{ $big ? 'text-base' : 'text-sm' }}">{{ __('ops_board.stage.'.$card->stage) }}</p>
+    @if ($card->driverLed)<p class="mt-1"><span class="badge-brass {{ $big ? 'text-sm' : '' }}"><x-icon name="truck" class="size-3.5" />{{ __('driver_led.badge') }}</span></p>@endif
 
     @if ($card->lane === 'attention')
         <div class="mt-2 flex flex-wrap items-center gap-1.5">
@@ -65,6 +66,9 @@
                 <button type="button" wire:click="acceptPart('{{ $card->id }}')" wire:loading.attr="disabled" wire:target="acceptPart('{{ $card->id }}')" class="btn-primary btn-sm min-h-11" aria-label="{{ __('ops_board.accept_label', ['number' => $card->number]) }}"><x-icon name="check" class="size-4" />{{ __('ops_board.accept') }}</button>
             @elseif ($card->assign)
                 <a href="{{ $card->assign }}" wire:navigate class="btn-primary btn-sm min-h-11">{{ __('ops_board.assign.'.$card->stage) }}<x-icon name="arrow-right" class="size-4 rtl-flip" /></a>
+            @endif
+            @if ($card->changeDriver)
+                <button type="button" wire:click="changeDriver('{{ $card->changeDriver }}')" class="btn-ghost btn-sm min-h-11"><x-icon name="user" class="size-4" />{{ __('driver_led.change') }}</button>
             @endif
         </div>
     @endunless

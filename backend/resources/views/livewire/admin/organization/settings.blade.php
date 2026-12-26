@@ -1,16 +1,19 @@
 @php
-    $tabIcons = ['general' => 'sparkles', 'checkout' => 'cart', 'loyalty' => 'gift', 'auctions' => 'gavel', 'notifications' => 'bell', 'stock' => 'boxes', 'cash' => 'cash', 'printing' => 'printer', 'ops_clock' => 'timer', 'integrations' => 'key', 'security' => 'shield'];
-    $tabTitle = fn (string $g) => $g === 'ops_clock' ? __('ops_live.tab') : __('org_admin.settings_tab.'.$g);
+    $tabIcons = ['general' => 'sparkles', 'checkout' => 'cart', 'loyalty' => 'gift', 'auctions' => 'gavel', 'notifications' => 'bell', 'stock' => 'boxes', 'cash' => 'cash', 'printing' => 'printer', 'ops_clock' => 'timer', 'dispatch' => 'truck', 'integrations' => 'key', 'security' => 'shield'];
+    $tabTitle = fn (string $g) => match ($g) { 'ops_clock' => __('ops_live.tab'), 'dispatch' => __('driver_led.tab'), default => __('org_admin.settings_tab.'.$g) };
     $tabs = collect($schema)->keys()->mapWithKeys(fn ($g) => [$g => [$tabIcons[$g], $tabTitle($g)]])->all();
 @endphp
 <div class="mx-auto max-w-5xl">
     <x-admin.page-header :title="__('nav.settings')" :eyebrow="__('nav.organization')" :description="__('org_admin.settings_hint')" />
     <x-admin.tabs :tabs="$tabs" :current="$tab" />
 
+ 
+    @if ($tab === 'dispatch')<livewire:admin.organization.driver-led-settings key="driver-led" />@endif
+
     <form wire:submit="save" class="card overflow-hidden" wire:key="settings-{{ $tab }}">
         <div class="border-b border-sand-100 p-5 sm:p-6 dark:border-ink-800">
             <h2 class="font-display text-xl font-semibold">{{ $tabTitle($tab) }}</h2>
-            <p class="mt-1 text-sm text-ink-500">{{ $tab === 'ops_clock' ? __('ops_live.tab_hint') : __('org_admin.settings_tab_hint.'.$tab) }}</p>
+            <p class="mt-1 text-sm text-ink-500">{{ match ($tab) { 'ops_clock' => __('ops_live.tab_hint'), 'dispatch' => __('driver_led.tab_hint'), default => __('org_admin.settings_tab_hint.'.$tab) } }}</p>
         </div>
         <fieldset class="divide-y divide-sand-100 dark:divide-ink-800" @disabled(! $canEdit)>
             @foreach ($schema[$tab] as $key => $def)

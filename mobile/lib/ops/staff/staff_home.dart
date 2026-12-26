@@ -147,7 +147,7 @@ class _StaffHomeState extends ConsumerState<StaffHome> {
       ..listen(staffDriversViewProvider, (_, _) {})
       ..listen(staffTickProvider, (_, _) {})
       ..listen(staffOrdersModeProvider, (_, _) {});
-    final tabs = staffTabsFor(canSeeDrivers: canSeeDrivers);
+    final tabs = staffTabsFor(canSeeDrivers: canSeeDrivers, followUp: o?.showFollowUp ?? false);
     return DefaultTabController(
       key: ValueKey(tabs.length),
       length: tabs.length,
@@ -207,6 +207,7 @@ class _StaffHomeState extends ConsumerState<StaffHome> {
                             // The two order lists keep their place while the other tab is open; the Drivers page does not (its map polls).
                             StaffTab.todo => StaffKeepAlive(child: StaffTodoPage(rights: rights)),
                             StaffTab.way => StaffKeepAlive(child: StaffWayPage(rights: rights)),
+                            StaffTab.follow => StaffKeepAlive(child: StaffFollowPage(rights: rights)),
                             StaffTab.drivers => const StaffDriversPage(),
                           },
                       ],
@@ -311,7 +312,12 @@ class _OverviewBar extends StatelessWidget {
                 color: context.palette.muted,
               ),
               const Gap(AppSpace.xxs),
-              Expanded(child: Text(o.autoDispatch ? t.autoDispatch : t.manualDispatch, style: context.text.bodySmall)),
+              Expanded(
+                child: Text(
+                  o.driverLed ? t.driversRunOrders : (o.autoDispatch ? t.autoDispatch : t.manualDispatch),
+                  style: context.text.bodySmall,
+                ),
+              ),
             ],
           ),
         ],
