@@ -77,16 +77,45 @@ docker compose run --rm app php artisan catalog:rebrand                         
 
 ## Releasing to the live server (SixPanel) — `scripts/deploy-live.sh`
 
+On the server, as root, with the copy of the script from the commit you release:
+
 ```bash
-cd /var/www/_sites/albahar-app/compose/src && scripts/deploy-live.sh <commit>      # on the server
+cd /var/www/_sites/albahar-app/compose
+git -C src fetch origin claude/optimistic-euler-cffll1
+git -C src show <commit>:scripts/deploy-live.sh > /root/deploy-live.sh
+bash /root/deploy-live.sh --check <commit>                                        # optional: every check, changes nothing
+systemd-run --unit=albahar-deploy --collect bash /root/deploy-live.sh <commit>    # keeps going if SSH drops
+journalctl -fu albahar-deploy                                                     # follow it
 ```
 
-It checks out exactly that commit, computes the version, rebuilds, reloads nginx and waits for `/api/v1/health` (details in the script's header).
-The version appears in the dashboard footer on every page: **Version 1.0.<commits> · <short commit> · Updated <Qatar date and time>**. It comes from
-`bootstrap/build.json`, baked into the image from the build arguments `APP_VERSION`, `APP_COMMIT`, `APP_BUILT_AT`. The server's `compose.yaml`
-must pass them (`x-build: args:` with `${APP_VERSION:-dev}` etc., as in the repository's `docker-compose.yml`); without them the footer shows
-"dev" and the time the front-end assets were built. After a release, ask Cloudflare to empty its cache for the site if a static file such as
-`robots.txt` changed (SixPanel → Cloudflare → purge).
+**It builds one stage at a time.** On 27 Dec 2026 building everything at once (Flutter web, web store, admin assets and the PHP
+image in parallel) needed more memory than the 8 GB server has, and the server rebooted. Step by step, the same release peaked at
+about 4.6 GB of memory + swap and took about 17 minutes. For the same reason, avoid the panel's **Start** for a release: with nothing
+cached it builds everything at once.
+
+What the script does (details in its header):
+
+1. **Checks first, changing nothing.** No other release running; the commit is on the branch (so CI checked it); at least
+   5.5 GB of free memory + swap (`MIN_START_MB`) and 6 GB of free disk; a valid compose file; and the server's own edits still apply.
+2. **Keeps the server's own edits.** Edits made on the server to tracked files in `src/` are carried over to the new commit. Today
+   that is the owner's hourly auction schedule in `backend/routes/console.php`. If they no longer apply, it stops before changing
+   anything. A copy of them is kept with the log.
+3. **Builds with a memory watchdog.** Each Dockerfile stage, then each service image, one at a time. The build stops if free memory
+   + swap drops under 1 GB, or if free memory stays under 250 MB for 30 s. If a build fails or is stopped, `src/` goes back to the
+   running commit and the live site is not touched. Finished stages stay cached, so a retry is quick.
+4. **Backs up the database** to `/var/backups/albahar/pre-<commit>-<time>.sql.gz` (readable by root only).
+5. **Switches** the containers (`up -d --no-build`; the `init` service runs the migrations), reloads nginx, waits for
+   `/api/v1/health` to answer 200 and checks that the app reports the new version.
+
+Logs, the full build output and a memory trace go to `/var/log/albahar-deploy/<time>-<commit>/`. To roll back, run the script with
+the previous commit; its stages are cached. Restore the database backup only if a migration of the bad release must be undone.
+
+The version appears in the dashboard footer on every page: **Version 1.0.<commits> · <short commit> · Updated <Qatar date and time>**.
+It comes from `bootstrap/build.json`, baked into the image from the build arguments `APP_VERSION`, `APP_COMMIT` and `APP_BUILT_AT`.
+The server's `compose.yaml` must pass them (`x-build: args:` with `${APP_VERSION:-dev}` etc., as in the repository's
+`docker-compose.yml`). The script sets them for its own build. Afterwards it reminds you to update the same three values in the
+app's SixPanel environment, so that a later Start from the panel labels the images correctly. After a release, ask Cloudflare to
+empty its cache for the site if a static file such as `robots.txt` changed (SixPanel → Cloudflare → purge).
 
 ## Migrations policy
 
@@ -111,7 +140,7 @@ rollback window are safely re-applied by `payments:reconcile-pending`.
 | `orders:expire-unpaid` | every minute | expire SADAD payments past the 30-min window, cancel order, release stock |
 | `inventory:expire-reservations` | every minute | release expired stock reservations exactly once |
 | `payments:reconcile-pending` | every 5 min | re-check pending payments via status API, flag missed callbacks |
-| `auctions:tick` | every 5 s | open/close lots on server time, settle winners, apply unpaid-winner policy |
+| `auctions:tick` | every 5 s (live server: hourly at :37, the owner's choice, kept as a server edit) | open/close lots on server time, settle winners, apply unpaid-winner policy |
 | `marketing:send-scheduled` | every minute | dispatch scheduled campaigns |
 | `journeys:tick` | every minute | customer journeys, including the automatic abandoned-cart reminders (Sales › Abandoned orders; ships off) |
 | `loyalty:expire-points` | daily 02:15 Qatar | expire loyalty points FIFO |
