@@ -14,6 +14,7 @@ use App\Domain\Fulfillment\Models\DriverLocation;
 use App\Domain\Fulfillment\Models\DriverProfile;
 use App\Domain\Fulfillment\Services\Eta\EtaService;
 use App\Domain\Identity\Models\User;
+use App\Domain\Orders\Enums\FulfillmentStatus as FS;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderFulfillment;
@@ -353,7 +354,7 @@ class DispatchService
     }
 
     /**
-     * Auto mode: gives a pending internal delivery to the best driver, never to one who handed this delivery back or did not answer for it.
+     * Auto mode: gives a pending internal delivery to the best driver, never to one who handed this parcel back or did not answer for it.
      * Stays pending (staff see it) when nobody is on duty.
      */
     public function autoAssign(Delivery $delivery): ?Delivery
@@ -372,7 +373,8 @@ class DispatchService
             if ($fresh === null || $fresh->status !== DS::Pending) {
                 return null;
             }
-            $driver = $this->pickDriver($branch, DeliveryDecline::query()->where('delivery_id', $fresh->id)->pluck('driver_id')->all(), $fresh->driver_led);
+            $driver = $this->pickDriver($branch, DeliveryDecline::query()->whereIn('delivery_id', Delivery::query()->select('id')
+                ->where('order_fulfillment_id', $fresh->order_fulfillment_id))->pluck('driver_id')->all(), $fresh->driver_led);
             if (! $driver) {
                 return null;
             }
@@ -421,6 +423,30 @@ class DispatchService
         rescue(fn () => $this->alerts->declined($d->loadMissing('fulfillment.order'), $driver, $reason, $next, $auto), report: true);
 
         return $d->fresh() ?? $d;
+    }
+
+    /**
+     * A driver gave up a job he had already accepted (his delivery is cancelled, the goods never left the branch). In a branch that gives jobs out by
+     * itself the parcel gets a new delivery and the next driver at once, never the one who gave it up; with nobody on duty it waits like any other.
+     * The branch managers are told either way.
+     */
+    public function replaceGivenUp(Delivery $given, User $driver): ?Delivery
+    {
+        $auto = $this->givesItself($given);
+        $new = ! $auto ? null : DB::transaction(function () use ($given) {
+            $f = OrderFulfillment::query()->whereKey($given->order_fulfillment_id)->lockForUpdate()->firstOrFail();
+            $open = $given->driver_led ? [FS::Pending, FS::Accepted, FS::Preparing, FS::Ready, FS::Failed] : [FS::Ready, FS::Failed];
+            if (! in_array($f->status, $open, true) || $f->activeDelivery()?->status->isActive()) {
+                return null; // cancelled, or someone arranged another delivery meanwhile
+            }
+
+            return $this->deliveries->createSystem($f, driverLed: $given->driver_led);
+        });
+        $job = $new !== null ? ($this->autoAssign($new) ?? $new) : null;
+        $next = $job?->driver_id ? User::query()->find($job->driver_id) : null;
+        rescue(fn () => $this->alerts->declined(($job ?? $given)->loadMissing('fulfillment.order'), $driver, 'other', $next, $auto), report: true);
+
+        return $job;
     }
 
     /**

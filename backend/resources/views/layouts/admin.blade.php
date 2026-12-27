@@ -39,9 +39,7 @@
        :class="sidebar ? 'translate-x-0' : '{{ $rtl ? 'translate-x-full' : '-translate-x-full' }}'"
        aria-label="{{ __('admin.main_navigation') }}">
     <div class="flex h-20 items-center gap-3 px-6">
-        <div class="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-brass-300 to-brass-600 font-display text-xl font-semibold text-ink-950 shadow-lg shadow-brass-900/30">
-            {{ app()->getLocale() === 'ar' ? 'ب' : 'A' }}
-        </div>
+        <img src="{{ asset('brand/logo-mark.svg') }}" alt="" class="size-10 shrink-0 rounded-full">
         <div class="min-w-0">
             <div class="truncate font-display text-lg font-semibold leading-tight text-ivory">{{ $brand }}</div>
             <div class="text-[0.68rem] uppercase tracking-[0.2em] text-brass-300">{{ __('admin.console') }}</div>

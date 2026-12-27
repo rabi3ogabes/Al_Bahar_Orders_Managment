@@ -724,7 +724,14 @@ class DeliveryService
             $from = $d->status;
             $this->transition($d, DS::Cancelled, $staff, 'staff', $reason);
             $this->audit->log('delivery.cancelled', $d, ['status' => $from->value, 'driver_id' => $driverId], ['status' => DS::Cancelled->value], ['reason' => $reason, 'order' => $f->order->number], branchId: $d->branch_id, actor: $staff);
-            $this->tellDriverCancelled($driverId, (string) $f->order->number);
+            if ($driverId === $staff->id) {
+                // The driver himself gave up a job he had accepted: he knows, he is never offered this parcel again, and the branch finds another driver.
+                $this->recordDecline($d, $driverId, 'other', $reason);
+                $id = $d->id;
+                DB::afterCommit(fn () => rescue(fn () => app(DispatchService::class)->replaceGivenUp(Delivery::findOrFail($id), $staff), report: true));
+            } else {
+                $this->tellDriverCancelled($driverId, (string) $f->order->number);
+            }
 
             return $d->fresh();
         });
@@ -820,6 +827,11 @@ class DeliveryService
                 }
                 if ($target === FS::Failed && $f->status->canTransitionTo(FS::Failed)) {
                     $this->orders->transition($f, FS::Failed, null, 'provider_update', system: true);
+                } elseif ($status === DS::Returned) {
+                    $d->update(['returned_at' => now()]);
+                    if ($f->status === FS::Failed) {
+                        $this->orders->transition($f, FS::Returned, null, 'returned_to_branch', system: true); // the courier brought it back: stock and money, as returnToBranch
+                    }
                 } elseif ($target && $target !== FS::Failed) {
                     $this->orders->advanceTo($f, $target, null, 'provider_update');
                 }

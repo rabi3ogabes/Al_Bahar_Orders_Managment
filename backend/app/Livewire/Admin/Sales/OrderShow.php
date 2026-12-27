@@ -337,7 +337,7 @@ class OrderShow extends Component
             $actions[$f->id] = [
                 'adjust' => $at('orders.edit', $f->branch_id) && $adjustments->blockedReason($f, $o) === null,
                 'steps' => $a,
-                'cancel' => $next->contains(FS::Cancelled) && $at('orders.approve', $f->branch_id) && $parcelCount > 1,
+                'cancel' => $next->contains(FS::Cancelled) && ! app(OrderService::class)->goodsAreOut($f) && $at('orders.approve', $f->branch_id) && $parcelCount > 1,
                 'return' => in_array($f->status, [FS::Delivered, FS::PickedUp], true) && $at(OrderService::permissionFor(FS::Returned), $f->branch_id),
                 'delivery' => $active,
                 'driver_led' => $led,

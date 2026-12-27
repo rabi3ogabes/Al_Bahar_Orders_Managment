@@ -67,10 +67,10 @@ export function Header() {
         <div className="wrap grid h-[68px] grid-cols-[1fr_auto_1fr] items-center gap-2 lg:h-[84px]">
           <div className="flex items-center gap-1">
             <IconButton label={t('nav.menu')} className="lg:hidden" onClick={() => setMenu(true)} onPointerEnter={preload.menu} onFocus={preload.menu} onTouchStart={preload.menu}><Menu size={22} /></IconButton>
-            <nav aria-label={t('nav.main')} className="hidden items-center gap-7 lg:flex">
+            <nav aria-label={t('nav.main')} className="hidden items-center gap-7 whitespace-nowrap lg:flex">
               <Link to="/shop" aria-current={onShop && !activeCat ? 'page' : undefined} className={link({ isActive: onShop && !activeCat })}>{t('nav.shop')}</Link>
               <NavLink to="/deals" className={link}>{t('nav.deals')}{liveDeal && <LiveDot className="ms-1.5 align-middle" />}</NavLink>
-              {top.slice(0, 3).map((c, i) => { const on = onShop && activeCat === c.slug; return <Link key={c.id} to={`/shop?category=${c.slug}`} aria-current={on ? 'page' : undefined} className={cx(link({ isActive: on }), i === 2 && 'max-xl:hidden')}>{c.name}</Link>; })}
+              {top.slice(0, 3).map((c, i) => { const on = onShop && activeCat === c.slug; return <Link key={c.id} to={`/shop?category=${c.slug}`} aria-current={on ? 'page' : undefined} className={cx(link({ isActive: on }), i === 2 && 'max-2xl:hidden')}>{c.name}</Link>; })}
             </nav>
           </div>
           <Logo />

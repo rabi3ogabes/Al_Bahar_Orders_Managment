@@ -32,6 +32,7 @@ use App\Support\DomainException;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Lang;
 use Livewire\Livewire;
 
 require_once __DIR__.'/../Commerce/LiveOrderHelpers.php';
@@ -623,4 +624,12 @@ it('shows how many messages went out in the last 30 days, from the delivery log'
 
     expect($this->rules->sentCounts())->toBe(['order.created' => 3]);
     Livewire::test(NotificationRulesIndex::class)->assertSee(__('notification_rules_admin.sent_30', ['n' => 3]));
+});
+
+it('has a name for every notification event in both languages', function () {
+    foreach (array_keys(NotificationCatalog::EVENTS) as $event) {
+        foreach (['en', 'ar'] as $locale) {
+            expect(Lang::has('content_admin.ev_'.str_replace('.', '_', $event), $locale, false))->toBeTrue("$event in $locale");
+        }
+    }
 });

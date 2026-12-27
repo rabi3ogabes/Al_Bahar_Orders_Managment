@@ -498,7 +498,17 @@ class PaymentService
 
                 if ($amountCheck === SadadAmount::MISMATCH) {
                     // Never accept a different amount silently: hold for finance review.
+                    if (isset($p->metadata['amount_mismatch'])) {
+                        return 'amount_mismatch'; // the provider repeats what is already on hold
+                    }
+                    $p->forceFill(['metadata' => array_merge($p->metadata ?? [], ['amount_mismatch' => [
+                        'provider_reference' => $r->providerReference, 'amount' => $r->amount, 'at' => now()->toIso8601String(),
+                    ]])])->save();
                     $this->setStatus($p, PS::Processing, 'amount_mismatch');
+                    if ($p->order_id) {
+                        // The customer did pay something: the order and its stock wait for finance instead of running out with the payment window.
+                        $this->keepReservations(Order::findOrFail($p->order_id));
+                    }
                     $this->audit->log('payment.amount_mismatch', $p, [], ['expected' => $p->amount, 'reported' => $r->amount]);
                     $alerts[] = ['amount_mismatch', $ref ?? $p->id, $p, $ref, SadadAmount::normalized(Money::of($p->amount)->toDecimal(), $r->amount), ['expected' => $p->amount]];
 
@@ -610,8 +620,7 @@ class PaymentService
             $order->forceFill(['payment_status' => PS::Paid, 'paid_total' => Money::of($order->paid_total)->plus($amount)->toDecimal()])->save();
             app(OrderService::class)->history($order, null, 'payment', null, PS::Paid->value, auth()->user(), null, ['payment_id' => $p->id]);
             // Paid online orders keep their stock: remove the reservation expiry.
-            StockReservation::where('reference_type', 'order_item')->whereIn('reference_id', $order->items()->pluck('id'))
-                ->where('status', 'active')->update(['expires_at' => null]);
+            $this->keepReservations($order);
             app(OrderService::class)->refreshOrderStatus($order, null, 'payment_received');
             if ($order->auction_winner_id) {
                 AuctionWinner::whereKey($order->auction_winner_id)->update(['status' => 'paid', 'paid_at' => now()]);
@@ -619,11 +628,29 @@ class PaymentService
         }
     }
 
-    /** Cancel unpaid online orders whose payment window elapsed (releases stock). */
+    private function keepReservations(Order $order): void
+    {
+        StockReservation::where('reference_type', 'order_item')->whereIn('reference_id', $order->items()->pluck('id'))
+            ->where('status', 'active')->update(['expires_at' => null]);
+    }
+
+    /** Payments the provider captured for another amount than asked, on hold until finance writes its resolution (resolveReview). */
+    private function onHold(string $orderId): bool
+    {
+        return Payment::where('order_id', $orderId)->where('status', PS::Processing->value)
+            ->whereRaw("metadata->'amount_mismatch' IS NOT NULL AND metadata->'review_resolution' IS NULL")->exists();
+    }
+
+    /**
+     * Cancel unpaid online orders whose payment window elapsed (releases stock). An order whose payment is on hold for its amount is left alone until
+     * finance has resolved it; then it ends here like the others.
+     */
     public function expireUnpaidOrders(): int
     {
         $n = 0;
         Order::where('status', OrderStatus::PendingPayment->value)->where('payment_method', 'sadad')->where('payment_due_at', '<', now())
+            ->whereNotExists(fn ($q) => $q->from('payments')->whereColumn('payments.order_id', 'orders.id')->where('payments.status', PS::Processing->value)
+                ->whereRaw("payments.metadata->'amount_mismatch' IS NOT NULL AND payments.metadata->'review_resolution' IS NULL"))
             ->limit(200)->get()->each(function (Order $order) use (&$n) {
                 // Last chance: the provider may have captured it while callbacks were delayed.
                 foreach (Payment::where('order_id', $order->id)->whereIn('status', ['pending', 'processing'])->get() as $p) {
@@ -631,7 +658,7 @@ class PaymentService
                         $this->apply($p, $r, 'status_check');
                     }
                 }
-                if ($order->fresh()->payment_status->isSettled()) {
+                if ($order->fresh()->payment_status->isSettled() || $this->onHold($order->id)) {
                     return;
                 }
                 // The customer's browser said they paid and SADAD has not confirmed yet: do not cancel an order the customer may have paid for.
@@ -780,6 +807,10 @@ class PaymentService
             throw DomainException::make('invalid_state_transition', 409, ['from' => $from->value]);
         }
         $p->status = $to;
+        if ($to->isFinal() && ! $from->isSettled() && isset($p->metadata['amount_mismatch']) && ! isset($p->metadata['review_resolution']) && ! isset($p->metadata['late_capture'])) {
+            // Closed (the order was cancelled, the customer tried again) while captured money was on hold: it stays on finance's list to be given back.
+            $p->metadata = array_merge($p->metadata, ['late_capture' => $p->metadata['amount_mismatch']]);
+        }
         if ($to === PS::Failed) {
             $p->failed_at = now();
             $p->failure_reason = $reason;

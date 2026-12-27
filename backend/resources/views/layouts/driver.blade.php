@@ -20,7 +20,7 @@
 <body class="min-h-full bg-ivory dark:bg-ink-950">
 <header class="sticky top-0 z-30 bg-ink-900 text-ivory shadow-lg pt-[env(safe-area-inset-top)]">
     <div class="mx-auto flex h-14 max-w-xl items-center gap-3 px-4">
-        <div class="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-brass-300 to-brass-600 font-display text-base font-semibold text-ink-950">{{ app()->getLocale() === 'ar' ? 'ب' : 'A' }}</div>
+        <img src="{{ asset('brand/logo-mark.svg') }}" alt="" class="size-8 shrink-0 rounded-full">
         <div class="min-w-0 flex-1">
             <div class="truncate text-sm font-semibold">{{ __('nav.driver') }}</div>
             <div class="truncate text-[0.7rem] text-ink-300">{{ $user->name }}</div>
