@@ -2,10 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, get, getTokens, onAuthChange, post, runBeforeLogout, setTokens, patch } from './api';
 import type { AuthResult, User } from './types';
+import { otpRequestBody, type OtpSent } from './otpChannel';
 
 interface Auth {
   user: User | null; loading: boolean
-  requestOtp: (phone: string, purpose?: 'login' | 'password_reset') => Promise<{ resend_in: number; expires_in: number; debug_code?: string }>
+  /** `channel: 'sms'` asks for the code by SMS instead of WhatsApp; left out, the server picks. */
+  requestOtp: (phone: string, purpose?: 'login' | 'password_reset', channel?: 'sms') => Promise<OtpSent>
   verifyOtp: (phone: string, code: string) => Promise<AuthResult>
   register: (p: { registration_token: string; name: string; email?: string; password?: string; password_confirmation?: string; marketing_consent?: boolean; referral_code?: string }) => Promise<void>
   passwordLogin: (identifier: string, password: string) => Promise<void>
@@ -59,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Auth>(() => ({
     user, loading, reload,
-    requestOtp: async (phone, purpose = 'login') => (await post('/auth/otp/request', { phone, purpose })).data,
+    requestOtp: async (phone, purpose = 'login', channel) => (await post('/auth/otp/request', otpRequestBody(phone, purpose, channel))).data,
     verifyOtp: async (phone, code) => {
       const res = (await post('/auth/otp/verify', { phone, code, ...device() })).data as AuthResult;
       if (res.status === 'authenticated') await finish({ user: res.user!, tokens: res.tokens });

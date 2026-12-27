@@ -150,7 +150,7 @@
   "@languageEnglish": {},
   "loginTitle": "Welcome",
   "@loginTitle": {},
-  "loginSubtitle": "Enter your Qatar mobile number and we’ll text you a verification code.",
+  "loginSubtitle": "Enter your Qatar mobile number and we’ll send you a verification code.",
   "@loginSubtitle": {},
   "phoneLabel": "Mobile number",
   "@phoneLabel": {},
@@ -218,7 +218,7 @@
   "@forgotPassword": {},
   "resetPasswordTitle": "Reset password",
   "@resetPasswordTitle": {},
-  "resetPasswordSubtitle": "We’ll text a code to your mobile number to confirm it’s you.",
+  "resetPasswordSubtitle": "We’ll send a code to your mobile number to confirm it’s you.",
   "@resetPasswordSubtitle": {},
   "newPasswordLabel": "New password",
   "@newPasswordLabel": {},
@@ -3276,5 +3276,25 @@
           "type": "String"
         }
     }
-  }
+  },
+  "otpSubtitleWhatsApp": "Enter the 6-digit code we sent on WhatsApp to {phone}",
+  "@otpSubtitleWhatsApp": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpSentByWhatsApp": "Sent on WhatsApp",
+  "@otpSentByWhatsApp": {},
+  "otpSentBySms": "Sent by text message (SMS)",
+  "@otpSentBySms": {},
+  "otpSendBySms": "Didn’t get it? Send by SMS",
+  "@otpSendBySms": {},
+  "otpSendBySmsInstead": "Send the code by SMS instead",
+  "@otpSendBySmsInstead": {},
+  "codeSentBySms": "A new code is on its way by text message.",
+  "@codeSentBySms": {},
+  "otpSendFailed": "We couldn’t send your code right now. Please try again in a moment.",
+  "@otpSendFailed": {}
 }

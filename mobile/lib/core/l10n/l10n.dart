@@ -14,6 +14,8 @@ extension L10nContextX on BuildContext {
 /// localised via `Accept-Language`, so they take precedence for 4xx.
 String describeError(AppLocalizations l10n, Object? error) {
   if (error is ApiException) {
+    // No route could deliver a sign-in code (WhatsApp, then SMS): say so plainly rather than "our service is having a moment".
+    if (error.code == 'otp_send_failed') return l10n.otpSendFailed;
     switch (error.kind) {
       case ApiErrorKind.offline:
         return l10n.errorOffline;

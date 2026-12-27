@@ -2,7 +2,10 @@
 
 namespace App\Domain\Notifications\Providers;
 
-/** Twilio Programmable Messaging: SMS and WhatsApp through the same Messages API (WhatsApp numbers carry the "whatsapp:" prefix). */
+/**
+ * Twilio Programmable Messaging: SMS and WhatsApp through the same Messages API (WhatsApp numbers carry the "whatsapp:" prefix). Sign-in
+ * codes on WhatsApp need an approved Authentication content template (ContentSid HX…); without one Twilio sends WhatsApp messages only.
+ */
 final class TwilioPreset extends ProviderPreset
 {
     public function key(): string
@@ -27,6 +30,7 @@ final class TwilioPreset extends ProviderPreset
             ['key' => 'auth_token', 'secret' => true, 'required' => true, 'rule' => 'string|min:16|max:64', 'example' => '••••••••••••••••••••••••••••••••', 'channels' => ['sms', 'whatsapp']],
             ['key' => 'sms_from', 'secret' => false, 'required' => false, 'rule' => 'string|max:40', 'example' => '+15005550006  or  MGxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'channels' => ['sms']],
             ['key' => 'whatsapp_from', 'secret' => false, 'required' => false, 'rule' => 'regex:/^\+[1-9]\d{7,14}$/', 'example' => '+14155238886', 'channels' => ['whatsapp']],
+            ['key' => 'whatsapp_otp_content_sid', 'secret' => false, 'required' => false, 'rule' => 'regex:/^HX[0-9a-f]{32}$/i', 'example' => 'HXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'channels' => ['whatsapp']],
         ];
     }
 
@@ -38,6 +42,23 @@ final class TwilioPreset extends ProviderPreset
 
         return ['method' => 'POST', 'url' => "https://api.twilio.com/2010-04-01/Accounts/{$c['account_sid']}/Messages.json", 'headers' => ['Accept' => 'application/json'],
             'auth' => [$c['account_sid'], $c['auth_token']], 'type' => 'form', 'body' => ['To' => ($whatsapp ? 'whatsapp:' : '').$to] + $from + ['Body' => $message]];
+    }
+
+    public function sendsCodes(array $c): bool
+    {
+        return ($c['whatsapp_otp_content_sid'] ?? '') !== '';
+    }
+
+    /** The Authentication content template, with the code as its variable {{1}}, instead of a Body. */
+    public function otpRequest(array $c, string $to, string $code, string $locale, string $text): ?array
+    {
+        if (! $this->sendsCodes($c)) {
+            return null;
+        }
+        $req = $this->request($c, $to, '', 'whatsapp');
+        $req['body'] = ['To' => $req['body']['To'], 'From' => $req['body']['From'], 'ContentSid' => $c['whatsapp_otp_content_sid'], 'ContentVariables' => (string) json_encode(['1' => $code])];
+
+        return $req;
     }
 
     public function parse(int $http, array $json, array $c): array

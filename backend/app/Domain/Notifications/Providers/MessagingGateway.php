@@ -35,6 +35,28 @@ class MessagingGateway
         return $res + ['provider' => $preset->key()];
     }
 
+    /**
+     * A sign-in code on WhatsApp: the approved template where the provider's API needs one (Meta, Twilio), else the ready text. Like send(),
+     * the code and the text are only in the request, never in a log or a row.
+     *
+     * @return array{ok: bool, status: string, id: string|null, code: string|null, error: string|null, http: int|null, provider: string}|null null when WhatsApp is not set up for codes
+     */
+    public function sendOtp(string $toE164, string $code, string $locale, string $text): ?array
+    {
+        $active = $this->providers->active('whatsapp');
+        if ($active === null) {
+            return null;
+        }
+        [$preset, $cfg] = $active;
+        $req = $preset->otpRequest($cfg, $toE164, $code, $locale, $text);
+        if ($req === null) {
+            return null;
+        }
+        $res = $this->call($preset, $req, fn (int $h, array $j) => $preset->parse($h, $j, $cfg));
+
+        return $res + ['provider' => $preset->key()];
+    }
+
     /** Asks the provider how a sent message is doing now; null when the provider has no such call or did not answer. */
     public function status(MessageProviderEvent $event): ?string
     {

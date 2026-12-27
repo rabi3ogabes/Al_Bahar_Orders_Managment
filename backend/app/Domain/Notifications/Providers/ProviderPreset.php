@@ -19,8 +19,9 @@ abstract class ProviderPreset
     abstract public function consoleUrl(): string;
 
     /**
-     * @return list<array{key: string, secret: bool, required: bool, rule: string, example: string, channels: list<string>}> the label is
-     *                                                                                                                       lang messaging_providers.f.<provider>.<key>, its hint messaging_providers.h.<provider>.<key>
+     * @return list<array{key: string, secret: bool, required: bool, rule: string, example: string, channels: list<string>, options?: list<string>}> the label is
+     *                                                                                                                                               lang messaging_providers.f.<provider>.<key>, its hint messaging_providers.h.<provider>.<key>;
+     *                                                                                                                                               with options the page shows a choice (labels messaging_providers.o.<provider>.<key>.<option>)
      */
     abstract public function fields(): array;
 
@@ -36,6 +37,29 @@ abstract class ProviderPreset
      * @return array{ok: bool, status: string, id: string|null, code: string|null, error: string|null}
      */
     abstract public function parse(int $http, array $json, array $c): array;
+
+    /**
+     * Can this provider send a sign-in code on WhatsApp with what was saved? The official WhatsApp APIs refuse free text to someone who has
+     * not written to the business in the last 24 hours, so they need an approved Authentication template; a free-text gateway does not.
+     *
+     * @param  array<string, string>  $c
+     */
+    public function sendsCodes(array $c): bool
+    {
+        return true;
+    }
+
+    /**
+     * The request for a sign-in code on WhatsApp, or null when this provider is not set up for codes. A free-text provider sends the ready
+     * text; a template provider overrides this and passes the code as the template's variable. Like any request, it is never logged.
+     *
+     * @param  array<string, string>  $c
+     * @return array{method: string, url: string, headers: array<string, string>, auth: array{0: string, 1: string}|null, type: string, body: array<string, mixed>}|null
+     */
+    public function otpRequest(array $c, string $to, string $code, string $locale, string $text): ?array
+    {
+        return $this->sendsCodes($c) ? $this->request($c, $to, $text, 'whatsapp') : null;
+    }
 
     /**
      * @param  array<string, string>  $c

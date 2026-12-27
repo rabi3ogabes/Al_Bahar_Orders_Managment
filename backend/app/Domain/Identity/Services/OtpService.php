@@ -6,18 +6,23 @@ use App\Domain\Identity\Enums\OtpPurpose;
 use App\Domain\Identity\Exceptions\OtpException;
 use App\Domain\Identity\Models\OtpVerification;
 use App\Domain\Notifications\Contracts\SmsSender;
+use App\Support\DomainException;
 use Illuminate\Support\Facades\DB;
 
 /**
  * OTP lifecycle: issue → verify (single use, short TTL, attempt-limited) → consume.
  * Codes are HMAC-SHA256 hashed with the app key; plaintext codes are never stored or logged.
+ * Where a code goes (SMS, WhatsApp, WhatsApp then SMS) is OtpDelivery's choice; the test-code mode keeps the SMS sender, as before.
  */
 class OtpService
 {
-    public function __construct(private readonly SmsSender $sms) {}
+    public function __construct(private readonly SmsSender $sms, private readonly OtpDelivery $delivery) {}
 
-    /** @return array{otp: OtpVerification, debug_code: ?string} */
-    public function issue(string $phone, OtpPurpose $purpose, ?string $ip = null, ?string $userAgent = null): array
+    /**
+     * @param  string|null  $channel  "sms" when the customer asked for SMS instead of WhatsApp (same cooldown and hourly limit as any resend)
+     * @return array{otp: OtpVerification, debug_code: ?string, channel: string, can_use_sms: bool}
+     */
+    public function issue(string $phone, OtpPurpose $purpose, ?string $ip = null, ?string $userAgent = null, ?string $channel = null): array
     {
         $cfg = config('platform.otp');
 
@@ -50,9 +55,34 @@ class OtpService
             ]);
         });
 
-        $this->sms->send($phone, __('auth.otp_sms', ['code' => $code, 'minutes' => (int) ceil($cfg['ttl_seconds'] / 60)]), 'otp');
+        $minutes = (int) ceil($cfg['ttl_seconds'] / 60);
+        if ($testMode !== null) {
+            // Test-code mode, exactly as before: the fixed code through the SMS sender (which sends nothing while no provider is set).
+            $this->sms->send($phone, __('auth.otp_sms', ['code' => $code, 'minutes' => $minutes]), 'otp');
+            $sent = ['channel' => 'sms', 'can_use_sms' => false];
+        } else {
+            try {
+                $sent = $this->delivery->send($phone, $code, $minutes, $channel);
+            } catch (DomainException $e) {
+                // Nothing got through on any route: the code reached nobody, so it must not hold the customer back by a cooldown.
+                if ($e->errorCode === 'otp_send_failed') {
+                    $otp->delete();
+                }
+                throw $e;
+            }
+        }
 
-        return ['otp' => $otp, 'debug_code' => ($testMode !== null || $this->devEchoEnabled()) ? $code : null];
+        return ['otp' => $otp, 'debug_code' => ($testMode !== null || $this->devEchoEnabled()) ? $code : null] + $sent;
+    }
+
+    /**
+     * Where a code would go now, without sending one: the answer to a reset request for an unknown number must look like a real one.
+     *
+     * @return array{channel: string, can_use_sms: bool}
+     */
+    public function plan(?string $channel = null): array
+    {
+        return $this->testModeCode() !== null ? ['channel' => 'sms', 'can_use_sms' => false] : $this->delivery->plan($channel);
     }
 
     /**

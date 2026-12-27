@@ -69,7 +69,7 @@
   "languageArabic": "العربية",
   "languageEnglish": "English",
   "loginTitle": "أهلًا بك",
-  "loginSubtitle": "أدخل رقم جوالك القطري وسنرسل إليك رمز التحقق برسالة نصية.",
+  "loginSubtitle": "أدخل رقم جوالك القطري وسنرسل إليك رمز التحقق.",
   "phoneLabel": "رقم الجوال",
   "phoneHint": "5512 3456",
   "phoneInvalid": "يُرجى إدخال رقم جوال قطري صحيح.",
@@ -1383,5 +1383,12 @@
           "type": "String"
         }
     }
-  }
+  },
+  "otpSubtitleWhatsApp": "أدخل الرمز المكوّن من 6 أرقام الذي أرسلناه عبر واتساب إلى {phone}",
+  "otpSentByWhatsApp": "أُرسل عبر واتساب",
+  "otpSentBySms": "أُرسل برسالة نصية (SMS)",
+  "otpSendBySms": "لم يصلك؟ أرسله برسالة نصية",
+  "otpSendBySmsInstead": "أرسل الرمز برسالة نصية بدلاً من ذلك",
+  "codeSentBySms": "رمز جديد في الطريق إليك برسالة نصية.",
+  "otpSendFailed": "تعذّر إرسال الرمز الآن. يرجى المحاولة بعد قليل."
 }

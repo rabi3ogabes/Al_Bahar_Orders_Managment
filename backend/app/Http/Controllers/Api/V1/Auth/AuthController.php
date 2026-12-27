@@ -30,25 +30,39 @@ class AuthController extends ApiController
         private readonly TokenService $tokens,
     ) {}
 
-    /** Request a one-time code by SMS (login/registration or password reset). */
+    /**
+     * Request a one-time code (login/registration or password reset). It goes by SMS or WhatsApp, as the owner chose; `channel` says which,
+     * and `can_use_sms` says the customer may ask again with `channel: "sms"` (same cooldown and hourly limit as any resend).
+     */
     public function requestOtp(RequestOtpRequest $request): JsonResponse
     {
         $purpose = OtpPurpose::from($request->input('purpose', 'login'));
         $phone = $request->string('phone')->toString();
+        $asked = $request->input('channel') === 'sms' ? 'sms' : null;
 
         // Password reset for an unknown number responds identically to avoid account enumeration.
         if ($purpose === OtpPurpose::PasswordReset && ! User::where('phone', $phone)->where('type', 'customer')->exists()) {
-            return response()->json(['data' => ['sent' => true, 'expires_in' => config('platform.otp.ttl_seconds'), 'resend_in' => config('platform.otp.resend_cooldown_seconds')], 'message' => __('auth.otp_sent')]);
+            $plan = $this->otp->plan($asked);
+
+            return response()->json(['data' => ['sent' => true, 'expires_in' => config('platform.otp.ttl_seconds'), 'resend_in' => config('platform.otp.resend_cooldown_seconds')] + $plan,
+                'message' => $this->sentMessage($plan['channel'])]);
         }
 
-        $result = $this->otp->issue($phone, $purpose, $request->ip(), $request->userAgent());
+        $result = $this->otp->issue($phone, $purpose, $request->ip(), $request->userAgent(), $asked);
 
         return response()->json(['data' => array_filter([
             'sent' => true,
             'expires_in' => config('platform.otp.ttl_seconds'),
             'resend_in' => config('platform.otp.resend_cooldown_seconds'),
+            'channel' => $result['channel'],
+            'can_use_sms' => $result['can_use_sms'],
             'debug_code' => $result['debug_code'], // only in local/testing with OTP_DEV_ECHO
-        ], fn ($v) => $v !== null), 'message' => __('auth.otp_sent')]);
+        ], fn ($v) => $v !== null), 'message' => $this->sentMessage($result['channel'])]);
+    }
+
+    private function sentMessage(string $channel): string
+    {
+        return $channel === 'whatsapp' ? __('auth.otp_sent_whatsapp') : __('auth.otp_sent');
     }
 
     /** Verify the login code. Returns tokens, or a registration token for a new number. */

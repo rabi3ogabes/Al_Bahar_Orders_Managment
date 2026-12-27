@@ -18,20 +18,49 @@ class MessagingTester
 
     public function send(string $channel, string $toE164, User $by): MessageProviderEvent
     {
+        $this->limit($by);
+        $result = $this->gateway->send($channel, $toE164, __('messaging_providers.test_text', ['brand' => config('platform.brand.name_en')], 'en'));
+        if ($result === null) {
+            throw DomainException::make('sms_not_configured', 422);
+        }
+
+        return $this->keep($channel, $toE164, $result, $by, 'text');
+    }
+
+    /**
+     * "Send me a test code on WhatsApp": a made-up code sent exactly the way a customer's code goes (the approved template on Meta and
+     * Twilio, the ready text on a gateway), in the admin's language. The code is never kept: not in the row, not in the audit.
+     */
+    public function sendCode(string $toE164, User $by): MessageProviderEvent
+    {
+        $this->limit($by);
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $minutes = (int) ceil(config('platform.otp.ttl_seconds') / 60);
+        $result = $this->gateway->sendOtp($toE164, $code, app()->getLocale(), __('auth.otp_whatsapp', ['code' => $code, 'minutes' => $minutes]));
+        if ($result === null) {
+            throw DomainException::make('whatsapp_otp_not_configured', 422);
+        }
+
+        return $this->keep('whatsapp', $toE164, $result, $by, 'code');
+    }
+
+    private function limit(User $by): void
+    {
         $key = 'messaging-test:'.$by->getKey();
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw DomainException::make('too_many_requests', 429);
         }
         RateLimiter::hit($key, 600);
-        $result = $this->gateway->send($channel, $toE164, __('messaging_providers.test_text', ['brand' => config('platform.brand.name_en')], 'en'));
-        if ($result === null) {
-            throw DomainException::make('sms_not_configured', 422);
-        }
+    }
+
+    /** @param array{ok: bool, status: string, id: string|null, code: string|null, error: string|null, http: int|null, provider: string} $result */
+    private function keep(string $channel, string $toE164, array $result, User $by, string $kind): MessageProviderEvent
+    {
         $event = $this->gateway->record($channel, $result['provider'], 'test', $toE164, $result, $by->getKey());
         if ($result['ok']) {
             $this->refresh($event);
         }
-        app(AuditLogger::class)->log('messaging.test_sent', $event, [], ['channel' => $channel, 'provider' => $result['provider'], 'status' => $event->status], actor: $by);
+        app(AuditLogger::class)->log('messaging.test_sent', $event, [], ['channel' => $channel, 'provider' => $result['provider'], 'status' => $event->status, 'kind' => $kind], actor: $by);
 
         return $event->fresh() ?? $event;
     }

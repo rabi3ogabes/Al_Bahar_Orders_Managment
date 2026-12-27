@@ -224,7 +224,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginTitle => 'Welcome';
 
   @override
-  String get loginSubtitle => 'Enter your Qatar mobile number and we’ll text you a verification code.';
+  String get loginSubtitle => 'Enter your Qatar mobile number and we’ll send you a verification code.';
 
   @override
   String get phoneLabel => 'Mobile number';
@@ -312,7 +312,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetPasswordTitle => 'Reset password';
 
   @override
-  String get resetPasswordSubtitle => 'We’ll text a code to your mobile number to confirm it’s you.';
+  String get resetPasswordSubtitle => 'We’ll send a code to your mobile number to confirm it’s you.';
 
   @override
   String get newPasswordLabel => 'New password';
@@ -3890,4 +3890,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String assemblyNotDone(String reason) {
     return 'The assembly was not done: $reason. The branch will contact you.';
   }
+
+  @override
+  String otpSubtitleWhatsApp(String phone) {
+    return 'Enter the 6-digit code we sent on WhatsApp to $phone';
+  }
+
+  @override
+  String get otpSentByWhatsApp => 'Sent on WhatsApp';
+
+  @override
+  String get otpSentBySms => 'Sent by text message (SMS)';
+
+  @override
+  String get otpSendBySms => 'Didn’t get it? Send by SMS';
+
+  @override
+  String get otpSendBySmsInstead => 'Send the code by SMS instead';
+
+  @override
+  String get codeSentBySms => 'A new code is on its way by text message.';
+
+  @override
+  String get otpSendFailed => 'We couldn’t send your code right now. Please try again in a moment.';
 }

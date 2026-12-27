@@ -222,7 +222,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginTitle => 'أهلًا بك';
 
   @override
-  String get loginSubtitle => 'أدخل رقم جوالك القطري وسنرسل إليك رمز التحقق برسالة نصية.';
+  String get loginSubtitle => 'أدخل رقم جوالك القطري وسنرسل إليك رمز التحقق.';
 
   @override
   String get phoneLabel => 'رقم الجوال';
@@ -3955,4 +3955,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String assemblyNotDone(String reason) {
     return 'لم يتم التركيب: $reason. سيتواصل معك الفرع.';
   }
+
+  @override
+  String otpSubtitleWhatsApp(String phone) {
+    return 'أدخل الرمز المكوّن من 6 أرقام الذي أرسلناه عبر واتساب إلى $phone';
+  }
+
+  @override
+  String get otpSentByWhatsApp => 'أُرسل عبر واتساب';
+
+  @override
+  String get otpSentBySms => 'أُرسل برسالة نصية (SMS)';
+
+  @override
+  String get otpSendBySms => 'لم يصلك؟ أرسله برسالة نصية';
+
+  @override
+  String get otpSendBySmsInstead => 'أرسل الرمز برسالة نصية بدلاً من ذلك';
+
+  @override
+  String get codeSentBySms => 'رمز جديد في الطريق إليك برسالة نصية.';
+
+  @override
+  String get otpSendFailed => 'تعذّر إرسال الرمز الآن. يرجى المحاولة بعد قليل.';
 }

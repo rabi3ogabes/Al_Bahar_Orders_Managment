@@ -20,10 +20,11 @@ class MessagingProviders
 
     public function __construct(private readonly Settings $settings) {}
 
-    /** @return array<string, ProviderPreset> */
+    /** @return array<string, ProviderPreset> in the order the page lists them: Meta (the recommended WhatsApp route) first, the unofficial gateway last */
     public function presets(): array
     {
-        return ['http' => new GenericHttpPreset, 'twilio' => new TwilioPreset, 'unifonic' => new UnifonicPreset, 'infobip' => new InfobipPreset];
+        return ['meta' => new MetaPreset, 'http' => new GenericHttpPreset, 'twilio' => new TwilioPreset, 'unifonic' => new UnifonicPreset, 'infobip' => new InfobipPreset,
+            'whatsapp_gateway' => new WhatsAppGatewayPreset];
     }
 
     public function preset(string $key): ?ProviderPreset
@@ -82,6 +83,14 @@ class MessagingProviders
     public function configured(string $channel): bool
     {
         return $this->active($channel) !== null;
+    }
+
+    /** Can WhatsApp carry sign-in codes now: a provider set up, and its approved template saved where the API needs one (Meta, Twilio)? */
+    public function whatsappCodesReady(): bool
+    {
+        $active = $this->active('whatsapp');
+
+        return $active !== null && $active[0]->sendsCodes($active[1]);
     }
 
     /** Does a secret field already hold a value? (so the page can say "saved" without ever reading it back) */

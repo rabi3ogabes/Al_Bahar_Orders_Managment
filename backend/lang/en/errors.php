@@ -33,6 +33,8 @@ return [
     'whatsapp_failed' => 'WhatsApp message could not be sent. Please try again.',
     'test_codes_need_proof' => 'Receive a test message from your provider first.',
     'sms_failed' => 'We could not send the SMS. Please try again.',
+    'otp_send_failed' => 'We could not send your code right now. Please try again in a moment.',
+    'whatsapp_otp_not_configured' => 'WhatsApp is not set up for sign-in codes yet: save the provider with its approved code template first.',
     'cannot_grant_beyond_authority' => 'You cannot grant permissions or branches beyond your own authority.',
     'invalid_category_parent' => 'A category cannot be placed inside itself or one of its subcategories.',
     'product_unavailable_in_branch' => 'This product is not available at the selected branch.',

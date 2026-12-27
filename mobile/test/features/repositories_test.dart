@@ -78,6 +78,26 @@ void main() {
       );
     });
 
+    test('requestOtp sends the SMS choice only when asked and reads where the code went', () async {
+      final adapter = FakeAdapter(
+        (r) => ok({'sent': true, 'expires_in': 300, 'resend_in': 60, 'channel': 'whatsapp', 'can_use_sms': true}),
+      );
+      final repo = AuthRepository(_client(adapter));
+      final r = await repo.requestOtp('+97455123456');
+      expect(adapter.requests.single.body, {'phone': '+97455123456', 'purpose': 'login'});
+      expect(r.viaWhatsApp, isTrue);
+      expect(r.canUseSms, isTrue);
+      await repo.requestOtp('+97455123456', purpose: 'password_reset', channel: 'sms');
+      expect(adapter.requests.last.body, {'phone': '+97455123456', 'purpose': 'password_reset', 'channel': 'sms'});
+    });
+
+    test('an older server that names no channel means SMS; an unknown one too', () {
+      final old = OtpRequestResult.fromJson({'sent': true, 'resend_in': 60});
+      expect(old.channel, 'sms');
+      expect(old.canUseSms, isFalse);
+      expect(OtpRequestResult.fromJson({'channel': 'telegram'}).viaWhatsApp, isFalse);
+    });
+
     test('register body includes only provided optional fields', () {
       const req = RegistrationRequest(
         registrationToken: 'rt',

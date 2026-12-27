@@ -1,16 +1,38 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, KeyRound, MessageSquareText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, KeyRound, MessageCircle, MessageSquareText } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { ApiError, get, post } from '../lib/api';
 import { latinDigits } from '../lib/format';
 import { localPhone, normalizePhone, storedReferral } from '../lib/authHelpers';
+import { channelCopy, offerSms, otpChannel, smsAfterFailure, type OtpChannel } from '../lib/otpChannel';
 import { splitTemplate } from '../lib/template';
 import { useI18n } from '../lib/i18n';
 import { Alert, Button, Checkbox, Input } from './ui';
 import { Modal } from './Dialogs';
 
 type Step = 'phone' | 'code' | 'register' | 'password' | 'reset';
+
+/** Where the code went: WhatsApp (its green mark) or a text message. The words carry the meaning; the mark is decoration. */
+function ChannelNote({ channel }: { channel: OtpChannel }) {
+  const { t } = useI18n();
+  const whatsApp = channel === 'whatsapp';
+  const Icon = whatsApp ? MessageCircle : MessageSquareText;
+  return (
+    <p data-testid={`otp-channel-${channel}`} className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-ink ${whatsApp ? 'bg-[#25D366]/10' : 'bg-brass-tint'}`}>
+      <Icon size={17} strokeWidth={1.8} aria-hidden="true" className={whatsApp ? 'text-[#25D366]' : 'text-brass-deep'} />{t(channelCopy(channel).badge)}
+    </p>
+  );
+}
+
+/** "Didn't get it? Send by SMS" / "Send the code by SMS instead": a quiet centred text button with the SMS mark. */
+function SmsButton({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button type="button" data-testid="otp-send-by-sms" disabled={disabled} onClick={onClick} className="flex min-h-11 w-full items-center justify-center gap-2 text-center text-sm font-medium text-ink-soft hover:text-ink disabled:opacity-50">
+      <MessageSquareText size={15} aria-hidden="true" />{label}
+    </button>
+  );
+}
 
 /**
  * "By continuing you agree to our Terms and Privacy Policy." with the two pages one tap away. They open in a new tab, so the sign-up in progress is never lost.
@@ -44,6 +66,8 @@ export default function AuthFlow({ reason, onClose }: { reason?: string; onClose
   const [err, setErr] = useState<ApiError | null>(null);
   const [info, setInfo] = useState('');
   const [wait, setWait] = useState(0);
+  const [channel, setChannel] = useState<OtpChannel>('sms');
+  const [canUseSms, setCanUseSms] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [referral, setReferral] = useState(() => storedReferral());
   const refOn = useQuery({ queryKey: ['referral-status'], staleTime: 5 * 60_000, queryFn: async () => (await get<{ data: { enabled: boolean } }>('/referrals/status')).data.enabled });
@@ -53,12 +77,21 @@ export default function AuthFlow({ reason, onClose }: { reason?: string; onClose
 
   const run = async (fn: () => Promise<void>) => { if (busy) return; setBusy(true); setErr(null); setInfo(''); try { await fn(); } catch (e) { setErr(e instanceof ApiError ? e : new ApiError(0, { message: t('error.generic') })); } finally { setBusy(false); } };
 
-  const sendCode = (purpose: 'login' | 'password_reset' = 'login') => run(async () => {
-    const r = await auth.requestOtp(normalizePhone(phone), purpose);
-    setWait(r.resend_in ?? 60);
-    if (r.debug_code) setInfo(`${t('auth.dev_code')}: ${r.debug_code}`);
-    setCode(''); setStep(purpose === 'login' ? 'code' : 'reset');
+  // `via: 'sms'` is "Send by SMS" (instead of WhatsApp). A failure where WhatsApp could not deliver but SMS is set up offers SMS at once.
+  const sendCode = (purpose: 'login' | 'password_reset' = 'login', via?: 'sms') => run(async () => {
+    try {
+      const r = await auth.requestOtp(normalizePhone(phone), purpose, via);
+      setWait(r.resend_in ?? 60);
+      setChannel(otpChannel(r)); setCanUseSms(r.can_use_sms === true);
+      if (r.debug_code) setInfo(`${t('auth.dev_code')}: ${r.debug_code}`);
+      else if (via === 'sms') setInfo(t('auth.code_sent_sms'));
+      setCode(''); setStep(purpose === 'login' ? 'code' : 'reset');
+    } catch (e) {
+      if (e instanceof ApiError && smsAfterFailure(e.code, e.body)) setCanUseSms(true);
+      throw e;
+    }
   });
+  const smsNow = !!err && smsAfterFailure(err.code, err.body);
   const verify = (e: FormEvent) => { e.preventDefault(); void run(async () => {
     const r = await auth.verifyOtp(normalizePhone(phone), code);
     if (r.status === 'registration_required') { setRegToken(r.registration_token!); setStep('register'); }
@@ -77,25 +110,28 @@ export default function AuthFlow({ reason, onClose }: { reason?: string; onClose
     <Modal open onClose={onClose} title={titles[step]}>
       {reason && step === 'phone' && <p className="-mt-2 mb-5 text-sm text-muted">{reason}</p>}
       {info && <div className="mb-4"><Alert tone="success">{info}</Alert></div>}
-      {err && !Object.keys(err.errors).length && <div className="mb-4"><Alert tone="danger">{err.message}</Alert></div>}
+      {err && !Object.keys(err.errors).length && <div className="mb-4"><Alert tone="danger">{err.code === 'otp_send_failed' ? t('auth.send_failed') : err.message}</Alert></div>}
 
       {step === 'phone' && (
         <form onSubmit={(e) => { e.preventDefault(); if (!busy) void sendCode(resetting ? 'password_reset' : 'login'); }} className="space-y-5">
           <Input label={t('auth.phone')} type="tel" inputMode="tel" autoComplete="tel" data-autofocus="" required maxLength={20} value={phone} onChange={(e) => setPhone(e.target.value)} prefix="+974" placeholder="5522 0011" error={f('phone')} hint={t('auth.phone_hint')} />
           <Button type="submit" size="lg" block loading={busy} disabled={latinDigits(phone).replace(/\D/g, '').length < 8}><MessageSquareText size={18} />{t('auth.send_code')}</Button>
+          {smsNow && <SmsButton label={t('auth.send_by_sms_instead')} disabled={busy} onClick={() => void sendCode(resetting ? 'password_reset' : 'login', 'sms')} />}
           <button type="button" onClick={() => { setErr(null); setResetting(false); setStep('password'); }} className="flex w-full items-center justify-center gap-2 text-sm font-medium text-ink-soft hover:text-ink"><KeyRound size={15} />{t('auth.use_password')}</button>
         </form>
       )}
 
       {step === 'code' && (
         <form onSubmit={verify} className="space-y-5">
-          <p className="text-sm text-muted">{t('auth.code_sent', { phone: normalizePhone(phone) })}</p>
+          <ChannelNote channel={channel} />
+          <p className="text-sm text-muted">{t(channelCopy(channel).sent, { phone: normalizePhone(phone) })}</p>
           <Input label={t('auth.code')} inputMode="numeric" autoComplete="one-time-code" autoFocus required maxLength={8} value={code} onChange={(e) => setCode(latinDigits(e.target.value).replace(/\D/g, ''))} className="[&_input]:text-center [&_input]:text-2xl [&_input]:tracking-[0.5em]" error={f('code')} />
           <Button type="submit" size="lg" block loading={busy} disabled={code.length < 4}>{t('auth.verify')}</Button>
           <div className="flex items-center justify-between text-sm">
             <button type="button" onClick={() => setStep('phone')} className="flex items-center gap-1 text-ink-soft hover:text-ink"><Back size={14} />{t('auth.change_phone')}</button>
             <button type="button" disabled={wait > 0 || busy} onClick={() => sendCode()} className="font-medium text-ink-soft hover:text-ink disabled:opacity-50">{wait > 0 ? t('auth.resend_in', { s: wait }) : t('auth.resend')}</button>
           </div>
+          {(offerSms(channel, canUseSms, wait) || smsNow) && <SmsButton label={t('auth.send_by_sms')} disabled={busy} onClick={() => void sendCode('login', 'sms')} />}
         </form>
       )}
 
@@ -126,7 +162,8 @@ export default function AuthFlow({ reason, onClose }: { reason?: string; onClose
 
       {step === 'reset' && (
         <form onSubmit={reset} className="space-y-4">
-          <p className="text-sm text-muted">{t('auth.code_sent', { phone: normalizePhone(phone) })}</p>
+          <ChannelNote channel={channel} />
+          <p className="text-sm text-muted">{t(channelCopy(channel).sent, { phone: normalizePhone(phone) })}</p>
           <Input label={t('auth.code')} inputMode="numeric" autoComplete="one-time-code" required maxLength={8} value={code} onChange={(e) => setCode(latinDigits(e.target.value).replace(/\D/g, ''))} error={f('code')} />
           <Input label={t('auth.new_password')} type="password" autoComplete="new-password" required value={newPass} onChange={(e) => setNewPass(e.target.value)} hint={t('auth.password_rule')} error={f('password')} />
           <Button type="submit" size="lg" block loading={busy} disabled={code.length < 4 || newPass.length < 8}>{t('auth.save_password')}</Button>
@@ -134,6 +171,7 @@ export default function AuthFlow({ reason, onClose }: { reason?: string; onClose
             <button type="button" onClick={() => setStep('phone')} className="flex items-center gap-1 text-ink-soft hover:text-ink"><Back size={14} />{t('auth.change_phone')}</button>
             <button type="button" disabled={wait > 0 || busy} onClick={() => sendCode('password_reset')} className="font-medium text-ink-soft hover:text-ink disabled:opacity-50">{wait > 0 ? t('auth.resend_in', { s: wait }) : t('auth.resend')}</button>
           </div>
+          {(offerSms(channel, canUseSms, wait) || smsNow) && <SmsButton label={t('auth.send_by_sms')} disabled={busy} onClick={() => void sendCode('password_reset', 'sms')} />}
         </form>
       )}
       {step !== 'register' && <LegalNote className="mt-6 text-center text-xs text-muted" testId="auth-legal" />}

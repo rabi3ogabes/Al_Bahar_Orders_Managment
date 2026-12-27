@@ -111,6 +111,9 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> with Clears
   String? _error;
   bool _busy = false;
 
+  /// WhatsApp could not deliver the code and SMS is set up: offer "Send the code by SMS instead".
+  bool _smsInstead = false;
+
   @override
   void onLanguageChanged() => _error = null;
 
@@ -120,7 +123,7 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> with Clears
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit({String? channel}) async {
     if (_busy) return;
     final l10n = context.l10n;
     final e164 = QatarPhone.toE164(_phone.text);
@@ -132,9 +135,10 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> with Clears
     setState(() {
       _busy = true;
       _error = null;
+      _smsInstead = false;
     });
     try {
-      final result = await ref.read(authRepositoryProvider).requestOtp(e164);
+      final result = await ref.read(authRepositoryProvider).requestOtp(e164, channel: channel);
       if (!mounted) return;
       unawaited(
         context.push(
@@ -144,7 +148,10 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> with Clears
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() => _error = e.fieldError('phone') ?? describeError(l10n, e));
+      setState(() {
+        _error = e.fieldError('phone') ?? describeError(l10n, e);
+        _smsInstead = canAskForSms(e);
+      });
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -173,13 +180,25 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> with Clears
           ],
           errorText: _error,
           onChanged: (_) {
-            if (_error != null) setState(() => _error = null);
+            if (_error != null || _smsInstead) {
+              setState(() {
+                _error = null;
+                _smsInstead = false;
+              });
+            }
           },
           onSubmitted: (_) => _submit(),
           autofocus: true,
         ),
         const Gap(AppSpace.lg),
         AppButton(label: l10n.sendCode, loading: _busy, onPressed: _submit),
+        if (_smsInstead) ...[
+          const Gap(AppSpace.sm),
+          _SendBySmsButton(
+            label: l10n.otpSendBySmsInstead,
+            onPressed: _busy ? null : () => _submit(channel: 'sms'),
+          ),
+        ],
         const Gap(AppSpace.sm),
         AppButton.secondary(
           label: l10n.loginWithPassword,
@@ -187,10 +206,7 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> with Clears
         ),
         const Gap(AppSpace.lg),
         Center(
-          child: TextButton(
-            onPressed: () => context.go(widget.from ?? '/home'),
-            child: Text(l10n.continueAsGuest),
-          ),
+          child: TextButton(onPressed: () => context.go(widget.from ?? '/home'), child: Text(l10n.continueAsGuest)),
         ),
         const Gap(AppSpace.md),
         const _TermsNote(),
@@ -223,7 +239,93 @@ class _TermsNote extends StatelessWidget {
   }
 }
 
-/// Step 2 — verify the SMS code.
+/// The server could not deliver the code on WhatsApp, but SMS is set up: the customer can ask for it by SMS at once.
+@visibleForTesting
+bool canAskForSms(ApiException e) => e.code == 'otp_send_failed' && e.context['can_use_sms'] == true;
+
+/// WhatsApp's own green, for its mark only: the words beside it carry the meaning.
+const _whatsAppGreen = Color(0xFF25D366);
+
+/// Where the code went: WhatsApp (with its green mark) or a text message.
+class _CodeChannelNote extends StatelessWidget {
+  const _CodeChannelNote({required this.whatsApp});
+  final bool whatsApp;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tint = whatsApp ? _whatsAppGreen : context.palette.brass;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: DecoratedBox(
+        key: ValueKey(whatsApp ? 'otp-channel-whatsapp' : 'otp-channel-sms'),
+        decoration: BoxDecoration(
+          color: tint.withValues(alpha: 0.10),
+          borderRadius: const BorderRadius.all(Radius.circular(AppRadius.pill)),
+        ),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.xs, AppSpace.xxs + 2, AppSpace.sm, AppSpace.xxs + 2),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ExcludeSemantics(
+                child: whatsApp
+                    ? const _WhatsAppMark()
+                    : Icon(Icons.sms_outlined, size: 20, color: context.palette.brass),
+              ),
+              const Gap(AppSpace.xs),
+              Flexible(
+                child: Text(
+                  whatsApp ? l10n.otpSentByWhatsApp : l10n.otpSentBySms,
+                  style: context.text.labelLarge?.copyWith(color: context.palette.ink),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A WhatsApp-style mark (a green speech bubble with a handset) drawn from Material icons: no brand artwork is bundled.
+class _WhatsAppMark extends StatelessWidget {
+  const _WhatsAppMark();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(
+    dimension: 22,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        Icon(Icons.chat_bubble, size: 22, color: _whatsAppGreen),
+        Padding(
+          padding: EdgeInsets.only(bottom: 2),
+          child: Icon(Icons.call, size: 11, color: Colors.white),
+        ),
+      ],
+    ),
+  );
+}
+
+/// "Didn't get it? Send by SMS": a quiet full-width text button under the resend row, so the long Arabic wording never crowds it.
+class _SendBySmsButton extends StatelessWidget {
+  const _SendBySmsButton({required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: TextButton.icon(
+      key: const ValueKey('otp-send-by-sms'),
+      onPressed: onPressed,
+      icon: const Icon(Icons.sms_outlined, size: 18),
+      label: Text(label, textAlign: TextAlign.center),
+    ),
+  );
+}
+
+/// Step 2 — verify the code (sent on WhatsApp or by SMS).
 class OtpScreen extends ConsumerStatefulWidget {
   const OtpScreen({super.key, required this.args});
   final OtpArgs args;
@@ -236,6 +338,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with ClearsOnLanguageChan
   final _code = TextEditingController();
   Timer? _timer;
   late int _resendIn = widget.args.result.resendIn;
+  late bool _viaWhatsApp = widget.args.result.viaWhatsApp;
+  late bool _canUseSms = widget.args.result.canUseSms;
   String? _error;
   bool _busy = false;
   bool _resending = false;
@@ -310,16 +414,24 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with ClearsOnLanguageChan
     }
   }
 
-  Future<void> _resend() async {
+  /// A new code, the same way as before; with [channel] `sms`, by SMS instead of WhatsApp.
+  Future<void> _resend({String? channel}) async {
     setState(() => _resending = true);
     try {
-      final r = await ref.read(authRepositoryProvider).requestOtp(widget.args.phone, purpose: widget.args.purpose);
+      final r = await ref
+          .read(authRepositoryProvider)
+          .requestOtp(widget.args.phone, purpose: widget.args.purpose, channel: channel);
       if (!mounted) return;
-      setState(() => _resendIn = r.resendIn);
+      setState(() {
+        _resendIn = r.resendIn;
+        _viaWhatsApp = r.viaWhatsApp;
+        _canUseSms = r.canUseSms;
+      });
       _startTimer();
-      showInfoSnack(context, context.l10n.codeSent);
+      showInfoSnack(context, r.viaWhatsApp ? context.l10n.codeSent : context.l10n.codeSentBySms);
     } on ApiException catch (e) {
       if (!mounted) return;
+      if (canAskForSms(e)) setState(() => _canUseSms = true);
       if (e.retryAfter != null) {
         setState(() => _resendIn = e.retryAfter!.inSeconds);
         _startTimer();
@@ -335,10 +447,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with ClearsOnLanguageChan
     final l10n = context.l10n;
     final debug = widget.args.result.debugCode;
     final showDebug = debug != null && kDebugMode && !ref.watch(appConfigProvider).isProd;
+    final phone = '\u2066${QatarPhone.display(widget.args.phone)}\u2069';
     return _AuthScaffold(
       title: l10n.otpTitle,
-      subtitle: l10n.otpSubtitle('\u2066${QatarPhone.display(widget.args.phone)}\u2069'),
+      subtitle: _viaWhatsApp ? l10n.otpSubtitleWhatsApp(phone) : l10n.otpSubtitle(phone),
       children: [
+        _CodeChannelNote(whatsApp: _viaWhatsApp),
+        const Gap(AppSpace.md),
         AppTextField(
           controller: _code,
           label: l10n.otpCodeLabel,
@@ -373,6 +488,12 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with ClearsOnLanguageChan
             ),
           ],
         ),
+        // Offered once the timer ends, so the customer first gives WhatsApp a fair chance.
+        if (_canUseSms && _resendIn == 0)
+          _SendBySmsButton(
+            label: l10n.otpSendBySms,
+            onPressed: _resending ? null : () => _resend(channel: 'sms'),
+          ),
       ],
     );
   }
@@ -664,6 +785,8 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
   int _resendIn = 0;
   String? _e164;
   String? _debugCode;
+  bool _viaWhatsApp = false;
+  bool _canUseSms = false;
   bool _busy = false;
   ApiException? _error;
   String? _localError;
@@ -694,9 +817,11 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
     });
   }
 
-  Future<void> _requestCode() async {
+  /// Asks for the code; with [channel] `sms`, by SMS instead of WhatsApp.
+  Future<void> _requestCode({String? channel}) async {
     if (_busy) return;
     final l10n = context.l10n;
+    final resend = _e164 != null;
     final e164 = QatarPhone.toE164(_phone.text);
     if (e164 == null) {
       setState(() => _localError = l10n.phoneInvalid);
@@ -708,16 +833,23 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
       _localError = null;
     });
     try {
-      final r = await ref.read(authRepositoryProvider).requestOtp(e164, purpose: 'password_reset');
+      final r = await ref.read(authRepositoryProvider).requestOtp(e164, purpose: 'password_reset', channel: channel);
       if (!mounted) return;
       setState(() {
         _e164 = e164;
         _debugCode = r.debugCode;
+        _viaWhatsApp = r.viaWhatsApp;
+        _canUseSms = r.canUseSms;
       });
       _startTimer(r.resendIn);
+      if (resend) showInfoSnack(context, r.viaWhatsApp ? l10n.codeSent : l10n.codeSentBySms);
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() => _error = e);
+      setState(() {
+        _error = e;
+        // A failed resend keeps an SMS offer already made; a first request offers it only when WhatsApp failed.
+        _canUseSms = canAskForSms(e) || (resend && _canUseSms);
+      });
       if (e.retryAfter != null) _startTimer(e.retryAfter!.inSeconds);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -793,6 +925,8 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
         ),
         if (step2) ...[
           const Gap(AppSpace.md),
+          _CodeChannelNote(whatsApp: _viaWhatsApp),
+          const Gap(AppSpace.sm),
           AppTextField(
             controller: _code,
             label: l10n.otpCodeLabel,
@@ -817,6 +951,7 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
                         _timer?.cancel();
                         _e164 = null;
                         _resendIn = 0;
+                        _canUseSms = false;
                         _code.clear();
                         _error = null;
                         _localError = null;
@@ -829,6 +964,11 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
               ),
             ],
           ),
+          if (_canUseSms && _viaWhatsApp && _resendIn == 0)
+            _SendBySmsButton(
+              label: l10n.otpSendBySms,
+              onPressed: _busy ? null : () => _requestCode(channel: 'sms'),
+            ),
           AppTextField(
             controller: _password,
             label: l10n.newPasswordLabel,
@@ -860,6 +1000,14 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
           loading: _busy,
           onPressed: step2 ? _reset : _requestCode,
         ),
+        // WhatsApp could not deliver the first code and SMS is set up.
+        if (!step2 && _canUseSms) ...[
+          const Gap(AppSpace.sm),
+          _SendBySmsButton(
+            label: l10n.otpSendBySmsInstead,
+            onPressed: _busy ? null : () => _requestCode(channel: 'sms'),
+          ),
+        ],
       ],
     );
   }

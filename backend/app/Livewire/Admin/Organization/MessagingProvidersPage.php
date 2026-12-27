@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Organization;
 
 use App\Domain\Identity\Services\FreshTwoFactor;
+use App\Domain\Identity\Services\OtpDelivery;
 use App\Domain\Identity\Services\OtpTestMode;
 use App\Domain\Notifications\Models\MessageProviderEvent;
 use App\Domain\Notifications\Providers\MessagingGateway;
@@ -16,8 +17,9 @@ use Livewire\Component;
 
 /**
  * SMS and WhatsApp providers: choose one (a ready preset with the fields it needs, a fake example and a link to its console), save the keys
- * sealed, send a real test message and see the provider's answer, and, once a test was received on a phone, let the owner turn the test
- * sign-in codes off. Provider keys are write-only: they are never sent back to the page.
+ * sealed, choose how sign-in codes go (SMS, WhatsApp, or WhatsApp then SMS), send a real test message or test code and see the provider's
+ * answer, and, once a test was received on a phone, let the owner turn the test sign-in codes off. Provider keys are write-only: they are
+ * never sent back to the page.
  */
 class MessagingProvidersPage extends Component
 {
@@ -29,6 +31,11 @@ class MessagingProvidersPage extends Component
 
     /** @var array<string, array<string, string>> provider => field => typed value (a saved secret stays empty here) */
     public array $fields = [];
+
+    /** How sign-in codes go (otp.channel): saved the moment it changes. */
+    public string $otpChannel = 'sms';
+
+    public bool $otpChannelSaved = false;
 
     public string $testChannel = 'sms';
 
@@ -47,10 +54,12 @@ class MessagingProvidersPage extends Component
         abort_unless($this->canGlobally('settings.view'), 403);
         $this->smsProvider = $providers->chosen('sms');
         $this->whatsappProvider = $providers->chosen('whatsapp');
+        $this->otpChannel = app(OtpDelivery::class)->setting();
         foreach ($providers->presets() as $key => $preset) {
             $saved = $providers->values($key);
             foreach ($preset->fields() as $f) {
-                $this->fields[$key][$f['key']] = $f['secret'] ? '' : ($saved[$f['key']] ?? '');
+                // A field with fixed options starts on the first one (its default), so the choice never shows blank.
+                $this->fields[$key][$f['key']] = $f['secret'] ? '' : ((($saved[$f['key']] ?? '') ?: ($f['options'][0] ?? '')));
             }
         }
     }
@@ -66,7 +75,7 @@ class MessagingProvidersPage extends Component
     public function save(MessagingProviders $providers, Settings $settings): void
     {
         abort_unless($this->canGlobally('settings.edit'), 403);
-        $this->validate(['smsProvider' => 'in:none,http,twilio,unifonic,infobip', 'whatsappProvider' => 'in:none,twilio']);
+        $this->validate(['smsProvider' => 'in:none,'.implode(',', $this->keys($providers, 'sms')), 'whatsappProvider' => 'in:none,'.implode(',', $this->keys($providers, 'whatsapp'))]);
         $errors = false;
         $chosen = array_unique(array_filter([$this->smsProvider, $this->whatsappProvider], fn ($p) => $p !== 'none'));
         foreach ($chosen as $provider) {
@@ -111,6 +120,36 @@ class MessagingProvidersPage extends Component
         $this->toast(__('messaging_providers.saved'));
     }
 
+    /** @return list<string> the providers that can send this channel, in the page's order */
+    private function keys(MessagingProviders $providers, string $channel): array
+    {
+        return array_keys(array_filter($providers->presets(), fn ($p) => in_array($channel, $p->channels(), true)));
+    }
+
+    /** @return list<string> the code channels that work now: WhatsApp only once it can send codes, "WhatsApp then SMS" only with both */
+    private function offered(OtpDelivery $delivery): array
+    {
+        $whatsapp = $delivery->whatsappReady();
+
+        return array_values(array_filter(['sms', $whatsapp ? 'whatsapp' : null, $whatsapp && $delivery->smsReady() ? 'whatsapp_sms' : null]));
+    }
+
+    public function updatedOtpChannel(string $value): void
+    {
+        abort_unless($this->canGlobally('settings.edit'), 403);
+        $delivery = app(OtpDelivery::class);
+        $this->otpChannelSaved = false;
+        $this->resetErrorBag('otpChannel');
+        if (! in_array($value, $this->offered($delivery), true)) {
+            $this->otpChannel = $delivery->setting();
+            $this->addError('otpChannel', __('messaging_providers.otp_channel_unavailable'));
+
+            return;
+        }
+        app(Settings::class)->set(OtpDelivery::SETTING, $value); // audit-logged by Settings (settings.updated, key otp.channel)
+        $this->otpChannelSaved = true;
+    }
+
     public function sendTest(MessagingTester $tester, MessagingProviders $providers): void
     {
         abort_unless($this->canGlobally('settings.edit'), 403);
@@ -130,6 +169,28 @@ class MessagingProvidersPage extends Component
         $event = $this->attempt(fn () => $tester->send($channel, $number, auth()->user()));
         if ($event) {
             $this->toast($event->status === 'failed' ? __('messaging_providers.test_failed') : __('messaging_providers.test_sent'), $event->status === 'failed' ? 'error' : 'success');
+        }
+    }
+
+    /** "Send me a test code on WhatsApp": the way a customer's code goes, to the number typed above. */
+    public function sendTestCode(MessagingTester $tester, MessagingProviders $providers): void
+    {
+        abort_unless($this->canGlobally('settings.edit'), 403);
+        $this->resetErrorBag('testNumber');
+        $number = Phone::normalize($this->testNumber);
+        if ($number === null) {
+            $this->addError('testNumber', __('errors.phone_invalid'));
+
+            return;
+        }
+        if (! $providers->whatsappCodesReady()) {
+            $this->addError('testNumber', __('messaging_providers.otp_not_ready_test'));
+
+            return;
+        }
+        $event = $this->attempt(fn () => $tester->sendCode($number, auth()->user()));
+        if ($event) {
+            $this->toast($event->status === 'failed' ? __('messaging_providers.test_failed') : __('messaging_providers.test_code_sent'), $event->status === 'failed' ? 'error' : 'success');
         }
     }
 
@@ -177,7 +238,7 @@ class MessagingProvidersPage extends Component
         }
     }
 
-    public function render(MessagingProviders $providers, OtpTestMode $mode)
+    public function render(MessagingProviders $providers, OtpTestMode $mode, OtpDelivery $delivery)
     {
         $shown = [];
         foreach (array_unique(array_filter([$this->smsProvider, $this->whatsappProvider], fn ($p) => $p !== 'none')) as $p) {
@@ -190,12 +251,17 @@ class MessagingProvidersPage extends Component
             'saved' => collect($shown)->map(fn ($fs, $p) => collect($fs)->filter(fn ($f) => $f['secret'] && $providers->has($p, $f['key']))->pluck('key')->all())->all(),
             'smsReady' => $providers->configured('sms'),
             'whatsappReady' => $providers->configured('whatsapp'),
+            'whatsappCodes' => $providers->whatsappCodesReady(),
+            'smsKeys' => $this->keys($providers, 'sms'),
+            'whatsappKeys' => $this->keys($providers, 'whatsapp'),
+            'otp' => ['offered' => $this->offered($delivery), 'route' => $delivery->route(), 'setting' => $delivery->setting(), 'whatsapp' => $delivery->whatsappReady(), 'sms' => $delivery->smsReady()],
             'whatsappMeta' => config('services.whatsapp.phone_number_id') && config('services.whatsapp.access_token'),
             'smsEnv' => config('services.sms.driver') === 'http',
             'events' => MessageProviderEvent::query()->whereIn('purpose', ['test', 'otp', 'message'])->orderByDesc('created_at')->orderByDesc('id')->limit(8)->get(),
             'canEdit' => $this->canGlobally('settings.edit'),
             'isOwner' => (bool) auth()->user()?->isSuperAdmin(),
-            'codes' => ['active' => $mode->active(), 'switchedOff' => $mode->switchedOff(), 'envSet' => $mode->envCode() !== '', 'proven' => $mode->providerProven(), 'canOff' => $mode->canTurnOff(), 'smsEnv' => config('services.sms.driver') === 'http'],
+            'codes' => ['active' => $mode->active(), 'switchedOff' => $mode->switchedOff(), 'envSet' => $mode->envCode() !== '', 'proven' => $mode->providerProven(), 'canOff' => $mode->canTurnOff(),
+                'smsEnv' => config('services.sms.driver') === 'http', 'channel' => $mode->proofChannel()],
             'needsCode' => ! app(FreshTwoFactor::class)->isFresh(),
         ])->title(__('messaging_providers.title'));
     }

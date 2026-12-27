@@ -88,18 +88,35 @@ class AppUser {
 /// `POST /auth/otp/request` response.
 @immutable
 class OtpRequestResult {
-  const OtpRequestResult({required this.sent, required this.expiresIn, required this.resendIn, this.debugCode});
+  const OtpRequestResult({
+    required this.sent,
+    required this.expiresIn,
+    required this.resendIn,
+    this.debugCode,
+    this.channel = 'sms',
+    this.canUseSms = false,
+  });
 
   factory OtpRequestResult.fromJson(JsonMap json) => OtpRequestResult(
     sent: asBool(json['sent'], true),
     expiresIn: asInt(json['expires_in'], 300),
     resendIn: asInt(json['resend_in'], 60),
     debugCode: asStringOrNull(json['debug_code']),
+    channel: asString(json['channel'], 'sms') == 'whatsapp' ? 'whatsapp' : 'sms',
+    canUseSms: asBool(json['can_use_sms']),
   );
 
   final bool sent;
   final int expiresIn;
   final int resendIn;
+
+  /// Where the code went: `whatsapp` or `sms` (older servers say nothing: SMS).
+  final String channel;
+
+  /// The code went on WhatsApp and SMS is set up too: the customer may ask for it by SMS once the resend timer ends.
+  final bool canUseSms;
+
+  bool get viaWhatsApp => channel == 'whatsapp';
 
   /// Only present in local development builds of the backend.
   final String? debugCode;

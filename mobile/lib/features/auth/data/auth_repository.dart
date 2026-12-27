@@ -18,8 +18,13 @@ class AuthRepository {
 
   Map<String, String> get _device => {'device_name': deviceName(), 'platform': platformCode()};
 
-  Future<OtpRequestResult> requestOtp(String phone, {String purpose = 'login'}) async {
-    final data = await _api.post('/auth/otp/request', data: {'phone': phone, 'purpose': purpose}, options: _public);
+  /// [channel] `sms` asks for the code by SMS instead of WhatsApp ("Didn't get it? Send by SMS"); left out, the server picks.
+  Future<OtpRequestResult> requestOtp(String phone, {String purpose = 'login', String? channel}) async {
+    final data = await _api.post(
+      '/auth/otp/request',
+      data: {'phone': phone, 'purpose': purpose, 'channel': ?channel},
+      options: _public,
+    );
     return OtpRequestResult.fromJson(asMap(data));
   }
 

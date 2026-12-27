@@ -12,6 +12,8 @@ class RequestOtpRequest extends ApiRequest
         return [
             'phone' => ['required', 'string', new PhoneNumber],
             'purpose' => ['sometimes', 'in:login,password_reset'],
+            // "Send by SMS instead": the customer asks for SMS after a code went by WhatsApp.
+            'channel' => ['sometimes', 'nullable', 'in:sms'],
         ];
     }
 }

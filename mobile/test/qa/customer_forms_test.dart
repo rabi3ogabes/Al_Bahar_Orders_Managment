@@ -4,7 +4,10 @@ library;
 import 'dart:async';
 
 import 'package:albahar_customer/app.dart';
+import 'package:albahar_customer/core/l10n/l10n.dart' show describeError;
+import 'package:albahar_customer/core/network/api_exception.dart';
 import 'package:albahar_customer/core/router/app_router.dart';
+import 'package:albahar_customer/features/auth/presentation/auth_screens.dart';
 import 'package:albahar_customer/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -206,6 +209,160 @@ void main() {
       await settle(t);
       expect(find.text(en.resendIn(30)), findsOneWidget);
       await teardown(t);
+    });
+  });
+
+  group('Code channel (WhatsApp or SMS)', () {
+    const whatsAppNote = ValueKey('otp-channel-whatsapp');
+    const smsNote = ValueKey('otp-channel-sms');
+    const smsButton = ValueKey('otp-send-by-sms');
+
+    Future<TestHarness> toCode(WidgetTester t, FakeHandler request, {String locale = 'en'}) async {
+      final l10n = locale == 'ar' ? ar : en;
+      final h = await boot(t, routes({'POST /auth/otp/request': request}), locale: locale);
+      await go(t, h, '/login');
+      await type(t, l10n.phoneLabel, '55123456');
+      await tapText(t, l10n.sendCode);
+      return h;
+    }
+
+    testWidgets('a code on WhatsApp says so; "Send by SMS" waits for the timer, then sends by SMS', (t) async {
+      final h = await toCode(
+        t,
+        (r) => (r.body as Map)['channel'] == 'sms'
+            ? ok({'sent': true, 'resend_in': 60, 'channel': 'sms', 'can_use_sms': false})
+            : ok({'sent': true, 'resend_in': 60, 'channel': 'whatsapp', 'can_use_sms': true}),
+      );
+      expect(find.byKey(whatsAppNote), findsOneWidget);
+      expect(find.text(en.otpSentByWhatsApp), findsOneWidget);
+      expect(find.text(en.otpSubtitleWhatsApp('\u2066+974 5512 3456\u2069')), findsOneWidget);
+      expect(find.byKey(smsButton), findsNothing, reason: 'WhatsApp gets a fair chance first');
+      await t.pump(const Duration(seconds: 61));
+      expect(find.text(en.otpSendBySms), findsOneWidget);
+      await tapText(t, en.otpSendBySms);
+      final requests = h.adapter.where('POST', '/auth/otp/request');
+      expect(requests, hasLength(2));
+      expect((requests.last.body as Map)['channel'], 'sms');
+      expect((requests.first.body as Map).containsKey('channel'), isFalse);
+      expect(find.byKey(smsNote), findsOneWidget);
+      expect(find.text(en.codeSentBySms), findsOneWidget);
+      expect(find.byKey(smsButton), findsNothing);
+      await t.pump(const Duration(seconds: 61));
+      expect(find.byKey(smsButton), findsNothing, reason: 'already by SMS');
+      await teardown(t);
+    });
+
+    testWidgets('by SMS (or from an older server) the screen says SMS and never offers it again', (t) async {
+      await toCode(t, (_) => ok({'sent': true, 'resend_in': 60}));
+      expect(find.byKey(smsNote), findsOneWidget);
+      expect(find.text(en.otpSentBySms), findsOneWidget);
+      expect(find.text(en.otpSubtitle('\u2066+974 5512 3456\u2069')), findsOneWidget);
+      await t.pump(const Duration(seconds: 61));
+      expect(find.byKey(smsButton), findsNothing);
+      await teardown(t);
+    });
+
+    testWidgets('WhatsApp without SMS set up offers no SMS button', (t) async {
+      await toCode(t, (_) => ok({'sent': true, 'resend_in': 60, 'channel': 'whatsapp', 'can_use_sms': false}));
+      await t.pump(const Duration(seconds: 61));
+      expect(find.byKey(whatsAppNote), findsOneWidget);
+      expect(find.byKey(smsButton), findsNothing);
+      await teardown(t);
+    });
+
+    testWidgets('when WhatsApp cannot deliver, the phone screen says so and offers SMS instead', (t) async {
+      final h = await toCode(
+        t,
+        (r) => (r.body as Map)['channel'] == 'sms'
+            ? ok({'sent': true, 'resend_in': 60, 'channel': 'sms'})
+            : error(502, 'otp_send_failed', message: 'x', context: {'can_use_sms': true}),
+      );
+      expect(find.text(en.otpSendFailed), findsOneWidget);
+      await tapText(t, en.otpSendBySmsInstead);
+      expect((h.adapter.where('POST', '/auth/otp/request').last.body as Map)['channel'], 'sms');
+      expect(find.text(en.otpTitle), findsOneWidget);
+      expect(find.byKey(smsNote), findsOneWidget);
+      await teardown(t);
+    });
+
+    testWidgets('without SMS to fall back on, only the message shows', (t) async {
+      await toCode(t, (_) => error(502, 'otp_send_failed', message: 'x'));
+      expect(find.text(en.otpSendFailed), findsOneWidget);
+      expect(find.text(en.otpSendBySmsInstead), findsNothing);
+      await teardown(t);
+    });
+
+    testWidgets('Arabic: the WhatsApp note reads right to left, its mark first', (t) async {
+      await toCode(
+        t,
+        (_) => ok({'sent': true, 'resend_in': 60, 'channel': 'whatsapp', 'can_use_sms': true}),
+        locale: 'ar',
+      );
+      final text = find.text(ar.otpSentByWhatsApp);
+      expect(text, findsOneWidget);
+      expect(Directionality.of(t.element(text)), TextDirection.rtl);
+      expect(t.getCenter(find.byIcon(Icons.chat_bubble)).dx, greaterThan(t.getCenter(text).dx));
+      await t.pump(const Duration(seconds: 61));
+      expect(find.text(ar.otpSendBySms), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await teardown(t);
+    });
+
+    testWidgets('password reset: the code on WhatsApp, then "Send by SMS" after the timer', (t) async {
+      final h = await boot(
+        t,
+        routes({
+          'POST /auth/otp/request': (r) => (r.body as Map)['channel'] == 'sms'
+              ? ok({'sent': true, 'resend_in': 45, 'channel': 'sms'})
+              : ok({'sent': true, 'resend_in': 45, 'channel': 'whatsapp', 'can_use_sms': true}),
+        }),
+      );
+      await go(t, h, '/login/reset');
+      await type(t, en.phoneLabel, '55123456');
+      await tapText(t, en.sendResetCode);
+      expect(find.byKey(whatsAppNote), findsOneWidget);
+      expect(find.byKey(smsButton), findsNothing);
+      await t.pump(const Duration(seconds: 46));
+      await tapText(t, en.otpSendBySms);
+      final last = h.adapter.where('POST', '/auth/otp/request').last.body as Map;
+      expect(last['purpose'], 'password_reset');
+      expect(last['channel'], 'sms');
+      expect(find.byKey(smsNote), findsOneWidget);
+      expect(find.text(en.codeSentBySms), findsOneWidget);
+      await teardown(t);
+    });
+
+    testWidgets('password reset: WhatsApp failing on the first request offers SMS instead', (t) async {
+      final h = await boot(
+        t,
+        routes({
+          'POST /auth/otp/request': (r) => (r.body as Map)['channel'] == 'sms'
+              ? ok({'sent': true, 'resend_in': 45, 'channel': 'sms'})
+              : error(502, 'otp_send_failed', message: 'x', context: {'can_use_sms': true}),
+        }),
+      );
+      await go(t, h, '/login/reset');
+      await type(t, en.phoneLabel, '55123456');
+      await tapText(t, en.sendResetCode);
+      expect(find.text(en.otpSendFailed), findsOneWidget);
+      await tapText(t, en.otpSendBySmsInstead);
+      expect(find.byKey(smsNote), findsOneWidget);
+      expect(find.text(en.otpCodeLabel), findsOneWidget);
+      await teardown(t);
+    });
+
+    test('the failure reads plainly in both languages, and SMS is offered only when the server says so', () {
+      const failed = ApiException(
+        kind: ApiErrorKind.server,
+        statusCode: 502,
+        code: 'otp_send_failed',
+        context: {'can_use_sms': true},
+      );
+      expect(describeError(en, failed), en.otpSendFailed);
+      expect(describeError(ar, failed), ar.otpSendFailed);
+      expect(canAskForSms(failed), isTrue);
+      expect(canAskForSms(const ApiException(kind: ApiErrorKind.server, code: 'otp_send_failed')), isFalse);
+      expect(canAskForSms(const ApiException(kind: ApiErrorKind.server, code: 'sms_failed')), isFalse);
     });
   });
 

@@ -48,18 +48,21 @@ Query: `page`, `per_page` (max 100), `sort` (e.g. `-created_at`, `price`), `filt
 | 422 | `validation_failed`, `insufficient_stock`, `otp_invalid`, `otp_expired`, `coupon_invalid`… | Inline field / banner |
 | 429 | `too_many_requests`, `otp_cooldown`, `otp_attempts_exceeded` | Honour `Retry-After` / `context.seconds` |
 | 5xx | `server_error` | Retry with backoff; show friendly error |
+| 502 | `sms_failed`, `otp_send_failed` (`context.can_use_sms?`) | The sign-in code could not be sent. With `context.can_use_sms: true`, offer "Send the code by SMS instead" (`channel: "sms"`) |
 
 ## 2. Authentication
 
 | Method | Path | Body | Response `data` |
 |---|---|---|---|
-| POST | `/auth/otp/request` | `{phone, purpose?: "login"\|"password_reset"}` | `{sent, expires_in, resend_in, debug_code?}` (`debug_code` only in local dev) |
+| POST | `/auth/otp/request` | `{phone, purpose?: "login"\|"password_reset", channel?: "sms"}` | `{sent, expires_in, resend_in, channel: "whatsapp"\|"sms", can_use_sms, debug_code?}` (`debug_code` only in local dev) |
 | POST | `/auth/otp/verify` | `{phone, code, device_name?, platform?: android\|ios\|web}` | `{status:"authenticated", user, tokens}` **or** `{status:"registration_required", registration_token, expires_in}` |
 | POST | `/auth/register` | `{registration_token, name, email?, password?, password_confirmation?, locale?, referral_code?, marketing_consent?, device_name?, platform?}` | 201 `{status, user, tokens}` |
 | POST | `/auth/login` | `{phone\|email, password, device_name?, platform?}` | `{status, user, tokens}` |
 | POST | `/auth/password/reset` | `{phone, code, password, password_confirmation}` (code from `otp/request` with `purpose=password_reset`) | `{reset:true}` |
 | POST | `/auth/refresh` | `{refresh_token}` | `{tokens}` — **rotates** the refresh token; reuse of an old one revokes all sessions of that login |
 | POST | `/auth/logout` · `/auth/logout-all` | — | `{logged_out:true}` |
+
+**Where the code goes** (`otp/request`, dashboard setting "Sign-in codes are sent by", [guide](../guides/SMS_AND_WHATSAPP_PROVIDERS.md)): `channel` says where this code went; clients show it ("sent on WhatsApp" with WhatsApp's mark, or SMS). `can_use_sms` is `true` only when the code went on WhatsApp and SMS is set up: once `resend_in` has run out, offer "Didn't get it? Send by SMS", which repeats the request with `channel: "sms"` (a normal resend: same `otp_cooldown` and hourly limits). `channel` accepts only `"sms"`; leave it out to let the server choose. A request for an unknown number with `purpose=password_reset` answers the same shape, so it does not reveal who has an account. While the test sign-in codes are on, `channel` is always `"sms"` and nothing is sent on WhatsApp. When nothing got through after WhatsApp was tried: `502 otp_send_failed` with `context.can_use_sms: true` when SMS is set up (no code is kept, so the SMS request is not held by the cooldown); when only SMS was tried: `502 sms_failed` as before.
 
 `tokens` = `{access_token, refresh_token, token_type:"Bearer", expires_in (seconds), session_id}`.
 Phone input accepts `55123456`, `+974 5512 3456`, Arabic digits; the server normalises to E.164 `+97455123456`.

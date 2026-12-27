@@ -509,7 +509,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter your Qatar mobile number and we’ll text you a verification code.'**
+  /// **'Enter your Qatar mobile number and we’ll send you a verification code.'**
   String get loginSubtitle;
 
   /// No description provided for @phoneLabel.
@@ -677,7 +677,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetPasswordSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'We’ll text a code to your mobile number to confirm it’s you.'**
+  /// **'We’ll send a code to your mobile number to confirm it’s you.'**
   String get resetPasswordSubtitle;
 
   /// No description provided for @newPasswordLabel.
@@ -6901,6 +6901,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The assembly was not done: {reason}. The branch will contact you.'**
   String assemblyNotDone(String reason);
+
+  /// No description provided for @otpSubtitleWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code we sent on WhatsApp to {phone}'**
+  String otpSubtitleWhatsApp(String phone);
+
+  /// No description provided for @otpSentByWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent on WhatsApp'**
+  String get otpSentByWhatsApp;
+
+  /// No description provided for @otpSentBySms.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent by text message (SMS)'**
+  String get otpSentBySms;
+
+  /// No description provided for @otpSendBySms.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn’t get it? Send by SMS'**
+  String get otpSendBySms;
+
+  /// No description provided for @otpSendBySmsInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the code by SMS instead'**
+  String get otpSendBySmsInstead;
+
+  /// No description provided for @codeSentBySms.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code is on its way by text message.'**
+  String get codeSentBySms;
+
+  /// No description provided for @otpSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t send your code right now. Please try again in a moment.'**
+  String get otpSendFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

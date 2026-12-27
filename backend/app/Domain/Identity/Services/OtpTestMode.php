@@ -19,7 +19,12 @@ class OtpTestMode
 {
     public const OFF = 'otp.test_codes_disabled';
 
-    public function __construct(private readonly Settings $settings, private readonly MessagingProviders $providers, private readonly FreshTwoFactor $fresh) {}
+    public function __construct(
+        private readonly Settings $settings,
+        private readonly MessagingProviders $providers,
+        private readonly FreshTwoFactor $fresh,
+        private readonly OtpDelivery $delivery,
+    ) {}
 
     public function envCode(): string
     {
@@ -42,15 +47,25 @@ class OtpTestMode
         return $this->envCode() !== '' && config('services.sms.driver') !== 'http' && ! $this->switchedOff();
     }
 
-    /** A provider is set up and a test message sent after the last change was marked "received" by an admin. */
+    /**
+     * The channel real codes go by first: WhatsApp when the owner chose it (alone or with SMS as the fallback) and it can carry codes,
+     * otherwise SMS. That is the channel a received test must prove.
+     */
+    public function proofChannel(): string
+    {
+        return $this->delivery->route() === 'sms' ? 'sms' : 'whatsapp';
+    }
+
+    /** That channel's provider is set up (for WhatsApp: able to send codes) and a test to it, sent after the last change, was marked "received" by an admin. */
     public function providerProven(): bool
     {
-        if (! $this->providers->configured('sms')) {
+        $channel = $this->proofChannel();
+        if (! ($channel === 'whatsapp' ? $this->providers->whatsappCodesReady() : $this->providers->configured('sms'))) {
             return false;
         }
         $since = $this->providers->configuredAt();
 
-        return MessageProviderEvent::query()->where('purpose', 'test')->where('channel', 'sms')->where('provider', $this->providers->chosen('sms'))
+        return MessageProviderEvent::query()->where('purpose', 'test')->where('channel', $channel)->where('provider', $this->providers->chosen($channel))
             ->whereNotNull('confirmed_at')->when($since !== null, fn ($q) => $q->where('created_at', '>=', $since))->exists();
     }
 
