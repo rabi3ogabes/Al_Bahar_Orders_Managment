@@ -118,7 +118,7 @@
                     <div class="rounded-[2rem] border-4 border-ink-900 bg-gradient-to-b from-sand-100 to-sand-200 p-3 pt-8 dark:from-ink-800 dark:to-ink-900">
                         @foreach (['en' => 'ltr', 'ar' => 'rtl'] as $l => $dir)
                             <div x-show="l === '{{ $l }}'" @if ($l === 'ar') x-cloak @endif dir="{{ $dir }}" class="rounded-2xl bg-white/90 p-3 shadow-lg backdrop-blur dark:bg-ink-950/90">
-                                <div class="flex items-center gap-2 text-[0.65rem] text-ink-500"><span class="grid size-4 place-items-center rounded bg-brass-500 text-[0.5rem] font-bold text-ink-950">A</span>{{ $l === 'ar' ? config('platform.brand.name_ar') : config('platform.brand.name_en') }} · {{ $l === 'ar' ? 'الآن' : 'now' }}</div>
+                                <div class="flex items-center gap-2 text-[0.65rem] text-ink-500"><img src="{{ asset('brand/logo-mark.svg') }}" alt="" class="size-4 shrink-0 rounded-full">{{ $l === 'ar' ? config('platform.brand.name_ar') : config('platform.brand.name_en') }} · {{ $l === 'ar' ? 'الآن' : 'now' }}</div>
                                 <p class="mt-1.5 text-sm font-semibold text-ink-900 dark:text-ivory">{{ ($form['title_'.$l] ?? '') ?: '…' }}</p>
                                 <p class="mt-0.5 line-clamp-4 text-xs text-ink-600 dark:text-sand-200">{{ ($form['body_'.$l] ?? '') ?: '…' }}</p>
                             </div>

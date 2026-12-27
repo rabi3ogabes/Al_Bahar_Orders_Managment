@@ -3,7 +3,7 @@
 <div id="app" class="mx-auto max-w-[1500px] px-4 pb-24 pt-5 sm:px-6">
     <header class="mb-5 flex flex-wrap items-center gap-3">
         <div class="flex items-center gap-3">
-            <div class="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-brass-300 to-brass-600 font-display text-xl font-semibold text-ink-950" aria-hidden="true">A</div>
+            <img src="{{ asset('brand/logo-mark.svg') }}" alt="" class="size-10 shrink-0 rounded-full">
             <div>
                 <h1 class="font-display text-2xl font-semibold leading-tight" data-i18n="title">Partner statistics</h1>
                 <p class="text-xs text-ink-500"><span class="inline-flex items-center gap-1.5"><span class="size-1.5 animate-pulse rounded-full bg-emerald-500"></span><span data-i18n="live">Live</span></span> · <span id="updated"></span></p>

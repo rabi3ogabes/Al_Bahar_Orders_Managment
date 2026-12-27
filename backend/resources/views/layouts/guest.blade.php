@@ -23,7 +23,7 @@
         </svg>
         <div class="relative flex h-full flex-col justify-between p-14 text-ivory">
             <div class="flex items-center gap-3">
-                <div class="grid size-11 place-items-center rounded-xl bg-gradient-to-br from-brass-300 to-brass-600 font-display text-2xl font-semibold text-ink-950">{{ app()->getLocale() === 'ar' ? 'ب' : 'A' }}</div>
+                <img src="{{ asset('brand/logo-mark.svg') }}" alt="" class="size-11 shrink-0 rounded-full">
                 <span class="font-display text-2xl">{{ $brand }}</span>
             </div>
             <div class="max-w-md">
@@ -38,7 +38,7 @@
         <div class="w-full max-w-sm">
             <div class="mb-10 flex items-center justify-between">
                 <div class="flex items-center gap-2 lg:hidden">
-                    <div class="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-brass-300 to-brass-600 font-display text-lg font-semibold text-ink-950">{{ app()->getLocale() === 'ar' ? 'ب' : 'A' }}</div>
+                    <img src="{{ asset('brand/logo-mark.svg') }}" alt="" class="size-9 shrink-0 rounded-full">
                     <span class="font-display text-lg">{{ $brand }}</span>
                 </div>
                 <a href="{{ route('admin.locale', app()->getLocale() === 'ar' ? 'en' : 'ar') }}" class="btn-ghost btn-sm ms-auto"><x-icon name="globe" class="size-4" />{{ app()->getLocale() === 'ar' ? 'English' : 'العربية' }}</a>
