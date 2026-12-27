@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Sales;
 
+use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Branches\Models\BranchEmployee;
 use App\Domain\Fulfillment\Models\Delivery;
 use App\Domain\Fulfillment\Models\DeliveryProvider;
@@ -24,6 +25,7 @@ use App\Domain\Orders\Services\OrderAdjustmentService;
 use App\Domain\Orders\Services\OrderService;
 use App\Domain\Orders\Support\ParcelAccess;
 use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Services\PaymentLinks;
 use App\Livewire\Admin\Concerns\InteractsWithAdmin;
 use App\Support\BusinessTime;
 use App\Support\Geo;
@@ -253,6 +255,25 @@ class OrderShow extends Component
         return collect($order->branchIds())->contains(fn ($b) => $this->can('orders.edit', $b));
     }
 
+    /** The payment link made by the "Payment link" button (shown to copy; null until asked for). Never stored: a new one each time. */
+    public ?string $payLink = null;
+
+    /** Makes a payment link for an order still waiting for its card payment, to send to the customer (see PaymentLinks). */
+    public function makePayLink(PaymentLinks $links): void
+    {
+        abort_unless($this->can('payments.view'), 403);
+        $order = $this->order();
+        $link = $links->for($order);
+        if ($link === null) {
+            $this->payLink = null;
+            $this->toast(__('sales_admin.pay_link_unavailable'), 'error');
+
+            return;
+        }
+        $this->payLink = $link['url'];
+        app(AuditLogger::class)->log('order.payment_link_created', $order, [], ['expires_at' => $link['expires_at']], actor: auth()->user());
+    }
+
     public function addNote(OrderService $orders): void
     {
         abort_unless($this->canNote($this->order()), 403);
@@ -370,6 +391,7 @@ class OrderShow extends Component
             'providers' => DeliveryProvider::where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'canNote' => $this->canNote($o),
             'canPayments' => $this->can('payments.view'),
+            'payLinkAvailable' => $this->can('payments.view') && app(PaymentLinks::class)->available($o),
             'canCustomer' => $o->user_id && $this->can('customers.view'),
         ])->title($o->number);
     }

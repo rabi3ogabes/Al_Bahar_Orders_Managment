@@ -33,6 +33,7 @@ return [
         'conflicting_result' => 'SADAD gave two different answers',
         'processing_error' => 'A SADAD notice could not be processed',
         'browser_paid_unconfirmed' => 'Customer says paid, SADAD has not confirmed',
+        'paid_after_cod' => 'Card payment arrived after the switch to cash',
         'amount_unverifiable' => 'Paid, but SADAD sent no readable amount',
         'order_followup_failed' => 'Paid, but a follow-up step failed',
         'status_api_down' => 'SADAD status service not answering',
@@ -48,11 +49,20 @@ return [
         'conflicting_result' => 'Check the transaction in SADAD\'s dashboard; nothing was changed automatically.',
         'processing_error' => 'The system will retry by itself. If it stays here, check the payment and SADAD\'s dashboard.',
         'browser_paid_unconfirmed' => 'The order is kept, not cancelled. Check SADAD\'s dashboard before asking the customer to pay again.',
+        'paid_after_cod' => 'SADAD confirmed a card payment after the customer switched to pay on delivery. No second order was made. Check the order before anyone collects cash.',
         'amount_unverifiable' => 'Compare the amount in SADAD\'s dashboard with the order total.',
         'order_followup_failed' => 'The payment is recorded. Check that the order moved on and the customer was told.',
         'status_api_down' => 'Paused for 30 minutes, then tried again. Webhooks still work.',
         'unmatched_reference' => 'Check the transaction in SADAD\'s dashboard.',
         'invalid_checksum' => 'Usually a wrong key or a forged call. Check the SADAD keys if it repeats.',
         'cancelled_by_customer' => 'No action needed.',
+    ],
+    // What to do for an alert whose details say which case it is (details.action); falls back to `action` above.
+    'action_detail' => [
+        'paid_after_cod' => [
+            'marked_paid_do_not_collect_cash' => 'The order is now paid by card and the cash collection was cancelled. Tell the branch and the driver not to collect cash, then resolve.',
+            'paid_twice_refund_one' => 'The customer paid twice (cash already taken or order finished). Refund the card payment in SADAD, or the cash, and tell the customer.',
+            'review' => 'Nothing on the order was changed (amount or order state did not allow it). Compare with SADAD, then mark paid or refund.',
+        ],
     ],
 ];

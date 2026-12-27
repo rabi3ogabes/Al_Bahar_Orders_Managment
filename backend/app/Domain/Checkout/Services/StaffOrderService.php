@@ -21,7 +21,7 @@ use App\Domain\Orders\Models\CartItem;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\UserAddress;
 use App\Domain\Orders\Services\OrderService;
-use App\Domain\Payments\Services\PaymentService;
+use App\Domain\Payments\Services\PaymentLinks;
 use App\Domain\Pricing\Services\PriceResolver;
 use App\Rules\PhoneNumber;
 use App\Support\DomainException;
@@ -60,7 +60,7 @@ class StaffOrderService
         private readonly CheckoutService $checkout,
         private readonly AccessControl $access,
         private readonly AuditLogger $audit,
-        private readonly PaymentService $payments,
+        private readonly PaymentLinks $links,
         private readonly NotificationService $notifications,
         private readonly OrderService $orders,
         private readonly PriceResolver $prices,
@@ -527,19 +527,16 @@ class StaffOrderService
         return ['order' => $order, 'replayed' => $result['replayed'], 'payment_link' => $link, 'link_sent' => []];
     }
 
-    /** A fresh signed SADAD checkout link for an unpaid online order this staff member placed. */
+    /**
+     * The payment link for an unpaid online order this staff member placed ({@see PaymentLinks}): a page that opens a fresh SADAD attempt each
+     * time, so the link keeps working after a declined card or a retry in the app, until the order's payment time ends. Null while SADAD is
+     * not set up (the order stays pending-payment and the link can be made later).
+     */
     public function paymentLink(User $staff, Order $order): ?string
     {
         $this->authorizeOrder($staff, $order);
-        $payment = $order->payments()->where('status', 'pending')->where('method', 'sadad')->latest('attempt')->first();
-        if (! $payment) {
-            return null;
-        }
-        try {
-            return $this->payments->action($payment)['redirect_url'] ?? null;
-        } catch (DomainException) {
-            return null; // gateway not configured: the order stays pending-payment and the link can be made later
-        }
+
+        return $this->links->for($order)['url'] ?? null;
     }
 
     /**

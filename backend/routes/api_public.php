@@ -84,6 +84,8 @@ Route::middleware(['auth:sanctum', 'customer'])->group(function () {
         Route::post('orders/{id}/reorder', 'reorder')->name('orders.reorder');
         Route::get('orders/{id}/invoice', 'invoice')->name('orders.invoice');
         Route::post('orders/{id}/payments', 'pay')->middleware('throttle:checkout')->name('orders.pay');
+        Route::post('orders/{id}/payment-method', 'switchPayment')->middleware('throttle:checkout')->name('orders.payment-method');
+        Route::post('orders/{id}/payment-link', 'paymentLink')->middleware('throttle:20,1')->name('orders.payment-link');
         Route::post('orders/{id}/returns', 'requestReturn')->middleware('throttle:20,1')->name('orders.returns');
         Route::get('orders/{id}/fulfillments/{fulfillmentId}/pickup-pass', 'pickupPass')->name('orders.pickup-pass');
         Route::get('payments/{id}', 'payment')->name('payments.show');

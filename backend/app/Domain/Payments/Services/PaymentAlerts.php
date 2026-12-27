@@ -24,6 +24,7 @@ class PaymentAlerts
 {
     public const CRITICAL = [
         'charged_no_order', 'amount_mismatch', 'duplicate_charge', 'transaction_already_used', 'conflicting_result', 'processing_error', 'browser_paid_unconfirmed',
+        'paid_after_cod',
     ];
 
     public const WARNING = ['amount_unverifiable', 'order_followup_failed', 'status_api_down', 'unmatched_reference'];

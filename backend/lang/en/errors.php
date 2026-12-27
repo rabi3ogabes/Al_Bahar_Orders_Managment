@@ -107,6 +107,7 @@ return [
     'referral_not_pending' => 'Only a referral that is still waiting can be rejected.',
     'referral_reward_unavailable' => 'The coupon promotion for this referral reward is not active.',
     'loyalty_insufficient' => 'You don\'t have enough points.',
+    'payment_link_not_available' => 'A payment link is only available while the order is waiting for its card payment.',
     'payment_retry_not_allowed' => 'This order can\'t be paid again.',
     'payment_already_settled' => 'This payment is already settled.',
     'collection_amount_mismatch' => 'Collected amount must equal the amount due (:due).',

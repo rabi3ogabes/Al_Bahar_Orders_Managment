@@ -146,9 +146,15 @@ export interface OrderDetail extends OrderSummary {
   items: OrderItem[]
   fulfillments: { id: string; number: string; type: string; status: string; status_label: string; branch: { id: string; name: string; phone: string | null; latitude: number | null; longitude: number | null }; subtotal: Money; delivery_fee: Money; slot: Slot | null; delivery: OrderDelivery | null; pickup: { status: string; token_expires_at: string | null } | null; timestamps: Record<string, string | null>; /** New times offered after a failed delivery (null: none, or it does not apply any more). */ slot_offer?: SlotOffer | null; /** When it was delivered, who received it and the photo (null until delivered). */ proof?: DeliveryProof | null; /** The driver's answer for paid assembly (null: none was bought). */ assembly?: AssemblyAnswer | null }[]
   can_cancel: boolean; can_pay?: boolean; can_return?: boolean; /** The latest return request of this order (null: none yet; absent from an older server). */ /** Replacements the branch offered that the customer is asked about (newest first), and whether one still waits for their answer. */ substitution_requests?: SubstitutionRequest[]; waiting_for_customer?: boolean; return_request?: ReturnClaim | null; /** Every claim of this order, newest first. */ returns?: ReturnClaim[]; /** The last day a problem can be reported (null: nothing can be reported now). */ return_window?: { days: number; until: string | null }; payment_due_at?: string | null; was_adjusted?: boolean; revisions?: OrderRevision[]
+  /** After a card payment did not go through: the way to pay instead (`method` null: not offered, `reason` says why; absent from an older server). */
+  offline_switch?: { method: 'cod' | 'pay_at_pickup' | null; reason: string | null }
+  /** Whether a link to pay this order from another device (or by someone else) can be made now. */
+  can_share_payment_link?: boolean
   [k: string]: unknown
 }
 export interface TimelineEvent { kind: string; status: string; label: string; fulfillment_id: string | null; at: string }
+/** `POST orders/{id}/payment-method`: `paid` means SADAD had taken the card payment after all (nothing was switched). */
+export interface PaymentSwitchResult { outcome: 'switched' | 'already_switched' | 'paid'; payment_method: string; order: OrderDetail }
 export interface PaymentAction { payment_id: string; method: string; status: string; action: 'none' | 'redirect'; redirect_url: string | null; expires_at: string | null }
 
 export interface Review { id: string; rating: number; title: string | null; body: string | null; author: string; verified_purchase: boolean; created_at: string; photos: string[] }

@@ -19,7 +19,8 @@ use Illuminate\Support\Collection;
  * Money stays in decimal strings converted with bcmath; nothing here writes.
  *
  * Net = amount paid − SADAD fee − delivery fee (the delivery fee is passed on to the courier side).
- * SADAD fee = paid × fee_percent / 100 + fee_fixed, from the admin settings (the gateway does not send its fee).
+ * SADAD fee: the fee SADAD reported for the payment (`servicecharge` from its status service, saved on the payment as metadata.provider_fee)
+ * when there is one; otherwise an estimate, paid × fee_percent / 100 + fee_fixed from the admin settings. Each row says which (`fee_source`).
  *
  * With a PartnerScope (a per-partner link) the report is limited to that partner's branches and carries NO personal data: no customer
  * name or phone, and every drop-off point and every point of a recorded route is snapped to a 500 m grid (Geo::coarsen). Without a
@@ -33,7 +34,7 @@ class PartnerReport
     public function day(string $date, ?PartnerScope $scope = null): array
     {
         [$from, $to] = BusinessTime::dateRange($date, $date);
-        $orders = Order::with(['items:id,order_id,quantity,quantity_cancelled', 'payments:id,order_id,method,status,provider_reference,amount,captured_amount,paid_at'])
+        $orders = Order::with(['items:id,order_id,quantity,quantity_cancelled', 'payments:id,order_id,method,status,provider_reference,amount,captured_amount,paid_at,metadata'])
             ->whereBetween('placed_at', [$from, $to])->tap(fn ($q) => $this->limitToBranches($q, $scope))->orderByDesc('placed_at')->limit(1000)->get();
 
         $rows = $orders->map(fn (Order $o) => $this->row($o, $scope))->values();
@@ -47,6 +48,8 @@ class PartnerReport
                 'subtotal' => $sum('subtotal'), 'delivery_fee' => $sum('delivery_fee'), 'grand_total' => $sum('grand_total'),
                 'paid' => $sum('paid'), 'sadad_fee' => $sum('sadad_fee'), 'net' => $sum('net'),
                 'sadad_paid' => $rows->where('sadad.reference', '!=', null)->count(),
+                // How many of those SADAD fees are SADAD's own figure; the rest are estimates from the dashboard rate.
+                'sadad_fee_reported' => $rows->where('sadad.fee_source', 'sadad')->count(),
             ],
             'orders' => $rows,
             'sadad_fee_configured' => (float) $this->settings->get('payments.sadad.fee_percent', 0) > 0 || (float) $this->settings->get('payments.sadad.fee_fixed', 0) > 0,
@@ -56,9 +59,13 @@ class PartnerReport
     /** @return array<string, mixed> */
     private function row(Order $o, ?PartnerScope $scope = null): array
     {
-        $sadad = $o->payments->firstWhere('method', 'sadad');
+        // The SADAD attempt that took the money (an order can have several attempts, the first ones cancelled or declined).
+        $sadad = $o->payments->first(fn ($p) => $p->method === 'sadad' && Money::of((string) $p->captured_amount)->isPositive()) ?? $o->payments->firstWhere('method', 'sadad');
         $paid = (string) $o->paid_total;
-        $sadadFee = $sadad && Money::of((string) $sadad->captured_amount)->isPositive() ? $this->sadadFee((string) $sadad->captured_amount) : '0.00';
+        $captured = $sadad && Money::of((string) $sadad->captured_amount)->isPositive();
+        $reported = $captured ? self::reportedFee($sadad->metadata) : null;
+        $sadadFee = $captured ? ($reported ?? $this->sadadFee((string) $sadad->captured_amount)) : '0.00';
+        $feeSource = $captured ? ($reported !== null ? 'sadad' : 'estimate') : null;
         $delivery = (string) $o->delivery_fee_total;
 
         return [
@@ -69,10 +76,18 @@ class PartnerReport
             'tax' => (string) $o->tax_total, 'grand_total' => (string) $o->grand_total, 'paid' => $paid,
             'payment_method' => $o->payment_method ?? $o->payments->first()?->method, 'fulfillment_type' => $o->fulfillment_type,
             'payment_status' => $o->payment_status->value,
-            'sadad' => $sadad ? ['reference' => $sadad->provider_reference, 'status' => $sadad->status->value, 'amount' => (string) $sadad->captured_amount, 'fee' => $sadadFee] : ['reference' => null, 'status' => null, 'amount' => null, 'fee' => '0.00'],
+            'sadad' => $sadad ? ['reference' => $sadad->provider_reference, 'status' => $sadad->status->value, 'amount' => (string) $sadad->captured_amount, 'fee' => $sadadFee, 'fee_source' => $feeSource] : ['reference' => null, 'status' => null, 'amount' => null, 'fee' => '0.00', 'fee_source' => null],
             'sadad_fee' => $sadadFee,
             'net' => $this->net($paid, $sadadFee, $delivery),
         ];
+    }
+
+    /** The fee SADAD itself reported for a payment (saved from its status service), or null when it never sent one. */
+    public static function reportedFee(mixed $metadata): ?string
+    {
+        $fee = data_get($metadata, 'provider_fee.amount');
+
+        return is_string($fee) && is_numeric($fee) && (float) $fee >= 0 ? Money::of($fee)->toDecimal() : null;
     }
 
     public function sadadFee(string $captured): string

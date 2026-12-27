@@ -33,7 +33,8 @@
                         <td class="min-w-[16rem]">
                             <span class="{{ $a->severity === 'critical' ? 'badge-danger' : ($a->severity === 'warning' ? 'badge-warning' : 'badge') }}">{{ __('payment_alerts.sev_'.$a->severity) }}</span>
                             <span class="ms-1 font-medium">{{ __('payment_alerts.code.'.$a->code) }}</span>
-                            <span class="mt-1 block text-xs text-ink-500">{{ __('payment_alerts.action.'.$a->code) }}</span>
+                            @php($detailKey = 'payment_alerts.action_detail.'.$a->code.'.'.data_get($a->details, 'action'))
+                            <span class="mt-1 block text-xs text-ink-500">{{ \Illuminate\Support\Facades\Lang::has($detailKey) ? __($detailKey) : __('payment_alerts.action.'.$a->code) }}</span>
                             @if ($a->resolved_at)<span class="mt-1 block max-w-[22rem] truncate text-xs text-emerald-soft" title="{{ $a->resolution }}"><x-icon name="check" class="me-0.5 inline size-3" />{{ $a->resolution }}</span>@endif
                         </td>
                         <td>

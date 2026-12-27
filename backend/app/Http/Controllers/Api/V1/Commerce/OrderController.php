@@ -14,6 +14,8 @@ use App\Domain\Orders\Services\OrderService;
 use App\Domain\Orders\Services\ReturnClaimPresenter;
 use App\Domain\Orders\Services\ReturnClaims;
 use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Services\OfflinePaymentSwitch;
+use App\Domain\Payments\Services\PaymentLinks;
 use App\Domain\Payments\Services\PaymentService;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Support\BusinessTime;
@@ -111,6 +113,44 @@ class OrderController extends ApiController
         $payment = $payments->retry($this->own($id), $key);
 
         return response()->json(['data' => $payments->action($payment)], 201);
+    }
+
+    /**
+     * After a card payment did not go through: pay on delivery (or at the showroom, for pickup) instead. Idempotency-Key required; a repeat
+     * answers with the same outcome. `outcome`: switched | already_switched | paid (SADAD had in fact taken the card payment: nothing switched).
+     */
+    public function switchPayment(Request $request, string $id, OfflinePaymentSwitch $switch): JsonResponse
+    {
+        $this->idempotencyKey($request);
+        $data = $request->validate(['payment_method' => ['required', Rule::in(OfflinePaymentSwitch::OFFLINE)]]);
+        $order = $this->own($id);
+        $option = $switch->option($order);
+        if ($option['method'] !== null && $option['method'] !== $data['payment_method']) {
+            throw new DomainException('payment_switch_not_allowed', __('checkout.offline_switch.reason.method_not_offered'), 409, ['reason' => 'method_not_offered']);
+        }
+        try {
+            $result = $switch->switch($order, $this->user());
+        } catch (DomainException $e) {
+            if ($e->errorCode !== 'payment_switch_not_allowed') {
+                throw $e;
+            }
+            $reason = (string) ($e->context['reason'] ?? 'not_awaiting_payment');
+            throw new DomainException('payment_switch_not_allowed', __('checkout.offline_switch.reason.'.$reason), 409, ['reason' => $reason]);
+        }
+
+        return response()->json(['data' => ['outcome' => $result['outcome'], 'payment_method' => $result['order']->payment_method,
+            'order' => $this->presenter->detail(Order::findOrFail($result['order']->id))]]);
+    }
+
+    /** A signed link to pay this order from another device, or for someone paying on the customer's behalf (see PaymentLinks). */
+    public function paymentLink(string $id, PaymentLinks $links): JsonResponse
+    {
+        $link = $links->for($this->own($id));
+        if ($link === null) {
+            throw DomainException::make('payment_link_not_available', 409);
+        }
+
+        return response()->json(['data' => $link])->header('Cache-Control', 'no-store');
     }
 
     public function payment(string $id): JsonResponse

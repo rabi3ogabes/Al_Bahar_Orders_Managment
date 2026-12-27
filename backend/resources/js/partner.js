@@ -20,7 +20,7 @@ const T = {
     driver: 'Driver', assigned: 'Assigned', picked: 'Picked up', delivered: 'Delivered', no_driver: 'No driver yet', estimate: 'SADAD fee rate is not set yet, so the fee shows 0. Set it in Settings → Integrations.', updated: 'Updated', no_drivers: 'No drivers on duty.', idle: 'Free', job: (n) => `Order ${n}`,
     toast_new_order: 'New order', toast_status_update: 'Order update', toast_view: 'View', toast_close: 'Close', toast_sound_on: 'Turn chime on', toast_sound_off: 'Turn chime off', toast_mute: 'Mute live notifications', toast_unmute: 'Show live notifications', toast_more: '+:n more', toast_controls: 'Live notifications', toast_by: 'for :name',
     status_pending_payment: 'Awaiting payment', status_confirmed: 'Confirmed', status_processing: 'Processing', status_partially_fulfilled: 'Partially fulfilled', status_ready_for_pickup: 'Ready for pickup', status_out_for_delivery: 'Out for delivery', status_completed: 'Completed', status_cancellation_requested: 'Cancellation requested', status_cancelled: 'Cancelled', status_partially_cancelled: 'Partially cancelled', status_returned: 'Returned',
-    net_note: 'Net = paid − SADAD fee − delivery fee', load_error: 'Could not load. Retrying…', copied: 'Copied',
+    net_note: 'Net = paid − SADAD fee − delivery fee', fee_estimated: 'estimated', load_error: 'Could not load. Retrying…', copied: 'Copied',
     map_live: 'Live', map_history: 'History', map_history_title: 'Route history', map_view: 'Map view', map_toggle: 'Show or hide the map', km: 'km', min: 'min', stops: 'stops',
   },
   ar: {
@@ -32,7 +32,7 @@ const T = {
     driver: 'السائق', assigned: 'تم التعيين', picked: 'تم الاستلام', delivered: 'تم التسليم', no_driver: 'لا يوجد سائق بعد', estimate: 'نسبة رسوم سداد غير محددة بعد، لذلك تظهر الرسوم صفر. حددها من الإعدادات ← التكاملات.', updated: 'آخر تحديث', no_drivers: 'لا يوجد سائقون في الدوام.', idle: 'متاح', job: (n) => `الطلب ${n}`,
     toast_new_order: 'طلب جديد', toast_status_update: 'تحديث الطلب', toast_view: 'عرض', toast_close: 'إغلاق', toast_sound_on: 'تشغيل النغمة', toast_sound_off: 'إيقاف النغمة', toast_mute: 'كتم الإشعارات المباشرة', toast_unmute: 'إظهار الإشعارات المباشرة', toast_more: '+:n أخرى', toast_controls: 'الإشعارات المباشرة', toast_by: 'لـ :name',
     status_pending_payment: 'بانتظار الدفع', status_confirmed: 'مؤكد', status_processing: 'قيد التجهيز', status_partially_fulfilled: 'مكتمل جزئياً', status_ready_for_pickup: 'جاهز للاستلام', status_out_for_delivery: 'خرج للتوصيل', status_completed: 'مكتمل', status_cancellation_requested: 'طلب إلغاء', status_cancelled: 'ملغي', status_partially_cancelled: 'ملغي جزئياً', status_returned: 'مرتجع',
-    net_note: 'الصافي = المدفوع − رسوم سداد − رسوم التوصيل', load_error: 'تعذر التحميل. نعيد المحاولة…', copied: 'تم النسخ',
+    net_note: 'الصافي = المدفوع − رسوم سداد − رسوم التوصيل', fee_estimated: 'تقديرية', load_error: 'تعذر التحميل. نعيد المحاولة…', copied: 'تم النسخ',
     map_live: 'مباشر', map_history: 'السجل', map_history_title: 'سجل المسارات', map_view: 'عرض الخريطة', map_toggle: 'إظهار الخريطة أو إخفاؤها', km: 'كم', min: 'دقيقة', stops: 'توقفات',
   },
 };
@@ -126,7 +126,7 @@ if (app) {
         <td class="px-2.5 py-3">${money(o.delivery_fee)}</td>
         <td class="px-2.5 py-3 font-medium">${money(o.paid)}</td>
         <td class="px-2.5 py-3"><span class="block break-all" dir="ltr">${o.sadad.reference ? esc(o.sadad.reference) : t('none')}</span><span class="mt-1 block">${pill(o.sadad.status, true)}</span></td>
-        <td class="px-2.5 py-3">${money(o.sadad.fee)}</td>
+        <td class="px-2.5 py-3">${money(o.sadad.fee)}${o.sadad.fee_source === 'estimate' ? `<span class="mt-0.5 block text-[11px] text-ink-500">${t('fee_estimated')}</span>` : ''}</td>
         <td class="px-2.5 py-3 font-semibold text-emerald-700 dark:text-emerald-400">${money(o.net)}</td>
         <td class="px-2.5 py-3">${pill(o.status, true)}</td></tr>`).join('')}</tbody></table></div></div><div class="lg:hidden">${cards}</div>`;
   };

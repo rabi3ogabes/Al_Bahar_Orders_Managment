@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:albahar_customer/core/models/paginated.dart';
 import 'package:albahar_customer/core/network/api_client.dart';
+import 'package:albahar_customer/core/network/api_exception.dart';
 import 'package:albahar_customer/core/network/interceptors.dart';
 import 'package:albahar_customer/core/providers.dart';
 import 'package:albahar_customer/core/utils/json.dart';
@@ -142,6 +143,31 @@ class OrderRepository {
       ),
     );
     return Order.fromJson(asMap(data['order']));
+  }
+
+  /// After a card payment did not go through: pay on delivery (`cod`) or at the showroom (`pay_at_pickup`) instead. The same
+  /// [idempotencyKey] stands for one decision of the customer: a retry after a lost answer, or a double tap, switches once. The outcome is
+  /// `paid` when SADAD had in fact taken the card payment (then nothing is switched). A refusal is a 409 `payment_switch_not_allowed`
+  /// whose message says why, in the customer's language.
+  Future<PaymentSwitchResult> switchPaymentMethod(
+    String orderId, {
+    required String method,
+    required String idempotencyKey,
+  }) async {
+    final data = await _api.post(
+      '/orders/$orderId/payment-method',
+      data: {'payment_method': method},
+      options: Idempotency.options(idempotencyKey),
+    );
+    return PaymentSwitchResult.fromJson(asMap(data));
+  }
+
+  /// A signed link to pay this order from another device, or for someone paying on the customer's behalf. It works until the order's
+  /// payment deadline; a 409 `payment_link_not_available` once the order no longer waits for its card payment.
+  Future<PaymentLink> paymentLink(String orderId) async {
+    final link = PaymentLink.fromJson(asMap(await _api.post('/orders/$orderId/payment-link')));
+    if (link.url.isEmpty) throw const ApiException(kind: ApiErrorKind.unknown, code: 'payment_link_missing');
+    return link;
   }
 
   /// More photos and/or a note on a claim that still waits for the team.

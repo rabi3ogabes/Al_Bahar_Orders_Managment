@@ -3978,4 +3978,78 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get otpSendFailed => 'تعذّر إرسال الرمز الآن. يرجى المحاولة بعد قليل.';
+
+  @override
+  String get paymentDueTitle => 'أكمل الدفع';
+
+  @override
+  String get paymentFailedTitle => 'لم تكتمل عملية الدفع بالبطاقة';
+
+  @override
+  String paymentDueBy(String time) {
+    return 'يُرجى إتمام الدفع قبل $time لتأكيد طلبك.';
+  }
+
+  @override
+  String get payOnDeliveryInstead => 'الدفع عند الاستلام بدلًا من ذلك';
+
+  @override
+  String get payAtShowroomInstead => 'الدفع في المعرض بدلًا من ذلك';
+
+  @override
+  String get payOnDeliveryConfirmTitle => 'الدفع عند الاستلام بدلًا من ذلك؟';
+
+  @override
+  String get payAtShowroomConfirmTitle => 'الدفع في المعرض بدلًا من ذلك؟';
+
+  @override
+  String payOnDeliveryConfirmBody(String amount) {
+    return 'سيتم تأكيد طلبك الآن، وستدفع $amount للسائق عند التوصيل. وسيتم إلغاء أي عملية دفع بالبطاقة لم تكتمل.';
+  }
+
+  @override
+  String payAtShowroomConfirmBody(String amount) {
+    return 'سيتم تأكيد طلبك الآن، وستدفع $amount في المعرض عند استلامه. وسيتم إلغاء أي عملية دفع بالبطاقة لم تكتمل.';
+  }
+
+  @override
+  String get paymentSwitchOrderTotal => 'إجمالي الطلب';
+
+  @override
+  String get payOnDeliverySwitched => 'تم تأكيد طلبك. الدفع عند الاستلام.';
+
+  @override
+  String get payAtShowroomSwitched => 'تم تأكيد طلبك. ادفع في المعرض عند استلام طلبك.';
+
+  @override
+  String get paymentSwitchPaid => 'تمت عملية الدفع بالبطاقة بنجاح. لا يوجد أي مبلغ آخر مستحق.';
+
+  @override
+  String get sharePaymentLink => 'مشاركة رابط الدفع';
+
+  @override
+  String paymentLinkHelp(String time) {
+    return 'يمكن لأي شخص لديه هذا الرابط دفع قيمة هذا الطلب حتى $time.';
+  }
+
+  @override
+  String get paymentLinkHelpPlain => 'يمكن لأي شخص لديه هذا الرابط دفع قيمة هذا الطلب.';
+
+  @override
+  String get paymentLinkCopied => 'تم نسخ رابط الدفع';
+
+  @override
+  String paymentLinkShareSubject(String number) {
+    return 'رابط الدفع للطلب $number';
+  }
+
+  @override
+  String paymentLinkShareText(String number, String amount, String url) {
+    return 'إليك رابط الدفع الآمن عبر سداد لطلبي من البحر للمنزل والمعيشة رقم $number ($amount): $url';
+  }
+
+  @override
+  String paymentLinkShareTextPlain(String number, String url) {
+    return 'إليك رابط الدفع الآمن عبر سداد لطلبي من البحر للمنزل والمعيشة رقم $number: $url';
+  }
 }

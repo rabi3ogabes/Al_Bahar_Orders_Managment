@@ -233,6 +233,28 @@
                 <div class="flex items-center justify-between p-5 sm:p-6">
                     <h2 class="font-display text-xl font-semibold">{{ __('nav.payments') }}</h2>
                 </div>
+                @if ($payLinkAvailable)
+                    {{-- The order still waits for its card payment: a link the customer (or someone for them) can pay from, on any device. --}}
+                    <div class="border-t border-sand-100 px-5 py-4 sm:px-6 dark:border-ink-800" x-data="{ copied: false }">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-ink-900 dark:text-ivory">{{ __('sales_admin.pay_link_title') }}</p>
+                                <p class="mt-0.5 text-xs text-ink-500">{{ __('sales_admin.pay_link_hint', ['time' => \App\Support\BusinessTime::display($o->payment_due_at)]) }}</p>
+                            </div>
+                            @if (! $payLink)
+                                <button type="button" wire:click="makePayLink" wire:loading.attr="disabled" wire:target="makePayLink" class="btn-secondary min-h-11 shrink-0"><x-icon name="link" class="size-4" />{{ __('sales_admin.pay_link_make') }}</button>
+                            @endif
+                        </div>
+                        @if ($payLink)
+                            <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                                <input type="text" readonly dir="ltr" value="{{ $payLink }}" class="input min-w-0 flex-1 font-mono text-xs" aria-label="{{ __('sales_admin.pay_link_title') }}" @focus="$event.target.select()">
+                                <button type="button" class="btn-brass min-h-11 shrink-0" @click="navigator.clipboard.writeText(@js($payLink)).then(() => { copied = true; setTimeout(() => copied = false, 2000) })">
+                                    <x-icon name="copy" class="size-4" /><span x-text="copied ? @js(__('sales_admin.pay_link_copied')) : @js(__('sales_admin.pay_link_copy'))"></span>
+                                </button>
+                            </div>
+                        @endif
+                    </div>
+                @endif
                 @if ($payments->isEmpty())
                     <p class="border-t border-sand-100 px-6 py-8 text-center text-sm text-ink-500 dark:border-ink-800">{{ __('sales_admin.no_payments') }}</p>
                 @else
@@ -245,11 +267,15 @@
                                         <x-admin.status :value="$p->status->value" />
                                         <span class="text-xs text-ink-500">{{ __('sales_admin.attempt_n', ['n' => $p->attempt]) }}</span>
                                         @if (! empty($p->metadata['late_capture']))<span class="badge-danger">{{ __('finance_admin.flag_late_capture') }}</span>@endif
+                                        @if (! empty($p->metadata['switched_from_card']))<span class="badge-neutral">{{ __('sales_admin.switched_from_card') }}</span>@endif
+                                        @if (! empty($p->metadata['paid_after_cod']))<span class="badge-danger">{{ __('payment_alerts.code.paid_after_cod') }}</span>@endif
+                                        @if (data_get($p->metadata, 'via') === 'pay_link')<span class="badge-neutral">{{ __('sales_admin.via_pay_link') }}</span>@endif
                                     </div>
                                     <p class="mt-1 text-xs text-ink-500">
                                         {{ __('sales_admin.captured') }} <x-admin.money :value="$p->captured_amount" />
                                         @if ((float) $p->refunded_amount > 0) · {{ __('sales_admin.refunded') }} <x-admin.money :value="$p->refunded_amount" />@endif
                                         @foreach ($p->collections as $c) · {{ __('sales_admin.collected_by', ['name' => $c->collector?->name ?? '—']) }} ({{ __('status.'.$c->status) }})@endforeach
+                                        @if (($fee = \App\Domain\Partners\Services\PartnerReport::reportedFee($p->metadata)) !== null) · {{ __('sales_admin.sadad_fee_reported') }} <x-admin.money :value="$fee" />@endif
                                     </p>
                                 </div>
                                 <div class="flex items-center gap-3">

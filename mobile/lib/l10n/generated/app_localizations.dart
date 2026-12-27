@@ -6943,6 +6943,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We couldn’t send your code right now. Please try again in a moment.'**
   String get otpSendFailed;
+
+  /// No description provided for @paymentDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your payment'**
+  String get paymentDueTitle;
+
+  /// No description provided for @paymentFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card payment didn’t go through'**
+  String get paymentFailedTitle;
+
+  /// No description provided for @paymentDueBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Please pay by {time} to confirm your order.'**
+  String paymentDueBy(String time);
+
+  /// No description provided for @payOnDeliveryInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay on delivery instead'**
+  String get payOnDeliveryInstead;
+
+  /// No description provided for @payAtShowroomInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at the showroom instead'**
+  String get payAtShowroomInstead;
+
+  /// No description provided for @payOnDeliveryConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay on delivery instead?'**
+  String get payOnDeliveryConfirmTitle;
+
+  /// No description provided for @payAtShowroomConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at the showroom instead?'**
+  String get payAtShowroomConfirmTitle;
+
+  /// No description provided for @payOnDeliveryConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order will be confirmed now and you’ll pay {amount} to the driver on delivery. Any unfinished card payment will be cancelled.'**
+  String payOnDeliveryConfirmBody(String amount);
+
+  /// No description provided for @payAtShowroomConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order will be confirmed now and you’ll pay {amount} at the showroom when you collect it. Any unfinished card payment will be cancelled.'**
+  String payAtShowroomConfirmBody(String amount);
+
+  /// No description provided for @paymentSwitchOrderTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'the order total'**
+  String get paymentSwitchOrderTotal;
+
+  /// No description provided for @payOnDeliverySwitched.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is confirmed. Pay on delivery.'**
+  String get payOnDeliverySwitched;
+
+  /// No description provided for @payAtShowroomSwitched.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is confirmed. Pay at the showroom when you collect it.'**
+  String get payAtShowroomSwitched;
+
+  /// No description provided for @paymentSwitchPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card payment went through. Nothing more to pay.'**
+  String get paymentSwitchPaid;
+
+  /// No description provided for @sharePaymentLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share payment link'**
+  String get sharePaymentLink;
+
+  /// No description provided for @paymentLinkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with this link can pay this order until {time}.'**
+  String paymentLinkHelp(String time);
+
+  /// No description provided for @paymentLinkHelpPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with this link can pay this order.'**
+  String get paymentLinkHelpPlain;
+
+  /// No description provided for @paymentLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment link copied'**
+  String get paymentLinkCopied;
+
+  /// No description provided for @paymentLinkShareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment link for order {number}'**
+  String paymentLinkShareSubject(String number);
+
+  /// No description provided for @paymentLinkShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Here’s the secure SADAD link to pay for my Al Bahar Home & Living order {number} ({amount}): {url}'**
+  String paymentLinkShareText(String number, String amount, String url);
+
+  /// No description provided for @paymentLinkShareTextPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Here’s the secure SADAD link to pay for my Al Bahar Home & Living order {number}: {url}'**
+  String paymentLinkShareTextPlain(String number, String url);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

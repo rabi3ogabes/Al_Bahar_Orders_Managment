@@ -3913,4 +3913,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpSendFailed => 'We couldn’t send your code right now. Please try again in a moment.';
+
+  @override
+  String get paymentDueTitle => 'Complete your payment';
+
+  @override
+  String get paymentFailedTitle => 'Your card payment didn’t go through';
+
+  @override
+  String paymentDueBy(String time) {
+    return 'Please pay by $time to confirm your order.';
+  }
+
+  @override
+  String get payOnDeliveryInstead => 'Pay on delivery instead';
+
+  @override
+  String get payAtShowroomInstead => 'Pay at the showroom instead';
+
+  @override
+  String get payOnDeliveryConfirmTitle => 'Pay on delivery instead?';
+
+  @override
+  String get payAtShowroomConfirmTitle => 'Pay at the showroom instead?';
+
+  @override
+  String payOnDeliveryConfirmBody(String amount) {
+    return 'Your order will be confirmed now and you’ll pay $amount to the driver on delivery. Any unfinished card payment will be cancelled.';
+  }
+
+  @override
+  String payAtShowroomConfirmBody(String amount) {
+    return 'Your order will be confirmed now and you’ll pay $amount at the showroom when you collect it. Any unfinished card payment will be cancelled.';
+  }
+
+  @override
+  String get paymentSwitchOrderTotal => 'the order total';
+
+  @override
+  String get payOnDeliverySwitched => 'Your order is confirmed. Pay on delivery.';
+
+  @override
+  String get payAtShowroomSwitched => 'Your order is confirmed. Pay at the showroom when you collect it.';
+
+  @override
+  String get paymentSwitchPaid => 'Your card payment went through. Nothing more to pay.';
+
+  @override
+  String get sharePaymentLink => 'Share payment link';
+
+  @override
+  String paymentLinkHelp(String time) {
+    return 'Anyone with this link can pay this order until $time.';
+  }
+
+  @override
+  String get paymentLinkHelpPlain => 'Anyone with this link can pay this order.';
+
+  @override
+  String get paymentLinkCopied => 'Payment link copied';
+
+  @override
+  String paymentLinkShareSubject(String number) {
+    return 'Payment link for order $number';
+  }
+
+  @override
+  String paymentLinkShareText(String number, String amount, String url) {
+    return 'Here’s the secure SADAD link to pay for my Al Bahar Home & Living order $number ($amount): $url';
+  }
+
+  @override
+  String paymentLinkShareTextPlain(String number, String url) {
+    return 'Here’s the secure SADAD link to pay for my Al Bahar Home & Living order $number: $url';
+  }
 }

@@ -473,6 +473,89 @@ class Fulfillment {
   bool get isOnTheWay => status == 'dispatched' || status == 'out_for_delivery';
 }
 
+/// After a card payment did not go through: the way the customer may pay instead (`offline_switch: {method, reason}` on the order), or why
+/// there is none.
+@immutable
+class OfflinePaymentOption {
+  const OfflinePaymentOption({this.method, this.reason});
+
+  /// Null when the server sent no such object (an older server): the option stays hidden. A method the app does not know reads as none.
+  static OfflinePaymentOption? maybe(Object? raw) {
+    if (raw is! Map) return null;
+    final method = asStringOrNull(raw['method']);
+    return OfflinePaymentOption(
+      method: methods.contains(method) ? method : null,
+      reason: asStringOrNull(raw['reason']),
+    );
+  }
+
+  /// What `POST /orders/{id}/payment-method` accepts.
+  static const methods = {'cod', 'pay_at_pickup'};
+
+  /// `cod` (pay the driver on delivery) or `pay_at_pickup` (pay at the showroom); null when the order cannot switch.
+  final String? method;
+
+  /// Why the order cannot switch (`not_awaiting_payment`, `outside_cod_limits` ...); null when it can.
+  final String? reason;
+}
+
+/// What `POST /orders/{id}/payment-method` did.
+enum PaymentSwitchOutcome {
+  /// The order is now confirmed, to be paid on delivery / at the showroom.
+  switched,
+
+  /// It had been switched already (a double tap, another device): the same result.
+  alreadySwitched,
+
+  /// SADAD had in fact taken the card payment: nothing was switched and nothing more is due.
+  paid,
+}
+
+/// The answer of `POST /orders/{id}/payment-method`: `{outcome, payment_method, order}`.
+@immutable
+class PaymentSwitchResult {
+  const PaymentSwitchResult({required this.outcome, this.paymentMethod, this.order});
+
+  factory PaymentSwitchResult.fromJson(JsonMap json) {
+    final order = asMapOrNull(json['order']);
+    return PaymentSwitchResult(
+      outcome: switch (asStringOrNull(json['outcome'])) {
+        'paid' => PaymentSwitchOutcome.paid,
+        'already_switched' => PaymentSwitchOutcome.alreadySwitched,
+        _ => PaymentSwitchOutcome.switched,
+      },
+      paymentMethod: asStringOrNull(json['payment_method']),
+      order: order == null ? null : Order.fromJson(order),
+    );
+  }
+
+  final PaymentSwitchOutcome outcome;
+
+  /// How the order is paid now (`cod`, `pay_at_pickup`, or `sadad` when the card payment went through).
+  final String? paymentMethod;
+
+  /// The order as it is now (null if the server left it out).
+  final Order? order;
+}
+
+/// A signed link to pay an order from another device, or for someone paying on the customer's behalf (`POST /orders/{id}/payment-link`).
+/// The address is a secret of sorts (anyone holding it can pay): it is never logged.
+@immutable
+class PaymentLink {
+  const PaymentLink({required this.url, this.expiresAt});
+
+  factory PaymentLink.fromJson(JsonMap json) =>
+      PaymentLink(url: asString(json['url']).trim(), expiresAt: asDate(json['expires_at']));
+
+  final String url;
+
+  /// When the link stops working (the order's payment deadline).
+  final DateTime? expiresAt;
+
+  @override
+  String toString() => 'PaymentLink(expiresAt: $expiresAt)'; // never log the address
+}
+
 @immutable
 class Order {
   const Order({
@@ -500,6 +583,9 @@ class Order {
     this.wasAdjusted = false,
     this.revisions = const [],
     this.discounts = const [],
+    this.paymentDueAt,
+    this.offlineSwitch,
+    this.canSharePaymentLink = false,
   });
 
   factory Order.fromJson(JsonMap json) {
@@ -532,6 +618,9 @@ class Order {
     wasAdjusted: asBoolOrNull(json['was_adjusted']) ?? revisions.isNotEmpty,
     revisions: revisions,
     discounts: mapList(json['discounts'], QuoteDiscount.fromJson),
+    paymentDueAt: asDate(json['payment_due_at']),
+    offlineSwitch: OfflinePaymentOption.maybe(json['offline_switch']),
+    canSharePaymentLink: asBool(json['can_share_payment_link']),
   );
 
   final String id;
@@ -578,6 +667,25 @@ class Order {
   /// What was taken off the order, one entry each (a deal's price, a promotion, a coupon). Empty from a server that does not send it.
   final List<QuoteDiscount> discounts;
 
+  /// The time to pay for a card order runs out at this moment (null when nothing is due, and from an older server).
+  final DateTime? paymentDueAt;
+
+  /// After a card payment did not go through: whether the order may be paid on delivery / at the showroom instead (null from an older
+  /// server). Read [offlinePaymentMethod], which also checks that the order still waits for its payment.
+  final OfflinePaymentOption? offlineSwitch;
+
+  /// The server's word that a payment link can be shared now (false from an older server). Read [paymentLinkAvailable].
+  final bool canSharePaymentLink;
+
+  /// The way the customer may pay instead of the card (`cod` | `pay_at_pickup`), only while the order waits for its payment.
+  String? get offlinePaymentMethod => status == 'pending_payment' ? offlineSwitch?.method : null;
+
+  /// A link to pay from another device (or for someone else to pay) can be shared, only while the order waits for its payment.
+  bool get paymentLinkAvailable => canSharePaymentLink && status == 'pending_payment';
+
+  /// The order waits for its payment and the customer can do something about it here: pay, pay another way, or share a payment link.
+  bool get awaitsPayment => canPay || offlinePaymentMethod != null || paymentLinkAvailable;
+
   /// The same order after a real-time message. The buttons that depend on the state are only ever switched OFF here (an order that
   /// finished or is awaiting a decision cannot be paid or cancelled); the read that confirms the message switches the right ones on.
   Order withLive({
@@ -622,6 +730,10 @@ class Order {
       wasAdjusted: wasAdjusted,
       revisions: revisions,
       discounts: discounts,
+      paymentDueAt: paymentDueAt,
+      // An order that no longer waits for its payment cannot switch how it is paid, nor be paid through a link.
+      offlineSwitch: status == 'pending_payment' ? offlineSwitch : null,
+      canSharePaymentLink: canSharePaymentLink && status == 'pending_payment',
     );
   }
 

@@ -92,6 +92,18 @@ card from the order page (`POST /orders/{id}/payments` with an Idempotency-Key).
 | void | off | unpaid attempts are cancelled locally |
 | authorize_capture | off | not used |
 
+## After a failed card payment
+- **Pay on delivery instead** (`POST /api/v1/orders/{id}/payment-method`, `payment_method` `cod` or `pay_at_pickup`, Idempotency-Key):
+  offered only where checkout would offer it (`offline_switch` on the order says which, or why not). SADAD's status service is
+  asked first; open card attempts are closed; the order is confirmed like a cash order (`OfflinePaymentSwitch`).
+- **`paid_after_cod`**: SADAD confirms a card payment after that switch. Never a second order. No cash taken and order still going:
+  the order becomes paid by card and the cash collection is cancelled; otherwise nothing changes. Either way a critical payment
+  alert tells staff what to do (`PaymentService::paidAfterSwitch`).
+- **Payment link** (`POST /api/v1/orders/{id}/payment-link`, or "Get payment link" on the dashboard order page): a signed
+  `/pay/{order}` page valid until the payment time ends; each tap opens a fresh SADAD attempt (`PaymentLinks`, `PayLinkController`).
+- **SADAD's fee**: `servicecharge` from the status service is saved as `payments.metadata.provider_fee`; the scheduled
+  reconciliation asks once for payments confirmed by the webhook. Reports use it, else the dashboard rate (marked estimated).
+
 ## ⚠ To confirm in SADAD's sandbox before go-live
 SADAD's developer site could not be reached from the build environment; the field names below follow the owner's SADAD
 rules document and are **assumed, not measured**. Confirm each with one sandbox payment per case and adjust

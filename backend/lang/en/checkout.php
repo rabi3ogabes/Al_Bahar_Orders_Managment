@@ -44,4 +44,16 @@ return [
     'return_not_allowed' => 'These items can\'t be returned.',
     'slot_too_soon' => 'These items need more time. The earliest date for them from :branch is :date. Please pick a later one.',
     'assembly_unavailable' => 'Assembly is no longer offered for :name, so it was not added to your total.',
+    // After a failed card payment: paying on delivery / at the showroom instead (POST orders/{id}/payment-method).
+    'offline_switch' => [
+        'reason' => [
+            'not_awaiting_payment' => 'This order is no longer waiting for a card payment.',
+            'auction_order' => 'Auction wins are paid by card only.',
+            'delivery_only' => 'Paying on delivery is only for delivery orders.',
+            'not_offered_in_area' => 'Paying on delivery isn\'t offered in your area for this order.',
+            'outside_cod_limits' => 'Paying on delivery isn\'t available for this order amount.',
+            'not_offered_at_branch' => 'Paying at the showroom isn\'t offered for this order.',
+            'method_not_offered' => 'This way of paying isn\'t offered for this order.',
+        ],
+    ],
 ];

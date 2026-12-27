@@ -142,7 +142,25 @@ class SadadGateway implements PaymentGateway
         return new GatewayResult(true, $status, eventId: 'status:'.$payment->id.':'.$status, paymentReference: $payment->id,
             providerReference: self::transactionNumber($row['transactionNumber'] ?? $row['transaction_number'] ?? null),
             amount: is_scalar($amount) ? (string) $amount : null, message: self::message($row), raw: (array) $json, source: 'status_api',
-            failureCode: $this->failureCode($status, $row));
+            failureCode: $this->failureCode($status, $row), fee: self::serviceCharge($row));
+    }
+
+    /**
+     * SADAD's own fee for the transaction. Only its status service sends it (`servicecharge`; the spellings below are assumed until a sandbox
+     * answer confirms them), never the webhook. A plain non-negative amount, else null (then reports fall back to the dashboard rate).
+     *
+     * @param  array<string, mixed>  $row
+     */
+    public static function serviceCharge(array $row): ?string
+    {
+        foreach (['servicecharge', 'serviceCharge', 'service_charge', 'SERVICECHARGE'] as $k) {
+            $v = $row[$k] ?? null;
+            if (is_scalar($v) && is_numeric(trim((string) $v)) && (float) $v >= 0 && (float) $v < 100000) {
+                return number_format((float) $v, 2, '.', '');
+            }
+        }
+
+        return null;
     }
 
     public function refund(Refund $refund): GatewayResult

@@ -11,6 +11,8 @@ use App\Domain\Orders\Models\OrderFulfillment;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\OrderRevision;
 use App\Domain\Orders\Models\ReturnRequest;
+use App\Domain\Payments\Services\OfflinePaymentSwitch;
+use App\Domain\Payments\Services\PaymentLinks;
 use App\Domain\Settings\Services\Settings;
 use App\Support\BusinessTime;
 use App\Support\Money;
@@ -92,6 +94,10 @@ class OrderPresenter
             'fulfillments' => $o->fulfillments->map(fn (OrderFulfillment $f) => $this->fulfillment($f) + $followUps[$f->id])->values(),
             'can_cancel' => ! $o->status->isTerminal() && ! $handedOver && $o->status->value !== 'cancellation_requested',
             'can_pay' => $o->status->value === 'pending_payment' && $o->payment_method === 'sadad' && ! $o->payment_due_at?->isPast(),
+            // After a card payment did not go through: whether the customer may pay on delivery / at pickup instead (`method`), or why not (`reason`),
+            // and whether a payment link can be shared to pay from another device (POST orders/{id}/payment-method, POST orders/{id}/payment-link).
+            'offline_switch' => $o->status->value === 'pending_payment' ? app(OfflinePaymentSwitch::class)->option($o) : ['method' => null, 'reason' => 'not_awaiting_payment'],
+            'can_share_payment_link' => app(PaymentLinks::class)->available($o),
             // Open while some piece can still be reported: delivered or collected, inside the claim window and in no other claim. `return_request` is the
             // latest claim (null when there was none) and `returns` every claim, newest first, each with its photos and timeline.
             'can_return' => self::returnsEnabled() && array_sum($returnable) > 0,

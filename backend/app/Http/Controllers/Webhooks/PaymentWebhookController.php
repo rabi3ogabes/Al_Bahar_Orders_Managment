@@ -6,6 +6,7 @@ use App\Domain\Fulfillment\Models\DeliveryProvider;
 use App\Domain\Fulfillment\Services\DeliveryService;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Services\PaymentAlerts;
+use App\Domain\Payments\Services\PaymentLinks;
 use App\Domain\Payments\Services\PaymentService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -53,11 +54,13 @@ class PaymentWebhookController extends Controller
     {
         $payment = $payments->handleBrowserReturn($request);
         $locale = $payment?->order?->locale === 'ar' ? 'ar' : 'en';
+        // Paid through a payment link (maybe on another device, not signed in): back to that link's page, which shows the outcome.
+        $linkBack = $payment?->order && data_get($payment->metadata, 'via') === 'pay_link' ? app(PaymentLinks::class)->returnUrl($payment->order) : null;
 
         return response()->view('payments.return', [
-            'payment' => $payment, 'locale' => $locale,
-            'deepLink' => $payment ? 'albahar://payments/'.$payment->id.'/return' : 'albahar://orders',
-            'webLink' => $payment ? '/orders/'.$payment->order_id.'?payment='.$payment->id : '/account/orders',
+            'payment' => $payment, 'locale' => $locale, 'forceWeb' => $linkBack !== null,
+            'deepLink' => $linkBack ?? ($payment ? 'albahar://payments/'.$payment->id.'/return' : 'albahar://orders'),
+            'webLink' => $linkBack ?? ($payment ? '/orders/'.$payment->order_id.'?payment='.$payment->id : '/account/orders'),
             'statusUrl' => $payment ? URL::temporarySignedRoute('payments.sadad.status', now()->addMinutes(15), ['payment' => $payment->id]) : null,
         ])->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
     }

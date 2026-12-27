@@ -13,6 +13,7 @@ import { ReturnForm, ReturnStatusCard, ReturnWindowNote } from './ReturnClaims';
 import { SlotOfferCards } from './FollowUps';
 import { SubstitutionCards } from './Substitutions';
 import { SideDrawer } from './SideDrawer';
+import { usePayInstead } from './PayInstead';
 import { Alert, Badge, Button, EmptyState, Skeleton } from './ui';
 
 /**
@@ -31,6 +32,7 @@ export default function OrderDrawer({ id, open, onClose }: { id: string; open: b
   const pay = usePay(id);
   const reorder = useReorder(id);
   const invoice = useInvoice(id, o?.number);
+  const payInstead = usePayInstead(id, o, { compact: true });
   useEffect(() => { setStep('order'); setCancelOpen(false); }, [id]);
 
   const Back = dir === 'rtl' ? ArrowRight : ArrowLeft;
@@ -62,7 +64,7 @@ export default function OrderDrawer({ id, open, onClose }: { id: string; open: b
             <SlotOfferCards o={o} />
             <OrderChangesNotice o={o} />
             <ReturnStatusCard o={o} />
-            {unpaid && <Alert tone="warning">{t('order.unpaid')}</Alert>}
+            {unpaid && <Alert tone="warning">{t('order.unpaid')}{payInstead.options}</Alert>}
             <TimelineCard events={timeline.data} loading={timeline.isLoading} compact />
             {o.fulfillments.map((f) => <FulfillmentCard key={f.id} o={o} f={f} compact />)}
             <TotalsCard o={o} compact />
@@ -70,6 +72,7 @@ export default function OrderDrawer({ id, open, onClose }: { id: string; open: b
           </div>
         )}
       {o && <CancelOrderDialog id={id} open={cancelOpen} onClose={() => setCancelOpen(false)} />}
+      {payInstead.dialog}
     </SideDrawer>
   );
 }

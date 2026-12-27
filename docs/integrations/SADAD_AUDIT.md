@@ -2,7 +2,7 @@
 
 Checked against the owner's SADAD rules document, ordered by its priorities. "Before" is the code as it was on 1.0.230,
 "Now" is this change. **Measured** means a test in `tests/Feature/Commerce/SadadRulesTest.php` or `PaymentsTest.php`
-exercises it with simulated SADAD messages. **Assumed** means it follows the rules document but has not been checked against
+exercises it with simulated SADAD messages (the 27 Dec additions: `SadadSwitchAndLinkTest.php`). **Assumed** means it follows the rules document but has not been checked against
 SADAD's real sandbox (developer.sadad.qa could not be reached from the build environment).
 
 ## 1. No customer charged without an order, or an immediate staff alert
@@ -48,7 +48,7 @@ SADAD's real sandbox (developer.sadad.qa could not be reached from the build env
 | Numeric compare, 0.005 margin, dirham reading | String compare; crash on "1,093.00" | Numeric, commas, `QAR`, dirhams (`19800` = 198.00) | Measured |
 | Three outcomes: match / mismatch / unverifiable | Missing amount counted as a match | Unverifiable → paid + warning (field names only) | Measured |
 | Compare with the order's amount due too | Payment amount only | Both | Code path |
-| Fees from `servicecharge` | — | **Missing**: fees still come from the dashboard percentage | — |
+| Fees from `servicecharge` | — | Read from SADAD's status service only (never the webhook) and saved on the payment (`metadata.provider_fee`). A payment confirmed by the webhook is asked once a few minutes later (at most 3 tries). Partner report and order page use SADAD's fee; without it the dashboard rate, marked "estimated" | Measured with simulated answers. Field name `servicecharge` (and its spellings) **assumed** until a sandbox answer |
 
 ## 5. Customer experience
 
@@ -57,17 +57,18 @@ SADAD's real sandbox (developer.sadad.qa could not be reached from the build env
 | Return page waits ~12 s for the verdict | 0.8 s then redirect | Bilingual page polls a signed status link 6 × 2 s | Measured (page renders the link) |
 | A different message per case | One generic sentence | `bank_declined` (with SADAD's reason), `cancelled_by_customer`, `expired`, `confirming` — app, web store, API | Measured (API) |
 | After a failure: another card | Present | Kept | Existing tests |
-| After a failure: switch to COD | — | **Missing** (needs the `paid_after_cod` guard first) | — |
-| After a failure: payment link | — | **Missing** | — |
+| After a failure: switch to COD | — | "Pay on delivery instead" (pickup: "Pay at the showroom instead") in the app, web store and API (`POST orders/{id}/payment-method`, Idempotency-Key). Only where checkout would offer it (branch and area cash on, cash limits, showroom payment on; never for an auction win). SADAD is asked first: a card payment that went through is kept, nothing switched. Open card attempts are closed; the order is confirmed like a cash order. Double tap = one change | Measured |
+| `paid_after_cod` guard | — | A card payment SADAD confirms after the switch never makes a second order. No cash taken, order still going, amount right: the order becomes paid by card, the cash collection is cancelled, critical alert "don't collect cash". Otherwise nothing on the order changes: critical alert "paid twice, refund one" (or review) | Measured |
+| After a failure: payment link | — | Signed link to a bilingual page (order number and amount only) that opens a fresh SADAD attempt per tap; ends with the payment time; SADAD returns the payer to it. Shared from the app and web store, made by staff on the order page (audited); staff-placed orders now send the same link | Measured |
 | SADAD offered only when it can work | On/off switch only | Switch AND keys of the chosen environment AND checkout address | Measured |
 
 ## Not applicable
 SDK codes (`sdk_returned_nothing`, `sdk_cancelled_by_customer`, `access_token_failed`): the apps use SADAD's hosted page,
-not the SDK. `paid_after_cod`: switching to COD after a failure is not offered yet. `coupon_used_up_paid`: the order and its
+not the SDK. `coupon_used_up_paid`: the order and its
 coupon are fixed before payment.
 
 ## Still to do before going live with real money
-1. One sandbox payment per case (success, decline, decline then another card, cancel, wrong key) to confirm the field
-   names and the signature (see SADAD.md "To confirm").
+1. One sandbox payment per case (success, decline, decline then another card, decline then pay on delivery, pay through
+   a link, cancel, wrong key) to confirm the field names, `servicecharge` and the signature (see SADAD.md "To confirm").
 2. Register `https://<domain>/webhooks/sadad` in SADAD's merchant panel.
 3. Owner approval for the live deploy (the rules require it).

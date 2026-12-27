@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\FirebaseWorkerController;
 use App\Http\Controllers\PartnerController;
+use App\Http\Controllers\PayLinkController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
@@ -26,6 +27,12 @@ Route::controller(PaymentWebhookController::class)->withoutMiddleware([VerifyCsr
     Route::get('payments/sadad/{payment}/start', 'sadadStart')->name('payments.sadad.start');
     Route::match(['get', 'post'], 'payments/sadad/return', 'sadadReturn')->middleware('throttle:60,1')->name('payments.sadad.return');
     Route::get('payments/sadad/{payment}/status', 'sadadStatus')->middleware('throttle:60,1')->name('payments.sadad.status');
+});
+
+// ── Payment link: a signed page to pay an order still waiting for its card payment (see PaymentLinks) ──────────────────────────
+Route::controller(PayLinkController::class)->whereUuid('order')->group(function () {
+    Route::get('pay/{order}', 'show')->middleware('throttle:30,1')->name('pay.link');
+    Route::post('pay/{order}', 'start')->middleware('throttle:10,1')->name('pay.link.start');
 });
 
 // ── Firebase web push service worker (served by Laravel so it carries the public Firebase settings saved in the dashboard) ──

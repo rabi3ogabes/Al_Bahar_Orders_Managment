@@ -353,4 +353,14 @@ return [
     'hr_payment_window_elapsed' => 'Payment window elapsed',
     'hr_provider_pending' => 'Awaiting provider',
     'hr_amount_mismatch' => 'Amount mismatch',
+    // Payment link and card-to-cash switch on the order page.
+    'pay_link_title' => 'Payment link',
+    'pay_link_hint' => 'For the customer, or someone paying for them, from any phone or computer. Works until :time.',
+    'pay_link_make' => 'Get payment link',
+    'pay_link_copy' => 'Copy link',
+    'pay_link_copied' => 'Copied',
+    'pay_link_unavailable' => 'This order is no longer waiting for a card payment, so no link can be made.',
+    'switched_from_card' => 'Switched from card',
+    'via_pay_link' => 'Paid through link',
+    'sadad_fee_reported' => 'SADAD fee',
 ];

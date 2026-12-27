@@ -5,6 +5,7 @@ import 'package:albahar_customer/core/network/api_exception.dart';
 import 'package:albahar_customer/core/network/interceptors.dart';
 import 'package:albahar_customer/core/theme/tokens.dart';
 import 'package:albahar_customer/core/utils/haptics.dart';
+import 'package:albahar_customer/core/utils/qatar_time.dart';
 import 'package:albahar_customer/core/widgets/app_button.dart';
 import 'package:albahar_customer/core/widgets/app_text_field.dart';
 import 'package:albahar_customer/core/widgets/common.dart';
@@ -15,6 +16,7 @@ import 'package:albahar_customer/core/widgets/skeleton.dart';
 import 'package:albahar_customer/core/widgets/state_views.dart';
 import 'package:albahar_customer/features/cart/presentation/cart_panel.dart';
 import 'package:albahar_customer/features/cart/presentation/state/cart_controller.dart';
+import 'package:albahar_customer/features/catalog/presentation/state/catalog_providers.dart';
 import 'package:albahar_customer/features/checkout/data/checkout_repository.dart';
 import 'package:albahar_customer/features/checkout/presentation/payment_flow.dart';
 import 'package:albahar_customer/features/orders/data/invoice_delivery.dart';
@@ -29,10 +31,12 @@ import 'package:albahar_customer/features/orders/presentation/widgets/order_live
 import 'package:albahar_customer/features/orders/presentation/widgets/return_status_card.dart';
 import 'package:albahar_customer/features/reviews/presentation/write_review_screen.dart';
 import 'package:albahar_customer/features/support/presentation/support_screens.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// Opens an order in a side window: status, live timeline, items, totals and the next action pinned at the bottom.
 /// The full page (`/orders/:id`) stays for links, notifications and "Open full page".
@@ -116,7 +120,12 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> with Orde
             padding: const EdgeInsets.fromLTRB(AppSpace.gutter, AppSpace.sm, AppSpace.gutter, AppSpace.xxl),
             children: [
               ContentWidth(
-                child: OrderSections(order: o, justPlaced: justPlaced, actions: buildActions(o)),
+                child: OrderSections(
+                  order: o,
+                  justPlaced: justPlaced,
+                  payment: buildPayment(o),
+                  actions: buildActions(o),
+                ),
               ),
             ],
           ),
@@ -196,6 +205,7 @@ class _OrderPanelBodyState extends ConsumerState<OrderPanelBody>
           footer: buildPrimary(o, primary),
           child: OrderSections(
             order: o,
+            payment: buildPayment(o, hide: primary),
             actions: buildActions(o, hide: primary),
           ),
         );
@@ -219,6 +229,10 @@ OrderPrimary primaryFor(Order o) {
 mixin OrderActionsMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   String? _busy;
   String? _payKey;
+  String? _switchKey;
+
+  /// True while the customer is asked to confirm paying another way: a second tap does not open a second question.
+  bool _askingSwitch = false;
 
   /// True inside the order window.
   bool get inPanel => false;
@@ -350,6 +364,89 @@ mixin OrderActionsMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     );
   });
 
+  /// "Pay on delivery instead" / "Pay at the showroom instead", after a card payment did not go through. It changes how the customer pays,
+  /// so they confirm first. One decision is one key: kept for a retry after a lost answer (the server switches once), dropped once the
+  /// server answered. SADAD may have taken the card payment after all: then nothing is switched and the customer is told it went through.
+  Future<void> _switchPayment(Order o, String method) async {
+    if (_busy != null || _askingSwitch) return;
+    final l10n = context.l10n;
+    final pickup = method == 'pay_at_pickup';
+    final amount = o.totals?.grandTotal.formatted ?? l10n.paymentSwitchOrderTotal;
+    _askingSwitch = true;
+    final bool confirmed;
+    try {
+      confirmed = await confirmAction(
+        context,
+        title: pickup ? l10n.payAtShowroomConfirmTitle : l10n.payOnDeliveryConfirmTitle,
+        message: pickup ? l10n.payAtShowroomConfirmBody(amount) : l10n.payOnDeliveryConfirmBody(amount),
+        confirmLabel: l10n.confirm,
+      );
+    } finally {
+      _askingSwitch = false;
+    }
+    if (!confirmed || !mounted) return;
+    await _run('switch', () async {
+      final key = _switchKey ??= Idempotency.newKey();
+      final PaymentSwitchResult result;
+      try {
+        result = await ref.read(orderRepositoryProvider).switchPaymentMethod(o.id, method: method, idempotencyKey: key);
+      } on ApiException catch (e) {
+        // Refused: the order moved on (paid, expired, cancelled) or the option went away. The server's own words say why (in the
+        // customer's language) and the order is read again so the card follows it. A lost answer keeps the key: trying again is the
+        // same decision.
+        if (e.kind == ApiErrorKind.conflict || e.kind == ApiErrorKind.validation) {
+          _switchKey = null;
+          _refresh(o.id);
+        }
+        rethrow;
+      }
+      _switchKey = null;
+      if (!mounted) return;
+      Haptics.success();
+      final paidBy = result.paymentMethod ?? method;
+      showInfoSnack(context, switch (result.outcome) {
+        PaymentSwitchOutcome.paid => l10n.paymentSwitchPaid,
+        PaymentSwitchOutcome.switched || PaymentSwitchOutcome.alreadySwitched =>
+          paidBy == 'pay_at_pickup' ? l10n.payAtShowroomSwitched : l10n.payOnDeliverySwitched,
+      });
+      _refresh(o.id);
+    });
+  }
+
+  /// "Share payment link": a signed link to pay this order from another device, or for someone to pay on the customer's behalf, until the
+  /// payment deadline. It opens the system share sheet; where there is none (a browser, or the sheet failed) the link is copied instead.
+  /// The address is never logged. [origin] is the button: iPads place the share sheet next to it.
+  Future<void> _sharePaymentLink(Order o, Rect? origin) => _run('link', () async {
+    final l10n = context.l10n;
+    final PaymentLink link;
+    try {
+      link = await ref.read(orderRepositoryProvider).paymentLink(o.id);
+    } on ApiException catch (e) {
+      // The order no longer waits for its card payment: read it again so the button goes away.
+      if (e.kind == ApiErrorKind.conflict) _refresh(o.id);
+      rethrow;
+    }
+    if (!mounted) return;
+    final amount = o.totals?.grandTotal.formatted;
+    final text = amount == null
+        ? l10n.paymentLinkShareTextPlain(o.number, link.url)
+        : l10n.paymentLinkShareText(o.number, amount, link.url);
+    if (!kIsWeb) {
+      try {
+        await ref.read(shareActionProvider)(
+          ShareParams(text: text, subject: l10n.paymentLinkShareSubject(o.number), sharePositionOrigin: origin),
+        );
+        return;
+      } catch (_) {
+        // No share sheet on this device: the link is copied instead (below).
+      }
+    }
+    await Clipboard.setData(ClipboardData(text: link.url));
+    if (!mounted) return;
+    Haptics.success();
+    showInfoSnack(context, l10n.paymentLinkCopied);
+  });
+
   Future<void> _return(Order o) async {
     final l10n = context.l10n;
     final result = await _askStep<ClaimDraft>(l10n.requestReturn, (done) => ClaimForm(order: o, onDone: done));
@@ -392,6 +489,20 @@ mixin OrderActionsMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     _then((page) => unawaited(showReviewPanel(page, productId: chosen.productId!, productName: chosen.name)));
   }
 
+  /// The order waits for its payment: what the customer can do about it, in one card near the top (null when nothing is due). [hide] is
+  /// [OrderPrimary.pay] in the order window, which pins "Pay now" at its bottom: the card then leaves that button out.
+  Widget? buildPayment(Order o, {OrderPrimary? hide}) {
+    if (!o.awaitsPayment) return null;
+    return _PaymentDueCard(
+      order: o,
+      busy: _busy,
+      showPay: o.canPay && hide != OrderPrimary.pay,
+      onPay: () => _pay(o),
+      onSwitch: (method) => _switchPayment(o, method),
+      onShareLink: (origin) => _sharePaymentLink(o, origin),
+    );
+  }
+
   /// The pinned primary action of the order window.
   Widget buildPrimary(Order o, OrderPrimary primary) {
     final l10n = context.l10n;
@@ -429,14 +540,8 @@ mixin OrderActionsMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// Every other action, as buttons; [hide] leaves out the one the window pins as its primary action.
   Widget buildActions(Order o, {OrderPrimary? hide}) {
     final l10n = context.l10n;
+    // "Pay now" is not among them: it lives in the payment card at the top (see [buildPayment]), or pinned at the bottom of the window.
     final actions = <Widget>[
-      if (o.canPay && hide != OrderPrimary.pay)
-        AppButton.accent(
-          label: l10n.payNow,
-          icon: Icons.credit_card_rounded,
-          loading: _busy == 'pay',
-          onPressed: () => _pay(o),
-        ),
       if (hide != OrderPrimary.reorder)
         AppButton.secondary(
           label: l10n.reorder,
@@ -485,6 +590,148 @@ mixin OrderActionsMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         for (var i = 0; i < actions.length; i++) ...[if (i > 0) const Gap(AppSpace.sm), actions[i]],
       ],
     );
+  }
+}
+
+/// An order that waits for its card payment: the time left to pay, then what the customer can do about it. Pay (again) is the main action;
+/// paying on delivery / at the showroom instead is the second (only when the server offers it for this order); sharing a link to pay from
+/// another device, or for someone else to pay, is the third. Every button is off while one of them runs, so a double tap never starts two.
+class _PaymentDueCard extends StatelessWidget {
+  const _PaymentDueCard({
+    required this.order,
+    required this.busy,
+    required this.showPay,
+    required this.onPay,
+    required this.onSwitch,
+    required this.onShareLink,
+  });
+
+  final Order order;
+
+  /// The action running now (`pay`, `switch`, `link` ...), or null.
+  final String? busy;
+
+  /// False in the order window, which pins "Pay now" at its bottom.
+  final bool showPay;
+  final VoidCallback onPay;
+  final void Function(String method) onSwitch;
+  final void Function(Rect? origin) onShareLink;
+
+  static const _failed = {'failed', 'expired', 'cancelled'};
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final o = order;
+    final failed = _failed.contains(o.paymentStatus);
+    final due = o.paymentDueAt == null ? null : QatarTime.dateTime(o.paymentDueAt, context.localeCode);
+    final method = o.offlinePaymentMethod;
+    final pickup = method == 'pay_at_pickup';
+    final idle = busy == null;
+    final title = failed ? l10n.paymentFailedTitle : l10n.paymentDueTitle;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Container(
+        key: const ValueKey('payment-due-card'),
+        padding: const EdgeInsetsDirectional.all(AppSpace.md),
+        decoration: BoxDecoration(
+          color: p.tint,
+          borderRadius: AppRadius.cardAll,
+          border: Border.all(color: p.brass.withValues(alpha: 0.28)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: p.brass.withValues(alpha: 0.16)),
+                    child: Icon(
+                      failed ? Icons.credit_card_off_outlined : Icons.schedule_rounded,
+                      size: 20,
+                      color: p.brassDeep,
+                    ),
+                  ),
+                ),
+                const Gap(AppSpace.sm),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(top: AppSpace.xxs),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(title, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                        ),
+                        if (due != null) ...[
+                          const Gap(AppSpace.xxs),
+                          Text(l10n.paymentDueBy(due), style: context.text.bodySmall?.copyWith(color: p.muted)),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (showPay) ...[
+              const Gap(AppSpace.md),
+              AppButton.accent(
+                key: const ValueKey('payment-pay'),
+                label: l10n.payNow,
+                icon: Icons.credit_card_rounded,
+                loading: busy == 'pay',
+                onPressed: idle ? onPay : null,
+              ),
+            ],
+            if (method != null) ...[
+              Gap(showPay ? AppSpace.sm : AppSpace.md),
+              AppButton.secondary(
+                key: const ValueKey('payment-switch'),
+                label: pickup ? l10n.payAtShowroomInstead : l10n.payOnDeliveryInstead,
+                icon: pickup ? Icons.storefront_outlined : Icons.payments_outlined,
+                labelMaxLines: 2,
+                loading: busy == 'switch',
+                onPressed: idle ? () => onSwitch(method) : null,
+              ),
+            ],
+            if (o.paymentLinkAvailable) ...[
+              Gap(showPay || method != null ? AppSpace.xs : AppSpace.sm),
+              Builder(
+                builder: (anchor) => TextButton.icon(
+                  key: const ValueKey('payment-share-link'),
+                  style: TextButton.styleFrom(minimumSize: const Size(kMinTouchTarget, kMinTouchTarget)),
+                  onPressed: idle ? () => onShareLink(_originOf(anchor)) : null,
+                  icon: busy == 'link'
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.share_outlined, size: 20),
+                  label: Text(l10n.sharePaymentLink),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.sm),
+                child: Text(
+                  due == null ? l10n.paymentLinkHelpPlain : l10n.paymentLinkHelp(due),
+                  textAlign: TextAlign.center,
+                  style: context.text.bodySmall?.copyWith(color: p.muted),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Rect? _originOf(BuildContext context) {
+    final box = context.findRenderObject();
+    return box is RenderBox && box.hasSize ? box.localToGlobal(Offset.zero) & box.size : null;
   }
 }
 

@@ -3296,5 +3296,96 @@
   "codeSentBySms": "A new code is on its way by text message.",
   "@codeSentBySms": {},
   "otpSendFailed": "We couldn’t send your code right now. Please try again in a moment.",
-  "@otpSendFailed": {}
+  "@otpSendFailed": {},
+  "paymentDueTitle": "Complete your payment",
+  "@paymentDueTitle": {},
+  "paymentFailedTitle": "Your card payment didn’t go through",
+  "@paymentFailedTitle": {},
+  "paymentDueBy": "Please pay by {time} to confirm your order.",
+  "@paymentDueBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "payOnDeliveryInstead": "Pay on delivery instead",
+  "@payOnDeliveryInstead": {},
+  "payAtShowroomInstead": "Pay at the showroom instead",
+  "@payAtShowroomInstead": {},
+  "payOnDeliveryConfirmTitle": "Pay on delivery instead?",
+  "@payOnDeliveryConfirmTitle": {},
+  "payAtShowroomConfirmTitle": "Pay at the showroom instead?",
+  "@payAtShowroomConfirmTitle": {},
+  "payOnDeliveryConfirmBody": "Your order will be confirmed now and you’ll pay {amount} to the driver on delivery. Any unfinished card payment will be cancelled.",
+  "@payOnDeliveryConfirmBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payAtShowroomConfirmBody": "Your order will be confirmed now and you’ll pay {amount} at the showroom when you collect it. Any unfinished card payment will be cancelled.",
+  "@payAtShowroomConfirmBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentSwitchOrderTotal": "the order total",
+  "@paymentSwitchOrderTotal": {},
+  "payOnDeliverySwitched": "Your order is confirmed. Pay on delivery.",
+  "@payOnDeliverySwitched": {},
+  "payAtShowroomSwitched": "Your order is confirmed. Pay at the showroom when you collect it.",
+  "@payAtShowroomSwitched": {},
+  "paymentSwitchPaid": "Your card payment went through. Nothing more to pay.",
+  "@paymentSwitchPaid": {},
+  "sharePaymentLink": "Share payment link",
+  "@sharePaymentLink": {},
+  "paymentLinkHelp": "Anyone with this link can pay this order until {time}.",
+  "@paymentLinkHelp": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentLinkHelpPlain": "Anyone with this link can pay this order.",
+  "@paymentLinkHelpPlain": {},
+  "paymentLinkCopied": "Payment link copied",
+  "@paymentLinkCopied": {},
+  "paymentLinkShareSubject": "Payment link for order {number}",
+  "@paymentLinkShareSubject": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentLinkShareText": "Here’s the secure SADAD link to pay for my Al Bahar Home & Living order {number} ({amount}): {url}",
+  "@paymentLinkShareText": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentLinkShareTextPlain": "Here’s the secure SADAD link to pay for my Al Bahar Home & Living order {number}: {url}",
+  "@paymentLinkShareTextPlain": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  }
 }

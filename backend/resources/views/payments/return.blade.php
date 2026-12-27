@@ -25,7 +25,7 @@ var T={
  wait:[@json($ar ? 'جارٍ تأكيد الدفع' : 'Still confirming your payment'),@json($ar ? 'سيظهر طلبك قريبًا. لا تدفع مرة أخرى؛ سنبلغك فور التأكيد.' : 'Your order will appear shortly. Please do not pay again; we will let you know as soon as it is confirmed.')]
 };
 // Same-origin web checkouts leave a marker before going to SADAD; they come back to the web order page, the app's browser to its deep link.
-var web=false;try{web=localStorage.getItem('albahar.web_checkout')==='1'}catch(e){}
+var web=@json($forceWeb ?? false);try{web=web||localStorage.getItem('albahar.web_checkout')==='1'}catch(e){}
 var dest=web?@json($webLink):@json($deepLink);document.getElementById('go').href=dest;
 var url=@json($statusUrl);var tries=0,max=6;
 function show(k,cls){document.getElementById('t').textContent=T[k][0];document.getElementById('m').textContent=T[k][1];document.getElementById('sp').style.display='none';if(cls)document.getElementById('c').className='card '+cls}

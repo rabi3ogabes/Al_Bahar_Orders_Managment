@@ -21,9 +21,12 @@ import 'package:url_launcher/url_launcher.dart';
 /// Everything an order shows: status, shipments with their items, the live timeline, address and totals, then
 /// [actions]. One body for the full page (`/orders/:id`, deep links) and for the side window opened from lists.
 class OrderSections extends StatelessWidget {
-  const OrderSections({super.key, required this.order, required this.actions, this.justPlaced = false});
+  const OrderSections({super.key, required this.order, required this.actions, this.payment, this.justPlaced = false});
   final Order order;
   final Widget actions;
+
+  /// What the customer can do about a payment that is still due (pay, pay another way, share a payment link); null when nothing is due.
+  final Widget? payment;
   final bool justPlaced;
 
   @override
@@ -36,6 +39,8 @@ class OrderSections extends StatelessWidget {
         if (justPlaced) _PlacedBanner(number: o.number),
         _Header(order: o),
         const Gap(AppSpace.lg),
+        // A payment that is still due comes first: the order waits for it.
+        if (payment != null) ...[payment!, const Gap(AppSpace.md)],
         // A replacement the customer is asked about comes first: it waits for them.
         SubstitutionCards(order: o),
         // A failed delivery that was offered new times waits for the customer too: they choose here, in one tap.

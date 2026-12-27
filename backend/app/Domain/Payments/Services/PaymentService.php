@@ -308,8 +308,47 @@ class PaymentService
             });
         $n += $this->retryStoredEvents();
         $this->chaseBrowserSignals();
+        $this->collectProviderFees();
 
         return $n;
+    }
+
+    /**
+     * SADAD's fee comes only from its status service, so a payment confirmed by the webhook does not have it yet: ask once for paid SADAD
+     * payments of the last 7 days that have no fee saved (a few each run, never the same payment more than three times).
+     */
+    public function collectProviderFees(int $limit = 20): int
+    {
+        $n = 0;
+        Payment::where('provider', 'sadad')->whereIn('status', [PS::Paid->value, PS::PartiallyRefunded->value])
+            ->where('paid_at', '>', now()->subDays(7))->where('paid_at', '<', now()->subMinutes(5))
+            ->whereRaw("(metadata->'provider_fee') IS NULL")->whereRaw("COALESCE((metadata->>'fee_lookups')::int, 0) < 3")
+            ->orderBy('paid_at')->limit($limit)->get()->each(function (Payment $p) use (&$n) {
+                try {
+                    $r = $this->gateway('sadad')->fetchStatus($p);
+                    if ($r?->fee !== null && $r->status === 'paid') {
+                        $this->recordProviderFee($p, $r->fee);
+                        $n++;
+                    } elseif ($r !== null) {
+                        $p->forceFill(['metadata' => array_merge($p->metadata ?? [], ['fee_lookups' => (int) data_get($p->metadata, 'fee_lookups', 0) + 1])])->save();
+                    }
+                } catch (Throwable $e) {
+                    report($e);
+                }
+            });
+
+        return $n;
+    }
+
+    /** Saves SADAD's own fee on the payment (finance and partner reports use it in place of the dashboard estimate). Never overwrites a different one silently. */
+    private function recordProviderFee(Payment $p, string $fee): void
+    {
+        $known = data_get($p->metadata, 'provider_fee.amount');
+        if ($known === $fee) {
+            return;
+        }
+        $p->forceFill(['metadata' => array_merge($p->metadata ?? [], ['provider_fee' => ['amount' => $fee, 'source' => 'status_api', 'at' => now()->toIso8601String()]
+            + ($known !== null ? ['previous' => $known] : [])])])->save();
     }
 
     /** Webhook copies we verified and stored but could not finish (an error half-way): processed again, at most five times each. */
@@ -390,6 +429,9 @@ class PaymentService
             $p = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
             $this->transaction($p, $type, $p->provider, $r->status, $r->providerReference, null, $raw ?: $r->raw, $r->amount !== null ? SadadAmount::normalized(Money::of($p->amount)->toDecimal(), $r->amount) : null);
             $ref = $r->providerReference;
+            if ($r->fee !== null && $r->source === 'status_api' && $r->status === 'paid') {
+                $this->recordProviderFee($p, $r->fee);
+            }
 
             if ($r->status === 'paid') {
                 $order = $p->order_id ? Order::whereKey($p->order_id)->lockForUpdate()->first() : null;
@@ -403,7 +445,9 @@ class PaymentService
 
                     return 'already_paid';
                 }
-                if ($paidSibling) {
+                // The customer switched this order to cash (or payment at pickup) after the card failed, and now SADAD confirms a card payment.
+                $switched = $order !== null && $p->method === 'sadad' && in_array($order->payment_method, OfflinePaymentSwitch::OFFLINE, true);
+                if ($paidSibling && ! $switched) {
                     $this->flag($p, 'duplicate_charge', ['provider_reference' => $ref, 'amount' => $r->amount]);
                     $alerts[] = ['duplicate_charge', $ref ?? $p->id, $p, $ref, $r->amount, ['order_already_paid' => true]];
 
@@ -419,6 +463,10 @@ class PaymentService
                 if ($amountCheck === SadadAmount::MATCH && $order && $p->payable_type === 'order' && $order->status === OrderStatus::PendingPayment
                     && SadadAmount::compare(Money::of($order->grand_total)->minus(Money::of($order->paid_total))->toDecimal(), $r->amount) === SadadAmount::MISMATCH) {
                     $amountCheck = SadadAmount::MISMATCH;
+                }
+
+                if ($switched) {
+                    return $this->paidAfterSwitch($p, $order, $r, $amountCheck, $alerts);
                 }
 
                 if ($p->status->isFinal()) {
@@ -488,6 +536,58 @@ class PaymentService
         }
 
         return $outcome;
+    }
+
+    /**
+     * `paid_after_cod`: SADAD confirms a card payment on an order the customer switched to cash on delivery / payment at pickup. Never a second
+     * order. While no cash was taken and the order is still going (not finished, cancelled or being cancelled) and the amount is right, the order
+     * becomes paid by card: the cash payment is cancelled, no driver or showroom collects anything, and staff are told at once (critical) so
+     * nobody asks the customer for cash. Otherwise (cash already taken, order over, amount not right) nothing on the order changes: the card
+     * payment is flagged and staff are told to refund one of the two or review it.
+     *
+     * @param  list<array{0: string, 1: string, 2: Payment, 3: ?string, 4: ?string, 5: array<string, mixed>}>  $alerts
+     */
+    private function paidAfterSwitch(Payment $p, Order $order, GatewayResult $r, string $amountCheck, array &$alerts): string
+    {
+        $ref = $r->providerReference;
+        if ($ref !== null && PaymentTransaction::where('payment_id', $p->id)->whereIn('status', ['failed', 'cancelled'])->where('transaction_reference', $ref)->exists()) {
+            $alerts[] = ['conflicting_result', $p->id.':'.$ref, $p, $ref, $r->amount, ['was' => $p->status->value]];
+
+            return 'conflicting_result';
+        }
+        $offline = Payment::where('order_id', $order->id)->whereIn('method', OfflinePaymentSwitch::OFFLINE)->orderByDesc('attempt')->lockForUpdate()->first();
+        $cashTaken = $offline !== null && ($offline->status->isSettled() || Money::of((string) $offline->captured_amount)->isPositive());
+        $going = ! $order->status->isTerminal() && $order->status !== OrderStatus::CancellationRequested;
+        // What the order owes now (an item adjustment may have changed it since the card attempt was opened) must match the card amount too.
+        if ($amountCheck === SadadAmount::MATCH && $r->amount !== null
+            && SadadAmount::compare(Money::of($order->grand_total)->minus(Money::of($order->paid_total))->toDecimal(), $r->amount) === SadadAmount::MISMATCH) {
+            $amountCheck = SadadAmount::MISMATCH;
+        }
+        $details = ['order_number' => $order->number, 'switched_to' => $order->payment_method, 'cash_collected' => $cashTaken, 'order_status' => $order->status->value];
+
+        if (! $cashTaken && $going && $amountCheck === SadadAmount::MATCH) {
+            if ($offline && ! $offline->status->isFinal()) {
+                $this->setStatus($offline, PS::Cancelled, 'paid_after_cod');
+            }
+            CodSplit::refresh($order); // no delivery still on its way asks for cash (the cash payment is closed)
+            $from = $order->payment_method;
+            $order->forceFill(['payment_method' => 'sadad'])->save();
+            app(OrderService::class)->history($order, null, 'payment_method', $from, 'sadad', null, 'paid_after_cod', ['payment_id' => $p->id]);
+            $was = $p->status->value;
+            $p->forceFill(['status' => PS::Pending, 'failed_at' => null, 'failure_reason' => null,
+                'metadata' => array_merge($p->metadata ?? [], ['paid_after_cod' => ['from' => $was, 'provider_reference' => $ref, 'action' => 'marked_paid', 'at' => now()->toIso8601String()]])])->save();
+            $this->markPaid($p, $ref, null);
+            $this->audit->log('payment.paid_after_cod', $p, ['status' => $was], ['status' => PS::Paid->value], ['reference' => $ref, 'action' => 'marked_paid', 'order' => $order->number]);
+            $alerts[] = ['paid_after_cod', $ref ?? $p->id, $p, $ref, $r->amount, $details + ['action' => 'marked_paid_do_not_collect_cash']];
+
+            return 'paid_after_cod';
+        }
+
+        $this->flag($p, 'paid_after_cod', ['provider_reference' => $ref, 'amount' => $r->amount, 'action' => 'review', 'cash_collected' => $cashTaken]);
+        $this->audit->log('payment.paid_after_cod', $p, [], [], ['reference' => $ref, 'action' => 'review', 'order' => $order->number, 'cash_collected' => $cashTaken]);
+        $alerts[] = ['paid_after_cod', $ref ?? $p->id, $p, $ref, $r->amount, $details + ['action' => $cashTaken ? 'paid_twice_refund_one' : 'review', 'amount_check' => $amountCheck]];
+
+        return 'paid_after_cod_review';
     }
 
     /** @param  array<string, mixed>  $data */

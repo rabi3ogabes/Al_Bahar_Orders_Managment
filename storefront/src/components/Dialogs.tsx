@@ -12,15 +12,17 @@ import { Button } from './ui';
  * Centred windows. `ConfirmDialog` is for decisions: a question as the title, the consequence as the text, a verb on the
  * button, Cancel focused, never closed by a stray click on the scrim. `Modal` holds a short form (the sign-in flow).
  */
-export function ConfirmDialog({ open, onClose, title, body, confirmLabel, cancelLabel, onConfirm, destructive = true, confirmDisabled, children }: {
+export function ConfirmDialog({ open, onClose, title, body, confirmLabel, cancelLabel, onConfirm, destructive = true, confirmDisabled, returnFocus, children }: {
   open: boolean; onClose: () => void; title: string; body?: string; confirmLabel: string; cancelLabel?: string; confirmDisabled?: boolean
   onConfirm: () => void | Promise<void>; destructive?: boolean; children?: ReactNode
+  /** Where focus goes on close, if not the element that had it on open (that button may be gone once the decision is made). */
+  returnFocus?: () => HTMLElement | null
 }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const cancel = useRef<HTMLButtonElement>(null);
-  const opener = useOpener();
+  const opener = useOpener(returnFocus);
   const live = useRef(busy);
   live.current = busy;
   useEffect(() => { if (open) { setBusy(false); setError(''); } }, [open]);

@@ -107,6 +107,7 @@ return [
     'referral_not_pending' => 'لا يمكن رفض إلا الإحالة التي ما زالت بانتظار أول طلب.',
     'referral_reward_unavailable' => 'عرض الكوبون الخاص بمكافأة الإحالة غير مفعّل.',
     'loyalty_insufficient' => 'لا تملك نقاطاً كافية.',
+    'payment_link_not_available' => 'رابط الدفع متاح فقط أثناء انتظار الطلب للدفع بالبطاقة.',
     'payment_retry_not_allowed' => 'لا يمكن دفع هذا الطلب مرة أخرى.',
     'payment_already_settled' => 'تمت تسوية هذه الدفعة بالفعل.',
     'collection_amount_mismatch' => 'يجب أن يساوي المبلغ المحصل المبلغ المستحق (:due).',

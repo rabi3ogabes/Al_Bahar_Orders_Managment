@@ -13,6 +13,7 @@ import { ReturnForm, ReturnStatusCard, ReturnWindowNote } from '../components/Re
 import { SlotOfferCards } from '../components/FollowUps';
 import { SubstitutionCards } from '../components/Substitutions';
 import { SideDrawer } from '../components/SideDrawer';
+import { usePayInstead } from '../components/PayInstead';
 import { Alert, Badge, Button, EmptyState, LinkButton, Skeleton, Spinner } from '../components/ui';
 
 export { statusTone };
@@ -47,6 +48,8 @@ export default function Order() {
   const pay = usePay(id);
   const reorder = useReorder(id);
   const invoice = useInvoice(id, o?.number);
+  // "Pay on delivery instead" / "Share a payment link" under Pay now; the dialog lives outside the unpaid block, which goes away once switched.
+  const payInstead = usePayInstead(id, o);
 
   if (authLoading) return <div className="wrap py-20"><Spinner /></div>;
   if (!user) return <div className="wrap py-20"><EmptyState heading="h1" title={t('order.signin_title')} text={t('order.signin_text')} action={<Button size="lg" onClick={() => authModal.open()}>{t('auth.sign_in')}</Button>} /></div>;
@@ -87,7 +90,7 @@ export default function Order() {
       {(o.returns?.length || o.return_request) && <div className="mt-6"><ReturnStatusCard o={o} /></div>}
 
       {(awaiting || failed) && o.can_pay !== false && (
-        <div className="mt-6"><Alert tone="warning"><div className="flex flex-wrap items-center justify-between gap-3"><span>{t('order.unpaid')}</span><Button size="sm" loading={pay.isPending} onClick={() => pay.mutate()}><CreditCard size={15} />{t('order.pay_now')}</Button></div></Alert></div>
+        <div className="mt-6"><Alert tone="warning"><div className="flex flex-wrap items-center justify-between gap-3"><span>{t('order.unpaid')}</span><Button size="sm" loading={pay.isPending} onClick={() => pay.mutate()}><CreditCard size={15} />{t('order.pay_now')}</Button></div>{payInstead.options}</Alert></div>
       )}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -110,6 +113,7 @@ export default function Order() {
       </div>
 
       <CancelOrderDialog id={id} open={cancelOpen} onClose={() => setCancelOpen(false)} />
+      {payInstead.dialog}
       <SideDrawer open={returnOpen} onClose={() => setReturnOpen(false)} title={t('return.title')}>
         <ReturnForm o={o} onDone={() => setReturnOpen(false)} onCancel={() => setReturnOpen(false)} />
       </SideDrawer>

@@ -15,6 +15,7 @@ final class GatewayResult
         public readonly array $raw = [],
         public readonly string $source = 'callback',       // webhook | browser | status_api | callback
         public readonly ?string $failureCode = null,       // bank_declined | cancelled_by_customer | null
+        public readonly ?string $fee = null,               // the provider's own fee for the transaction (SADAD: `servicecharge`, status service only)
     ) {}
 
     public static function invalid(string $message, array $raw = []): self

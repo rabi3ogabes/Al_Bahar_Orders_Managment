@@ -353,4 +353,14 @@ return [
     'hr_payment_window_elapsed' => 'انتهت مهلة الدفع',
     'hr_provider_pending' => 'بانتظار المزود',
     'hr_amount_mismatch' => 'عدم تطابق المبلغ',
+    // رابط الدفع والتحويل من البطاقة إلى الدفع عند الاستلام في صفحة الطلب.
+    'pay_link_title' => 'رابط الدفع',
+    'pay_link_hint' => 'للعميل أو لمن يدفع عنه، من أي هاتف أو حاسوب. يعمل حتى :time.',
+    'pay_link_make' => 'إنشاء رابط الدفع',
+    'pay_link_copy' => 'نسخ الرابط',
+    'pay_link_copied' => 'تم النسخ',
+    'pay_link_unavailable' => 'لم يعد هذا الطلب بانتظار الدفع بالبطاقة، لذلك لا يمكن إنشاء رابط.',
+    'switched_from_card' => 'تحويل من البطاقة',
+    'via_pay_link' => 'دُفع عبر الرابط',
+    'sadad_fee_reported' => 'رسوم سداد',
 ];
