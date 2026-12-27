@@ -60,7 +60,8 @@ function rvSnapshots(string $url): array
     foreach ($m[1] as $raw) {
         $json = html_entity_decode($raw, ENT_QUOTES);
         $data = json_decode($json, true);
-        if (is_array($data) && isset($data['memo']['name'])) {
+        // A lazy component's placeholder is skipped: a browser loads it before anything else, and Livewire refuses any other call to it.
+        if (is_array($data) && isset($data['memo']['name']) && ($data['memo']['lazyLoaded'] ?? null) !== false) {
             $out[$data['memo']['name']] = $json;
         }
     }
