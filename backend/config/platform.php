@@ -221,6 +221,9 @@ return [
         'unpaid_winner_policy' => 'offer_next_bidder', // offer_next_bidder | relist | none
         'bid_rate_limit_per_minute' => 30,
         'hard_max_extensions' => 100, // anti-sniping never extends a lot more often than this, whatever the auction's own limit (or none)
+        // How often lots are opened and closed on time: auto | every_5_seconds | every_minute | every_15_minutes | hourly (AuctionTickSchedule).
+        // The owner's choice in Settings > Auctions wins over this.
+        'tick_frequency' => env('AUCTIONS_TICK_FREQUENCY', 'auto'),
     ],
 
     'loyalty' => [

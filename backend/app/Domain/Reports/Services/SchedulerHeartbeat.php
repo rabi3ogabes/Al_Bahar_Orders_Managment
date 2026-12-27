@@ -21,7 +21,10 @@ use Throwable;
  */
 final class SchedulerHeartbeat
 {
-    /** Scheduled task => how many minutes apart its runs are expected (a sub-minute task counts as 1). */
+    /**
+     * Scheduled task => how many minutes apart its runs are expected (a sub-minute task counts as 1). Used for a task that has not left a heartbeat
+     * yet; once it has, the interval its schedule gave it wins (auctions:tick runs as often as the owner chose).
+     */
     public const TASKS = [
         'orders:expire-unpaid' => 1,
         'inventory:expire-reservations' => 1,
@@ -99,6 +102,26 @@ final class SchedulerHeartbeat
         ));
     }
 
+    /**
+     * The scheduler looked and the task had nothing to do (auctions:tick in automatic mode only starts when there is work): the task is alive.
+     * Recorded as a finished, successful look, without counting a run; throttled like the task's own beats. It never hides a run in progress,
+     * but it does clear one left "running" for more than 10 minutes (a run killed by a deploy), which no new run might clear for days.
+     */
+    public static function idle(string $task, ?int $every = null): void
+    {
+        if (self::throttled($task)) {
+            return;
+        }
+        self::write(fn () => DB::statement(
+            "insert into scheduler_heartbeats (task, last_started_at, last_finished_at, last_status, every_minutes, run_count, created_at, updated_at)
+             values (?, now(), now(), 'ok', ?, 0, now(), now())
+             on conflict (task) do update set last_finished_at = now(), last_status = 'ok', last_error = null,
+               every_minutes = coalesce(excluded.every_minutes, scheduler_heartbeats.every_minutes), updated_at = now()
+             where scheduler_heartbeats.last_status <> 'running' or scheduler_heartbeats.last_started_at < now() - interval '10 minutes'",
+            [$task, $every]
+        ));
+    }
+
     /** Minutes without a finished run after which the task is shown as overdue (red). */
     public static function overdueAfterMinutes(int $expectedEvery): int
     {
@@ -127,6 +150,13 @@ final class SchedulerHeartbeat
     private static function taskOf(Event $event): ?string
     {
         return preg_match('/artisan[\'"]?\s+([A-Za-z0-9:_\-]+)/', (string) $event->command, $m) === 1 ? $m[1] : null;
+    }
+
+    /** Forgets when each frequent task last wrote and which runs are being recorded: every test starts clean, like every scheduler process. */
+    public static function flushState(): void
+    {
+        self::$lastWrite = [];
+        self::$recording = [];
     }
 
     private static function throttled(string $task): bool

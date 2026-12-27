@@ -97,9 +97,9 @@ What the script does (details in its header):
 
 1. **Checks first, changing nothing.** No other release running; the commit is on the branch (so CI checked it); at least
    5.5 GB of free memory + swap (`MIN_START_MB`) and 6 GB of free disk; a valid compose file; and the server's own edits still apply.
-2. **Keeps the server's own edits.** Edits made on the server to tracked files in `src/` are carried over to the new commit. Today
-   that is the owner's hourly auction schedule in `backend/routes/console.php`. If they no longer apply, it stops before changing
-   anything. A copy of them is kept with the log.
+2. **Keeps the server's own edits.** Edits made on the server to tracked files in `src/` are carried over to the new commit. If they
+   no longer apply, it stops before changing anything. A copy of them is kept with the log. Prefer a setting to a server edit: the
+   auction schedule, once a server edit, is now chosen in Settings > Auctions.
 3. **Builds with a memory watchdog.** Each Dockerfile stage, then each service image, one at a time. The build stops if free memory
    + swap drops under 1 GB, or if free memory stays under 250 MB for 30 s. If a build fails or is stopped, `src/` goes back to the
    running commit and the live site is not touched. Finished stages stay cached, so a retry is quick.
@@ -140,7 +140,7 @@ rollback window are safely re-applied by `payments:reconcile-pending`.
 | `orders:expire-unpaid` | every minute | expire SADAD payments past the 30-min window, cancel order, release stock |
 | `inventory:expire-reservations` | every minute | release expired stock reservations exactly once |
 | `payments:reconcile-pending` | every 5 min | re-check pending payments via status API, flag missed callbacks |
-| `auctions:tick` | every 5 s (live server: hourly at :37, the owner's choice, kept as a server edit) | open/close lots on server time, settle winners, apply unpaid-winner policy |
+| `auctions:tick` | as chosen in Settings > Auctions: automatic (default: every 5 s, only when a lot or winner is due), every 5 s, every minute, every 15 minutes or hourly at :37 | open/close lots on server time, settle winners, apply unpaid-winner policy |
 | `marketing:send-scheduled` | every minute | dispatch scheduled campaigns |
 | `journeys:tick` | every minute | customer journeys, including the automatic abandoned-cart reminders (Sales › Abandoned orders; ships off) |
 | `loyalty:expire-points` | daily 02:15 Qatar | expire loyalty points FIFO |

@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Auctions\Services\AuctionTickSchedule;
 use App\Domain\Auctions\Services\LotService;
 use App\Domain\Catalog\Services\RoomService;
 use App\Domain\Catalog\Services\StockAlertNotifier;
@@ -67,7 +68,9 @@ Schedule::command('loyalty:expire-points')->dailyAt('02:15')->timezone('Asia/Qat
 
 Artisan::command('auctions:tick', fn (LotService $l) => $this->info(json_encode($l->tick())))
     ->purpose('Open due lots, close ended lots (server time) and apply unpaid-winner policy');
-Schedule::command('auctions:tick')->everyFiveSeconds()->withoutOverlapping(1)->onOneServer();
+// How often is the owner's choice in Settings > Auctions (AuctionTickSchedule). Automatic by default: every 5 seconds the scheduler asks whether a lot
+// is due to open or close or a winner is past the payment deadline, and starts the job only then.
+AuctionTickSchedule::configure(Schedule::command('auctions:tick')->withoutOverlapping(1)->onOneServer(), AuctionTickSchedule::forScheduler());
 
 Artisan::command('marketing:send-scheduled', function (CampaignService $c) {
     $r = $c->sendDue();

@@ -28,7 +28,10 @@
 Every scheduled task writes a heartbeat into `scheduler_heartbeats` (`task`, `last_started_at`, `last_finished_at`, `last_status`
 = `running` | `ok` | `failed`, `last_duration_ms`, `every_minutes`, `run_count`). It is attached once, at the end of `routes/console.php`
 (`SchedulerHeartbeat::attach`), to every scheduled artisan command, so a task added later is watched without extra code. The
-write never fails a task. `auctions:tick` (every 5 seconds) writes at most every 30 seconds. Only times and an ok/failed flag are
+write never fails a task. `auctions:tick` writes at most every 30 seconds. In its automatic mode (Settings > Auctions) the job starts only
+when a lot or winner is due; when the scheduler looks and finds nothing, it still records a successful look, so the card shows the task on
+time on days without auctions. A task is judged by the interval its schedule gave it on its last run, so an hourly auction check is overdue
+after 90 minutes, not 5. Only times and an ok/failed flag are
 stored, never output or error text (the cause is in the application log).
 
 The **System health** card is on the admin dashboard for super admins and company-wide `settings.edit` holders (checked again on
@@ -77,6 +80,7 @@ counts matching entries only up to 1,000 (shown as "1,000+").
 2. Database fail → managed DB status; Redis fail → app degrades (sessions/queues), restart Redis or fail over.
 3. Payments stuck pending → `php artisan payments:reconcile-pending`; verify SADAD status page; never mark paid manually
    without the SADAD reference (finance dual control applies).
-4. Auctions frozen → verify the scheduler container is running exactly once; `php artisan auctions:tick` manually. The System health
+4. Auctions frozen → verify the scheduler container is running exactly once; check **Settings > Auctions > How often auctions are
+   checked** (once an hour opens lots up to an hour late) and `php artisan schedule:list`; `php artisan auctions:tick` manually. The System health
    card shows which tasks have stopped and since when.
 5. Post-incident: write a summary with request IDs and audit-log references.

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Organization;
 
+use App\Domain\Auctions\Services\AuctionTickSchedule;
 use App\Domain\Fulfillment\Services\DeliveryFollowUpSettings;
 use App\Domain\Fulfillment\Services\DispatchSettings;
 use App\Domain\Identity\Services\FreshTwoFactor;
@@ -135,6 +136,9 @@ class SettingsIndex extends Component
                 'auctions.default_extension_seconds' => ['type' => 'int', 'rules' => $int(0, 3600), 'suffix' => 'sec'],
                 'auctions.unpaid_winner_policy' => ['type' => 'select', 'rules' => ['required', 'in:offer_next_bidder,relist,none'], 'options' => ['offer_next_bidder', 'relist', 'none']],
                 'auctions.bid_rate_limit_per_minute' => ['type' => 'int', 'rules' => $int(1, 600)],
+                // How often lots are opened and closed on time, against server load: docs/guides/AUCTIONS_LOYALTY_CMS_REVIEW.md.
+                AuctionTickSchedule::KEY => ['type' => 'select', 'rules' => ['required', 'in:'.implode(',', AuctionTickSchedule::FREQUENCIES)],
+                    'options' => AuctionTickSchedule::FREQUENCIES, 'default' => AuctionTickSchedule::fallback()],
             ],
             'stock' => self::stockSchema(),
             'cash' => self::cashSchema(),

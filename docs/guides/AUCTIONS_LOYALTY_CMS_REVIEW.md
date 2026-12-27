@@ -28,7 +28,17 @@ charged above the buy-now price. Loyalty tiers follow the points that really sta
 - Stock is reserved when a lot opens and released when unsold, cancelled or defaulted; winner checkout converts the hold; the winner price is the bid amount.
 - Public payloads never carry reserve prices or other bidders' maximums; bidders appear as paddle numbers; `server_time` is sent so apps use the server clock.
 - Deposits: bidding needs a paid deposit; a defaulted winner's deposit is flagged for finance review, never auto-forfeited.
-- Scheduler: `auctions:tick` every 5 s, `withoutOverlapping`, idempotent (state checks under row locks); default of unpaid winners rechecks status under lock.
+- Scheduler: `auctions:tick`, `withoutOverlapping`, idempotent (state checks under row locks); default of unpaid winners rechecks status under lock.
+- How often it runs is a setting, **Settings > Auctions > How often auctions are checked** (`auctions.tick_frequency`, `AuctionTickSchedule`):
+  - **Automatic** (the default, recommended): every 5 seconds the scheduler asks whether a lot is due to open or close or a winner is past
+    the payment deadline (three small indexed queries inside the scheduler process) and starts the job only then. As prompt as every
+    5 seconds, almost no load while no auction is running.
+  - **Every 5 seconds** (always), **every minute**, **every 15 minutes**, **once an hour** (at minute 37). The slower the choice, the later a
+    lot can open and its winner be settled: up to that interval. Bidding always stops at the end time, whatever the choice (`BidEngine`
+    checks the time on every bid), so a late close never lets a late bid in.
+  - A change applies within a minute (the scheduler starts a fresh `schedule:run` every minute). Until the owner chooses, the server's
+    `AUCTIONS_TICK_FREQUENCY` (default `auto`) applies. The setting is read only by the schedule commands, never while the Docker image is
+    built. `php artisan schedule:list` shows the timing in use.
 - Loyalty: points earn on paid goods net of discounts and delivery, when the order completes, once per order; redemption locks the account row and is capped by balance and `max_redeem_percent`, so two tabs cannot spend the same points; cancellation and full refund reverse (redeemed returned, earned clawed back, never below zero, idempotent); expiry is FIFO and idempotent (`remaining` set to 0); staff adjustments need `loyalty.edit`, a reason, and are audited.
 - CMS: page HTML is sanitised on save (script removed), slugs are unique and lower-case, every action checks `cms.*`, banner and section edits flush the home cache (and the feed cache lives 60 s, so a schedule end is honoured within a minute), both languages required for titles.
 

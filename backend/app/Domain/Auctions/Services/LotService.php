@@ -21,6 +21,8 @@ use App\Domain\Orders\Services\OrderService;
 use App\Support\DomainException;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -177,22 +179,59 @@ class LotService
         }, ['retracted_bid' => $bid->bid_number, 'reason' => $reason]);
     }
 
+    /**
+     * Lots of scheduled auctions whose start time has come: tick() opens them.
+     *
+     * @return Builder<AuctionLot>
+     */
+    public function dueToOpen(?CarbonInterface $now = null): Builder
+    {
+        return AuctionLot::where('status', 'pending')->whereNotNull('starts_at')->where('starts_at', '<=', $now ?? now())
+            ->whereHas('auction', fn ($q) => $q->where('type', 'scheduled')->whereIn('status', ['scheduled', 'live']));
+    }
+
+    /**
+     * Open lots whose (possibly extended) end time has passed: tick() closes them.
+     *
+     * @return Builder<AuctionLot>
+     */
+    public function dueToClose(?CarbonInterface $now = null): Builder
+    {
+        return AuctionLot::where('status', 'open')->where('ends_at', '<=', $now ?? now());
+    }
+
+    /**
+     * Winners whose payment deadline has passed: tick() applies the auction's unpaid-winner policy to them.
+     *
+     * @return Builder<AuctionWinner>
+     */
+    public function overdueWinners(?CarbonInterface $now = null): Builder
+    {
+        return AuctionWinner::whereIn('status', ['pending_payment', 'pending_confirmation'])->where('payment_due_at', '<', $now ?? now());
+    }
+
+    /** Whether tick() has anything to do right now (the "automatic" auction schedule asks this every few seconds: three small indexed queries). */
+    public function hasDueWork(?CarbonInterface $now = null): bool
+    {
+        $now ??= now();
+
+        return $this->dueToOpen($now)->exists() || $this->dueToClose($now)->exists() || $this->overdueWinners($now)->exists();
+    }
+
     /** Scheduler: open due lots, close ended lots, default unpaid winners. Safe to run every few seconds. */
     public function tick(): array
     {
         $now = now();
         $opened = $closed = 0;
-        AuctionLot::where('status', 'pending')->whereNotNull('starts_at')->where('starts_at', '<=', $now)
-            ->whereHas('auction', fn ($q) => $q->where('type', 'scheduled')->whereIn('status', ['scheduled', 'live']))
-            ->limit(100)->get()->each(function ($lot) use (&$opened) {
-                try {
-                    $this->open($lot);
-                    $opened++;
-                } catch (InsufficientStock $e) {
-                    report($e);
-                }
-            });
-        AuctionLot::where('status', 'open')->where('ends_at', '<=', $now)->limit(200)->get()->each(function ($lot) use (&$closed) {
+        $this->dueToOpen($now)->limit(100)->get()->each(function ($lot) use (&$opened) {
+            try {
+                $this->open($lot);
+                $opened++;
+            } catch (InsufficientStock $e) {
+                report($e);
+            }
+        });
+        $this->dueToClose($now)->limit(200)->get()->each(function ($lot) use (&$closed) {
             $this->close($lot);
             $closed++;
         });
@@ -204,7 +243,7 @@ class LotService
     public function defaultUnpaidWinners(): int
     {
         $n = 0;
-        AuctionWinner::whereIn('status', ['pending_payment', 'pending_confirmation'])->where('payment_due_at', '<', now())->limit(100)->get()
+        $this->overdueWinners()->limit(100)->get()
             ->each(function (AuctionWinner $w) use (&$n) {
                 DB::transaction(function () use ($w, &$n) {
                     $w = AuctionWinner::whereKey($w->id)->lockForUpdate()->first();

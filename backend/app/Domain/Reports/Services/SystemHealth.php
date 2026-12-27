@@ -47,10 +47,11 @@ final class SystemHealth
     {
         $rows = DB::table('scheduler_heartbeats')->get()->keyBy('task');
         $now = CarbonImmutable::now();
-        // The known tasks (so one that has never run is listed) and any other task that has left a heartbeat, with the interval its schedule gave it.
+        // The known tasks (so one that has never run is listed) and any other task that has left a heartbeat. A task is judged by the interval its
+        // schedule gave it when it last ran, which wins over the list: auctions:tick, for one, runs as often as the owner chose in Settings > Auctions.
         $expected = SchedulerHeartbeat::TASKS;
         foreach ($rows as $task => $row) {
-            $expected[$task] ??= max(1, (int) ($row->every_minutes ?? 5));
+            $expected[$task] = max(1, (int) ($row->every_minutes ?? $expected[$task] ?? 5));
         }
         $out = [];
         foreach ($expected as $task => $every) {
