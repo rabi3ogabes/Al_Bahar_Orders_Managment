@@ -186,7 +186,7 @@ function ClaimCard({ claim, orderId }: { claim: ReturnClaim; orderId: string }) 
       {claim.messages?.map((m) => <p key={m.at + m.text} className="rounded-2xl bg-sand/60 p-3 text-sm [overflow-wrap:anywhere]" dir="auto">“{m.text}”</p>)}
       <ClaimPhotos claim={claim} />
       {open && claim.can_add_evidence && <AddEvidence claim={claim} orderId={orderId} />}
-      {open && claim.can_cancel && <Button type="button" variant="ghost" className="text-danger hover:bg-danger/10" onClick={() => setConfirm(true)}>{t('return.claim.cancel')}</Button>}
+      {open && claim.can_cancel && <Button type="button" variant="ghost-danger" onClick={() => setConfirm(true)}>{t('return.claim.cancel')}</Button>}
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} title={t('return.claim.cancel')} body={t('return.claim.cancel_confirm')} confirmLabel={t('return.claim.cancel')} cancelLabel={t('return.claim.cancel_keep')} onConfirm={cancel} />
     </section>
   );

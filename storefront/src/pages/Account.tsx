@@ -178,7 +178,7 @@ export function Addresses() {
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => setEdit(a)}><Pencil size={13} />{t('action.edit')}</Button>
                 {!a.is_default && <Button size="sm" variant="ghost" onClick={() => makeDefault.mutate(a.id)}>{t('address.make_default')}</Button>}
-                <Button size="sm" variant="ghost" className="text-danger" onClick={() => setDrop(a)}><Trash2 size={13} />{t('action.delete')}</Button>
+                <Button size="sm" variant="ghost-danger" onClick={() => setDrop(a)}><Trash2 size={13} />{t('action.delete')}</Button>
               </div>
             </li>
           ))}

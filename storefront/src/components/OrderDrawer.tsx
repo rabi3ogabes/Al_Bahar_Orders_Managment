@@ -91,7 +91,7 @@ function OrderActions({ o, onInvoice, onReturn, onCancel }: { o: OrderDetail; on
     <div className="grid gap-2.5 pb-2">
       {invoiceAvailable(o) && <Button variant="outline" onClick={onInvoice}><Download size={16} />{o.was_adjusted ? t('order.invoice_updated') : t('order.invoice')}</Button>}
       {o.can_return && <Button variant="outline" onClick={onReturn}><RotateCcw size={16} />{t('return.title')}</Button>}
-      {o.can_cancel && <Button variant="ghost" className="text-danger hover:bg-danger/10" onClick={onCancel}><XCircle size={16} />{t('order.cancel')}</Button>}
+      {o.can_cancel && <Button variant="ghost-danger" onClick={onCancel}><XCircle size={16} />{t('order.cancel')}</Button>}
       <ReturnWindowNote o={o} />
       <DrawerLink to="/account/support" className="flex h-11 items-center justify-center rounded-full text-sm font-medium text-ink-soft transition-colors hover:bg-sand">{t('order.help')}</DrawerLink>
     </div>

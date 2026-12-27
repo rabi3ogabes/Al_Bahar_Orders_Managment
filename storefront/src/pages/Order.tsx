@@ -105,7 +105,7 @@ export default function Order() {
             {invoiceAvailable(o) && <Button variant="outline" onClick={() => void invoice()}><Download size={16} />{o.was_adjusted ? t('order.invoice_updated') : t('order.invoice')}</Button>}
             <Button variant="outline" loading={reorder.isPending} onClick={() => reorder.mutate()}><RotateCcw size={16} />{t('order.reorder')}</Button>
             {o.can_return && <Button variant="outline" onClick={() => setReturnOpen(true)}><RotateCcw size={16} />{t('return.title')}</Button>}
-            {o.can_cancel && <Button variant="ghost" className="text-danger hover:bg-danger/10" onClick={() => setCancelOpen(true)}><XCircle size={16} />{t('order.cancel')}</Button>}
+            {o.can_cancel && <Button variant="ghost-danger" onClick={() => setCancelOpen(true)}><XCircle size={16} />{t('order.cancel')}</Button>}
             <ReturnWindowNote o={o} />
             <LinkButton to="/account/support" variant="ghost">{t('order.help')}</LinkButton>
           </div>

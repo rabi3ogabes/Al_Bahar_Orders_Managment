@@ -6,11 +6,13 @@ import { useI18n } from '../lib/i18n';
 import type { Price } from '../lib/types';
 
 /* ───────────── Buttons ───────────── */
-type Variant = 'primary' | 'brass' | 'ghost' | 'outline' | 'danger';
+type Variant = 'primary' | 'brass' | 'ghost' | 'ghost-danger' | 'outline' | 'danger';
 const vclass: Record<Variant, string> = {
   primary: 'bg-primary text-on-primary hover:bg-primary-soft',
   brass: 'bg-brass text-on-brass hover:bg-brass-deep hover:text-on-primary',
   ghost: 'text-ink hover:bg-sand',
+  /** A destructive action that should not shout: red text, a faint red wash on hover (Cancel order, Delete address). */
+  'ghost-danger': 'text-danger hover:bg-danger/10',
   outline: 'border border-line bg-paper text-ink hover:border-primary',
   danger: 'bg-danger text-white hover:opacity-90',
 };
