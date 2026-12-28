@@ -9,9 +9,10 @@ Dashboard → Organization → **Website icon** (`/admin/site-icon`). Only a sup
 | Round mark in the dashboard, driver console, partner pages, message previews | `mark-128.png` |
 | Search engines (`Organization.logo`) | `icon-512.png` |
 
-- Upload: square PNG, JPG or WebP, 512–4096 px, up to 4 MB. SVG is refused (it can carry script). Every file is redrawn on the server.
+- **Ready-made designs:** ten (sun over the waves, dhow, shopping bag, pearl, home by the sea, sofa, dallah, anchor, letter ب, wave) next to the original; one tap puts a design in use. Files: `backend/public/brand/icon-presets/`, list: `SiteIconService::PRESETS`.
+- Own picture: square PNG, JPG or WebP, 512–4096 px, up to 4 MB. SVG is refused (it can carry script). Every file is redrawn on the server.
 - Files go to `site-icon/<version>/` on the media disk. A new upload is a new address, so browsers fetch it at once. The icon in use and the one before it are kept.
-- The setting is `branding.site_icon`; every change is in the audit log. "Go back to the original icon" clears it, and the site is served exactly as built.
+- The setting is `branding.site_icon`; every change is in the audit log. Choosing "Original" clears it, and the site is served exactly as built.
 - While an icon is chosen the store's manifest is `/site.webmanifest` (same `id`, so an installed store stays the same app).
 
 ## Not changed from here

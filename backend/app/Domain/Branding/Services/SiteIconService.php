@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Storage;
  * One square picture is turned into every size at once, in a NEW folder per upload (site-icon/<version>/…): the files are served with a one year
  * cache, so a new address is what makes browsers fetch the new icon. The setting `branding.site_icon` holds the version in use; without it
  * every method answers with the icon that ships with the code. The icon of the phone apps is inside the app build and is not touched here.
+ *
+ * Besides an own picture there are ready-made designs (PRESETS, 1024 px files in public/brand/icon-presets). They go through the same path; their
+ * version is worked out from the file, which is how the page knows which design is in use without a second setting that could disagree.
  */
 class SiteIconService
 {
@@ -24,6 +27,9 @@ class SiteIconService
 
     /** Shown behind a transparent picture where the platform needs a full square (Apple, maskable). The brand's maroon. */
     public const DEFAULT_BACKGROUND = '#8A1538';
+
+    /** The ready-made designs, in the order the page shows them. Names: lang/{en,ar}/site_icon_admin.php `preset_<key>`. */
+    public const PRESETS = ['sunset', 'dhow', 'bag', 'pearl', 'home', 'sofa', 'dallah', 'anchor', 'baa', 'wave'];
 
     private const FOLDER = 'site-icon';
 
@@ -66,8 +72,46 @@ class SiteIconService
 
     public function replace(string $path, string $background = self::DEFAULT_BACKGROUND): void
     {
+        $this->publish($path, bin2hex(random_bytes(8)), $background);
+    }
+
+    /** Puts one of the ready-made designs in use. Choosing the one already in use changes nothing. */
+    public function usePreset(string $key): void
+    {
+        if (! in_array($key, self::PRESETS, true)) {
+            throw new DomainException(__('site_icon_admin.unknown_preset'));
+        }
+        if ($this->activePreset() !== $key) {
+            $this->publish(self::presetPath($key), self::presetVersion($key), self::DEFAULT_BACKGROUND);
+        }
+    }
+
+    /** The ready-made design in use, or null (the original icon, or an own picture). */
+    public function activePreset(): ?string
+    {
+        $version = $this->version();
+        foreach ($version === null ? [] : self::PRESETS as $key) {
+            if (self::presetVersion($key) === $version) {
+                return $key;
+            }
+        }
+
+        return null;
+    }
+
+    public static function presetPath(string $key): string
+    {
+        return public_path("brand/icon-presets/$key.png");
+    }
+
+    private static function presetVersion(string $key): string
+    {
+        return substr((string) hash_file('sha256', self::presetPath($key)), 0, 16);
+    }
+
+    private function publish(string $path, string $version, string $background): void
+    {
         $source = $this->open($path);
-        $version = bin2hex(random_bytes(8));
         foreach (self::FILES as $name => [$size, $scale, $filled]) {
             if (! $this->disk()->put(self::FOLDER."/$version/$name", $this->draw($source, $size, $scale, $filled ? $background : null), 'public')) {
                 $this->disk()->deleteDirectory(self::FOLDER."/$version");

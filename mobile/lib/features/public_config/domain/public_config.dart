@@ -1,5 +1,6 @@
 import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/features/public_config/domain/intro_slide_text.dart';
+import 'package:albahar_customer/features/public_config/domain/intro_welcome.dart';
 import 'package:flutter/foundation.dart';
 
 /// The dashboard's public settings (`GET /app-config`, no sign-in needed). Empty text means "show nothing".
@@ -10,17 +11,20 @@ class PublicConfig {
     this.designedByAr = '',
     this.alternatePhoneEnabled = true,
     this.introSlides = const [],
+    this.introWelcome,
   });
 
   factory PublicConfig.fromJson(JsonMap json) {
     final designedBy = asMap(json['designed_by']);
+    final intro = asMap(json['intro']);
     return PublicConfig(
       designedByEn: asString(designedBy['en']).trim(),
       designedByAr: asString(designedBy['ar']).trim(),
       // On until the dashboard says otherwise: an older server, a missing key or a wrong type all mean "ask for it as before".
       alternatePhoneEnabled: asBool(json['alternate_phone_enabled'], true),
       // An older server has no `intro`; a missing or wrongly typed value is "no custom words": the app's own text.
-      introSlides: asList(asMap(json['intro'])['slides']).take(introSlideCount).map(IntroSlideText.fromJson).toList(),
+      introSlides: asList(intro['slides']).take(introSlideCount).map(IntroSlideText.fromJson).toList(),
+      introWelcome: IntroWelcome.fromJson(intro['welcome']),
     );
   }
 
@@ -36,6 +40,9 @@ class PublicConfig {
   /// The dashboard's words for the intro slides (Settings → General & brand → Intro screens), in slide order. Shorter than
   /// [introSlideCount] (an older server, nothing cached) means "the app's own words" for the missing slides: use [introSlide].
   final List<IntroSlideText> introSlides;
+
+  /// The owner's own page in front of the slides (Organization → App first page), or null when there is none.
+  final IntroWelcome? introWelcome;
 
   /// The dashboard's words for slide [index] (0-based), or [IntroSlideText.none] when there are none.
   IntroSlideText introSlide(int index) =>
@@ -53,6 +60,7 @@ class PublicConfig {
     'alternate_phone_enabled': alternatePhoneEnabled,
     'intro': {
       'slides': [for (final slide in introSlides) slide.toJson()],
+      if (introWelcome case final welcome?) 'welcome': welcome.toJson(),
     },
   };
 
@@ -62,8 +70,10 @@ class PublicConfig {
       other.designedByEn == designedByEn &&
       other.designedByAr == designedByAr &&
       other.alternatePhoneEnabled == alternatePhoneEnabled &&
+      other.introWelcome == introWelcome &&
       listEquals(other.introSlides, introSlides);
 
   @override
-  int get hashCode => Object.hash(designedByEn, designedByAr, alternatePhoneEnabled, Object.hashAll(introSlides));
+  int get hashCode =>
+      Object.hash(designedByEn, designedByAr, alternatePhoneEnabled, introWelcome, Object.hashAll(introSlides));
 }

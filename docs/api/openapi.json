@@ -11590,10 +11590,117 @@
                                                             "items": {
                                                                 "type": "string"
                                                             }
+                                                        },
+                                                        "welcome": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "layout": {
+                                                                    "type": "string"
+                                                                },
+                                                                "image": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "en": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "url": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "width": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "height": {
+                                                                                    "type": "integer"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "url",
+                                                                                "width",
+                                                                                "height"
+                                                                            ]
+                                                                        },
+                                                                        "ar": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "url": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "width": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "height": {
+                                                                                    "type": "integer"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "url",
+                                                                                "width",
+                                                                                "height"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "en",
+                                                                        "ar"
+                                                                    ]
+                                                                },
+                                                                "title": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "en": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "ar": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "en",
+                                                                        "ar"
+                                                                    ]
+                                                                },
+                                                                "body": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "en": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "ar": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "en",
+                                                                        "ar"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "layout",
+                                                                "image",
+                                                                "title",
+                                                                "body"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
-                                                        "slides"
+                                                        "slides",
+                                                        "welcome"
                                                     ]
                                                 },
                                                 "returns_enabled": {

@@ -27,6 +27,7 @@ Route::get('roles/{role}', Admin\Organization\RoleEditor::class)->middleware('pe
 Route::get('settings', Admin\Organization\SettingsIndex::class)->middleware('permission:settings.view')->name('settings.index');
 // Super admin only: the page itself refuses everyone else (SiteIconPage::mount and every action).
 Route::get('site-icon', Admin\Organization\SiteIconPage::class)->middleware('permission:settings.view')->name('site-icon');
+Route::get('app-first-page', Admin\Organization\IntroWelcomePage::class)->middleware('permission:settings.view')->name('intro-welcome');
 Route::get('push', Admin\Organization\PushNotificationsPage::class)->middleware('permission:settings.view')->name('push.index');
 Route::get('messaging-providers', Admin\Organization\MessagingProvidersPage::class)->middleware('permission:settings.view')->name('providers.index');
 Route::post('push/devices', [PushDeviceController::class, 'store'])->middleware(['permission:settings.view', 'throttle:20,1,push-devices'])->name('push.devices.store');

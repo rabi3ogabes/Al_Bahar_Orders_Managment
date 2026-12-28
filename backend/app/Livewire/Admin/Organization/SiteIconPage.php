@@ -67,6 +67,16 @@ class SiteIconPage extends Component
         }
     }
 
+    /** One of the ready-made designs: in use at once, no upload. */
+    public function choose(SiteIconService $icons, string $preset): void
+    {
+        $this->ownerOnly();
+        if ($this->attempt(fn () => $icons->usePreset($preset), __('site_icon_admin.saved'))) {
+            $this->image = null;
+            $this->resetValidation();
+        }
+    }
+
     public function restore(SiteIconService $icons): void
     {
         $this->ownerOnly();
@@ -78,9 +88,11 @@ class SiteIconPage extends Component
     {
         return view('livewire.admin.organization.site-icon', [
             'current' => $icons->url('icon-512.png') ?? asset('brand/logo-mark.svg'),
-            'favicon' => $icons->faviconUrl(),
+            'favicon' => $icons->isCustom() ? $icons->faviconUrl() : $icons->markUrl(),
             'mark' => $icons->markUrl(),
             'custom' => $icons->isCustom(),
+            'active' => $icons->isCustom() ? ($icons->activePreset() ?? 'own') : 'original',
+            'choices' => ['original' => asset('brand/logo-mark.svg')] + collect(SiteIconService::PRESETS)->mapWithKeys(fn (string $key) => [$key => asset("brand/icon-presets/$key.png")])->all(),
         ])->title(__('site_icon_admin.title'));
     }
 }

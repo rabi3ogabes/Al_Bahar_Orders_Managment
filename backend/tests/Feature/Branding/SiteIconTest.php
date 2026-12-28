@@ -8,6 +8,7 @@ use App\Support\DomainException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -86,6 +87,50 @@ it('goes back to the original icon', function () {
     app(SiteIconService::class)->replace(iconPng());
     Livewire::actingAs($owner)->test(SiteIconPage::class)->call('restore');
     expect(app(SiteIconService::class)->isCustom())->toBeFalse()->and(app(SiteIconService::class)->faviconUrl())->toBe('/favicon.ico');
+});
+
+it('offers the ready-made designs next to the original one and puts the chosen one in use at once', function () {
+    $svc = app(SiteIconService::class);
+    $page = Livewire::actingAs(User::factory()->superAdmin()->create())->test(SiteIconPage::class)->assertViewHas('active', 'original');
+    $urls = [];
+    foreach (SiteIconService::PRESETS as $key) {
+        expect(array_slice((array) getimagesize(SiteIconService::presetPath($key)), 0, 2))->toBe([1024, 1024]);
+        $page->assertSee("data-icon-choice=\"$key\"", false)->call('choose', $key)->assertHasNoErrors()->assertViewHas('active', $key);
+        expect($svc->activePreset())->toBe($key)->and($svc->isCustom())->toBeTrue();
+        $urls[] = $svc->url('icon-192.png');
+        // The very picture, not a neighbour: shrunk to 16 x 16 it looks the same as the design it was made from.
+        $made = imagescale(imagecreatefromstring((string) Storage::disk('public')->get('site-icon/'.basename(dirname($svc->url('icon-512.png'))).'/icon-512.png')), 16, 16, IMG_BOX);
+        $source = imagescale(imagecreatefrompng(SiteIconService::presetPath($key)), 16, 16, IMG_BOX);
+        $off = 0;
+        foreach (range(0, 255) as $i) {
+            $a = imagecolorsforindex($made, (int) imagecolorat($made, $i % 16, intdiv($i, 16)));
+            $b = imagecolorsforindex($source, (int) imagecolorat($source, $i % 16, intdiv($i, 16)));
+            $off += abs($a['red'] - $b['red']) + abs($a['green'] - $b['green']) + abs($a['blue'] - $b['blue']);
+        }
+        expect($off / 256)->toBeLessThan(6);
+    }
+    expect(array_unique($urls))->toHaveCount(10)->and(Storage::disk('public')->directories('site-icon'))->toHaveCount(2);
+    foreach (['en', 'ar'] as $lang) {
+        foreach (['original', ...SiteIconService::PRESETS] as $key) {
+            expect(Lang::has("site_icon_admin.preset_$key", $lang, false))->toBeTrue();
+        }
+    }
+
+    $audits = DB::table('audit_logs')->where('action', 'settings.updated')->count();
+    $svc->usePreset($svc->activePreset());
+    expect(DB::table('audit_logs')->where('action', 'settings.updated')->count())->toBe($audits);
+
+    $page->set('image', iconUpload())->call('save')->assertHasNoErrors()->assertViewHas('active', 'own');
+    $page->call('restore')->assertViewHas('active', 'original');
+});
+
+it('refuses a design that does not exist, and anyone but the super admin', function () {
+    Livewire::actingAs(User::factory()->superAdmin()->create())->test(SiteIconPage::class)->call('choose', '../../secret')->assertDispatched('toast', type: 'error');
+    expect(app(SiteIconService::class)->isCustom())->toBeFalse();
+    $owner = User::factory()->superAdmin()->create();
+    $page = Livewire::actingAs($owner)->test(SiteIconPage::class);
+    $owner->forceFill(['is_super_admin' => false])->save();
+    $page->call('choose', 'dhow')->assertForbidden();
 });
 
 it('fills the square behind a transparent picture only where phones need it', function () {

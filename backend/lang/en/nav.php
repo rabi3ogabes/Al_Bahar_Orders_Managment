@@ -46,6 +46,7 @@ return [
     'content' => 'Content',
     'homepage' => 'Homepage builder',
     'site_icon' => 'Website icon',
+    'intro_welcome' => 'App first page',
     'app_updates' => 'App updates',
     'issues' => 'Issue log',
     'partners' => 'Partner statistics',
