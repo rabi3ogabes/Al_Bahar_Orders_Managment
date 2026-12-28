@@ -6,8 +6,8 @@ use App\Domain\Identity\Enums\OtpPurpose;
 use App\Domain\Identity\Exceptions\OtpException;
 use App\Domain\Identity\Models\OtpVerification;
 use App\Domain\Notifications\Contracts\SmsSender;
-use App\Support\DomainException;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * OTP lifecycle: issue → verify (single use, short TTL, attempt-limited) → consume.
@@ -51,21 +51,20 @@ class OtpService
         ]);
 
         $minutes = (int) ceil($cfg['ttl_seconds'] / 60);
-        if ($testMode !== null) {
-            // Test-code mode, exactly as before: the fixed code through the SMS sender (which sends nothing while no provider is set).
-            $this->sms->send($phone, __('auth.otp_sms', ['code' => $code, 'minutes' => $minutes]), 'otp');
-            $sent = ['channel' => 'sms', 'can_use_sms' => false];
-        } else {
-            try {
+        try {
+            if ($testMode !== null) {
+                // Test-code mode, exactly as before: the fixed code through the SMS sender (which sends nothing while no provider is set).
+                $this->sms->send($phone, __('auth.otp_sms', ['code' => $code, 'minutes' => $minutes]), 'otp');
+                $sent = ['channel' => 'sms', 'can_use_sms' => false];
+            } else {
                 $sent = $this->delivery->send($phone, $code, $minutes, $channel);
-            } catch (DomainException $e) {
-                // Nothing got through on any route (WhatsApp, or SMS alone): the code reached nobody, so it must not hold the customer back by a cooldown
-                // when they tap "Send again". The route limiter (per address and per phone) still bounds how often anyone can ask.
-                if (in_array($e->errorCode, ['otp_send_failed', 'sms_failed', 'sms_not_configured'], true)) {
-                    $otp->delete();
-                }
-                throw $e;
             }
+        } catch (Throwable $e) {
+            // Whatever failed (no route got through, a provider error, an unexpected fault), the new code reached nobody: it must not hold the
+            // customer back by a cooldown when they tap "Send again", nor stand in front of the code they already have (verify reads the newest
+            // row). The route limiter (per address and per phone) still bounds how often anyone can ask.
+            $otp->delete();
+            throw $e;
         }
 
         // The new code went out: any earlier unused code for this phone and purpose stops working.
