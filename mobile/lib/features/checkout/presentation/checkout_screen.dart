@@ -612,6 +612,14 @@ class _PickupSection extends ConsumerWidget {
         SurfaceCard(
           onTap: () async {
             final list = branches.value ?? const <Branch>[];
+            if (list.isEmpty) {
+              // Still loading, or the showrooms could not be read: never an empty list to choose from. Read them again and say why.
+              if (branches.hasError) {
+                ref.invalidate(pickupBranchesProvider);
+                showErrorSnack(context, branches.error!);
+              }
+              return;
+            }
             final chosen = await showSidePanel<Branch>(
               context: context,
               title: l10n.pickupBranch,
@@ -643,7 +651,10 @@ class _PickupSection extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(l10n.pickupBranch, style: context.text.bodySmall),
-                    Text(branch?.name ?? l10n.selectBranchFirst, style: context.text.titleSmall),
+                    Text(
+                      branch?.name ?? (branches.isLoading && branchId != null ? l10n.loading : l10n.selectBranchFirst),
+                      style: context.text.titleSmall,
+                    ),
                   ],
                 ),
               ),

@@ -136,8 +136,8 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () async {
                       final ok = await confirmAction(
                         context,
-                        title: l10n.signOut,
-                        message: l10n.logoutConfirm,
+                        title: l10n.logoutConfirm,
+                        message: l10n.signOutBody,
                         confirmLabel: l10n.signOut,
                       );
                       if (!ok) return;
@@ -151,8 +151,9 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () async {
                       final ok = await confirmAction(
                         context,
-                        title: l10n.logoutAllDevices,
-                        confirmLabel: l10n.signOut,
+                        title: l10n.logoutAllDevicesTitle,
+                        message: l10n.logoutAllDevicesBody,
+                        confirmLabel: l10n.logoutAllDevices,
                         destructive: true,
                       );
                       if (!ok) return;

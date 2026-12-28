@@ -8,7 +8,7 @@ import { cx } from '../lib/format';
 import type { OrderDetail } from '../lib/types';
 import { useAuthModal } from './AuthModal';
 import { DrawerLink } from './drawerLink';
-import { CancelOrderDialog, FulfillmentCard, TimelineCard, TotalsCard, OrderChangesNotice, invoiceAvailable, statusTone, useInvoice, usePay, useReorder, useOrderQuery } from './OrderParts';
+import { CancelOrderDialog, FulfillmentCard, TimelineCard, TotalsCard, OrderChangesNotice, invoiceAvailable, PaymentBadge, statusTone, useInvoice, usePay, useReorder, useOrderQuery } from './OrderParts';
 import { ReturnForm, ReturnStatusCard, ReturnWindowNote } from './ReturnClaims';
 import { SlotOfferCards } from './FollowUps';
 import { SubstitutionCards } from './Substitutions';
@@ -57,7 +57,7 @@ export default function OrderDrawer({ id, open, onClose }: { id: string; open: b
         : (
           <div className="space-y-5 p-6">
             <div className={cx('rounded-3xl', flashing.has(o.id) && 'live-flash')}>
-              <div className="flex flex-wrap items-center gap-2"><Badge tone={statusTone(o.status)}>{o.status_label}</Badge><Badge tone={statusTone(o.payment_status)}>{t(`payment.${o.payment_status}`)}</Badge><LivePill /></div>
+              <div className="flex flex-wrap items-center gap-2"><Badge tone={statusTone(o.status)}>{o.status_label}</Badge><PaymentBadge o={o} /><LivePill /></div>
               <p className="mt-2 text-sm text-muted">{t('order.placed_on', { d: date(o.placed_at) })}</p>
             </div>
             <SubstitutionCards o={o} />

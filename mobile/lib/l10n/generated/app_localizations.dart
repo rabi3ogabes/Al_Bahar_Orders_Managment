@@ -2897,13 +2897,13 @@ abstract class AppLocalizations {
   /// No description provided for @confirmBidTitle.
   ///
   /// In en, this message translates to:
-  /// **'Confirm your bid'**
+  /// **'Place this bid?'**
   String get confirmBidTitle;
 
   /// No description provided for @confirmBidMessage.
   ///
   /// In en, this message translates to:
-  /// **'Place a bid of {amount}? Bids are binding.'**
+  /// **'You’re bidding {amount}. Bids are binding.'**
   String confirmBidMessage(String amount);
 
   /// No description provided for @lots.
@@ -4555,6 +4555,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide password'**
   String get hidePassword;
+
+  /// No description provided for @otpIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the full code from your message.'**
+  String get otpIncomplete;
 
   /// No description provided for @minLengthError.
   ///
@@ -6461,7 +6467,7 @@ abstract class AppLocalizations {
   /// No description provided for @claimCancelConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Cancel this claim? You can send a new one while the period is still open.'**
+  /// **'You can send a new one while the period is still open.'**
   String get claimCancelConfirm;
 
   /// No description provided for @claimCancelKeep.
@@ -7063,6 +7069,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Here’s the secure SADAD link to pay for my Al Bahar Home & Living order {number}: {url}'**
   String paymentLinkShareTextPlain(String number, String url);
+
+  /// No description provided for @claimCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this claim?'**
+  String get claimCancelTitle;
+
+  /// No description provided for @signOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your orders and saved details stay with your account. You can sign in again at any time.'**
+  String get signOutBody;
+
+  /// No description provided for @logoutAllDevicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of all devices?'**
+  String get logoutAllDevicesTitle;
+
+  /// No description provided for @logoutAllDevicesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll be signed out on every phone and browser, including this one.'**
+  String get logoutAllDevicesBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

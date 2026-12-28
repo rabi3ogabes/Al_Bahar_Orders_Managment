@@ -164,6 +164,7 @@ class BranchEditor extends Component
         $this->authorizeBranch('zones.edit', $this->branch->id);
         $row = BranchDeliveryZone::where('branch_id', $this->branch->id)->findOrFail($id);
         $row->update(['is_active' => ! $row->is_active]);
+        $this->toast(__('admin.saved'));
     }
 
     public function addSlot(): void
@@ -179,6 +180,7 @@ class BranchEditor extends Component
     {
         $this->authorizeBranch('branches.edit', $this->branch->id);
         DeliverySlot::where('branch_id', $this->branch->id)->findOrFail($id)->update(['is_active' => false]);
+        $this->toast(__('admin.deleted'));
     }
 
     public function assignEmployee(EmployeeService $svc): void

@@ -36,3 +36,11 @@ export function payReason(opt: Pick<PayOption, 'reason' | 'limits'>, total: Mone
 
 /** True when the customer has nothing to pay with: the quote is there and every method is switched off. */
 export const nothingToPayWith = (methods: Pick<PayOption, 'available'>[] | undefined): boolean => !!methods && methods.length > 0 && methods.every((m) => !m.available);
+
+/** The key of an order's payment badge. A cash-on-delivery or pay-at-pickup order still to be paid says how it will be paid ("Pay on delivery"),
+ * not "Awaiting payment", which reads like a missed online payment. Wording only: the status itself is the server's. */
+export const paymentStatusKey = (o: { payment_status: string; payment_method?: string | null }): string => {
+  if (o.payment_status === 'pending' && o.payment_method === 'cod') return 'payment.cod_pending';
+  if (o.payment_status === 'pending' && o.payment_method === 'pay_at_pickup') return 'payment.pickup_pending';
+  return `payment.${o.payment_status}`;
+};

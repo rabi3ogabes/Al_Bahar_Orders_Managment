@@ -57,7 +57,7 @@
                             @if (in_array($st, ['open', 'paused'], true))
                                 <p class="font-mono text-4xl font-semibold tabular-nums sm:text-5xl" :class="urgent ? 'text-red-300' : 'text-ivory'" x-text="left" dir="ltr"></p>
                             @endif
-                            <p class="mt-1 font-mono text-sm text-ink-300 tabular-nums" dir="ltr"><span x-text="now"></span> <span class="text-ink-500">AST</span></p>
+                            <p class="mt-1 text-sm text-ink-300"><span class="font-mono tabular-nums" dir="ltr" x-text="now"></span> <span class="text-ink-500">{{ __('admin.qatar_time') }}</span></p>
                             @if ($lot->extension_count)<p class="mt-1 text-xs text-brass-300">{{ trans_choice('auction_admin.n_extensions', $lot->extension_count, ['count' => $lot->extension_count]) }}</p>@endif
                         </div>
                     </div>
@@ -189,7 +189,7 @@
     </div>
 
     {{-- Every console step is a decision about a live lot: a centred modal, never closed by the scrim. --}}
-    <x-admin.dialog variant="modal" wire:model="showDialog" max-width="max-w-lg" :title="match ($dialog) { 'open' => __('auction_admin.open_lot'), 'pause' => __('auction_admin.pause'), 'extend' => __('auction_admin.extend'), 'cancel' => __('auction_admin.cancel_lot'), 'retract' => __('auction_admin.retract_bid'), 'block' => __('auction_admin.block_bidder'), default => '' }"
+    <x-admin.dialog variant="modal" wire:model="showDialog" max-width="max-w-lg" :title="in_array($dialog, ['open', 'pause', 'extend', 'cancel', 'retract', 'block'], true) ? __('auction_admin.q.'.$dialog) : ''"
                     :description="match ($dialog) { 'open' => __('auction_admin.open_hint'), 'extend' => __('auction_admin.extend_hint'), 'retract' => __('auction_admin.retract_hint'), 'block' => __('auction_admin.block_hint'), default => null }">
         <form wire:submit="confirmDialog" class="space-y-5">
             @if ($dialog === 'open')

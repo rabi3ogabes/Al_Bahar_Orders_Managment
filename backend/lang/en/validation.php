@@ -25,6 +25,7 @@ return [
     'array' => 'The :attribute field must be an array.',
     'array_keys' => 'The :attribute field must only contain the following keys: :values.',
     'ascii' => 'The :attribute field must only contain single-byte alphanumeric characters and symbols.',
+    'attached' => 'This :attribute is already attached.',
     'base64' => 'The :attribute field must be a valid Base64 string.',
     'before' => 'The :attribute field must be a date before :date.',
     'before_or_equal' => 'The :attribute field must be a date before or equal to :date.',
@@ -142,6 +143,7 @@ return [
     'prohibited_unless' => 'The :attribute field is prohibited unless :other is in :values.',
     'prohibits' => 'The :attribute field prohibits :other from being present.',
     'regex' => 'The :attribute field format is invalid.',
+    'relatable' => 'This :attribute may not be associated with this resource.',
     'required' => 'The :attribute field is required.',
     'required_array_keys' => 'The :attribute field must contain entries for: :values.',
     'required_if' => 'The :attribute field is required when :other is :value.',
@@ -197,6 +199,20 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'phone' => 'mobile number',
+        'name' => 'name',
+        'email' => 'email',
+        'password' => 'password',
+        'code' => 'code',
+        'quantity' => 'quantity',
+        'address' => 'address',
+        'branch_id' => 'branch',
+        'price' => 'price',
+        'sale_price' => 'sale price',
+        'name_ar' => 'Arabic name',
+        'name_en' => 'English name',
+        'sku' => 'SKU',
+    ],
 
 ];

@@ -16,7 +16,7 @@ import { StockAlertButtons } from '../components/StockAlertButtons';
 import { useStockAlerts } from '../lib/alerts';
 import { useAuthModal } from '../components/AuthModal';
 import { ProductCard, CardGrid } from '../components/ProductCard';
-import { Badge, Button, EmptyState, LinkButton, Pic, Skeleton, Spinner } from '../components/ui';
+import { Badge, Button, EmptyState, ErrorState, LinkButton, Pic, Skeleton, Spinner } from '../components/ui';
 import { ConfirmDialog } from '../components/Dialogs';
 import { preloadOrder } from '../components/OverlayHosts';
 import { PasswordForm, ProfileForm } from '../components/ProfileForms';
@@ -40,7 +40,9 @@ export function AccountLayout() {
   const loc = useLocation();
   const [editing, setEditing] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
-  useDocTitle(t('account.title'));
+  // The browser tab names the section ("Orders · Al Bahar …"), not only "My account".
+  const section = NAV.find((n) => n.to !== '/account' && loc.pathname.startsWith(n.to));
+  useDocTitle(section ? t(section.key) : t('account.title'));
   if (loading) return <div className="wrap py-20"><Spinner /></div>;
   if (!user) return <div className="wrap py-16"><EmptyState heading="h1" icon={<UserIcon size={28} />} title={t('account.signin_title')} text={t('account.signin_text')} action={<Button size="lg" onClick={() => authModal.open()}>{t('auth.sign_in')}</Button>} /></div>;
   return (
@@ -76,13 +78,13 @@ export function Overview() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label={t('account.orders')} value={orders.data ? num(orders.data.meta.total) : '…'} to="/account/orders" />
-        <Stat label={t('loyalty.balance')} value={loy.data ? num(loy.data.balance) : '…'} sub={loy.data?.value.formatted} to="/account/loyalty" tone="brass" />
-        <Stat label={t('loyalty.tier')} value={loy.data ? t(`tier.${loy.data.tier}`) : '…'} to="/account/loyalty" />
+        <Stat label={t('account.orders')} value={orders.data ? num(orders.data.meta.total) : orders.isError ? '—' : '…'} to="/account/orders" />
+        <Stat label={t('loyalty.balance')} value={loy.data ? num(loy.data.balance) : loy.isError ? '—' : '…'} sub={loy.data?.value.formatted} to="/account/loyalty" tone="brass" />
+        <Stat label={t('loyalty.tier')} value={loy.data ? t(`tier.${loy.data.tier}`) : loy.isError ? '—' : '…'} to="/account/loyalty" />
       </div>
       <section className="rounded-[28px] border border-line bg-paper p-6">
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-2xl">{t('account.recent')}</h2><Link to="/account/orders" className="text-sm text-brass-deep hover:underline">{t('action.view_all')}</Link></div>
-        {orders.isLoading ? <Skeleton className="h-24" /> : orders.data?.data.length ? <OrderList items={orders.data.data} /> : <p className="py-6 text-center text-muted">{t('orders.none')}</p>}
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-2xl">{t('account.recent')}</h2><Link to="/account/orders" className="inline-flex min-h-11 items-center text-sm text-brass-deep hover:underline">{t('action.view_all')}</Link></div>
+        {orders.isLoading ? <Skeleton className="h-24" /> : orders.isError && !orders.data ? <ErrorState onRetry={() => void orders.refetch()} /> : orders.data?.data.length ? <OrderList items={orders.data.data} /> : <p className="py-6 text-center text-muted">{t('orders.none')}</p>}
       </section>
       {user && <ReferralCard />}
     </div>
@@ -145,7 +147,7 @@ export function Orders() {
     <section className="rounded-[28px] border border-line bg-paper p-6">
       <div className="mb-2 flex flex-wrap items-center gap-3"><h2 className="text-3xl">{t('account.orders')}</h2><LivePill /></div>
       <PushPrompt className="mb-4 mt-3" />
-      {q.isLoading ? <Skeleton className="mt-4 h-40" /> : q.data?.data.length ? (
+      {q.isLoading ? <Skeleton className="mt-4 h-40" /> : q.isError && !q.data ? <ErrorState onRetry={() => void q.refetch()} /> : q.data?.data.length ? (
         <>
           <OrderList items={q.data.data} />
           {q.data.meta.last_page > 1 && <div className="mt-4 flex justify-center gap-3"><Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('action.prev')}</Button><Button variant="outline" size="sm" disabled={page >= q.data.meta.last_page} onClick={() => setPage(page + 1)}>{t('action.next')}</Button></div>}
@@ -164,11 +166,11 @@ export function Addresses() {
   const [drop, setDrop] = useState<Address | null>(null);
   const q = useQuery({ queryKey: ['addresses'], queryFn: async () => (await get<{ data: Address[] }>('/me/addresses')).data });
   const remove = useMutation({ mutationFn: (id: string) => del(`/me/addresses/${id}`), onSuccess: () => qc.invalidateQueries({ queryKey: ['addresses'] }), onError: (e) => toast.push(e instanceof ApiError ? e.message : t('error.generic'), 'error') });
-  const makeDefault = useMutation({ mutationFn: (id: string) => post(`/me/addresses/${id}/default`, {}), onSuccess: () => qc.invalidateQueries({ queryKey: ['addresses'] }) });
+  const makeDefault = useMutation({ mutationFn: (id: string) => post(`/me/addresses/${id}/default`, {}), onSuccess: () => qc.invalidateQueries({ queryKey: ['addresses'] }), onError: (e) => toast.push(e instanceof ApiError ? e.message : t('error.generic'), 'error') });
   return (
     <section className="rounded-[28px] border border-line bg-paper p-6">
       <div className="mb-5 flex items-center justify-between"><h2 className="text-3xl">{t('account.addresses')}</h2><Button size="sm" onClick={() => setEdit('new')}><Plus size={15} />{t('address.add')}</Button></div>
-      {q.isLoading ? <Skeleton className="h-32" /> : q.data?.length ? (
+      {q.isLoading ? <Skeleton className="h-32" /> : q.isError && !q.data ? <ErrorState onRetry={() => void q.refetch()} /> : q.data?.length ? (
         <ul className="grid gap-4 sm:grid-cols-2">
           {q.data.map((a) => (
             <li key={a.id} className={cx('rounded-3xl border p-5', a.is_default ? 'border-brass' : 'border-line')}>
@@ -177,7 +179,7 @@ export function Addresses() {
               <p className="text-sm text-muted">{a.recipient_name} · <bdi>{a.recipient_phone}</bdi></p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => setEdit(a)}><Pencil size={13} />{t('action.edit')}</Button>
-                {!a.is_default && <Button size="sm" variant="ghost" onClick={() => makeDefault.mutate(a.id)}>{t('address.make_default')}</Button>}
+                {!a.is_default && <Button size="sm" variant="ghost" loading={makeDefault.isPending && makeDefault.variables === a.id} onClick={() => makeDefault.mutate(a.id)}>{t('address.make_default')}</Button>}
                 <Button size="sm" variant="ghost-danger" onClick={() => setDrop(a)}><Trash2 size={13} />{t('action.delete')}</Button>
               </div>
             </li>
@@ -217,9 +219,9 @@ export function Wishlist() {
 
 /* ───────────── Loyalty ───────────── */
 export function LoyaltyPage() {
-  const { t, num, date } = useI18n();
+  const { t, num, date, locale } = useI18n();
   const q = useQuery({ queryKey: ['loyalty'], queryFn: async () => (await get<{ data: Loyalty }>('/me/loyalty')).data });
-  if (!q.data) return <Skeleton className="h-64" />;
+  if (!q.data) return q.isError ? <section className="rounded-[28px] border border-line bg-paper p-6"><ErrorState onRetry={() => void q.refetch()} /></section> : <Skeleton className="h-64" />;
   const l = q.data;
   return (
     <div className="space-y-6">
@@ -233,7 +235,7 @@ export function LoyaltyPage() {
         <h2 className="mb-4 text-2xl">{t('loyalty.history')}</h2>
         {l.transactions.length === 0 ? <p className="text-muted">{t('loyalty.none')}</p> : (
           <ul className="divide-y divide-line">{l.transactions.map((x, i) => (
-            <li key={i} className="flex items-center justify-between gap-4 py-3.5"><div><p className="font-medium">{x.reason || t(`loyalty.type.${x.type}`)}</p><p className="text-xs text-muted">{date(x.created_at, { dateStyle: 'medium' })}{x.expires_at ? ` · ${t('loyalty.expires', { d: date(x.expires_at, { dateStyle: 'medium' }) })}` : ''}</p></div>
+            <li key={i} className="flex items-center justify-between gap-4 py-3.5"><div>{/* The server sends the line in the reader's language; an older server only sends an English reason, so Arabic then shows the kind of entry. A staff adjustment keeps its note. */}<p className="font-medium">{x.reason_label ?? (locale === 'en' && x.reason ? x.reason : t(`loyalty.type.${x.type}`))}</p>{x.type === 'adjust' && x.reason && (locale !== 'en' || x.reason_label) && <p className="text-sm text-ink-soft" dir="auto">{x.reason}</p>}<p className="text-xs text-muted">{date(x.created_at, { dateStyle: 'medium' })}{x.expires_at ? ` · ${t('loyalty.expires', { d: date(x.expires_at, { dateStyle: 'medium' }) })}` : ''}</p></div>
               <span className={cx('font-semibold tabular-nums', x.points >= 0 ? 'text-success' : 'text-danger')}>{x.points > 0 ? '+' : ''}{num(x.points)}</span></li>
           ))}</ul>
         )}
@@ -253,7 +255,7 @@ export function Notifications() {
       <PushSettingsCard />
       <section className="rounded-[28px] border border-line bg-paper p-6">
         <div className="mb-4 flex items-center justify-between"><h2 className="text-3xl">{t('account.notifications')}</h2>{q.data?.data.some((n) => !n.read_at) && <Button size="sm" variant="ghost" onClick={() => readAll.mutate()}>{t('notifications.read_all')}</Button>}</div>
-        {q.isLoading ? <Skeleton className="h-32" /> : q.data?.data.length ? (
+        {q.isLoading ? <Skeleton className="h-32" /> : q.isError && !q.data ? <ErrorState onRetry={() => void q.refetch()} /> : q.data?.data.length ? (
           <ul className="divide-y divide-line">{q.data.data.map((n) => <li key={n.id} className="flex gap-3 py-4"><span className={cx('mt-2 h-2 w-2 shrink-0 rounded-full', n.read_at ? 'bg-transparent' : 'bg-brass')} /><div><p className="font-medium">{n.title}</p><p className="text-sm text-ink-soft">{n.body}</p><p className="mt-1 text-xs text-muted">{date(n.created_at)}</p></div></li>)}</ul>
         ) : <EmptyState icon={<Bell size={28} />} title={t('notifications.none')} />}
       </section>
@@ -269,8 +271,8 @@ export function Support() {
   return (
     <section className="rounded-[28px] border border-line bg-paper p-6">
       <div className="mb-5 flex items-center justify-between"><h2 className="text-3xl">{t('account.support')}</h2><Button size="sm" onClick={() => setOpen(true)}><Plus size={15} />{t('support.new')}</Button></div>
-      {q.isLoading ? <Skeleton className="h-24" /> : q.data?.length ? (
-        <ul className="divide-y divide-line">{q.data.map((x) => <li key={x.id} className="flex items-center justify-between gap-3 py-4"><div><p className="font-medium">{String(x.subject ?? x.id)}</p><p className="text-xs text-muted">{date(x.created_at)}</p></div><Badge tone={statusTone(x.status)}>{x.status}</Badge></li>)}</ul>
+      {q.isLoading ? <Skeleton className="h-24" /> : q.isError && !q.data ? <ErrorState onRetry={() => void q.refetch()} /> : q.data?.length ? (
+        <ul className="divide-y divide-line">{q.data.map((x) => <li key={x.id} className="flex items-center justify-between gap-3 py-4"><div><p className="font-medium">{String(x.subject ?? x.id)}</p><p className="text-xs text-muted">{date(x.created_at)}</p></div><Badge tone={statusTone(x.status)}>{x.status_label ?? x.status}</Badge></li>)}</ul>
       ) : <EmptyState icon={<MessageCircle size={28} />} title={t('support.none')} text={t('support.none_text')} />}
       <SupportWindow open={open} onClose={() => setOpen(false)} />
     </section>
@@ -297,9 +299,9 @@ export function MyAuctions() {
   return (
     <div className="space-y-6">
       <section className="rounded-[28px] border border-line bg-paper p-6"><h2 className="mb-4 text-3xl">{t('auction.my_wins')}</h2>
-        {wins.isLoading ? <Skeleton className="h-20" /> : wins.data?.length ? <ul className="divide-y divide-line">{wins.data.map((w) => <li key={w.id} className="flex items-center justify-between py-3"><span className="font-display text-xl">{w.lot?.title}</span><span className="font-semibold">{w.amount?.formatted}</span></li>)}</ul> : <p className="text-muted">{t('auction.no_wins')}</p>}</section>
+        {wins.isLoading ? <Skeleton className="h-20" /> : wins.isError && !wins.data ? <ErrorState onRetry={() => void wins.refetch()} /> : wins.data?.length ? <ul className="divide-y divide-line">{wins.data.map((w) => <li key={w.id} className="flex items-center justify-between py-3"><span className="font-display text-xl">{w.lot?.title}</span><span className="font-semibold">{w.amount?.formatted}</span></li>)}</ul> : <p className="text-muted">{t('auction.no_wins')}</p>}</section>
       <section className="rounded-[28px] border border-line bg-paper p-6"><h2 className="mb-4 text-3xl">{t('auction.watchlist')}</h2>
-        {watch.isLoading ? <Skeleton className="h-20" /> : watch.data?.length ? <ul className="divide-y divide-line">{watch.data.map((l) => <li key={l.id}><Link to={`/auctions/lots/${l.id}`} className="flex items-center justify-between py-3 hover:text-brass-deep"><span className="font-display text-xl">{l.title}</span><span className="font-semibold">{(l.current_price ?? l.starting_price).formatted}</span></Link></li>)}</ul> : <p className="text-muted">{t('auction.no_watch')}</p>}</section>
+        {watch.isLoading ? <Skeleton className="h-20" /> : watch.isError && !watch.data ? <ErrorState onRetry={() => void watch.refetch()} /> : watch.data?.length ? <ul className="divide-y divide-line">{watch.data.map((l) => <li key={l.id}><Link to={`/auctions/lots/${l.id}`} className="flex items-center justify-between py-3 hover:text-brass-deep"><span className="font-display text-xl">{l.title}</span><span className="font-semibold">{(l.current_price ?? l.starting_price).formatted}</span></Link></li>)}</ul> : <p className="text-muted">{t('auction.no_watch')}</p>}</section>
     </div>
   );
 }

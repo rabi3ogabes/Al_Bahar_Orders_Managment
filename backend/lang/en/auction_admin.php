@@ -166,4 +166,14 @@ return [
     'ev_resumed' => 'Resumed',
     'ev_cancelled' => 'Cancelled',
     'ev_override' => 'Admin override',
+    // Decision windows ask a question; the button below it says the action.
+    'q' => [
+        'open' => 'Open this lot for bidding?',
+        'pause' => 'Pause this lot?',
+        'extend' => 'Give this lot more time?',
+        'cancel' => 'Cancel this lot?',
+        'retract' => 'Retract this bid?',
+        'block' => 'Block this bidder?',
+        'cancel_auction' => 'Cancel this auction?',
+    ],
 ];

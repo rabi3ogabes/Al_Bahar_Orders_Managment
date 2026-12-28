@@ -21,6 +21,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -77,12 +78,29 @@ return Application::configure(basePath: dirname(__DIR__))
             if (! ($request->is('api/*') || $request->is('webhooks/*') || $request->expectsJson())) {
                 return null; // web: default rendering (custom error views in resources/views/errors)
             }
+            if ($request->route() === null && $request->is('api/*')) {
+                app()->setLocale(SetApiLocale::resolve($request)); // no route matched, so the API group's language middleware never ran
+            }
             $requestId = $request->attributes->get('request_id');
             $payload = fn (string $code, string $message, int $status, array $extra = []) => response()->json(
                 array_merge(['message' => $message, 'code' => $code], $extra, ['request_id' => $requestId]),
                 $status,
                 $status === 429 && $e instanceof ThrottleRequestsException ? $e->getHeaders() : []
             );
+
+            // The framework's own wording ("The POST method is not supported for route …", "Service Unavailable", "Bad request.") is English and
+            // names internals, so the reader gets a translated sentence instead. A message the app wrote itself (abort(409, __('…'))) is kept.
+            $httpMessage = static function (HttpExceptionInterface $e): string {
+                $status = $e->getStatusCode();
+
+                return match (true) {
+                    $status === 403 => __('errors.forbidden'),
+                    $status === 405 => __('errors.method_not_allowed'),
+                    $status === 429 => __('errors.too_many_requests'),
+                    $e->getMessage() === '', in_array($status, [400, 413, 419, 503], true) => __(Lang::has('errors.http.'.$status) ? 'errors.http.'.$status : 'errors.http.other'),
+                    default => $e->getMessage(),
+                };
+            };
 
             return match (true) {
                 $e instanceof ValidationException => $payload('validation_failed', __('errors.validation_failed'), 422, ['errors' => $e->errors()]),
@@ -93,9 +111,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof ThrottleRequestsException => $payload('too_many_requests', __('errors.too_many_requests'), 429),
                 $e instanceof HttpExceptionInterface => $payload(
                     match ($e->getStatusCode()) {
-                        403 => 'forbidden', 404 => 'not_found', 405 => 'method_not_allowed', 409 => 'conflict', 503 => 'unavailable', default => 'http_error'
+                        403 => 'forbidden', 404 => 'not_found', 405 => 'method_not_allowed', 409 => 'conflict', 429 => 'too_many_requests', 503 => 'unavailable', default => 'http_error'
                     },
-                    $e->getStatusCode() === 403 ? __('errors.forbidden') : ($e->getMessage() ?: __('errors.server_error')),
+                    $httpMessage($e),
                     $e->getStatusCode()
                 ),
                 default => $payload('server_error', config('app.debug') ? $e->getMessage() : __('errors.server_error'), 500),

@@ -150,8 +150,8 @@ class AccountScreen extends ConsumerWidget {
                       onPressed: () async {
                         final ok = await confirmAction(
                           context,
-                          title: l10n.signOut,
-                          message: l10n.logoutConfirm,
+                          title: l10n.logoutConfirm,
+                          message: l10n.signOutBody,
                           confirmLabel: l10n.signOut,
                         );
                         if (!ok) return;

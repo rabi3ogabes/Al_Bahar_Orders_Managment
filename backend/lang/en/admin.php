@@ -64,6 +64,8 @@ return [
     'confirm_disable_2fa' => 'Disable two-factor authentication for your account?',
     'two_factor_enabled' => 'Two-factor authentication is now active.',
     'two_factor_disabled' => 'Two-factor authentication has been disabled.',
+    'two_factor_replace_password' => 'Enter your current password to replace your authenticator app.',
+    'qatar_time' => 'Qatar time',
     'two_factor_enrolment_required' => 'Two-factor authentication is required for staff accounts. Enable it to continue.',
     'two_factor_optional_hint' => 'Two-factor is on for your own account. The team requirement is off, so you can turn it off after you sign in: Profile → Two-factor → Disable.',
     'two_factor_optional_profile' => 'The team requirement is off, so you can switch two-factor off for your own account here (you need your current password).',
@@ -131,4 +133,13 @@ return [
     'print' => 'Print',
     'all_branches' => 'All branches',
     'undo' => 'Undo',
+    'deleted' => 'Deleted.',
+    // Rich-text editor toolbar (x-admin.rich-text)
+    'rt_toolbar' => 'Text formatting',
+    'rt_bold' => 'Bold',
+    'rt_italic' => 'Italic',
+    'rt_heading' => 'Heading',
+    'rt_paragraph' => 'Paragraph',
+    'rt_list' => 'Bulleted list',
+    'rt_item' => 'Item',
 ];

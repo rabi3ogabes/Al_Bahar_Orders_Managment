@@ -194,7 +194,7 @@ export default function Product() {
           </div>
           {images.length > 1 && (
             <ul className="mt-3 flex gap-3 overflow-x-auto pb-1" aria-label={t('product.gallery')}>
-              {images.map((im, i) => <li key={im.url + i}><button onClick={() => setImg(i)} aria-label={`${i + 1}`} aria-current={i === img} className={cx('block w-20 overflow-hidden rounded-2xl ring-offset-2 ring-offset-bg transition-all', i === img ? 'ring-2 ring-ink' : 'opacity-70 hover:opacity-100')}><Pic src={im.thumb_url} alt="" ratio="1/1" /></button></li>)}
+              {images.map((im, i) => <li key={im.url + i}><button onClick={() => setImg(i)} aria-label={t('a11y.photo_n', { n: i + 1, total: images.length })} aria-current={i === img} className={cx('block w-20 overflow-hidden rounded-2xl ring-offset-2 ring-offset-bg transition-all', i === img ? 'ring-2 ring-ink' : 'opacity-70 hover:opacity-100')}><Pic src={im.thumb_url} alt="" ratio="1/1" /></button></li>)}
             </ul>
           )}
         </div>
@@ -203,7 +203,7 @@ export default function Product() {
         <div>
           {p.brand && <Link to={`/shop?brand=${p.brand.id}`} className="eyebrow inline-flex min-h-11 items-center hover:text-ink">{p.brand.name}</Link>}
           <h1 className="mt-2 text-[clamp(34px,4.5vw,56px)] leading-[1.02]">{p.name}</h1>
-          <div className="mt-3 flex flex-wrap items-center gap-4">{p.rating.count > 0 && <Rating value={p.rating.average} count={p.rating.count} />}<span className="text-xs text-muted">SKU {variant?.sku ?? p.sku}</span></div>
+          <div className="mt-3 flex flex-wrap items-center gap-4">{p.rating.count > 0 && <Rating value={p.rating.average} count={p.rating.count} />}<span className="text-xs text-muted">{t('product.sku')} <bdi>{variant?.sku ?? p.sku}</bdi></span></div>
           <div className="mt-5"><ProductPrice p={p} variant={variant} price={price} qty={qty} /></div>
           <ExtraDeliveryNote p={p} className="mt-3" />
           {p.short_description && <p className="mt-5 text-[16px] leading-relaxed text-ink-soft">{p.short_description}</p>}

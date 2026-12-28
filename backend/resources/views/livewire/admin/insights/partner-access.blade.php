@@ -101,8 +101,8 @@
     {{-- Add / edit a partner: a form, so a side window. --}}
     <x-admin.dialog wire:model="showForm" variant="drawer" :title="$editing ? __('partner_admin.edit_partner') : __('partner_admin.add')" :description="__('partner_admin.form_hint')">
         <form wire:submit="savePartner" class="space-y-5" autocomplete="off">
-            <x-admin.field :label="__('partner_admin.partner_name')" for="pname" required><input id="pname" wire:model="name" class="input" maxlength="120"></x-admin.field>
-            <x-admin.field :label="__('partner_admin.contact')" for="pcontact" :hint="__('partner_admin.contact_hint')"><input id="pcontact" wire:model="contact" class="input" maxlength="191"></x-admin.field>
+            <x-admin.field :label="__('partner_admin.partner_name')" for="pname" error="name" required><input id="pname" wire:model="name" class="input" maxlength="120"></x-admin.field>
+            <x-admin.field :label="__('partner_admin.contact')" for="pcontact" error="contact" :hint="__('partner_admin.contact_hint')"><input id="pcontact" wire:model="contact" class="input" maxlength="191"></x-admin.field>
             <fieldset class="space-y-2">
                 <legend class="mb-1 text-sm font-medium">{{ __('partner_admin.branches') }}</legend>
                 <label class="flex min-h-11 items-center gap-3"><input type="checkbox" wire:model.live="allBranches" class="checkbox size-5"><span class="text-sm">{{ __('partner_admin.all_branches') }}</span></label>
@@ -113,7 +113,7 @@
                     @error('branchIds')<p class="text-sm text-ruby-soft" role="alert">{{ $message }}</p>@enderror
                 @endunless
             </fieldset>
-            <x-admin.field :label="__('partner_admin.expires')" for="pexp" :hint="__('partner_admin.expires_hint')"><input id="pexp" type="date" wire:model="expiresOn" class="input" dir="ltr"></x-admin.field>
+            <x-admin.field :label="__('partner_admin.expires')" for="pexp" error="expiresOn" :hint="__('partner_admin.expires_hint')"><input id="pexp" type="date" wire:model="expiresOn" class="input" dir="ltr"></x-admin.field>
             <div class="flex flex-col-reverse gap-2 border-t border-sand-100 pt-5 sm:flex-row sm:justify-end dark:border-ink-800">
                 <button type="button" class="btn-secondary min-h-11" @click="open = false">{{ __('admin.cancel') }}</button>
                 <button class="btn-primary min-h-11" wire:loading.attr="disabled" wire:target="savePartner">{{ $editing ? __('admin.save') : __('partner_admin.create') }}</button>

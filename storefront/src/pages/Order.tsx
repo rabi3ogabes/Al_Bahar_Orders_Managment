@@ -8,7 +8,7 @@ import { useI18n } from '../lib/i18n';
 import { useDocTitle } from '../lib/hooks';
 import { useAuthModal } from '../components/AuthModal';
 import { PushPrompt } from '../components/PushUI';
-import { CancelOrderDialog, FulfillmentCard, TimelineCard, TotalsCard, OrderChangesNotice, invoiceAvailable, statusTone, useInvoice, useOrderQuery, usePay, useReorder } from '../components/OrderParts';
+import { CancelOrderDialog, FulfillmentCard, TimelineCard, TotalsCard, OrderChangesNotice, invoiceAvailable, PaymentBadge, statusTone, useInvoice, useOrderQuery, usePay, useReorder } from '../components/OrderParts';
 import { ReturnForm, ReturnStatusCard, ReturnWindowNote } from '../components/ReturnClaims';
 import { SlotOfferCards } from '../components/FollowUps';
 import { SubstitutionCards } from '../components/Substitutions';
@@ -81,7 +81,7 @@ export default function Order() {
           {placed || returning ? <h2 className="font-display text-5xl leading-none">{o.number}</h2> : <h1 className="font-display text-5xl leading-none">{o.number}</h1>}
           <p className="mt-2 text-sm text-muted">{t('order.placed_on', { d: date(o.placed_at) })}</p>
         </div>
-        <div className="flex flex-wrap gap-2"><Badge tone={statusTone(o.status)}>{o.status_label}</Badge><Badge tone={statusTone(o.payment_status)}>{t(`payment.${o.payment_status}`)}</Badge></div>
+        <div className="flex flex-wrap gap-2"><Badge tone={statusTone(o.status)}>{o.status_label}</Badge><PaymentBadge o={o} /></div>
       </div>
 
       {(o.substitution_requests?.length ?? 0) > 0 && <div className="mt-6"><SubstitutionCards o={o} /></div>}
@@ -117,7 +117,7 @@ export default function Order() {
       <SideDrawer open={returnOpen} onClose={() => setReturnOpen(false)} title={t('return.title')}>
         <ReturnForm o={o} onDone={() => setReturnOpen(false)} onCancel={() => setReturnOpen(false)} />
       </SideDrawer>
-      <p className="mt-10 text-center text-sm"><Link to="/account/orders" className="text-brass-deep hover:underline">{t('account.orders')}</Link></p>
+      <p className="mt-10 text-center text-sm"><Link to="/account/orders" className="inline-flex min-h-11 items-center px-2 text-brass-deep hover:underline">{t('account.orders')}</Link></p>
     </div>
   );
 }

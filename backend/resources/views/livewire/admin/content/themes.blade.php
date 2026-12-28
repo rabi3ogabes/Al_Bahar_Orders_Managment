@@ -89,7 +89,7 @@
                             @endif
                             <button type="button" wire:click="edit('{{ $t->id }}')" class="btn-ghost btn-sm ms-auto px-2" aria-label="{{ __('admin.edit') }}"><x-icon name="edit" class="size-4" /></button>
                         @endif
-                        @if ($canDelete && ! $t->is_default && $t->kind !== 'base')<button type="button" wire:click="delete('{{ $t->id }}')" wire:confirm="{{ __('admin.confirm_delete') }}" class="btn-ghost btn-sm px-2 text-ruby-soft" aria-label="{{ __('admin.delete') }}"><x-icon name="trash" class="size-4" /></button>@endif
+                        @if ($canDelete && ! $t->is_default && ! $t->is_forced && $t->kind !== 'base')<button type="button" wire:click="delete('{{ $t->id }}')" wire:confirm="{{ __('admin.confirm_delete') }}" class="btn-ghost btn-sm px-2 text-ruby-soft" aria-label="{{ __('admin.delete') }}"><x-icon name="trash" class="size-4" /></button>@endif
                     </div>
                 </div>
             </li>
@@ -142,7 +142,7 @@
                         <div class="rounded-2xl p-3 shadow-sm" style="background: {{ $c('surface') }}">
                             <div class="h-14 rounded-xl" style="background: {{ $c('background') }}"></div>
                             <p class="mt-2 text-xs font-semibold" style="color: {{ $c('ink') }}">{{ __('theme_admin.preview_product') }}</p>
-                            <p class="text-xs font-bold" style="color: {{ $c('primary') }}">QAR 45.00</p>
+                            <p class="text-xs font-bold" style="color: {{ $c('primary') }}">{{ \App\Support\Money::of('45')->format() }}</p>
                         </div>
                         <span class="flex h-9 items-center justify-center rounded-xl text-xs font-semibold text-white" style="background: {{ $c('primary') }}">{{ __('theme_admin.preview_button') }}</span>
                         <span class="flex h-9 items-center justify-center rounded-xl text-xs font-semibold text-white" style="background: {{ $c('accent') }}">{{ __('theme_admin.preview_accent') }}</span>

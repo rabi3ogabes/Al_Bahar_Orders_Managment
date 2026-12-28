@@ -105,4 +105,8 @@ Schedule::command('banners:purge-deleted')->dailyAt('04:10')->timezone('Asia/Qat
 Schedule::command('reports:send-owner-pack')->everyFiveMinutes()->withoutOverlapping(10)->onOneServer();
 Schedule::command('customers:refresh-value')->everyThirtyMinutes()->withoutOverlapping(10)->onOneServer();
 
+// App access tokens live an hour and a renewal deletes the old one, but a phone that stops renewing (the app removed, the session ended) leaves its
+// last token behind for good: the dead ones are cleared once a day, a day after they ran out.
+Schedule::command('sanctum:prune-expired', ['--hours' => 24])->dailyAt('04:20')->timezone('Asia/Qatar')->onOneServer();
+
 SchedulerHeartbeat::attach(Schedule::getFacadeRoot());

@@ -6,6 +6,7 @@ use App\Domain\Notifications\Services\LiveActivityRegistry;
 use App\Http\Controllers\Api\V1\ApiController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * The iPhone app reports its Live Activity tokens here (the order on the lock screen and in the Dynamic Island): the push token of a
@@ -62,7 +63,8 @@ class LiveActivityController extends ApiController
             'device_id' => ['nullable', 'string', 'max:191'],
         ]);
         if (empty($data['push_token']) && empty($data['order_id']) && empty($data['device_id'])) {
-            return response()->json(['message' => __('validation.required', ['attribute' => 'push_token']), 'errors' => ['push_token' => [__('validation.required', ['attribute' => 'push_token'])]]], 422);
+            // The standard error envelope (message, code, errors, request_id), like every other refused field.
+            throw ValidationException::withMessages(['push_token' => [__('validation.required', ['attribute' => 'push_token'])]]);
         }
         $registry->disable($this->user(), $data);
 

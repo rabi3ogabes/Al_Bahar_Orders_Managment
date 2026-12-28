@@ -56,7 +56,7 @@ export default function Shop() {
     ...(f.room && roomLabel ? [{ label: roomLabel, clear: () => set({ room: null }) }] : []),
     ...(brand ? [{ label: brand.name, clear: () => set({ brand: null }) }] : []),
     ...(q ? [{ label: `“${q}”`, clear: () => set({ q: null }) }] : []),
-    ...(pmin || pmax ? [{ label: `${pmin || '0'} – ${pmax || '∞'} QAR`, clear: () => set({ min: null, max: null }) }] : []),
+    ...(pmin || pmax ? [{ label: `${pmin || '0'} – ${pmax || '∞'} ${t('filter.currency')}`, clear: () => set({ min: null, max: null }) }] : []),
     ...(inStock ? [{ label: t('filter.in_stock'), clear: () => set({ stock: null }) }] : []),
     ...(onSale ? [{ label: t('filter.on_sale'), clear: () => set({ sale: null }) }] : []),
     ...(isNew ? [{ label: t('filter.new'), clear: () => set({ new: null }) }] : []),

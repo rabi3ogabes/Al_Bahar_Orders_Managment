@@ -125,7 +125,7 @@ class ProductMedia extends Component
     {
         abort_unless($this->canGlobally('catalog.edit'), 403);
         $res = ProductPhotoResult::whereHas('request', fn ($q) => $q->where('product_id', $this->product->id))->findOrFail($resultId);
-        $this->attempt(fn () => $studio->discard($res));
+        $this->attempt(fn () => $studio->discard($res), __('catalog_admin.studio_discarded'));
     }
 
     public function cancelRequest(string $id, ProductPhotoStudio $studio): void

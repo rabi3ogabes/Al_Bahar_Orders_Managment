@@ -96,7 +96,7 @@
         <form wire:submit="saveHours" class="card overflow-hidden">
             <div class="flex items-center justify-between p-5 sm:p-6">
                 <div><h2 class="font-display text-xl font-semibold">{{ __('branches.weekly_hours') }}</h2><p class="mt-1 text-sm text-ink-500">{{ __('branches.hours_hint') }}</p></div>
-                <span class="badge-neutral"><x-icon name="globe" class="size-3" />Asia/Qatar</span>
+                <span class="badge-neutral"><x-icon name="globe" class="size-3" />{{ __('admin.qatar_time') }}</span>
             </div>
             <div class="table-wrap"><table class="table">
                 <thead><tr><th>{{ __('branches.day') }}</th><th>{{ __('branches.closed') }}</th><th>{{ __('branches.opens') }}</th><th>{{ __('branches.closes') }}</th><th>{{ __('branches.break') }}</th><th></th></tr></thead>
@@ -151,7 +151,7 @@
                     <x-admin.empty :title="__('branches.no_zones')" icon="map" />
                 @else
                     <div class="table-wrap"><table class="table">
-                        <thead><tr><th>{{ __('nav.zones') }}</th><th class="!text-end">{{ __('branches.fee') }}</th><th>{{ __('branches.max_order') }}</th><th>COD</th><th>{{ __('branches.eta') }}</th><th></th></tr></thead>
+                        <thead><tr><th>{{ __('nav.zones') }}</th><th class="!text-end">{{ __('branches.fee') }}</th><th>{{ __('branches.max_order') }}</th><th>{{ __('branches.cod_enabled') }}</th><th>{{ __('branches.eta') }}</th><th></th></tr></thead>
                         <tbody>@foreach ($branch->zoneConfigs->sortBy('priority') as $z)
                             <tr wire:key="z-{{ $z->id }}" class="{{ $z->is_active ? '' : 'opacity-50' }}">
                                 <td class="font-medium">{{ $z->zone->localized('name') }}</td>
@@ -192,7 +192,7 @@
                             <tr wire:key="s-{{ $s->id }}"><td><span class="{{ $s->fulfillment_type === 'pickup' ? 'badge-brass' : 'badge-info' }}">{{ __('branches.'.$s->fulfillment_type) }}</span></td>
                                 <td>{{ $days[$s->day_of_week] }}</td><td class="font-mono text-xs" dir="ltr">{{ substr($s->starts_at, 0, 5) }}–{{ substr($s->ends_at, 0, 5) }}</td>
                                 <td class="text-end tabular-nums">{{ $s->capacity }}</td>
-                                <td>@if ($canEdit)<button wire:click="removeSlot('{{ $s->id }}')" wire:confirm="{{ __('admin.confirm_delete') }}" class="btn-ghost btn-sm text-ruby-soft"><x-icon name="trash" class="size-4" /></button>@endif</td></tr>
+                                <td>@if ($canEdit)<button type="button" wire:click="removeSlot('{{ $s->id }}')" wire:confirm="{{ __('admin.confirm_delete') }}" class="btn-ghost btn-sm text-ruby-soft" aria-label="{{ __('admin.delete') }}"><x-icon name="trash" class="size-4" /></button>@endif</td></tr>
                         @endforeach</tbody></table></div>
                 @endif
             </div>

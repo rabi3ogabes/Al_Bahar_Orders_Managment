@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../theme/tokens.dart';
 
 /// Asks before throwing away typed input when the user leaves a form with the
 /// back button or the system back gesture.
@@ -56,7 +57,12 @@ Future<bool> confirmDiscard(BuildContext context) async {
       actions: [
         // Focus starts on the safe choice, so Enter can never throw typed text away by accident.
         TextButton(autofocus: true, onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.keepEditing)),
-        FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l10n.discard)),
+        // Throwing typed text away cannot be undone: the button is red.
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: ctx.palette.danger),
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: Text(l10n.discard),
+        ),
       ],
     ),
   );

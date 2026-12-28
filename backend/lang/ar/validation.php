@@ -94,8 +94,8 @@ return [
         'string' => 'يجب أن لا يتجاوز طول نّص حقل :attribute :max حروفٍ/حرفًا.',
     ],
     'max_digits' => 'يجب ألا يحتوي الحقل :attribute على أكثر من :max رقم/أرقام.',
-    'mimes' => 'يجب أن يكون ملفًا من نوع : :values.',
-    'mimetypes' => 'يجب أن يكون ملفًا من نوع : :values.',
+    'mimes' => 'يجب أن يكون حقل :attribute ملفًا من نوع: :values.',
+    'mimetypes' => 'يجب أن يكون حقل :attribute ملفًا من نوع: :values.',
     'min' => [
         'array' => 'يجب أن يحتوي حقل :attribute على الأقل على :min عُنصرًا/عناصر.',
         'file' => 'يجب أن يكون حجم ملف حقل :attribute على الأقل :min كيلوبايت.',
@@ -158,12 +158,17 @@ return [
     'uppercase' => 'يجب أن يحتوي الحقل :attribute على حروف كبيرة.',
     'url' => 'صيغة رابط حقل :attribute غير صحيحة.',
     'uuid' => 'حقل :attribute يجب أن يكون بصيغة UUID سليمة.',
+    'custom' => [
+        'attribute-name' => [
+            'rule-name' => 'custom-message',
+        ],
+    ],
     'attributes' => [
         'phone' => 'رقم الجوال',
         'name' => 'الاسم',
         'email' => 'البريد الإلكتروني',
         'password' => 'كلمة المرور',
-        'code' => 'رمز التحقق',
+        'code' => 'الرمز',
         'quantity' => 'الكمية',
         'address' => 'العنوان',
         'branch_id' => 'الفرع',

@@ -18,10 +18,10 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function
     Route::prefix('auth')->name('auth.')->controller(V1\Auth\AuthController::class)->group(function () {
         Route::post('otp/request', 'requestOtp')->middleware('throttle:otp')->name('otp.request');
         Route::post('otp/verify', 'verifyOtp')->middleware('throttle:login')->name('otp.verify');
-        Route::post('register', 'register')->middleware('throttle:login')->name('register');
+        Route::post('register', 'register')->middleware('throttle:register')->name('register');
         Route::post('login', 'login')->middleware('throttle:login')->name('login');
         Route::post('password/reset', 'resetPassword')->middleware('throttle:password-reset')->name('password.reset');
-        Route::post('refresh', 'refresh')->middleware('throttle:login')->name('refresh');
+        Route::post('refresh', 'refresh')->middleware('throttle:refresh')->name('refresh');
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('logout', 'logout')->name('logout');
             Route::post('logout-all', 'logoutAll')->name('logout-all');

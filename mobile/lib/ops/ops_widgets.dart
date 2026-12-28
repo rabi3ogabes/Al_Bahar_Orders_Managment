@@ -74,10 +74,11 @@ class AlternatePhoneCall extends StatelessWidget {
       children: [
         const Gap(AppSpace.md),
         Text(t.alternativeNumber, style: context.text.labelMedium?.copyWith(color: context.palette.muted)),
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
+        // The digits read left to right; the number sits under its label, on the reading side (right in Arabic).
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
             child: Text(phone, key: const ValueKey('alternative-number'), style: context.text.bodyMedium),
           ),
         ),

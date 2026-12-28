@@ -296,7 +296,12 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
                   keyboardType: TextInputType.multiline,
                   textCapitalization: TextCapitalization.sentences,
                   errorText: _error?.fieldError('message'),
-                  validator: (v) => (v == null || v.trim().length < 5) ? l10n.fieldRequired : null,
+                  // Empty is "required"; a word too short says how long it must be ("required" next to typed text reads as a bug).
+                  validator: (v) {
+                    final text = v?.trim() ?? '';
+                    if (text.isEmpty) return l10n.fieldRequired;
+                    return text.length < 5 ? l10n.minLengthError('5') : null;
+                  },
                 ),
                 if (_error != null && _error!.errors.isEmpty)
                   Text(
@@ -430,7 +435,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
               SafeArea(
                 top: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpace.md, AppSpace.xs, AppSpace.xs, AppSpace.sm),
+                  padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.md, AppSpace.xs, AppSpace.xs, AppSpace.sm),
                   child: Row(
                     children: [
                       Expanded(

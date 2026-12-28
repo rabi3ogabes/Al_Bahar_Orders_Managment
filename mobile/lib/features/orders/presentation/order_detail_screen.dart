@@ -509,10 +509,13 @@ mixin OrderActionsMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     switch (primary) {
       case OrderPrimary.pay:
         return AppButton.accent(
+          key: const ValueKey('payment-pay-pinned'),
           label: l10n.payNow,
           icon: Icons.credit_card_rounded,
           loading: _busy == 'pay',
-          onPressed: () => _pay(o),
+          // Off while the card above runs another payment action (paying on delivery instead, sharing the link), like the card's own
+          // buttons: a payment is never started in the middle of a switch.
+          onPressed: _busy == null || _busy == 'pay' ? () => _pay(o) : null,
         );
       case OrderPrimary.track:
         return AppButton(

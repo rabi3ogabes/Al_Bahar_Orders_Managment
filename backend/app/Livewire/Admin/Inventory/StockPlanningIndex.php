@@ -14,6 +14,7 @@ use App\Domain\Inventory\Services\PurchasingService;
 use App\Domain\Inventory\Services\StockPlanning;
 use App\Domain\Inventory\Services\StockPlanningSettings;
 use App\Domain\Inventory\Support\PlanRow;
+use App\Domain\Reports\Jobs\GenerateExportJob;
 use App\Livewire\Admin\Concerns\WithAdminTable;
 use App\Support\BusinessTime;
 use App\Support\Money;
@@ -189,16 +190,16 @@ class StockPlanningIndex extends Component
         $variants = ProductVariant::with(['product.translations'])->whereIn('id', array_map(fn (PlanRow $r) => $r->variantId, $rows))->get()->keyBy('id');
         $branches = Branch::pluck('code', 'id');
         $audit->log('inventory.planning_exported', 'StockPlanning', [], [], ['rows' => count($rows), 'lane' => $this->lane, 'branch' => $this->branch ?: null]);
-        $guard = fn ($v) => is_string($v) && preg_match('/^[=+\-@]/', $v) ? "'".$v : $v;
 
-        return response()->streamDownload(function () use ($rows, $variants, $branches, $guard) {
+        return response()->streamDownload(function () use ($rows, $variants, $branches) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows Arabic correctly
             fputcsv($out, ['branch', 'sku', 'product', 'status', 'on_hand', 'reserved', 'available', 'sold_in_window', 'per_day', 'days_of_cover', 'reorder_point', 'on_order', 'customers_waiting', 'out_since_qatar', 'suggested_order']);
             foreach ($rows as $r) {
                 $v = $variants[$r->variantId] ?? null;
-                fputcsv($out, [$branches[$r->branchId] ?? '', $v?->sku, $guard($v?->product?->trans('name')), $r->lane, $r->onHand, $r->reserved, $r->available, $r->unitsSold,
-                    number_format($r->dailyDemand, 2, '.', ''), $r->coverDays ?? '', $r->reorderPoint, $r->incoming, $r->waiting, $r->outSince !== null ? BusinessTime::local($r->outSince)?->format('Y-m-d') : '', $r->suggested]);
+                // Every cell through the export guard (formula-like text kept as text, negative numbers kept as numbers), not just the name.
+                fputcsv($out, array_map(GenerateExportJob::cell(...), [$branches[$r->branchId] ?? '', $v?->sku, $v?->product?->trans('name'), $r->lane, $r->onHand, $r->reserved, $r->available, $r->unitsSold,
+                    number_format($r->dailyDemand, 2, '.', ''), $r->coverDays ?? '', $r->reorderPoint, $r->incoming, $r->waiting, $r->outSince !== null ? BusinessTime::local($r->outSince)?->format('Y-m-d') : '', $r->suggested]));
             }
             fclose($out);
         }, 'stock-planning-'.BusinessTime::now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

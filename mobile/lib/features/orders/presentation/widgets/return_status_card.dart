@@ -166,9 +166,10 @@ class ReturnStatusCard extends ConsumerWidget {
     final l10n = context.l10n;
     final yes = await confirmAction(
       context,
-      title: l10n.claimCancel,
+      title: l10n.claimCancelTitle,
       message: l10n.claimCancelConfirm,
       confirmLabel: l10n.claimCancel,
+      cancelLabel: l10n.claimCancelKeep,
       destructive: true,
     );
     if (!yes || !context.mounted) return;

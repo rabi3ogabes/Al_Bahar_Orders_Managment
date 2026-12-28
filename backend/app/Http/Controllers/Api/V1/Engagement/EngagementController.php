@@ -98,7 +98,7 @@ class EngagementController extends ApiController
         return response()->json(['data' => ['balance' => $account->balance, 'tier' => $account->tier, 'lifetime_earned' => $account->lifetime_earned,
             'value' => $loyalty->valueOf($account->balance)->jsonSerialize(),
             'transactions' => LoyaltyTransaction::where('loyalty_account_id', $account->id)->orderByDesc('id')->limit(50)->get()->map(fn ($t) => [
-                'type' => $t->type, 'points' => $t->points, 'balance_after' => $t->balance_after, 'reason' => $t->reason,
+                'type' => $t->type, 'points' => $t->points, 'balance_after' => $t->balance_after, 'reason' => $t->reason, 'reason_label' => LoyaltyService::historyLabel($t),
                 'created_at' => BusinessTime::iso($t->created_at), 'expires_at' => BusinessTime::iso($t->expires_at)])]]);
     }
 

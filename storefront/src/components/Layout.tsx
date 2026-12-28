@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Heart, Languages, MapPin, Menu, Moon, Search, ShoppingBag, Sun, User as UserIcon, Phone, Mail, ArrowRight, ArrowLeft, Truck, ShieldCheck, Gavel, Flame, X } from 'lucide-react';
 import { useAuth } from '../lib/auth';
@@ -8,10 +8,13 @@ import { useI18n } from '../lib/i18n';
 import { useTheme } from '../lib/theme';
 import { useDesign } from '../lib/brand';
 import { cx, telHref } from '../lib/format';
+import { ApiError } from '../lib/api';
+import { SITE_NAME } from '../lib/seoCore';
 import { useAuthModal } from './AuthModal';
 import { OverlayHosts } from './OverlayHosts';
 import { stripOverlayParams } from '../lib/overlay';
-import { IconButton } from './ui';
+import { IconButton, Spinner } from './ui';
+import { PageErrorBoundary } from './PageErrorBoundary';
 import { useToast } from '../lib/toast';
 import { BranchPicker, CartDrawer, Logo, MenuDrawer, SearchOverlay, SeasonBanner, prefetchHeaderChunks, preload, useCategories } from './shell';
 import { DrawerLink } from './drawerLink';
@@ -129,11 +132,25 @@ export function Header() {
 
 /* ───────────── Footer ───────────── */
 export function Footer() {
-  const { t, dir } = useI18n();
+  const { t, dir, locale } = useI18n();
   const { branches } = useBranch();
   const toast = useToast();
+  const { user, updateProfile } = useAuth();
+  const authModal = useAuthModal();
   const Arrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
   const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  // News goes to customers who agreed to it on their account, so the form records that agreement (signing in first when needed);
+  // the address typed is saved only when the account has none yet.
+  const consent = async (extra: { email?: string }) => {
+    setBusy(true);
+    try { await updateProfile({ marketing_consent: true, ...extra }); setEmail(''); toast.push(t('footer.thanks')); } catch (e) { toast.push(e instanceof ApiError ? e.message : t('error.generic'), 'error'); } finally { setBusy(false); }
+  };
+  const subscribe = () => {
+    if (busy) return;
+    if (!user) { authModal.open({ reason: t('footer.news_signin'), onDone: () => void consent({}) }); return; }
+    void consent(user.email ? {} : { email: email.trim() });
+  };
   return (
     <footer className="mt-24 bg-primary text-on-primary-soft">
       <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-10 py-16 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
@@ -169,17 +186,17 @@ export function Footer() {
         <div>
           <h2 className="eyebrow mb-4 !text-on-primary-soft">{t('footer.news')}</h2>
           <p className="mb-3 text-sm text-on-primary-soft">{t('footer.news_text')}</p>
-          <form onSubmit={(e) => { e.preventDefault(); setEmail(''); toast.push(t('footer.thanks')); }} className="flex items-center rounded-full border border-bg/25 p-1 focus-within:border-brass">
+          <form onSubmit={(e) => { e.preventDefault(); subscribe(); }} className="flex items-center rounded-full border border-bg/25 p-1 focus-within:border-brass">
             <Mail size={16} className="mx-3 shrink-0 text-on-primary-soft" />
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('footer.email')} aria-label={t('footer.email')} className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-on-primary-soft" />
-            <button aria-label={t('footer.subscribe')} className="flex h-11 w-11 items-center justify-center rounded-full bg-brass text-on-brass hover:bg-bg"><Arrow size={16} /></button>
+            <button aria-label={t('footer.subscribe')} disabled={busy} className="flex h-11 w-11 items-center justify-center rounded-full bg-brass text-on-brass hover:bg-bg disabled:opacity-60"><Arrow size={16} /></button>
           </form>
-          {branches[0]?.phone && <a href={telHref(branches[0].phone)} className="mt-6 flex min-h-11 items-center gap-2 text-sm hover:text-brass"><Phone size={15} className="text-on-primary-soft" />{branches[0].phone}</a>}
+          {branches[0]?.phone && <a href={telHref(branches[0].phone)} className="mt-6 flex min-h-11 items-center gap-2 text-sm hover:text-brass"><Phone size={15} className="text-on-primary-soft" /><bdi dir="ltr">{branches[0].phone}</bdi></a>}
         </div>
       </div>
       <div className="border-t border-bg/10">
         <div className="wrap flex flex-col items-center justify-between gap-3 py-5 text-xs text-on-primary-soft sm:flex-row">
-          <span>© {new Date().getFullYear()} Al Bahar Home &amp; Living. {t('footer.rights')}</span>
+          <span>© {new Date().getFullYear()} {SITE_NAME[locale]}. {t('footer.rights')}</span>
           <span className="flex items-center gap-4"><Link to="/pages/privacy" className="inline-flex min-h-11 items-center hover:text-brass">{t('footer.privacy')}</Link><Link to="/pages/terms" className="inline-flex min-h-11 items-center hover:text-brass">{t('footer.terms')}</Link></span>
         </div>
       </div>
@@ -215,7 +232,10 @@ export function Layout() {
       <PageBackdrop />
       <PreviewBar />
       {fresh ? <FreshHeader /> : <Header />}
-      <main id="main" className="flex-1 outline-none" tabIndex={-1}><Outlet /></main>
+      <main id="main" className="flex-1 outline-none" tabIndex={-1}>
+        {/* The header and footer stay while a page's code loads, and when a page fails it says so in place of a blank screen. */}
+        <PageErrorBoundary resetKey={loc.pathname}><Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center"><Spinner size={28} /></div>}><Outlet /></Suspense></PageErrorBoundary>
+      </main>
       {fresh ? <FreshFooter /> : <Footer />}
       <OverlayHosts />
     </div>

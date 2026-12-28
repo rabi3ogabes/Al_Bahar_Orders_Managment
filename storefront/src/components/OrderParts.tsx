@@ -10,6 +10,7 @@ import { useToast } from '../lib/toast';
 import { cx, mapsHref, money, telHref } from '../lib/format';
 import { orderDealSavings, orderLineDeal } from '../lib/deals';
 import { invoiceFailure } from '../lib/invoice';
+import { paymentStatusKey } from '../lib/payReasons';
 import type { OrderDetail, PaymentAction, TimelineEvent } from '../lib/types';
 import { Alert, Badge, Pic, Select, Skeleton, Textarea } from './ui';
 import { ConfirmDialog } from './Dialogs';
@@ -23,6 +24,13 @@ export const statusTone = (s: string): 'success' | 'danger' | 'warning' | 'brass
   if (['pending_payment', 'pending', 'processing', 'on_hold'].includes(s)) return 'warning';
   return 'brass';
 };
+
+/** The payment badge beside the order status: "Paid", "Payment failed", or for a cash or pay-at-pickup order still to be paid, how it will be paid. */
+export function PaymentBadge({ o }: { o: Pick<OrderDetail, 'payment_status' | 'payment_method'> }) {
+  const { t } = useI18n();
+  const key = paymentStatusKey(o);
+  return <Badge tone={key.endsWith('_pending') ? 'brass' : statusTone(o.payment_status)}>{t(key)}</Badge>;
+}
 
 export function PickupPass({ orderId, fulfillmentId }: { orderId: string; fulfillmentId: string }) {
   const { t, date } = useI18n();

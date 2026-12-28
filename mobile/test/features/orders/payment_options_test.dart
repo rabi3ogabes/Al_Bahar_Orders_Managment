@@ -345,6 +345,33 @@ void main() {
       expect(h.adapter.where('GET', '/orders/o1'), isNotEmpty);
       await _teardown(t);
     });
+
+    testWidgets('in the order window the pinned "Pay now" is off while paying on delivery instead runs', (t) async {
+      final gate = Completer<FakeReply>();
+      final shop = _Shop();
+      shop.switchReply = (_) => gate.future;
+      final h = await _open(t, shop, route: '/orders');
+      await _tap(t, find.text('AB26o1').first);
+      final pinned = find.byKey(const ValueKey('payment-pay-pinned'));
+      expect(pinned, findsOneWidget);
+      await _tap(t, _switch);
+      await t.tap(_inDialog(en.confirm));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 300));
+
+      await t.tap(pinned, warnIfMissed: false);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(h.adapter.where('POST', '/orders/o1/payment-method'), hasLength(1));
+      expect(
+        h.adapter.where('POST', '/orders/o1/payments'),
+        isEmpty,
+        reason: 'no payment starts in the middle of a switch',
+      );
+
+      gate.complete(shop.switched());
+      await _settle(t);
+      await _teardown(t);
+    });
   });
 
   group('paying on delivery instead', () {

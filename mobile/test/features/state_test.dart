@@ -200,6 +200,28 @@ void main() {
       expect(h.read(cartBusyItemsProvider), isEmpty);
     });
 
+    test('a removed line leaves at once (a swiped line is gone in the same frame) and comes back on error', () async {
+      final h = await TestHarness.create(
+        tokens: _signedIn,
+        handler: routes({
+          'GET /me': (_) => ok({'id': 'u1', 'name': 'Noor', 'phone': '+974'}),
+          'GET /cart': (_) => ok(_cart(qty: 2)),
+          'DELETE /cart/items/i1': (_) => error(503, 'unavailable', message: 'Try again'),
+        }),
+      );
+      h.container.listen(cartControllerProvider, (_, _) {});
+      await h.container.read(cartControllerProvider.future);
+      final f = h.read(cartControllerProvider.notifier).removeItem('i1');
+      final during = h.read(cartControllerProvider).value!;
+      expect(during.items, isEmpty, reason: 'optimistic: gone before the server answers');
+      expect(during.itemsCount, 0);
+      await expectLater(f, throwsA(isA<ApiException>()));
+      final after = h.read(cartControllerProvider).value!;
+      expect(after.items.single.id, 'i1', reason: 'rolled back');
+      expect(after.itemsCount, 2);
+      expect(h.read(cartBusyItemsProvider), isEmpty);
+    });
+
     test('guests have an empty cart and no requests are made', () async {
       final h = await TestHarness.create();
       final cart = await h.container.read(cartControllerProvider.future);

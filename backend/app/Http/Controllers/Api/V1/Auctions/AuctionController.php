@@ -20,6 +20,9 @@ use Illuminate\Http\Request;
 /** @tags Auctions */
 class AuctionController extends ApiController
 {
+    /** "My bids", the watchlist and the wins are plain lists (the web store and the app read `data` whole): the newest 100, never the whole history. */
+    public const MY_LIST_LIMIT = 100;
+
     public function __construct(private readonly AuctionPresenter $presenter) {}
 
     public function index(Request $request): JsonResponse
@@ -120,10 +123,14 @@ class AuctionController extends ApiController
 
     public function myBids(): JsonResponse
     {
-        $mine = AuctionBid::where('user_id', $this->user()->id)->where('status', 'accepted')->groupBy('auction_lot_id')
+        $lots = AuctionLot::whereIn('id', AuctionBid::where('user_id', $this->user()->id)->where('status', 'accepted')->select('auction_lot_id'))
+            ->orderByDesc('updated_at')->limit(self::MY_LIST_LIMIT)->get();
+        $mine = AuctionBid::where('user_id', $this->user()->id)->where('status', 'accepted')->whereIn('auction_lot_id', $lots->pluck('id'))->groupBy('auction_lot_id')
             ->selectRaw('auction_lot_id, max(amount) as my_highest, max(placed_at) as my_last')->toBase()->get()->keyBy('auction_lot_id');
+        $lots = $lots->filter(fn ($l) => isset($mine[$l->id]))->values(); // a bid retracted between the two reads
+        $facts = $this->presenter->viewerFacts($lots->pluck('id')->all(), $this->user());
 
-        return response()->json(['data' => AuctionLot::whereIn('id', $mine->keys())->orderByDesc('updated_at')->get()->map(fn ($l) => $this->presenter->lot($l, $this->user()) + [
+        return response()->json(['data' => $lots->map(fn ($l) => $this->presenter->lot($l, $this->user(), $facts) + [
             'my_highest_bid' => Money::of((string) $mine[$l->id]->my_highest)->jsonSerialize(),
             'my_last_bid_at' => BusinessTime::iso($mine[$l->id]->my_last),
         ])]);
@@ -131,16 +138,19 @@ class AuctionController extends ApiController
 
     public function watchlist(): JsonResponse
     {
-        $ids = \DB::table('auction_watchlists')->where('user_id', $this->user()->id)->pluck('auction_lot_id');
+        $ids = \DB::table('auction_watchlists')->where('user_id', $this->user()->id)->orderByDesc('created_at')->limit(self::MY_LIST_LIMIT)->pluck('auction_lot_id');
 
-        return response()->json(['data' => AuctionLot::whereIn('id', $ids)->get()->map(fn ($l) => $this->presenter->lot($l, $this->user()))]);
+        return response()->json(['data' => $this->presenter->lots(AuctionLot::whereIn('id', $ids)->get(), $this->user())]);
     }
 
     public function wins(): JsonResponse
     {
-        return response()->json(['data' => AuctionWinner::where('user_id', $this->user()->id)->with('lot')->latest()->get()->map(fn ($w) => [
+        $wins = AuctionWinner::where('user_id', $this->user()->id)->with('lot')->latest()->limit(self::MY_LIST_LIMIT)->get();
+        $facts = $this->presenter->viewerFacts($wins->pluck('lot.id')->filter()->values()->all(), $this->user());
+
+        return response()->json(['data' => $wins->map(fn ($w) => [
             'id' => $w->id, 'status' => $w->status, 'amount' => Money::of($w->amount)->jsonSerialize(), 'payment_due_at' => BusinessTime::iso($w->payment_due_at),
-            'order_id' => $w->order_id, 'lot' => $this->presenter->lot($w->lot, $this->user()),
+            'order_id' => $w->order_id, 'lot' => $this->presenter->lot($w->lot, $this->user(), $facts),
         ])]);
     }
 

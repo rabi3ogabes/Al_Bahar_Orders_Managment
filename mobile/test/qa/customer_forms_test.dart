@@ -203,6 +203,18 @@ void main() {
       await teardown(t);
     });
 
+    testWidgets('a code that is too short asks for the full code instead of saying "required"', (t) async {
+      final h = await toOtp(t, (_) => error(422, 'invalid_code'));
+      await tapText(t, en.verify);
+      expect(find.text(en.fieldRequired), findsOneWidget, reason: 'nothing typed yet');
+      await type(t, en.otpCodeLabel, '12');
+      await tapText(t, en.verify);
+      expect(find.text(en.otpIncomplete), findsOneWidget);
+      expect(find.text(en.fieldRequired), findsNothing);
+      expect(h.adapter.where('POST', '/auth/otp/verify'), isEmpty);
+      await teardown(t);
+    });
+
     testWidgets('429 on verify starts the lockout countdown', (t) async {
       await toOtp(t, (_) => error(429, 'too_many_attempts', context: {'seconds': 30}));
       await type(t, en.otpCodeLabel, '123456');
@@ -643,6 +655,14 @@ void main() {
       await t.ensureVisible(find.text(en.send));
       await tapText(t, en.send);
       expect(find.text(en.fieldRequired), findsNWidgets(2));
+      // Typed but too short: the message says how long it must be, never "required" next to the typed words.
+      await t.enterText(field(en.ticketMessage), ' Hi ');
+      await t.pump();
+      await t.ensureVisible(find.text(en.send));
+      await tapText(t, en.send);
+      expect(find.text(en.minLengthError('5')), findsOneWidget);
+      expect(find.text(en.fieldRequired), findsOneWidget, reason: 'only the empty subject');
+      expect(h.adapter.where('POST', '/me/support/tickets'), isEmpty);
       await t.enterText(field(en.ticketSubject), '  Late order ');
       await t.enterText(field(en.ticketMessage), ' Where is my sofa? ');
       await t.pump();

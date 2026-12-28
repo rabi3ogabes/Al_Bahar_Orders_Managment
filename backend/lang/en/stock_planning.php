@@ -129,7 +129,7 @@ return [
         'approve' => 'Approve and post',
         'confirm_approve' => 'Approve this count? The differences change the stock now.',
         'send_back' => 'Send back for recount',
-        'send_back_title' => 'Send this count back',
+        'send_back_title' => 'Send this count back?',
         'send_back_hint' => 'The people who counted are told, and the count goes back to counting. Say what to check again.',
         'reason' => 'Reason',
         'reason_ph' => 'For example: please count the sofas in aisle 4 again.',

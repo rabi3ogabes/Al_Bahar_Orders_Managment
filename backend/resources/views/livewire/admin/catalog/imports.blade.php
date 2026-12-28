@@ -63,7 +63,7 @@
                     @if ($current->errors)
                         <div class="table-wrap max-h-[28rem] overflow-y-auto">
                             <table class="table">
-                                <thead class="sticky top-0"><tr><th class="w-20">{{ __('catalog_admin.row') }}</th><th>SKU</th><th>{{ __('catalog_admin.field') }}</th><th>{{ __('catalog_admin.problem') }}</th></tr></thead>
+                                <thead class="sticky top-0"><tr><th class="w-20">{{ __('catalog_admin.row') }}</th><th>{{ __('catalog_admin.sku') }}</th><th>{{ __('catalog_admin.field') }}</th><th>{{ __('catalog_admin.problem') }}</th></tr></thead>
                                 <tbody>
                                 @foreach ($current->errors as $i => $e)
                                     <tr wire:key="err-{{ $i }}">

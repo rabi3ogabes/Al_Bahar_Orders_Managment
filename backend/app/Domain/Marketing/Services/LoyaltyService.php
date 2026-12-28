@@ -213,6 +213,29 @@ class LoyaltyService
         return $count;
     }
 
+    /**
+     * What a line of the points history says to the customer, in the current language. The stored reason is English (and a staff adjustment's
+     * is a free note), so the words come from the kind of entry and where it came from; the raw reason stays in the API for older clients.
+     */
+    public static function historyLabel(LoyaltyTransaction $t): string
+    {
+        $key = match ($t->type) {
+            'earn' => 'earned',
+            'redeem' => 'redeemed',
+            'referral' => str_starts_with((string) $t->reason, 'Welcome') ? 'referral_welcome' : 'referral_friend',
+            'reverse' => match ($t->reason) {
+                'Order cancelled' => 'order_cancelled',
+                'Order refunded' => 'order_refunded',
+                default => 'order_reversed',
+            },
+            'adjust' => $t->reference_type === self::RETURNED_ON_ORDER ? 'returned_on_order' : 'adjusted',
+            'expire' => 'expired',
+            default => 'other',
+        };
+
+        return __('loyalty.history.'.$key);
+    }
+
     private function consumeFifo(LoyaltyAccount $account, int $points): void
     {
         $left = $points;

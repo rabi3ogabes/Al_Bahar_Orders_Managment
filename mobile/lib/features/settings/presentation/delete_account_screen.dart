@@ -43,7 +43,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       confirmLabel: l10n.deleteAccount,
       destructive: true,
     );
-    if (!ok) return;
+    if (!ok || !mounted) return;
     setState(() => _busy = true);
     try {
       final r = await ref.read(profileRepositoryProvider).requestDeletion(reason: _reason.text.trim());

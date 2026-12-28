@@ -3,7 +3,7 @@
         <div class="p-5 sm:p-6"><h2 class="font-display text-xl font-semibold">{{ __('catalog_admin.variants') }}</h2><p class="mt-1 text-sm text-ink-500">{{ __('catalog_admin.variants_hint') }}</p></div>
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>SKU</th><th>{{ __('catalog_admin.attributes') }}</th><th>{{ __('catalog_admin.barcode') }}</th><th>{{ __('admin.status') }}</th><th class="w-40"></th></tr></thead>
+                <thead><tr><th>{{ __('catalog_admin.sku') }}</th><th>{{ __('catalog_admin.attributes') }}</th><th>{{ __('catalog_admin.barcode') }}</th><th>{{ __('admin.status') }}</th><th class="w-40"></th></tr></thead>
                 <tbody>
                 @foreach ($variants as $v)
                     <tr wire:key="var-{{ $v->id }}" class="{{ $v->status === 'active' ? '' : 'opacity-60' }}">
@@ -72,13 +72,13 @@
                     <div class="border-t border-sand-100 dark:border-ink-800">
                         <div class="table-wrap">
                             <table class="table">
-                                <thead><tr><th class="w-10"></th><th>{{ __('catalog_admin.combination') }}</th><th>SKU</th><th>{{ __('catalog_admin.barcode') }}</th></tr></thead>
+                                <thead><tr><th class="w-10"></th><th>{{ __('catalog_admin.combination') }}</th><th>{{ __('catalog_admin.sku') }}</th><th>{{ __('catalog_admin.barcode') }}</th></tr></thead>
                                 <tbody>
                                 @foreach ($generated as $i => $g)
                                     <tr wire:key="gen-{{ $i }}-{{ implode('-', $g['values']) }}">
                                         <td><input type="checkbox" wire:model="generated.{{ $i }}.include" class="checkbox" aria-label="{{ __('catalog_admin.include') }}"></td>
                                         <td><div class="flex flex-wrap gap-1.5">@foreach ($g['values'] as $vid)<span class="badge-neutral">@if ($valueLabels[$vid]->color_hex ?? null)<span class="size-2.5 rounded-full" style="background-color: {{ $valueLabels[$vid]->color_hex }}"></span>@endif{{ $valueLabels[$vid]?->localized('value') }}</span>@endforeach</div></td>
-                                        <td><input wire:model="generated.{{ $i }}.sku" class="input py-2 font-mono text-xs uppercase" dir="ltr" aria-label="SKU">@error("generated.$i.sku")<p class="field-error">{{ $message }}</p>@enderror</td>
+                                        <td><input wire:model="generated.{{ $i }}.sku" class="input py-2 font-mono text-xs uppercase" dir="ltr" aria-label="{{ __('catalog_admin.sku') }}">@error("generated.$i.sku")<p class="field-error">{{ $message }}</p>@enderror</td>
                                         <td><input wire:model="generated.{{ $i }}.barcode" class="input py-2 font-mono text-xs" dir="ltr" maxlength="64" autocomplete="off" spellcheck="false" aria-label="{{ __('catalog_admin.barcode') }}">@error("generated.$i.barcode")<p class="field-error">{{ $message }}</p>@enderror</td>
                                     </tr>
                                 @endforeach
@@ -101,7 +101,7 @@
         @if ($edit)
             <form wire:submit="saveEdit" class="space-y-5">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <x-admin.field label="SKU" for="edit.sku" required><input id="edit.sku" wire:model="edit.sku" class="input font-mono uppercase" dir="ltr"></x-admin.field>
+                    <x-admin.field :label="__('catalog_admin.sku')" for="edit.sku" required><input id="edit.sku" wire:model="edit.sku" class="input font-mono uppercase" dir="ltr"></x-admin.field>
                     <x-admin.field :label="__('catalog_admin.barcode')" for="edit.barcode" :hint="__('catalog_admin.barcode_hint')"><input id="edit.barcode" wire:model="edit.barcode" class="input font-mono" dir="ltr" maxlength="64" autocomplete="off" spellcheck="false" autocapitalize="off"></x-admin.field>
                     <x-admin.field :label="__('catalog_admin.variant_name_en')" for="edit.name_en" :hint="__('catalog_admin.variant_name_hint')"><input id="edit.name_en" wire:model="edit.name_en" class="input" dir="ltr"></x-admin.field>
                     <x-admin.field :label="__('catalog_admin.variant_name_ar')" for="edit.name_ar"><input id="edit.name_ar" wire:model="edit.name_ar" class="input" dir="rtl" lang="ar"></x-admin.field>

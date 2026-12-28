@@ -78,7 +78,7 @@ export function FilterPanel({ cats, brands, f, set }: { cats: Category[]; brands
       )}
       <AttributeChips groups={groups} selected={f.attrs} set={set} />
       <div>
-        <h3 className="eyebrow mb-3">{t('filter.price')} (QAR)</h3>
+        <h3 className="eyebrow mb-3">{t('filter.price')} ({t('filter.currency')})</h3>
         <form key={`${f.min}-${f.max}`} className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); const d = new FormData(e.currentTarget); let lo = String(d.get('min') || '').trim(), hi = String(d.get('max') || '').trim(); if (lo && hi && Number(lo) > Number(hi)) [lo, hi] = [hi, lo]; set({ min: lo, max: hi }); }}>
           <input name="min" type="number" min={0} inputMode="numeric" defaultValue={f.min} placeholder={t('filter.min')} aria-label={t('filter.min')} className="h-11 w-full rounded-xl border border-line bg-paper px-3 text-sm" />
           <span className="text-muted">–</span>

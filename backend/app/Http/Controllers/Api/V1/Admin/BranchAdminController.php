@@ -157,7 +157,10 @@ class BranchAdminController extends ApiController
             'estimated_minutes' => 'nullable|integer|min:0',
             'priority' => 'nullable|integer|min:0', 'is_active' => 'boolean',
         ]);
-        $row = BranchDeliveryZone::updateOrCreate(['branch_id' => $branch->id, 'delivery_zone_id' => $data['delivery_zone_id']], $data + ['oversized_surcharge' => 0]);
+        // A field left out (or sent empty) keeps what the zone has, and a new zone starts from the table's defaults (no surcharge, priority 100):
+        // before, an edit of the fee alone wiped the owner's oversized surcharge to 0, and an empty priority or surcharge was a server error.
+        $values = array_filter($data, fn ($v, $k) => $v !== null || ! in_array($k, ['oversized_surcharge', 'priority'], true), ARRAY_FILTER_USE_BOTH);
+        $row = BranchDeliveryZone::updateOrCreate(['branch_id' => $branch->id, 'delivery_zone_id' => $data['delivery_zone_id']], $values)->refresh();
         app(AuditLogger::class)->log('branch.zone_configured', $branch, [], $data);
 
         return response()->json(['data' => $row], 201);

@@ -35,8 +35,7 @@ class GenerateExportJob implements ShouldQueue
             fwrite($h, "\xEF\xBB\xBF");
             fputcsv($h, $result['columns']);
             foreach ($result['rows'] as $row) {
-                // Neutralise spreadsheet formula injection.
-                fputcsv($h, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@]/', $v) ? "'".$v : (is_array($v) ? json_encode($v) : $v), array_values($row)));
+                fputcsv($h, array_map(fn ($v) => self::cell($v), array_values($row)));
             }
             rewind($h);
             Storage::disk('local')->put($path, stream_get_contents($h));
@@ -46,5 +45,22 @@ class GenerateExportJob implements ShouldQueue
             $export->update(['status' => 'failed', 'error' => substr($e->getMessage(), 0, 490)]);
             throw $e;
         }
+    }
+
+    /**
+     * One CSV cell, safe to open in a spreadsheet: text that starts like a formula (= + - @, or a tab / carriage return) is kept as text with a
+     * leading apostrophe. A negative amount stays a number: "-120.00" (a refund, a negative net figure) is a value, not a formula, and must not
+     * turn into the text "'-120.00" that no spreadsheet adds up. A phone number such as "+97455123456" keeps its apostrophe, so its + stays.
+     */
+    public static function cell(mixed $v): mixed
+    {
+        if (is_array($v)) {
+            return json_encode($v);
+        }
+        if (! is_string($v) || preg_match('/^-\d+(\.\d+)?$/', $v)) {
+            return $v;
+        }
+
+        return preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : $v;
     }
 }

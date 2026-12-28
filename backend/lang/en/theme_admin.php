@@ -78,4 +78,5 @@ return [
     'add_event' => 'Add a Qatar event',
     'add_event_hint' => 'Ready-made looks for Qatar’s calendar. They start switched off: check the dates, then turn them on.',
     'preset_added' => ':name added. Check its dates, then turn it on.',
+    'delete_live' => 'This look is showing because it was switched on by hand. Go back to the schedule first, then delete it.',
 ];

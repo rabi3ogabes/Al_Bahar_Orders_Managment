@@ -183,7 +183,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   autofillHints: const [AutofillHints.name],
                   textInputAction: TextInputAction.next,
                   inputFormatters: [LengthLimitingTextInputFormatter(120)],
-                  validator: (v) => (v == null || v.trim().length < 2) ? l10n.fieldRequired : null,
+                  // Empty is "required"; a word too short says how long it must be ("required" next to typed text reads as a bug).
+                  validator: (v) {
+                    final text = v?.trim() ?? '';
+                    if (text.isEmpty) return l10n.fieldRequired;
+                    return text.length < 2 ? l10n.minLengthError('2') : null;
+                  },
                 ),
                 const Gap(AppSpace.md),
                 AppTextField(

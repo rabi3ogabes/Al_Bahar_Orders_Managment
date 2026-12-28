@@ -1371,9 +1371,9 @@
   "@realtimeLive": {},
   "realtimeReconnecting": "Reconnecting…",
   "@realtimeReconnecting": {},
-  "confirmBidTitle": "Confirm your bid",
+  "confirmBidTitle": "Place this bid?",
   "@confirmBidTitle": {},
-  "confirmBidMessage": "Place a bid of {amount}? Bids are binding.",
+  "confirmBidMessage": "You’re bidding {amount}. Bids are binding.",
   "@confirmBidMessage": {
     "placeholders": {
       "amount": {
@@ -2066,6 +2066,7 @@
   "@showPassword": {},
   "hidePassword": "Hide password",
   "@hidePassword": {},
+  "otpIncomplete": "Enter the full code from your message.",
   "minLengthError": "Please write at least {count} characters.",
   "@minLengthError": {"placeholders": {"count": {"type": "String"}}},
   "ticketCategoryReturn": "Return",
@@ -3015,7 +3016,7 @@
   "@claimAdded": {},
   "claimCancel": "Cancel this claim",
   "@claimCancel": {},
-  "claimCancelConfirm": "Cancel this claim? You can send a new one while the period is still open.",
+  "claimCancelConfirm": "You can send a new one while the period is still open.",
   "@claimCancelConfirm": {},
   "claimCancelKeep": "Keep it",
   "@claimCancelKeep": {},
@@ -3387,5 +3388,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "claimCancelTitle": "Cancel this claim?",
+  "@claimCancelTitle": {},
+  "signOutBody": "Your orders and saved details stay with your account. You can sign in again at any time.",
+  "@signOutBody": {},
+  "logoutAllDevicesTitle": "Sign out of all devices?",
+  "@logoutAllDevicesTitle": {},
+  "logoutAllDevicesBody": "You’ll be signed out on every phone and browser, including this one.",
+  "@logoutAllDevicesBody": {}
 }

@@ -27,7 +27,7 @@
             </div>
             <div class="space-y-6">
                 <div class="card card-pad space-y-4">
-                    <x-admin.field label="SKU" for="form.sku" required :hint="__('catalog_admin.sku_hint')"><input id="form.sku" wire:model="form.sku" class="input font-mono uppercase" dir="ltr"></x-admin.field>
+                    <x-admin.field :label="__('catalog_admin.sku')" for="form.sku" required :hint="__('catalog_admin.sku_hint')"><input id="form.sku" wire:model="form.sku" class="input font-mono uppercase" dir="ltr"></x-admin.field>
                     <x-admin.field :label="__('catalog_admin.barcode')" for="form.barcode" :hint="__('catalog_admin.barcode_hint')"><input id="form.barcode" wire:model="form.barcode" class="input font-mono" dir="ltr" maxlength="64" autocomplete="off" spellcheck="false" autocapitalize="off"></x-admin.field>
                     <div class="grid grid-cols-2 gap-3">
                         <x-admin.field :label="__('catalog_admin.price')" for="form.price" required><input id="form.price" wire:model="form.price" inputmode="decimal" class="input tabular-nums" dir="ltr" placeholder="0.00"></x-admin.field>
@@ -120,7 +120,7 @@
                         <x-admin.field :label="__('admin.status')" for="form.status">
                             <select id="form.status" wire:model="form.status" class="input pe-10 rtl:[background-position:left_0.5rem_center]">@foreach (\App\Domain\Catalog\Models\Product::STATUSES as $st)<option value="{{ $st }}">{{ __('status.'.$st) }}</option>@endforeach</select>
                         </x-admin.field>
-                        <x-admin.field label="SKU" for="form.sku" required><input id="form.sku" wire:model="form.sku" class="input font-mono uppercase" dir="ltr"></x-admin.field>
+                        <x-admin.field :label="__('catalog_admin.sku')" for="form.sku" required><input id="form.sku" wire:model="form.sku" class="input font-mono uppercase" dir="ltr"></x-admin.field>
                         <x-admin.field :label="__('catalog_admin.barcode')" for="form.barcode" :hint="__('catalog_admin.barcode_hint')"><input id="form.barcode" wire:model="form.barcode" class="input font-mono" dir="ltr" maxlength="64" autocomplete="off" spellcheck="false" autocapitalize="off"></x-admin.field>
                         <x-admin.field :label="__('catalog_admin.category')" for="form.category_id">
                             <select id="form.category_id" wire:model="form.category_id" class="input pe-10 rtl:[background-position:left_0.5rem_center]"><option value="">—</option>@foreach ($categories as $c)<option value="{{ $c->id }}">{{ str_repeat('— ', $c->depth) }}{{ $c->trans('name') }}</option>@endforeach</select>
@@ -180,11 +180,11 @@
                             @foreach (['length', 'width', 'height'] as $d)
                                 <x-admin.field :label="__('catalog_admin.'.$d)" :for="'form.'.$d"><input id="form.{{ $d }}" wire:model="form.{{ $d }}" inputmode="decimal" class="input tabular-nums" dir="ltr"></x-admin.field>
                             @endforeach
-                            <x-admin.field :label="__('catalog_admin.unit')" for="form.dimension_unit"><select id="form.dimension_unit" wire:model="form.dimension_unit" class="input pe-10 rtl:[background-position:left_0.5rem_center]">@foreach (['cm', 'm', 'mm'] as $u)<option value="{{ $u }}">{{ $u }}</option>@endforeach</select></x-admin.field>
+                            <x-admin.field :label="__('catalog_admin.unit')" for="form.dimension_unit"><select id="form.dimension_unit" wire:model="form.dimension_unit" class="input pe-10 rtl:[background-position:left_0.5rem_center]">@foreach (['cm', 'm', 'mm'] as $u)<option value="{{ $u }}">{{ __('catalog_admin.unit_'.$u) }}</option>@endforeach</select></x-admin.field>
                         </div>
                         <div class="grid gap-4 sm:grid-cols-4">
                             <x-admin.field :label="__('catalog_admin.weight')" for="form.weight" class="sm:col-span-3"><input id="form.weight" wire:model="form.weight" inputmode="decimal" class="input tabular-nums" dir="ltr"></x-admin.field>
-                            <x-admin.field :label="__('catalog_admin.unit')" for="form.weight_unit"><select id="form.weight_unit" wire:model="form.weight_unit" class="input pe-10 rtl:[background-position:left_0.5rem_center]"><option value="kg">kg</option><option value="g">g</option></select></x-admin.field>
+                            <x-admin.field :label="__('catalog_admin.unit')" for="form.weight_unit"><select id="form.weight_unit" wire:model="form.weight_unit" class="input pe-10 rtl:[background-position:left_0.5rem_center]"><option value="kg">{{ __('catalog_admin.unit_kg') }}</option><option value="g">{{ __('catalog_admin.unit_g') }}</option></select></x-admin.field>
                         </div>
                         <x-admin.field :label="__('catalog_admin.cost_price')" for="form.cost_price" :hint="__('catalog_admin.cost_price_hint')" class="sm:w-1/2"><input id="form.cost_price" wire:model="form.cost_price" inputmode="decimal" class="input tabular-nums" dir="ltr"></x-admin.field>
                     </div>

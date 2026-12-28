@@ -456,10 +456,11 @@ class DriverItems extends StatelessWidget {
               if (detail.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
+                  // The figures read left to right, but the line sits at the start of the reading side (right in Arabic), under the name.
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
                       child: Text(detail.join('  ·  '), style: context.text.bodySmall?.copyWith(color: muted)),
                     ),
                   ),

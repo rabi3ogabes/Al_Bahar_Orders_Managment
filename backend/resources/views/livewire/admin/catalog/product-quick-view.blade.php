@@ -18,7 +18,7 @@
         <div><dt class="text-xs text-ink-500">{{ __('catalog_admin.f_name') }} (AR)</dt><dd class="font-medium" dir="rtl">{{ $names['ar'] ?: '—' }}</dd></div>
         <div><dt class="text-xs text-ink-500">{{ __('catalog_admin.category') }}</dt><dd>{{ $product->category?->trans('name') ?? '—' }}</dd></div>
         <div><dt class="text-xs text-ink-500">{{ __('catalog_admin.brand') }}</dt><dd>{{ $product->brand?->localized('name') ?? '—' }}</dd></div>
-        <div><dt class="text-xs text-ink-500">SKU</dt><dd class="font-mono text-xs" dir="ltr">{{ $product->sku }}</dd></div>
+        <div><dt class="text-xs text-ink-500">{{ __('catalog_admin.sku') }}</dt><dd class="font-mono text-xs" dir="ltr">{{ $product->sku }}</dd></div>
         <div>
             <dt class="text-xs text-ink-500">{{ __('catalog_admin.price') }}</dt>
             <dd class="tabular-nums">

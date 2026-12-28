@@ -179,6 +179,8 @@ class PromotionEngine
             }
             if ($d->coupon) {
                 if ($user && $d->coupon->per_customer_limit) {
+                    // Same guard as the promotion's own limit above: two orders of one customer placed at the same moment must not both read "not used yet".
+                    DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ['coupon:'.$d->coupon->id.':'.$user->id]);
                     $used = CouponUsage::where('coupon_id', $d->coupon->id)->where('user_id', $user->id)->where('status', 'applied')->count();
                     if ($used >= $d->coupon->per_customer_limit) {
                         throw DomainException::make('coupon_limit_reached', 409);

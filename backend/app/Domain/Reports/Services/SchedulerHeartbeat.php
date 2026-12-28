@@ -45,6 +45,10 @@ final class SchedulerHeartbeat
         'customers:refresh-value' => 30,
         'deliveries:process-slot-offers' => 5,
         'deliveries:prune-step-keys' => 1440,
+        // Customer-facing safety nets: an unanswered replacement question, an order nobody accepted, a job no driver took.
+        'substitutions:expire' => 1,
+        'orders:remind-unaccepted' => 1,
+        'dispatch:watchdog' => 1,
     ];
 
     /** Tasks that run every few seconds write at most once per this many seconds (a heartbeat a minute is plenty to see them alive). */

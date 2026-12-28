@@ -172,7 +172,7 @@
         </ul>
     </section>
 
-    <x-admin.dialog variant="modal" wire:model="showCode" :title="$codeAction === 'off' ? __('messaging_providers.codes_turn_off') : __('messaging_providers.codes_turn_on')" max-width="max-w-md">
+    <x-admin.dialog variant="modal" wire:model="showCode" :title="$codeAction === 'off' ? __('messaging_providers.codes_off_q') : __('messaging_providers.codes_on_q')" max-width="max-w-md">
         <form wire:submit="switchTestCodes" class="space-y-4">
             <p class="text-sm text-ink-600 dark:text-ink-300">{{ $codeAction === 'off' ? __('messaging_providers.codes_off_body') : __('messaging_providers.codes_on_body') }}</p>
             @if ($needsCode)
@@ -183,7 +183,7 @@
             @endif
             <div class="flex justify-end gap-2">
                 <button type="button" class="btn-secondary min-h-11" @click="requestClose()">{{ __('admin.cancel') }}</button>
-                <button class="{{ $codeAction === 'off' ? 'btn-danger' : 'btn-primary' }} min-h-11" wire:loading.attr="disabled" wire:target="switchTestCodes">{{ __('org_admin.sec_confirm') }}</button>
+                <button class="btn-danger min-h-11" wire:loading.attr="disabled" wire:target="switchTestCodes">{{ $codeAction === 'off' ? __('messaging_providers.codes_off_cta') : __('messaging_providers.codes_on_cta') }}</button>
             </div>
         </form>
     </x-admin.dialog>

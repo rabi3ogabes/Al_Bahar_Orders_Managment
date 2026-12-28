@@ -613,7 +613,11 @@ void main() {
       final shop = _Shop(_order(claim: waiting, canReturn: false));
       await _open(t, shop);
       await _tapKey(t, 'claim-cancel');
+      // A question as the title, what happens as the body, and two unambiguous buttons (never "Cancel" next to "Cancel this claim").
+      expect(find.text(en.claimCancelTitle), findsOneWidget);
       expect(find.text(en.claimCancelConfirm), findsOneWidget);
+      expect(find.descendant(of: find.byType(AlertDialog), matching: find.text(en.claimCancelKeep)), findsOneWidget);
+      expect(find.descendant(of: find.byType(AlertDialog), matching: find.text(en.cancel)), findsNothing);
       await t.tap(find.text(en.claimCancel).last);
       await settle(t, 10);
       expect(shop.posts.single.path, '/returns/rr1/cancel');

@@ -8,6 +8,7 @@ import { useI18n } from '../lib/i18n';
 import { useTheme } from '../lib/theme';
 import { useDesign } from '../lib/brand';
 import { cx, telHref } from '../lib/format';
+import { SITE_NAME } from '../lib/seoCore';
 import { useAuthModal } from './AuthModal';
 import { useLiveDeal } from '../lib/useDeals';
 import { LiveDot } from './DealBits';
@@ -17,7 +18,7 @@ import { DrawerLink } from './drawerLink';
 /** Round icon button that takes its colours from the bar it sits on. */
 function Ico({ label, brand, className, children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; brand: boolean; children: ReactNode }) {
   return (
-    <button aria-label={label} title={label} className={cx('relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors', brand ? 'text-on-band hover:bg-white/15' : 'text-ink hover:bg-sand', className)} {...p}>{children}</button>
+    <button aria-label={label} title={label} className={cx('relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors max-[359px]:h-10 max-[359px]:w-10', brand ? 'text-on-band hover:bg-white/15' : 'text-ink hover:bg-sand', className)} {...p}>{children}</button>
   );
 }
 
@@ -58,7 +59,7 @@ export function FreshHeader() {
       <a href="#main" className="sr-only-focusable fixed start-4 top-4 z-[200] rounded-full bg-primary px-4 py-2 text-on-primary">{t('a11y.skip')}</a>
       <SeasonBanner />
       <header className={cx('sticky top-0 z-50 transition-shadow', brand ? 'bg-band text-on-band shadow-[0_6px_24px_-16px_rgb(0_0_0/0.55)]' : 'border-b border-line bg-bg/95 text-ink backdrop-blur')}>
-        <div className="wrap flex h-[68px] items-center gap-3 lg:h-[76px] lg:gap-6">
+        <div className="wrap flex h-[68px] items-center gap-3 max-[359px]:gap-1.5 lg:h-[76px] lg:gap-6">
           <Ico brand={brand} label={t('nav.menu')} className="lg:hidden" onClick={() => setMenu(true)} onPointerEnter={preload.menu} onFocus={preload.menu} onTouchStart={preload.menu}><Menu size={22} /></Ico>
           <Logo band={brand} />
           <nav aria-label={t('nav.main')} className={cx('hidden min-w-0 flex-1 items-center gap-1 lg:flex xl:gap-3', centre ? 'justify-center' : 'ms-4 justify-start')}>
@@ -73,7 +74,7 @@ export function FreshHeader() {
               <Search size={17} className="shrink-0" /><span className="truncate">{t('fresh.search_ph')}</span>
             </button>
             <Ico brand={brand} label={t('search.title')} className="xl:hidden" onClick={() => setSearch(true)} onPointerEnter={preload.search} onFocus={preload.search} onTouchStart={preload.search}><Search size={20} /></Ico>
-            <Ico brand={brand} label={t('wishlist.title')} className="hidden sm:inline-flex" onClick={() => (user ? nav('/account/wishlist') : authModal.open({ reason: t('auth.reason_wishlist') }))}><Heart size={20} /></Ico>
+            <Ico brand={brand} label={t('wishlist.title')} className="max-sm:hidden" onClick={() => (user ? nav('/account/wishlist') : authModal.open({ reason: t('auth.reason_wishlist') }))}><Heart size={20} /></Ico>
             <Ico brand={brand} label={user ? t('account.title') : t('auth.sign_in')} onClick={() => (user ? nav('/account') : authModal.open())}><UserIcon size={20} /></Ico>
             <Ico brand={brand} label={`${t('cart.title')} (${cart.count})`} onClick={cart.openDrawer} onPointerEnter={preload.cart} onFocus={preload.cart} onTouchStart={preload.cart}>
               <ShoppingBag size={20} />
@@ -114,11 +115,11 @@ export function FreshHeader() {
 
 /* ───────────── Footer ───────────── */
 export function FreshFooter() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { branches } = useBranch();
   const b = branches[0];
   const col = 'text-[15px] font-semibold text-on-band';
-  const a = 'text-[14px] text-on-band/75 hover:text-accent';
+  const a = 'inline-flex items-center text-[14px] text-on-band/75 hover:text-accent max-md:min-h-11';
   return (
     <footer className="fx-sec bg-band text-on-band">
       <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
@@ -128,7 +129,7 @@ export function FreshFooter() {
         </div>
         <div>
           <h2 className={col}>{t('fresh.footer_quick')}</h2>
-          <ul className="mt-4 space-y-2.5">
+          <ul className="mt-4 space-y-0 md:space-y-2.5">
             <li><Link className={a} to="/shop">{t('nav.shop')}</Link></li>
             <li><Link className={a} to="/shop?sale=1">{t('footer.sale')}</Link></li>
             <li><Link className={a} to="/shop?new=1">{t('footer.new')}</Link></li>
@@ -139,7 +140,7 @@ export function FreshFooter() {
         </div>
         <div>
           <h2 className={col}>{t('fresh.footer_support')}</h2>
-          <ul className="mt-4 space-y-2.5">
+          <ul className="mt-4 space-y-0 md:space-y-2.5">
             <li><Link className={a} to="/account/orders">{t('account.orders')}</Link></li>
             <li><Link className={a} to="/account/support">{t('account.support')}</Link></li>
             <li><Link className={a} to="/pages/returns">{t('footer.returns')}</Link></li>
@@ -151,14 +152,14 @@ export function FreshFooter() {
           <h2 className={col}>{t('fresh.footer_contact')}</h2>
           <ul className="mt-4 space-y-3 text-[14px] text-on-band/80">
             {b?.address && <li><Link to="/showrooms" className="flex items-start gap-2.5 hover:text-accent"><MapPin size={16} className="mt-0.5 shrink-0 text-accent" /><span>{b.name}{b.area ? ` · ${b.area}` : ''}<br />{b.address}</span></Link></li>}
-            {b?.phone && <li><a href={telHref(b.phone)} className="flex items-center gap-2.5 hover:text-accent"><Phone size={16} className="shrink-0 text-accent" /><bdi>{b.phone}</bdi></a></li>}
-            {b?.email && <li><a href={`mailto:${b.email}`} className="flex items-center gap-2.5 hover:text-accent"><Mail size={16} className="shrink-0 text-accent" /><bdi>{b.email}</bdi></a></li>}
+            {b?.phone && <li><a href={telHref(b.phone)} className="flex items-center gap-2.5 hover:text-accent max-md:min-h-11"><Phone size={16} className="shrink-0 text-accent" /><bdi>{b.phone}</bdi></a></li>}
+            {b?.email && <li><a href={`mailto:${b.email}`} className="flex items-center gap-2.5 hover:text-accent max-md:min-h-11"><Mail size={16} className="shrink-0 text-accent" /><bdi>{b.email}</bdi></a></li>}
             {!b && <li><Link to="/showrooms" className="flex items-center gap-2.5 hover:text-accent"><MapPin size={16} className="shrink-0 text-accent" />{t('nav.showrooms')}</Link></li>}
           </ul>
         </div>
       </div>
       <div className="border-t border-on-band/15">
-        <div className="wrap py-5 text-center text-[13px] text-on-band/70">© {new Date().getFullYear()} Al Bahar Home &amp; Living. {t('footer.rights')}</div>
+        <div className="wrap py-5 text-center text-[13px] text-on-band/70">© {new Date().getFullYear()} {SITE_NAME[locale]}. {t('footer.rights')}</div>
       </div>
     </footer>
   );

@@ -64,7 +64,8 @@ class StaffAuthController extends ApiController
             'password' => ['required', 'confirmed', 'different:current_password', Password::min(12)->mixedCase()->numbers()],
         ]);
         if (! $user->password || ! Hash::check($data['current_password'], $user->password)) {
-            return response()->json(['message' => __('auth.password'), 'code' => 'invalid_password', 'errors' => ['current_password' => [__('auth.password')]]], 422);
+            return response()->json(['message' => __('auth.password'), 'code' => 'invalid_password', 'errors' => ['current_password' => [__('auth.password')]],
+                'request_id' => $request->attributes->get('request_id')], 422);
         }
         $user->forceFill(['password' => $data['password'], 'must_change_password' => false])->save();
         // Whoever else knew the old password is out: every other app session and refresh token, and every browser session of this account.

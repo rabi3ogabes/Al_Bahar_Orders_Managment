@@ -166,4 +166,14 @@ return [
     'ev_resumed' => 'استئناف',
     'ev_cancelled' => 'إلغاء',
     'ev_override' => 'تدخل إداري',
+    // Decision windows ask a question; the button below it says the action.
+    'q' => [
+        'open' => 'فتح هذه القطعة للمزايدة؟',
+        'pause' => 'إيقاف هذه القطعة مؤقتاً؟',
+        'extend' => 'منح هذه القطعة وقتاً إضافياً؟',
+        'cancel' => 'إلغاء هذه القطعة؟',
+        'retract' => 'سحب هذه المزايدة؟',
+        'block' => 'حظر هذا المزايد؟',
+        'cancel_auction' => 'إلغاء هذا المزاد؟',
+    ],
 ];

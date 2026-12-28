@@ -310,7 +310,7 @@ export default function Checkout() {
             {ful === 'delivery' ? (
               <div className="mt-6">
                 <div className="mb-3 flex items-center justify-between"><h3 className="flex items-center gap-2 text-lg"><MapPin size={18} className="text-brass" />{t('checkout.address')}</h3>
-                  <button onClick={() => setNewAddr(true)} className="flex items-center gap-1 text-sm font-medium text-brass-deep hover:underline"><Plus size={15} />{t('address.add')}</button></div>
+                  <button type="button" onClick={() => setNewAddr(true)} className="-my-3 flex min-h-11 items-center gap-1 text-sm font-medium text-brass-deep hover:underline"><Plus size={15} />{t('address.add')}</button></div>
                 {addresses.isLoading ? <Skeleton className="h-24" /> : addresses.data?.length ? (
                   <div role="radiogroup" aria-label={t('checkout.address')} className="grid gap-3 sm:grid-cols-2">
                     {addresses.data.map((a) => (
@@ -321,7 +321,9 @@ export default function Checkout() {
                       </button>
                     ))}
                   </div>
-                ) : <button onClick={() => setNewAddr(true)} className="w-full rounded-2xl border border-dashed border-brass bg-brass-tint/50 p-6 text-center text-sm font-medium text-brass-deep">{t('address.add_first')}</button>}
+                ) : addresses.isError ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/8 p-4 text-sm text-danger" role="alert">{t('error.generic')}<Button size="sm" variant="outline" onClick={() => void addresses.refetch()}>{t('action.retry')}</Button></div>
+                ) : <button type="button" onClick={() => setNewAddr(true)} className="w-full rounded-2xl border border-dashed border-brass bg-brass-tint/50 p-6 text-center text-sm font-medium text-brass-deep">{t('address.add_first')}</button>}
 
                 {/* A second number for the driver, in case the main one is not answered: type one, or say there is none. */}
                 {altOn && <div className="mt-6" data-testid="alt-phone">
@@ -334,7 +336,7 @@ export default function Checkout() {
             ) : (
               <div className="mt-6">
                 <h3 className="mb-3 flex items-center gap-2 text-lg"><Store size={18} className="text-brass" />{t('checkout.pickup_from')}</h3>
-                <div role="radiogroup" className="grid gap-3 sm:grid-cols-2">
+                <div role="radiogroup" aria-label={t('checkout.pickup_from')} className="grid gap-3 sm:grid-cols-2">
                   {pickupBranches.map((b: Branch) => (
                     <button key={b.id} role="radio" aria-checked={pickBranch === b.id} onClick={() => setPickBranch(b.id)} className={cx('rounded-2xl border p-4 text-start transition-colors', pickBranch === b.id ? 'border-primary bg-bg ring-1 ring-ink' : 'border-line bg-bg hover:border-brass')}>
                       <span className="flex items-center justify-between gap-2"><b className="text-sm">{b.name}</b><span className={cx('text-[11px] font-semibold', b.opening.is_open ? 'text-success' : 'text-muted')}>{b.opening.is_open ? t('branch.open') : t('branch.closed')}</span></span>

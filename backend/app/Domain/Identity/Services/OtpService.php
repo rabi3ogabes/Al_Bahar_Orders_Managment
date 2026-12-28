@@ -38,22 +38,17 @@ class OtpService
         $testMode = $this->testModeCode();
         $code = $testMode ?? $this->generateCode($cfg['length']);
 
-        $otp = DB::transaction(function () use ($phone, $purpose, $code, $cfg, $ip, $userAgent) {
-            // Any earlier unused code for this phone+purpose becomes invalid.
-            OtpVerification::where('phone', $phone)->where('purpose', $purpose)
-                ->whereNull('consumed_at')->whereNull('invalidated_at')
-                ->update(['invalidated_at' => now()]);
-
-            return OtpVerification::create([
-                'phone' => $phone,
-                'purpose' => $purpose,
-                'code_hash' => $this->hash($phone, $purpose, $code),
-                'max_attempts' => $cfg['max_attempts'],
-                'expires_at' => now()->addSeconds($cfg['ttl_seconds']),
-                'ip' => $ip,
-                'user_agent' => $userAgent ? substr($userAgent, 0, 512) : null,
-            ]);
-        });
+        // Earlier unused codes stay valid until the new one is on its way (see below): a resend that fails must not break a code the customer
+        // already received.
+        $otp = OtpVerification::create([
+            'phone' => $phone,
+            'purpose' => $purpose,
+            'code_hash' => $this->hash($phone, $purpose, $code),
+            'max_attempts' => $cfg['max_attempts'],
+            'expires_at' => now()->addSeconds($cfg['ttl_seconds']),
+            'ip' => $ip,
+            'user_agent' => $userAgent ? substr($userAgent, 0, 512) : null,
+        ]);
 
         $minutes = (int) ceil($cfg['ttl_seconds'] / 60);
         if ($testMode !== null) {
@@ -64,13 +59,19 @@ class OtpService
             try {
                 $sent = $this->delivery->send($phone, $code, $minutes, $channel);
             } catch (DomainException $e) {
-                // Nothing got through on any route: the code reached nobody, so it must not hold the customer back by a cooldown.
-                if ($e->errorCode === 'otp_send_failed') {
+                // Nothing got through on any route (WhatsApp, or SMS alone): the code reached nobody, so it must not hold the customer back by a cooldown
+                // when they tap "Send again". The route limiter (per address and per phone) still bounds how often anyone can ask.
+                if (in_array($e->errorCode, ['otp_send_failed', 'sms_failed', 'sms_not_configured'], true)) {
                     $otp->delete();
                 }
                 throw $e;
             }
         }
+
+        // The new code went out: any earlier unused code for this phone and purpose stops working.
+        OtpVerification::where('phone', $phone)->where('purpose', $purpose)->whereKeyNot($otp->getKey())
+            ->whereNull('consumed_at')->whereNull('invalidated_at')
+            ->update(['invalidated_at' => now()]);
 
         return ['otp' => $otp, 'debug_code' => ($testMode !== null || $this->devEchoEnabled()) ? $code : null] + $sent;
     }

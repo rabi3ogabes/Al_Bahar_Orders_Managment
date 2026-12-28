@@ -171,13 +171,20 @@ class ThemeIndex extends Component
         abort_if($t->is_default, 422);
         $t->update(['is_enabled' => ! $t->is_enabled]);
         $themes->forget();
+        $this->toast(__('admin.saved'));
     }
 
     public function delete(string $id, ThemeService $themes, AuditLogger $audit): void
     {
         abort_unless($this->can('cms.delete'), 403);
         $t = BrandTheme::findOrFail($id);
-        abort_if($t->is_default || $t->is_forced || $t->kind === 'base', 422);
+        abort_if($t->is_default || $t->kind === 'base', 422);
+        if ($t->is_forced) {
+            // The look switched on by hand is showing right now: deleting it would leave the store without the look the team chose.
+            $this->toast(__('theme_admin.delete_live'), 'error');
+
+            return;
+        }
         foreach (['hero_image_path', 'banner_image_path', 'logo_path', 'splash_image_path'] as $f) {
             $this->deleteMedia($t->{$f});
         }

@@ -170,6 +170,7 @@ class LoyaltyTransaction {
     required this.points,
     this.balanceAfter,
     this.reason,
+    this.reasonLabel,
     this.createdAt,
     this.expiresAt,
   });
@@ -178,6 +179,7 @@ class LoyaltyTransaction {
     points: asInt(json['points']),
     balanceAfter: asIntOrNull(json['balance_after']),
     reason: asStringOrNull(json['reason']),
+    reasonLabel: asStringOrNull(json['reason_label']),
     createdAt: asDate(json['created_at']),
     expiresAt: asDate(json['expires_at']),
   );
@@ -185,6 +187,9 @@ class LoyaltyTransaction {
   final int points;
   final int? balanceAfter;
   final String? reason;
+
+  /// The line in the reader's language, written by the server (absent from an older server, which only sends [reason] in English).
+  final String? reasonLabel;
   final DateTime? createdAt;
   final DateTime? expiresAt;
 }

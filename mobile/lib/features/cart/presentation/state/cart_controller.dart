@@ -275,6 +275,21 @@ class CartController extends AsyncNotifier<Cart> {
     final previous = state.value;
     final busy = ref.read(cartBusyItemsProvider.notifier);
     busy.add(itemId);
+    // The line leaves at once, before the server answers: a swiped-away line must be gone from the list in the same frame (a dismissed
+    // Dismissible still in the tree is an error), and a refusal puts it back below.
+    final line = previous?.items.where((i) => i.id == itemId).firstOrNull;
+    if (previous != null && line != null) {
+      state = AsyncData(
+        _copy(
+          previous,
+          items: [
+            for (final i in previous.items)
+              if (i.id != itemId) i,
+          ],
+          itemsCount: previous.itemsCount - line.quantity,
+        ),
+      );
+    }
     try {
       await _apply(await _repo.removeItem(itemId));
     } catch (_) {

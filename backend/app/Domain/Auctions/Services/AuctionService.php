@@ -52,10 +52,18 @@ class AuctionService
         }
 
         return DB::transaction(function () use ($user, $auction) {
+            // One registration of this auction at a time: two people (or one double tap) registering together would otherwise both read the same count,
+            // take the same paddle number (or a second row for the same person) and end in a unique-key error instead of a paddle.
+            DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ['auction-register:'.$auction->id]);
             $needsDeposit = Money::of($auction->deposit_amount)->isPositive();
             $bidder = AuctionBidder::where('auction_id', $auction->id)->where('user_id', $user->id)->first();
             if (! $bidder) {
-                $paddle = (string) (AuctionBidder::where('auction_id', $auction->id)->count() + 101);
+                $paddle = AuctionBidder::where('auction_id', $auction->id)->count() + 101;
+                // A gap in the numbers (a bidder row removed) must not hand out a paddle that is still in use.
+                while (AuctionBidder::where('auction_id', $auction->id)->where('paddle_number', (string) $paddle)->exists()) {
+                    $paddle++;
+                }
+                $paddle = (string) $paddle;
                 $bidder = AuctionBidder::create(['auction_id' => $auction->id, 'user_id' => $user->id, 'paddle_number' => $paddle,
                     'status' => $needsDeposit ? 'pending_deposit' : 'approved', 'terms_accepted_at' => now()]);
             }

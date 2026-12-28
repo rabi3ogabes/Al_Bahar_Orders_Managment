@@ -112,6 +112,11 @@
     html[dir="rtl"] .nav-link-active { @apply shadow-[inset_-2px_0_0_var(--color-brass-400)]; }
 
     .skeleton { @apply animate-pulse rounded-lg bg-sand-100 dark:bg-ink-800; }
+
+    /* Livewire marks the button (or form) that sent a request with data-loading until the server answers: it shows as busy and a second
+       tap cannot send the same thing twice. Covers every button, also the ones without their own wire:loading. */
+    :is(.btn, .btn-primary, .btn-brass, .btn-secondary, .btn-ghost, .btn-danger)[data-loading],
+    form[data-loading] :is(button[type=submit], button:not([type])) { @apply pointer-events-none cursor-progress opacity-60; }
 }
 
 /* Side drawer (x-admin.dialog): the form's last action row stays pinned to the bottom edge while the fields scroll.

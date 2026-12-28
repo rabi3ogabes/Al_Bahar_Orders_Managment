@@ -467,8 +467,8 @@
   "winCheckoutTitle": "أكمِل شراء القطعة",
   "realtimeLive": "مباشر",
   "realtimeReconnecting": "جارٍ إعادة الاتصال…",
-  "confirmBidTitle": "تأكيد المزايدة",
-  "confirmBidMessage": "هل تريد المزايدة بمبلغ {amount}؟ المزايدات مُلزِمة.",
+  "confirmBidTitle": "هل تريد تقديم هذه المزايدة؟",
+  "confirmBidMessage": "ستزايد بمبلغ {amount}. المزايدات مُلزِمة.",
   "lots": "القطع المعروضة",
   "viewLot": "عرض القطعة",
   "auctionStartsAt": "يبدأ {date}",
@@ -744,6 +744,7 @@
   "keepEditing": "متابعة التعديل",
   "showPassword": "إظهار كلمة المرور",
   "hidePassword": "إخفاء كلمة المرور",
+  "otpIncomplete": "أدخل الرمز كاملاً كما وصلك في الرسالة.",
   "minLengthError": "يُرجى كتابة {count} أحرف على الأقل.",
   "ticketCategoryReturn": "إرجاع",
   "enterValidAmount": "أدخل مبلغاً صحيحاً.",
@@ -1208,7 +1209,7 @@
   "@claimAdded": {},
   "claimCancel": "إلغاء هذه المطالبة",
   "@claimCancel": {},
-  "claimCancelConfirm": "هل تريد إلغاء هذه المطالبة؟ يمكنك إرسال مطالبة جديدة طالما المهلة ما زالت مفتوحة.",
+  "claimCancelConfirm": "يمكنك إرسال مطالبة جديدة طالما المهلة ما زالت مفتوحة.",
   "@claimCancelConfirm": {},
   "claimCancelKeep": "إبقاؤها",
   "@claimCancelKeep": {},
@@ -1410,5 +1411,9 @@
   "paymentLinkCopied": "تم نسخ رابط الدفع",
   "paymentLinkShareSubject": "رابط الدفع للطلب {number}",
   "paymentLinkShareText": "إليك رابط الدفع الآمن عبر سداد لطلبي من البحر للمنزل والمعيشة رقم {number} ({amount}): {url}",
-  "paymentLinkShareTextPlain": "إليك رابط الدفع الآمن عبر سداد لطلبي من البحر للمنزل والمعيشة رقم {number}: {url}"
+  "paymentLinkShareTextPlain": "إليك رابط الدفع الآمن عبر سداد لطلبي من البحر للمنزل والمعيشة رقم {number}: {url}",
+  "claimCancelTitle": "هل تريد إلغاء هذه المطالبة؟",
+  "signOutBody": "تبقى طلباتك وبياناتك المحفوظة في حسابك، ويمكنك تسجيل الدخول مجددًا في أي وقت.",
+  "logoutAllDevicesTitle": "هل تريد تسجيل الخروج من جميع الأجهزة؟",
+  "logoutAllDevicesBody": "سيتم تسجيل خروجك من جميع الهواتف والمتصفحات، بما فيها هذا الجهاز."
 }

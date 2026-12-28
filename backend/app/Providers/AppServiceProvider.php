@@ -122,6 +122,20 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('login:'.$identity($r).'|'.$r->ip()),
             Limit::perMinute(20)->by('login-ip:'.$r->ip()),
         ]);
+        // Renewing a session: the request carries no phone or e-mail, so under the "login" limiter every renewal from one address shared a single
+        // 5-a-minute bucket, and the customers behind a mobile carrier's shared address were signed out when their hourly token ran out together.
+        // A refresh token is 80 random characters (it cannot be guessed), so it is counted per token, with a generous wall per address.
+        RateLimiter::for('refresh', fn (Request $r) => [
+            Limit::perMinute(10)->by('refresh-token:'.(is_string($t = $r->input('refresh_token')) ? hash('sha256', $t) : 'invalid')),
+            Limit::perMinute(300)->by('refresh-ip:'.$r->ip()),
+        ]);
+        // Finishing a sign-up: like a renewal, the request carries no phone (it is sealed inside the registration token), so under "login" every
+        // new customer behind one carrier address shared a single 5-a-minute bucket. The token is encrypted and signed (it cannot be guessed), so
+        // it is counted per token (a few retries after a validation error), with a generous wall per address.
+        RateLimiter::for('register', fn (Request $r) => [
+            Limit::perMinute(10)->by('register-token:'.(is_string($t = $r->input('registration_token')) ? hash('sha256', $t) : 'invalid')),
+            Limit::perMinute(60)->by('register-ip:'.$r->ip()),
+        ]);
         RateLimiter::for('password-reset', fn (Request $r) => Limit::perHour(5)->by('reset:'.$r->ip()));
         RateLimiter::for('checkout', fn (Request $r) => Limit::perMinute(10)->by('checkout:'.($r->user()?->id ?: $r->ip())));
         RateLimiter::for('bids', fn (Request $r) => Limit::perMinute((int) config('platform.auctions.bid_rate_limit_per_minute'))->by('bid:'.($r->user()?->id ?: $r->ip())));

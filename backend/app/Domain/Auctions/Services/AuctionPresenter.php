@@ -38,17 +38,58 @@ class AuctionPresenter
             'winner_payment_hours' => $a->winner_payment_hours, 'cod_allowed' => $a->cod_allowed,
             'pickup_allowed' => $a->pickup_allowed, 'delivery_allowed' => $a->delivery_allowed,
             'my_registration' => $reg ? ['status' => $reg->status, 'paddle_number' => $reg->paddle_number] : null,
-            'lots' => $a->lots->map(fn ($l) => $this->lot($l, $viewer))->values(),
+            'lots' => $this->lots($a->lots, $viewer),
             'server_time' => now()->toIso8601String(),
         ];
     }
 
-    public function lot(AuctionLot $l, ?User $viewer): array
+    /**
+     * Several lots for one viewer (an auction's page, "My bids", the watchlist, the wins). What the viewer has on them (an automatic maximum, a bid,
+     * a watch) is read in three queries for the whole list, not three per lot: an auction of 200 lots answered in 600 queries for a signed-in customer.
+     *
+     * @param  iterable<AuctionLot>  $lots
+     * @return list<array<string, mixed>>
+     */
+    public function lots(iterable $lots, ?User $viewer): array
     {
-        $myAuto = $viewer ? AuctionAutoBid::where('auction_lot_id', $l->id)->where('user_id', $viewer->id)->where('status', 'active')->value('max_amount') : null;
+        $lots = collect($lots)->filter()->values();
+        $facts = $this->viewerFacts($lots->pluck('id')->all(), $viewer);
+
+        return $lots->map(fn (AuctionLot $l) => $this->lot($l, $viewer, $facts))->all();
+    }
+
+    /**
+     * @param  list<string>  $lotIds
+     * @return array{auto: array<string, string>, bid: array<string, true>, watch: array<string, true>}|null
+     */
+    public function viewerFacts(array $lotIds, ?User $viewer): ?array
+    {
+        if (! $viewer) {
+            return null;
+        }
+        if ($lotIds === []) {
+            return ['auto' => [], 'bid' => [], 'watch' => []];
+        }
+
+        return [
+            'auto' => AuctionAutoBid::whereIn('auction_lot_id', $lotIds)->where('user_id', $viewer->id)->where('status', 'active')->pluck('max_amount', 'auction_lot_id')->all(),
+            'bid' => array_fill_keys(DB::table('auction_bids')->whereIn('auction_lot_id', $lotIds)->where('user_id', $viewer->id)->where('status', 'accepted')
+                ->distinct()->pluck('auction_lot_id')->map(fn ($id) => (string) $id)->all(), true),
+            'watch' => array_fill_keys(DB::table('auction_watchlists')->whereIn('auction_lot_id', $lotIds)->where('user_id', $viewer->id)
+                ->pluck('auction_lot_id')->map(fn ($id) => (string) $id)->all(), true),
+        ];
+    }
+
+    /** @param  array{auto: array<string, string>, bid: array<string, true>, watch: array<string, true>}|null  $facts  from {@see self::viewerFacts()}, when the caller has them */
+    public function lot(AuctionLot $l, ?User $viewer, ?array $facts = null): array
+    {
+        $known = $viewer !== null && $facts !== null;
+        $myAuto = ! $viewer ? null : ($known ? ($facts['auto'][$l->id] ?? null)
+            : AuctionAutoBid::where('auction_lot_id', $l->id)->where('user_id', $viewer->id)->where('status', 'active')->value('max_amount'));
         $myStatus = null;
         if ($viewer) {
-            $hasBid = DB::table('auction_bids')->where('auction_lot_id', $l->id)->where('user_id', $viewer->id)->where('status', 'accepted')->exists();
+            $hasBid = $known ? isset($facts['bid'][$l->id])
+                : DB::table('auction_bids')->where('auction_lot_id', $l->id)->where('user_id', $viewer->id)->where('status', 'accepted')->exists();
             $myStatus = match (true) {
                 in_array($l->status, ['sold'], true) && $l->current_leader_id === $viewer->id => 'won',
                 in_array($l->status, ['sold', 'unsold'], true) && $hasBid => 'lost',
@@ -69,7 +110,8 @@ class AuctionPresenter
             'starts_at' => BusinessTime::iso($l->starts_at), 'ends_at' => BusinessTime::iso($l->ends_at), 'extension_count' => $l->extension_count,
             'server_time' => now()->toIso8601String(),
             'my_status' => $myStatus, 'my_max_auto_bid' => $myAuto ? Money::of($myAuto)->jsonSerialize() : null,
-            'is_watching' => $viewer ? DB::table('auction_watchlists')->where('user_id', $viewer->id)->where('auction_lot_id', $l->id)->exists() : false,
+            'is_watching' => ! $viewer ? false : ($known ? isset($facts['watch'][$l->id])
+                : DB::table('auction_watchlists')->where('user_id', $viewer->id)->where('auction_lot_id', $l->id)->exists()),
         ];
     }
 

@@ -364,12 +364,15 @@ Future<T?> showAppBottomSheet<T>({
   bool isForm = false,
 }) => showSidePanel<T>(context: context, title: title ?? '', builder: builder, scrollable: scrollable, isForm: isForm);
 
-/// Confirmation dialog for destructive or important actions.
+/// Confirmation dialog for destructive or important actions: the [title] is the question, the [message] says what happens, the
+/// [confirmLabel] names the action (red when [destructive]). [cancelLabel] names the safe way out when "Cancel" would be ambiguous
+/// (e.g. "Keep claim" next to "Cancel claim").
 Future<bool> confirmAction(
   BuildContext context, {
   required String title,
   String? message,
   String? confirmLabel,
+  String? cancelLabel,
   bool destructive = false,
 }) async {
   final l10n = context.l10n;
@@ -379,7 +382,11 @@ Future<bool> confirmAction(
       title: Text(title),
       content: message == null ? null : Text(message),
       actions: [
-        TextButton(autofocus: true, onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancel)),
+        TextButton(
+          autofocus: true,
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: Text(cancelLabel ?? l10n.cancel),
+        ),
         FilledButton(
           style: destructive ? FilledButton.styleFrom(backgroundColor: ctx.palette.danger) : null,
           onPressed: () {

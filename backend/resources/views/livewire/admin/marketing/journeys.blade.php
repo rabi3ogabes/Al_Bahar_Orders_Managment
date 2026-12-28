@@ -42,7 +42,7 @@
             <x-admin.stat :label="__('journeys_admin.st_started')" :value="number_format($stats['started'])" icon="users" :hint="__('journeys_admin.last_30')" />
             <x-admin.stat :label="__('journeys_admin.st_sent')" :value="number_format($stats['sent'])" icon="megaphone" tone="brass" />
             <x-admin.stat :label="__('journeys_admin.st_converted')" :value="number_format($stats['converted']).' · '.$stats['rate'].'%'" icon="check" />
-            <x-admin.stat :label="__('journeys_admin.st_revenue')" :value="number_format($stats['revenue'], 2).' QAR'" icon="cash" tone="brass" />
+            <x-admin.stat :label="__('journeys_admin.st_revenue')" :value="\App\Support\Money::of(number_format($stats['revenue'], 2, '.', ''))->format()" icon="cash" tone="brass" />
         </div>
 
         @unless ($n8nReady)
@@ -144,12 +144,12 @@
         </div>
         <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
             <x-admin.stat :label="__('journeys_admin.rc_orders')" :value="number_format($recovery['orders'])" icon="bag" :hint="__('journeys_admin.rc_orders_hint')" />
-            <x-admin.stat :label="__('journeys_admin.rc_revenue')" :value="number_format($recovery['revenue'], 2).' QAR'" icon="cash" tone="brass" />
+            <x-admin.stat :label="__('journeys_admin.rc_revenue')" :value="\App\Support\Money::of(number_format($recovery['revenue'], 2, '.', ''))->format()" icon="cash" tone="brass" />
             <x-admin.stat :label="__('journeys_admin.rc_avg')" :value="$recovery['avg_minutes'] >= 120 ? round($recovery['avg_minutes'] / 60, 1).' '.__('journeys_admin.u_hours') : $recovery['avg_minutes'].' '.__('journeys_admin.u_minutes')" icon="clock" :hint="__('journeys_admin.rc_avg_hint')" />
             <x-admin.stat :label="__('journeys_admin.rc_coupon')" :value="number_format($recovery['coupon_orders'])" icon="tag" :hint="__('journeys_admin.rc_coupon_hint')" />
         </div>
         @if ($recovery['by_channel'])
-            <div class="mb-6 flex flex-wrap gap-2 text-sm">@foreach ($recovery['by_channel'] as $ch => $v)<span class="badge-neutral">{{ __('content_admin.ch_'.$ch) }}: {{ $v['orders'] }} · {{ number_format($v['revenue'], 2) }} QAR</span>@endforeach</div>
+            <div class="mb-6 flex flex-wrap gap-2 text-sm">@foreach ($recovery['by_channel'] as $ch => $v)<span class="badge-neutral">{{ __('content_admin.ch_'.$ch) }}: {{ $v['orders'] }} · <span dir="ltr">{{ \App\Support\Money::of(number_format($v['revenue'], 2, '.', ''))->format() }}</span></span>@endforeach</div>
         @endif
         <div class="card">
             @if ($recovered->isEmpty())
@@ -325,7 +325,7 @@
                                 <p class="mt-1.5 text-sm font-semibold text-ink-900 dark:text-ivory">{{ ($tpl['title_'.$l] ?? '') !== '' ? \App\Domain\Marketing\Support\ReminderText::fill($tpl['title_'.$l], $sampleVars[$l]) : '…' }}</p>
                                 <p class="mt-0.5 line-clamp-4 text-xs text-ink-600 dark:text-sand-200">{{ ($tpl['body_'.$l] ?? '') !== '' ? \App\Domain\Marketing\Support\ReminderText::fill($tpl['body_'.$l], $sampleVars[$l]) : '…' }}</p>
                             </div>
-                            <div x-show="l === '{{ $l }}'" @if ($l === 'ar') x-cloak @endif dir="{{ $dir }}" class="mt-3 rounded-2xl rounded-tl-sm bg-[#d9fdd3] p-3 text-xs text-ink-900 shadow dark:bg-emerald-900/40 dark:text-ivory">
+                            <div x-show="l === '{{ $l }}'" @if ($l === 'ar') x-cloak @endif dir="{{ $dir }}" class="mt-3 rounded-2xl rounded-ss-sm bg-[#d9fdd3] p-3 text-xs text-ink-900 shadow dark:bg-emerald-900/40 dark:text-ivory">
                                 <p class="whitespace-pre-line">{{ \App\Domain\Marketing\Support\ReminderText::fill(($tpl['whatsapp_'.$l] ?? '') ?: trim(($tpl['title_'.$l] ?? '')."\n".($tpl['body_'.$l] ?? '')), $sampleVars[$l]) ?: '…' }}</p>
                                 <p class="mt-1 text-end text-[0.6rem] text-ink-500">WhatsApp</p>
                             </div>

@@ -292,7 +292,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                             file: _photos[i],
                             cover: i == 0,
                             removeLabel: t.removePhoto,
-                            onRemove: () => setState(() => _photos.removeAt(i)),
+                            onRemove: _saving ? null : () => setState(() => _photos.removeAt(i)),
                           ),
                       ],
                     ),
@@ -494,7 +494,9 @@ class _PhotoTile extends StatelessWidget {
   final File file;
   final bool cover;
   final String removeLabel;
-  final VoidCallback onRemove;
+
+  /// Null while the product is being saved: the photo list is being uploaded and must not change under it.
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -520,7 +522,6 @@ class _PhotoTile extends StatelessWidget {
           top: 2,
           end: 2,
           child: IconButton.filledTonal(
-            visualDensity: VisualDensity.compact,
             tooltip: removeLabel,
             icon: const Icon(Icons.close_rounded, size: 18),
             onPressed: onRemove,

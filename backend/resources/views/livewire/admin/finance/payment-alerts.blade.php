@@ -59,7 +59,7 @@
 
     <x-admin.dialog wire:model="showResolve" :title="__('payment_alerts.resolve_title')" :description="__('payment_alerts.resolve_hint')">
         <form wire:submit="resolve" class="space-y-5">
-            <x-admin.field :label="__('finance_admin.resolution')" for="pa-note" required><textarea id="pa-note" wire:model="note" rows="3" class="input" placeholder="{{ __('payment_alerts.resolution_ph') }}"></textarea></x-admin.field>
+            <x-admin.field :label="__('finance_admin.resolution')" for="pa-note" error="note" required><textarea id="pa-note" wire:model="note" rows="3" class="input" placeholder="{{ __('payment_alerts.resolution_ph') }}"></textarea></x-admin.field>
             <div class="flex flex-col-reverse gap-2 border-t border-sand-100 pt-5 sm:flex-row sm:justify-end dark:border-ink-800">
                 <button type="button" class="btn-secondary min-h-11" @click="open = false">{{ __('admin.cancel') }}</button>
                 <button class="btn-primary min-h-11">{{ __('finance_admin.mark_resolved') }}</button>

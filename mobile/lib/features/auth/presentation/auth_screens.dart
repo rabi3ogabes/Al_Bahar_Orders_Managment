@@ -374,7 +374,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with ClearsOnLanguageChan
     final l10n = context.l10n;
     final code = QatarPhone.normalizeDigits(_code.text);
     if (code.length < 4) {
-      setState(() => _error = l10n.fieldRequired);
+      setState(() => _error = code.isEmpty ? l10n.fieldRequired : l10n.otpIncomplete);
       return;
     }
     setState(() {
@@ -599,7 +599,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with ClearsOnLa
                 textInputAction: TextInputAction.next,
                 inputFormatters: [LengthLimitingTextInputFormatter(120)],
                 errorText: _error?.fieldError('name'),
-                validator: (v) => (v == null || v.trim().length < 2) ? l10n.fieldRequired : null,
+                // Empty is "required"; a word too short says how long it must be ("required" next to typed text reads as a bug).
+                validator: (v) {
+                  final text = v?.trim() ?? '';
+                  if (text.isEmpty) return l10n.fieldRequired;
+                  return text.length < 2 ? l10n.minLengthError('2') : null;
+                },
               ),
               const Gap(AppSpace.md),
               AppTextField(

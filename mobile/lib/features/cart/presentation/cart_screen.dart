@@ -194,7 +194,8 @@ class CartLine extends ConsumerWidget {
     Future<void> run(Future<void> Function() action) async {
       try {
         await action();
-      } on ApiException catch (e) {
+      } catch (e) {
+        // Not only server errors: a lost connection or a local failure must also tell the customer, not fail silently.
         if (context.mounted) showErrorSnack(context, e);
       }
     }

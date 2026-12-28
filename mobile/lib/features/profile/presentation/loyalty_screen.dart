@@ -107,9 +107,12 @@ class LoyaltyScreen extends ConsumerWidget {
                               t.points >= 0 ? Icons.add_circle_outline_rounded : Icons.remove_circle_outline_rounded,
                               color: t.points >= 0 ? context.palette.success : context.palette.danger,
                             ),
-                            title: Text(t.reason ?? t.type),
+                            title: Text(t.reasonLabel ?? t.reason ?? t.type),
                             subtitle: Text(
                               [
+                                // A staff adjustment keeps the note the team wrote, under the translated line.
+                                if (t.type == 'adjust' && t.reasonLabel != null && (t.reason ?? '').isNotEmpty)
+                                  t.reason!,
                                 QatarTime.date(t.createdAt, locale),
                                 if (t.expiresAt != null) l10n.pointsExpire(QatarTime.date(t.expiresAt, locale)),
                               ].join(' · '),

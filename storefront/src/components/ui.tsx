@@ -54,8 +54,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium text-ink-soft">{label}</label>
-      <textarea ref={ref} id={id} aria-invalid={!!error} className={cx(control, 'min-h-28 py-3', error ? 'border-danger' : 'border-line')} {...p} />
-      {error ? <p role="alert" className="mt-1.5 text-[13px] text-danger">{error}</p> : hint ? <p className="mt-1.5 text-[13px] text-muted">{hint}</p> : null}
+      <textarea ref={ref} id={id} aria-invalid={!!error} aria-describedby={error ? `${id}-e` : undefined} className={cx(control, 'min-h-28 py-3', error ? 'border-danger' : 'border-line')} {...p} />
+      {error ? <p id={`${id}-e`} role="alert" className="mt-1.5 text-[13px] text-danger">{error}</p> : hint ? <p className="mt-1.5 text-[13px] text-muted">{hint}</p> : null}
     </div>
   );
 });
@@ -64,18 +64,19 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium text-ink-soft">{label}</label>
-      <select ref={ref} id={id} aria-invalid={!!error} className={cx(control, 'h-12', error ? 'border-danger' : 'border-line')} {...p}>{children}</select>
-      {error && <p role="alert" className="mt-1.5 text-[13px] text-danger">{error}</p>}
+      <select ref={ref} id={id} aria-invalid={!!error} aria-describedby={error ? `${id}-e` : undefined} className={cx(control, 'h-12', error ? 'border-danger' : 'border-line')} {...p}>{children}</select>
+      {error && <p id={`${id}-e`} role="alert" className="mt-1.5 text-[13px] text-danger">{error}</p>}
     </div>
   );
 });
 export function Checkbox({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
   return (
     <label className="flex cursor-pointer items-start gap-3 text-sm text-ink-soft">
-      <span className={cx('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors', checked ? 'border-primary bg-primary text-bg' : 'border-line bg-paper')}>
+      {/* The real box is hidden; the drawn one shows its keyboard focus. */}
+      <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className={cx('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brass/50 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-paper', checked ? 'border-primary bg-primary text-bg' : 'border-line bg-paper')}>
         {checked && <Check size={13} strokeWidth={3} />}
       </span>
-      <input type="checkbox" className="sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>{children}</span>
     </label>
   );
@@ -83,7 +84,10 @@ export function Checkbox({ checked, onChange, children }: { checked: boolean; on
 
 /* ───────────── Feedback ───────────── */
 export const Skeleton = ({ className }: { className?: string }) => <div aria-hidden className={cx('skeleton', className)} />;
-export const Spinner = ({ size = 20 }: { size?: number }) => <Loader2 size={size} className="animate-spin text-brass" aria-label="Loading" />;
+export function Spinner({ size = 20 }: { size?: number }) {
+  const { t } = useI18n();
+  return <Loader2 size={size} className="animate-spin text-brass" role="img" aria-label={t('action.loading')} />;
+}
 export function Badge({ children, tone = 'sand' }: { children: ReactNode; tone?: 'sand' | 'brass' | 'ink' | 'success' | 'danger' | 'warning' }) {
   const tones = { sand: 'bg-sand text-ink-soft', brass: 'bg-brass-tint text-brass-deep ring-1 ring-inset ring-brass/30', ink: 'bg-primary text-bg', success: 'bg-success/12 text-success', danger: 'bg-danger/12 text-danger', warning: 'bg-warning/15 text-warning' };
   return <span className={cx('inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide', tones[tone])}>{children}</span>;
@@ -163,10 +167,10 @@ export function QtyStepper({ value, onChange, min = 1, max = 20, size = 'md' }: 
 
 /* ───────────── Navigation helpers ───────────── */
 export function Breadcrumbs({ items }: { items: { to?: string; label: string }[] }) {
-  const { dir } = useI18n();
+  const { t, dir } = useI18n();
   const Sep = dir === 'rtl' ? ChevronLeft : ChevronRight;
   return (
-    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
+    <nav aria-label={t('a11y.breadcrumb')} className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
       {items.map((it, i) => (
         <span key={i} className="flex items-center gap-1.5">
           {it.to ? <Link to={it.to} className="inline-flex min-h-11 items-center hover:text-ink md:min-h-0">{it.label}</Link> : <span className="text-ink-soft" aria-current="page">{it.label}</span>}

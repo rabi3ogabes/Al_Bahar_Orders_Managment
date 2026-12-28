@@ -7,6 +7,8 @@ export type Dict = Record<string, string>;
 /** A friendlier sentence for a family of keys, tried before the general one. */
 const FAMILY_FALLBACK: [prefix: string, key: string][] = [
   ['pay.reason.', 'pay.reason.unavailable'],
+  ['cart.issue.', 'cart.issue.unavailable'],
+  ['loyalty.type.', 'loyalty.type.adjust'],
 ];
 const GENERIC = 'error.generic';
 

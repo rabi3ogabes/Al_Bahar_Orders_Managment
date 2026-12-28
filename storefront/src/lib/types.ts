@@ -170,9 +170,9 @@ export interface AuctionDetail extends Auction {
   description: string | null; terms: string | null; requires_registration: boolean; requires_verified_phone: boolean; winner_payment_hours: number
   cod_allowed: boolean; pickup_allowed: boolean; delivery_allowed: boolean; my_registration: unknown; lots: Lot[]; server_time: string
 }
-export interface Loyalty { balance: number; tier: string; lifetime_earned: number; value: Money; transactions: { type: string; points: number; balance_after: number; reason: string | null; created_at: string; expires_at: string | null }[] }
+export interface Loyalty { balance: number; tier: string; lifetime_earned: number; value: Money; transactions: { type: string; points: number; balance_after: number; reason: string | null; /** The line in the reader's language (absent from an older server). */ reason_label?: string | null; created_at: string; expires_at: string | null }[] }
 export interface CmsPage { slug: string; title: string; body: string; updated_at: string }
-export interface Ticket { id: string; subject?: string; status: string; created_at: string; [k: string]: unknown }
+export interface Ticket { id: string; subject?: string; status: string; /** The status in the customer's language, from the server. */ status_label?: string; created_at: string; [k: string]: unknown }
 
 /** `GET /me/referral`: only `enabled: false` is sent while the programme is off. */
 export interface Referral {

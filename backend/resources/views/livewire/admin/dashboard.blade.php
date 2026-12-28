@@ -53,7 +53,7 @@
     @if ($work !== [])
         <div class="grid gap-5 sm:grid-cols-2 {{ $money !== [] ? 'mt-5' : '' }}" data-tiles="work">
             @if ($can['orders'])
-                <x-admin.stat :label="__('admin.to_prepare')" :value="number_format($m['pending_fulfillments'])" icon="package" :hint="$can['pickup'] ? __('admin.ready_pickup_count', ['count' => $m['ready_for_pickup']]) : null" data-tile="to-prepare" />
+                <x-admin.stat :label="__('admin.to_prepare')" :value="number_format($m['pending_fulfillments'])" icon="package" :hint="$can['pickup'] ? __('admin.ready_pickup_count', ['count' => number_format($m['ready_for_pickup'])]) : null" data-tile="to-prepare" />
             @endif
             @if ($can['stock'])
                 <x-admin.kpi :label="__('admin.low_stock')" :note="__('owner_numbers.low_stock_note', ['n' => $m['low_stock_threshold']])" :value="number_format($m['low_stock'])" icon="alert" :hint="__('owner_numbers.out_of_stock_hint', ['count' => number_format($m['out_of_stock'])])" data-tile="low-stock" />
@@ -97,7 +97,7 @@
                         <a @if(Route::has($route)) href="{{ route($route) }}" wire:navigate @endif class="group flex items-center gap-3 py-3.5">
                             <span class="grid size-9 place-items-center rounded-lg bg-sand-100 text-ink-600 dark:bg-ink-800 dark:text-sand-200"><x-icon :name="$icon" class="size-4" /></span>
                             <span class="flex-1 text-sm">{{ $label }}</span>
-                            <span class="font-display text-xl font-semibold tabular-nums">{{ $value }}</span>
+                            <span class="font-display text-xl font-semibold tabular-nums">{{ number_format($value) }}</span>
                             <x-icon name="chevron-right" class="size-4 text-ink-300 transition group-hover:text-brass-500 rtl-flip" />
                         </a>
                     </li>

@@ -67,7 +67,8 @@ class ProfileController extends ApiController
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ]);
         if ($user->password && ! Hash::check($request->input('current_password'), $user->password)) {
-            return response()->json(['message' => __('auth.password'), 'code' => 'invalid_password', 'errors' => ['current_password' => [__('auth.password')]]], 422);
+            return response()->json(['message' => __('auth.password'), 'code' => 'invalid_password', 'errors' => ['current_password' => [__('auth.password')]],
+                'request_id' => $request->attributes->get('request_id')], 422);
         }
         $user->forceFill(['password' => $request->input('password')])->save();
         // Keep the current session, revoke all others.

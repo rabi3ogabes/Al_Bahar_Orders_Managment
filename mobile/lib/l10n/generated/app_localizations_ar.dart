@@ -1645,11 +1645,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get realtimeReconnecting => 'جارٍ إعادة الاتصال…';
 
   @override
-  String get confirmBidTitle => 'تأكيد المزايدة';
+  String get confirmBidTitle => 'هل تريد تقديم هذه المزايدة؟';
 
   @override
   String confirmBidMessage(String amount) {
-    return 'هل تريد المزايدة بمبلغ $amount؟ المزايدات مُلزِمة.';
+    return 'ستزايد بمبلغ $amount. المزايدات مُلزِمة.';
   }
 
   @override
@@ -2537,6 +2537,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get otpIncomplete => 'أدخل الرمز كاملاً كما وصلك في الرسالة.';
 
   @override
   String minLengthError(String count) {
@@ -3693,7 +3696,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get claimCancel => 'إلغاء هذه المطالبة';
 
   @override
-  String get claimCancelConfirm => 'هل تريد إلغاء هذه المطالبة؟ يمكنك إرسال مطالبة جديدة طالما المهلة ما زالت مفتوحة.';
+  String get claimCancelConfirm => 'يمكنك إرسال مطالبة جديدة طالما المهلة ما زالت مفتوحة.';
 
   @override
   String get claimCancelKeep => 'إبقاؤها';
@@ -4052,4 +4055,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String paymentLinkShareTextPlain(String number, String url) {
     return 'إليك رابط الدفع الآمن عبر سداد لطلبي من البحر للمنزل والمعيشة رقم $number: $url';
   }
+
+  @override
+  String get claimCancelTitle => 'هل تريد إلغاء هذه المطالبة؟';
+
+  @override
+  String get signOutBody => 'تبقى طلباتك وبياناتك المحفوظة في حسابك، ويمكنك تسجيل الدخول مجددًا في أي وقت.';
+
+  @override
+  String get logoutAllDevicesTitle => 'هل تريد تسجيل الخروج من جميع الأجهزة؟';
+
+  @override
+  String get logoutAllDevicesBody => 'سيتم تسجيل خروجك من جميع الهواتف والمتصفحات، بما فيها هذا الجهاز.';
 }

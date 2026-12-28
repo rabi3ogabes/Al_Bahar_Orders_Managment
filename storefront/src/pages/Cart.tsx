@@ -71,13 +71,13 @@ export default function CartPage() {
                   {l.assembly && <AssemblyChoice fee={l.assembly.fee} checked={l.assembly.selected} total={l.assembly.amount} onChange={(on) => void cart.setAssembly(l, on)} className="mt-3" />}
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-4">
                     <QtyStepper value={l.qty} max={l.max} onChange={(n) => cart.setQty(l, n)} />
-                    <button onClick={() => cart.remove(l)} className="flex items-center gap-1.5 text-sm text-muted hover:text-danger"><Trash2 size={15} />{t('cart.remove')}</button>
+                    <button type="button" onClick={() => cart.remove(l)} className="-mx-2 flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm text-muted hover:text-danger"><Trash2 size={15} />{t('cart.remove')}</button>
                   </div>
                 </div>
               </li>
             ))}
           </ul>
-          <Link to="/shop" className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink">{dir === 'rtl' ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}{t('cart.continue')}</Link>
+          <Link to="/shop" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink">{dir === 'rtl' ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}{t('cart.continue')}</Link>
         </section>
         <aside className="h-fit rounded-[28px] border border-line bg-paper p-6 lg:sticky lg:top-32">
           <h2 className="text-3xl">{t('checkout.summary')}</h2>

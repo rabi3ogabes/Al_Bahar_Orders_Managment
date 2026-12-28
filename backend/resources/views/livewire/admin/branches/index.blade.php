@@ -46,7 +46,7 @@
                             <td><div class="flex flex-wrap gap-1.5">
                                 @if ($b->pickup_enabled)<span class="badge-brass"><x-icon name="qr" class="size-3" />{{ __('branches.pickup') }}</span>@endif
                                 @if ($b->delivery_enabled)<span class="badge-info"><x-icon name="truck" class="size-3" />{{ __('branches.delivery') }}</span>@endif
-                                @if ($b->cod_enabled)<span class="badge-neutral">COD</span>@endif
+                                @if ($b->cod_enabled)<span class="badge-neutral">{{ __('branches.cod_enabled') }}</span>@endif
                             </div></td>
                             <td class="text-end tabular-nums">{{ $b->employee_assignments_count }}</td>
                             <td><x-admin.status :value="$b->status" /></td>

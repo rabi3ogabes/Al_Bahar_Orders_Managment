@@ -13,6 +13,7 @@ use chillerlan\QRCode\QROptions;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class Profile extends Component
@@ -27,6 +28,8 @@ class Profile extends Component
 
     public string $password_confirmation = '';
 
+    /** The new secret waiting for its first code: made here, never taken from the browser (a planted secret would be the attacker's own). */
+    #[Locked]
     public ?string $pendingSecret = null;
 
     public string $confirmCode = '';
@@ -105,6 +108,18 @@ class Profile extends Component
     {
         $this->validate(['confirmCode' => 'required|digits:6']);
         $user = auth()->user();
+        // Replacing an authenticator that is already on: whoever holds this browser must also know the password, or a borrowed or stolen
+        // session could swap in its own app and keep the account.
+        if ($user->hasTwoFactorEnabled()) {
+            if ($this->current_password === '') {
+                $this->addError('current_password', __('admin.two_factor_replace_password'));
+
+                return;
+            }
+            if ($this->currentPasswordWrong($user)) {
+                return;
+            }
+        }
         if (! $this->pendingSecret || ! $tfa->verify($user, $this->confirmCode, $this->pendingSecret)) {
             $this->addError('confirmCode', __('errors.two_factor_invalid'));
 
@@ -116,6 +131,7 @@ class Profile extends Component
         app(FreshTwoFactor::class)->stamp();
         $this->pendingSecret = null;
         $this->confirmCode = '';
+        $this->current_password = '';
         $audit->log('staff.two_factor_enabled', $user);
         $this->dispatch('toast', type: 'success', message: __('admin.two_factor_enabled'));
     }

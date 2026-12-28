@@ -82,9 +82,9 @@
                             @foreach ($actions as $action)
                                 <td class="text-center">
                                     @if (in_array($action, $moduleActions, true))
-                                        @php $key = $module.'.'.$action; $editable = $canSave && isset($grantableKeys[$key]); @endphp
+                                        @php $key = $module.'.'.$action; $editable = $canSave && isset($grantableKeys[$key]); $cellLabel = ($ar ? $arName : $en).' · '.__('org_admin.action_'.$action); @endphp
                                         <input type="checkbox" wire:model.live="granted.{{ $module }}.{{ $action }}" class="checkbox size-[1.1rem] disabled:opacity-40" @disabled(! $editable)
-                                               aria-label="{{ $key }}" title="{{ $editable ? $key : __('org_admin.not_grantable') }}">
+                                               aria-label="{{ $cellLabel }}" title="{{ $editable ? $cellLabel.' ('.$key.')' : __('org_admin.not_grantable') }}">
                                     @else
                                         <span class="text-ink-300 dark:text-ink-700" aria-hidden="true">·</span>
                                     @endif

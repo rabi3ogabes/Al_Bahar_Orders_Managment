@@ -111,7 +111,7 @@
                 @error('lines')<p class="field-error" role="alert">{{ $message }}</p>@enderror
 
                 <div class="space-y-4">
-                    <x-admin.field :label="__('adjust_admin.reason')" for="adj-reason" required>
+                    <x-admin.field :label="__('adjust_admin.reason')" for="adj-reason" error="reason" required>
                         <select id="adj-reason" wire:model.live="reason" class="input pe-10 rtl:[background-position:left_0.5rem_center] sm:max-w-sm">
                             @foreach ($reasons as $rc)<option value="{{ $rc }}">{{ __('adjustments.reason.'.$rc) }}</option>@endforeach
                         </select>

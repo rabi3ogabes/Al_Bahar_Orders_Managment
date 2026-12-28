@@ -1605,11 +1605,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get realtimeReconnecting => 'Reconnecting…';
 
   @override
-  String get confirmBidTitle => 'Confirm your bid';
+  String get confirmBidTitle => 'Place this bid?';
 
   @override
   String confirmBidMessage(String amount) {
-    return 'Place a bid of $amount? Bids are binding.';
+    return 'You’re bidding $amount. Bids are binding.';
   }
 
   @override
@@ -2498,6 +2498,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hidePassword => 'Hide password';
+
+  @override
+  String get otpIncomplete => 'Enter the full code from your message.';
 
   @override
   String minLengthError(String count) {
@@ -3625,7 +3628,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get claimCancel => 'Cancel this claim';
 
   @override
-  String get claimCancelConfirm => 'Cancel this claim? You can send a new one while the period is still open.';
+  String get claimCancelConfirm => 'You can send a new one while the period is still open.';
 
   @override
   String get claimCancelKeep => 'Keep it';
@@ -3987,4 +3990,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String paymentLinkShareTextPlain(String number, String url) {
     return 'Here’s the secure SADAD link to pay for my Al Bahar Home & Living order $number: $url';
   }
+
+  @override
+  String get claimCancelTitle => 'Cancel this claim?';
+
+  @override
+  String get signOutBody => 'Your orders and saved details stay with your account. You can sign in again at any time.';
+
+  @override
+  String get logoutAllDevicesTitle => 'Sign out of all devices?';
+
+  @override
+  String get logoutAllDevicesBody => 'You’ll be signed out on every phone and browser, including this one.';
 }
