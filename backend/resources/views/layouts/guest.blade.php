@@ -10,6 +10,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex,nofollow">
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ $brand }}</title>
+    <link rel="icon" href="{{ app(\App\Domain\Branding\Services\SiteIconService::class)->faviconUrl() }}">
     <script>(function(){try{var s=localStorage.getItem('theme');if(s==='dark'||(!s&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})();</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -23,7 +24,7 @@
         </svg>
         <div class="relative flex h-full flex-col justify-between p-14 text-ivory">
             <div class="flex items-center gap-3">
-                <img src="{{ asset('brand/logo-mark.svg') }}" alt="" class="size-11 shrink-0 rounded-full">
+                <img src="{{ app(\App\Domain\Branding\Services\SiteIconService::class)->markUrl() }}" alt="" class="size-11 shrink-0 rounded-full">
                 <span class="font-display text-2xl">{{ $brand }}</span>
             </div>
             <div class="max-w-md">
@@ -38,7 +39,7 @@
         <div class="w-full max-w-sm">
             <div class="mb-10 flex items-center justify-between">
                 <div class="flex items-center gap-2 lg:hidden">
-                    <img src="{{ asset('brand/logo-mark.svg') }}" alt="" class="size-9 shrink-0 rounded-full">
+                    <img src="{{ app(\App\Domain\Branding\Services\SiteIconService::class)->markUrl() }}" alt="" class="size-9 shrink-0 rounded-full">
                     <span class="font-display text-lg">{{ $brand }}</span>
                 </div>
                 <a href="{{ route('admin.locale', app()->getLocale() === 'ar' ? 'en' : 'ar') }}" class="btn-ghost btn-sm ms-auto"><x-icon name="globe" class="size-4" />{{ app()->getLocale() === 'ar' ? 'English' : 'العربية' }}</a>

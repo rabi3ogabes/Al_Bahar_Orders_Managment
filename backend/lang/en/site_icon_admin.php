@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Website icon',
+    'hint' => 'The icon in the browser tab, on the home screen when the store is added to it, and at the top of this dashboard. Only the super admin can change it.',
+    'now' => 'Icon in use',
+    'now_custom' => 'An icon you uploaded.',
+    'now_original' => 'The original Al Bahar icon.',
+    'home_screen' => 'Home screen',
+    'dashboard' => 'Dashboard',
+    'tab' => 'Browser tab',
+    'change' => 'Change the icon',
+    'picture' => 'Picture',
+    'picture_hint' => 'Square, 512 × 512 pixels or larger (1024 × 1024 is best). PNG, JPG or WebP, up to 4 MB. All other sizes are made from it.',
+    'background' => 'Background colour',
+    'background_hint' => 'Used only behind a transparent picture, where phones need a full square.',
+    'save' => 'Use this icon',
+    'saved' => 'The website icon was changed. Browsers may take a little while to show it.',
+    'restore' => 'Go back to the original icon',
+    'restore_q' => 'Go back to the original Al Bahar icon?',
+    'restored' => 'The original icon is back.',
+    'apps_title' => 'The icon of the phone apps',
+    'apps_body' => 'The Android and iPhone app icon is part of the app itself, so it does not change from here. It changes with a new app release in Google Play and the App Store. A store already added to a home screen may keep its old icon until it is added again.',
+    'unreadable' => 'This picture could not be read. Use a PNG, JPG or WebP file.',
+    'wrong_size' => 'The picture must be square, between :min and :max pixels on each side.',
+    'failed' => 'The icon could not be saved. The icon in use was not changed.',
+];

@@ -108,6 +108,7 @@ final class AdminNavigation
                 ['label' => 'nav.app_updates', 'route' => 'admin.app-updates.index', 'icon' => 'phone', 'permission' => 'settings.view'],
                 ['label' => 'nav.push', 'route' => 'admin.push.index', 'icon' => 'bell-ring', 'permission' => 'settings.view'],
                 ['label' => 'nav.providers', 'route' => 'admin.providers.index', 'icon' => 'message', 'permission' => 'settings.view'],
+                ['label' => 'nav.site_icon', 'route' => 'admin.site-icon', 'icon' => 'image', 'permission' => 'settings.view', 'super_admin_only' => true],
                 ['label' => 'nav.settings', 'route' => 'admin.settings.index', 'icon' => 'settings', 'permission' => 'settings.view'],
             ]],
         ];
@@ -115,7 +116,7 @@ final class AdminNavigation
         $isDriver = BranchEmployee::where('user_id', $user->id)->where('is_active', true)->where('is_delivery_driver', true)->exists();
         $out = [];
         foreach ($groups as $group) {
-            $items = array_values(array_filter($group['items'], fn ($i) => Route::has($i['route']) && collect([$i['permission'], ...($i['any'] ?? [])])->contains(fn ($p) => $acl->allows($user, $p)) && (empty($i['drivers_only']) || $isDriver)));
+            $items = array_values(array_filter($group['items'], fn ($i) => Route::has($i['route']) && collect([$i['permission'], ...($i['any'] ?? [])])->contains(fn ($p) => $acl->allows($user, $p)) && (empty($i['super_admin_only']) || $user->isSuperAdmin()) && (empty($i['drivers_only']) || $isDriver)));
             if ($items) {
                 $out[] = ['label' => $group['label'], 'items' => $items];
             }

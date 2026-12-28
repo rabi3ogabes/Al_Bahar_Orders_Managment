@@ -12,7 +12,7 @@
     <meta name="robots" content="noindex,nofollow">
     <meta name="theme-color" content="#14161c">
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ $brand }}</title>
-    <link rel="icon" href="/favicon.ico">
+    <link rel="icon" href="{{ app(\App\Domain\Branding\Services\SiteIconService::class)->faviconUrl() }}">
     <script>(function(){try{var s=localStorage.getItem('theme');if(s==='dark'||(!s&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})();</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -20,7 +20,7 @@
 <body class="min-h-full bg-ivory dark:bg-ink-950">
 <header class="sticky top-0 z-30 bg-ink-900 text-ivory shadow-lg pt-[env(safe-area-inset-top)]">
     <div class="mx-auto flex h-14 max-w-xl items-center gap-3 px-4">
-        <img src="{{ asset('brand/logo-mark.svg') }}" alt="" class="size-8 shrink-0 rounded-full">
+        <img src="{{ app(\App\Domain\Branding\Services\SiteIconService::class)->markUrl() }}" alt="" class="size-8 shrink-0 rounded-full">
         <div class="min-w-0 flex-1">
             <div class="truncate text-sm font-semibold">{{ __('nav.driver') }}</div>
             <div class="truncate text-[0.7rem] text-ink-300">{{ $user->name }}</div>

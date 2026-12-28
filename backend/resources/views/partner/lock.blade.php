@@ -3,7 +3,7 @@
 <main class="grid min-h-screen place-items-center px-4 py-10">
     <form id="unlock" class="card w-full max-w-sm space-y-5 p-7" autocomplete="off" novalidate>
         <div class="flex items-center gap-3">
-            <img src="{{ asset('brand/logo-mark.svg') }}" alt="" class="size-11 shrink-0 rounded-full">
+            <img src="{{ app(\App\Domain\Branding\Services\SiteIconService::class)->markUrl() }}" alt="" class="size-11 shrink-0 rounded-full">
             <div>
                 <h1 class="font-display text-2xl font-semibold leading-tight" data-i18n="lock_title">Partner statistics</h1>
                 <p class="text-sm text-ink-500" data-i18n="lock_hint">Enter the password you were given.</p>

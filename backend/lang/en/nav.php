@@ -45,6 +45,7 @@ return [
     'support' => 'Support desk',
     'content' => 'Content',
     'homepage' => 'Homepage builder',
+    'site_icon' => 'Website icon',
     'app_updates' => 'App updates',
     'issues' => 'Issue log',
     'partners' => 'Partner statistics',

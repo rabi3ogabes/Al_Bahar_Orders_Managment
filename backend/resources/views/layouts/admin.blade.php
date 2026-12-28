@@ -22,7 +22,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex,nofollow">
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ $brand }}</title>
-    <link rel="icon" href="/favicon.ico">
+    <link rel="icon" href="{{ app(\App\Domain\Branding\Services\SiteIconService::class)->faviconUrl() }}">
     <script>/* avoid theme flash */ (function(){try{var s=localStorage.getItem('theme');if(s==='dark'||(!s&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})();</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -39,7 +39,7 @@
        :class="sidebar ? 'translate-x-0' : '{{ $rtl ? 'translate-x-full' : '-translate-x-full' }}'"
        aria-label="{{ __('admin.main_navigation') }}">
     <div class="flex h-20 items-center gap-3 px-6">
-        <img src="{{ asset('brand/logo-mark.svg') }}" alt="" class="size-10 shrink-0 rounded-full">
+        <img src="{{ app(\App\Domain\Branding\Services\SiteIconService::class)->markUrl() }}" alt="" class="size-10 shrink-0 rounded-full">
         <div class="min-w-0">
             <div class="truncate font-display text-lg font-semibold leading-tight text-ivory">{{ $brand }}</div>
             <div class="text-[0.68rem] uppercase tracking-[0.2em] text-brass-300">{{ __('admin.console') }}</div>
