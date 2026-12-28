@@ -45,3 +45,24 @@ The answer is `Cache-Control: public, max-age=60`. The dashboard drops the serve
 - When the answer arrives while a slide is on screen, the words **cross-fade in place** (about 0.3 s, instant with "reduce motion"); nothing else on the page moves, because the picture and the words are anchored from the top of the page and the words are the last thing on it.
 - Switching language (the corner switch of the intro) changes the words at once, with the screen's existing language fade.
 - Parsing is defensive: `null`, wrong types, HTML-like strings, control characters and over-long text never crash or overflow. The app clamps to 40 / 120 characters and shows plain text. Art, order, paging and the art's accessibility labels are unchanged; the slide title is a header for screen readers and the text is read as written.
+
+## The owner's own first page (`intro.welcome`)
+
+Dashboard → Organization → **App first page** (`/admin/app-first-page`; `settings.view` to see, `settings.edit` company-wide to change). One page in front of the three slides:
+**picture and text** (the picture fills the arched window, cropped to it) or **picture only** (always shown whole). It has an on/off switch, a live phone preview, texts in both languages
+with the limits above, and an optional separate Arabic picture for pictures that contain words. Off, or without a picture, nothing changes for the app.
+
+```json
+"welcome": {
+  "layout": "image_text",
+  "image": { "en": { "url": "https://…/intro-welcome/<uuid>.webp", "width": 1200, "height": 1200 }, "ar": { … } },
+  "title": { "en": "Hala!", "ar": null }, "body": { "en": null, "ar": null }
+}
+```
+
+- `null` when there is no page. Both languages always have a picture; a text is the owner's or `null`, and with `image_only` every text is `null`. A language without words shows the picture alone.
+- Uploads: JPG, PNG or WebP, up to 8 MB, at least 600 px on the shorter side, at most 3:1. Redrawn as WebP (longer side up to 1800 px, phone rotation applied, metadata dropped), new address each time;
+  the pictures in use and the ones before them are kept. Stored in one setting, `customer_app.intro_welcome` (audited).
+- **App:** the page is shown only once its picture is loaded, so a customer never sees an empty frame. On a first launch the splash waits up to 2.5 s more for it when the server or the picture is slow, and not at all
+  when there is no page or no connection. If it arrives after the intro opened, it fades into first place only while the customer has not moved yet. A picture that cannot be loaded means the usual three slides.
+- An app built before this page ignores the key and keeps its three slides. Customers who already finished the intro do not see it.

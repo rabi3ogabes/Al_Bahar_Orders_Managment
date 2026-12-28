@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Branding\Services\SiteIconService;
 use App\Support\StorefrontAssetHints;
 use App\Support\StorefrontSeo;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class StorefrontController extends Controller
 {
-    public function show(Request $request, StorefrontSeo $seo, StorefrontAssetHints $hints): Response
+    public function show(Request $request, StorefrontSeo $seo, StorefrontAssetHints $hints, SiteIconService $icons): Response
     {
         // The built storefront's HTML shell. Tests point `platform.storefront_shell` at a throw-away file so parallel test processes never share it.
         $shell = (string) (config('platform.storefront_shell') ?? public_path('store/index.html'));
@@ -29,10 +30,25 @@ class StorefrontController extends Controller
         // The shell is tiny and references hashed assets; never cache it so a release is picked up at once.
         $meta['hints'] = $hints->tags($shell, (string) $request->path(), $meta['locale']);
 
-        return response($this->render((string) file_get_contents($shell), $meta), $meta['status'], [
+        return response($this->render($this->withIcon((string) file_get_contents($shell), $icons), $meta), $meta['status'], [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'no-cache, must-revalidate',
         ]);
+    }
+
+    /** The icon the owner chose replaces the built one in the head; without a choice the shell stays exactly as it was built. */
+    private function withIcon(string $html, SiteIconService $icons): string
+    {
+        if (! $icons->isCustom()) {
+            return $html;
+        }
+        $html = (string) preg_replace('#[ \t]*<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>\R?#', '', $html);
+        $tags = '<link rel="icon" type="image/png" sizes="32x32" href="'.e($icons->url('favicon-32.png')).'" />'."\n    "
+            .'<link rel="icon" type="image/png" sizes="192x192" href="'.e($icons->url('icon-192.png')).'" />'."\n    "
+            .'<link rel="apple-touch-icon" href="'.e($icons->url('apple-touch-icon.png')).'" />'."\n    "
+            .'<link rel="manifest" href="'.e(route('site.manifest', [], false)).'" />';
+
+        return str_replace('</head>', $tags."\n  </head>", $html);
     }
 
     /** @param array<string, mixed> $m */

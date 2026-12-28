@@ -10,6 +10,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// background, asks again whenever the app comes back to the foreground and swaps in a newer answer when it arrives. A failure
 /// is silent: the screens simply keep what they have.
 class PublicConfigController extends Notifier<PublicConfig> {
+  final _first = Completer<void>();
+
+  /// Completes when the first request of this launch is over, answered or not. Never fails.
+  Future<void> get firstAnswer => _first.future;
+
   @override
   PublicConfig build() {
     final cached = ref.read(appPreferencesProvider).publicConfig;
@@ -37,6 +42,8 @@ class PublicConfigController extends Notifier<PublicConfig> {
       if (ref.mounted && next != state) state = next;
     } catch (_) {
       // Offline, slow or an older server: keep the last good value.
+    } finally {
+      if (!_first.isCompleted) _first.complete();
     }
   }
 }

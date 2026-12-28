@@ -11,11 +11,22 @@ import 'package:flutter/material.dart';
 /// One page of the first-run intro: an illustration and what it says.
 @immutable
 class IntroSlide {
-  const IntroSlide({required this.title, required this.body, required this.artLabel, required this.layers});
+  const IntroSlide({
+    required this.title,
+    required this.body,
+    required this.artLabel,
+    this.layers = const [],
+    this.picture,
+  });
+
+  /// An empty title or text is left out.
   final String title;
   final String body;
   final String artLabel;
+
+  /// The drawing, sheet by sheet; or [picture], the owner's own.
   final List<ArtLayer> layers;
+  final Widget? picture;
 }
 
 /// How far page [index] is from the centre of the screen, in pages (0 = in view), read live from the swipe.
@@ -55,6 +66,7 @@ class IntroPage extends StatelessWidget {
           index: index,
           child: IntroArtWindow(
             layers: slide.layers,
+            picture: slide.picture,
             semanticLabel: slide.artLabel,
             motion: ArtMotion(listenable: controller, delta: () => introPageDelta(controller, index)),
           ),
@@ -138,6 +150,46 @@ class IntroPage extends StatelessWidget {
   }
 }
 
+/// A page that is one picture: always shown whole (a ready design with words in it must never lose an edge), as large as the
+/// page allows, with round corners.
+class IntroPicturePage extends StatelessWidget {
+  const IntroPicturePage({
+    super.key,
+    required this.picture,
+    required this.aspectRatio,
+    required this.label,
+    required this.index,
+    required this.controller,
+  });
+
+  final Widget picture;
+  final double aspectRatio;
+  final String label;
+  final int index;
+  final PageController controller;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.xs, AppSpace.lg, AppSpace.md),
+    child: Center(
+      child: _PageMotion(
+        controller: controller,
+        index: index,
+        child: AspectRatio(
+          aspectRatio: aspectRatio,
+          child: Semantics(
+            image: true,
+            label: label,
+            child: ExcludeSemantics(
+              child: ClipRRect(borderRadius: BorderRadius.circular(AppRadius.lg), child: picture),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// The title and text of one page. When they change while the page is showing (the dashboard's words arriving after the page
 /// opened) the old words fade out as the new ones fade in, in the same place. A language switch is not animated here: the page's
 /// [LanguageTransition] already fades that, so the old language is gone at once. With reduced motion every change is instant.
@@ -200,22 +252,24 @@ class _IntroWordsState extends State<_IntroWords> with SingleTickerProviderState
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: widget.wide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            title,
+        if (title.isNotEmpty)
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              textAlign: align,
+              style: widget.compact ? context.text.headlineMedium : context.text.displaySmall,
+            ),
+          ),
+        if (title.isNotEmpty && body.isNotEmpty) const Gap(AppSpace.sm),
+        if (body.isNotEmpty)
+          Text(
+            body,
             textAlign: align,
-            style: widget.compact ? context.text.headlineMedium : context.text.displaySmall,
+            style: (widget.compact ? context.text.bodyMedium : context.text.bodyLarge)?.copyWith(
+              color: context.palette.muted,
+            ),
           ),
-        ),
-        const Gap(AppSpace.sm),
-        Text(
-          body,
-          textAlign: align,
-          style: (widget.compact ? context.text.bodyMedium : context.text.bodyLarge)?.copyWith(
-            color: context.palette.muted,
-          ),
-        ),
       ],
     );
   }

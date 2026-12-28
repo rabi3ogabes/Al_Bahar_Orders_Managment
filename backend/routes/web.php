@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\FirebaseWorkerController;
 use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\PayLinkController;
+use App\Http\Controllers\SiteManifestController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
@@ -41,6 +42,8 @@ Route::controller(PayLinkController::class)->whereUuid('order')->group(function 
 Route::withoutMiddleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, SetAdminLocale::class])->group(function () {
     Route::get('firebase-messaging-sw.js', [FirebaseWorkerController::class, 'show'])->name('push.worker');
     Route::get('mobile-web/firebase-messaging-sw.js', [FirebaseWorkerController::class, 'show'])->name('push.worker.mobile');
+    // The store's web app manifest while the owner uses an icon of their own (see SiteIconService).
+    Route::get('site.webmanifest', [SiteManifestController::class, 'show'])->name('site.manifest');
 });
 
 // ── Partner statistics (secret link + password; see PartnerController) ──────────────────────────────────

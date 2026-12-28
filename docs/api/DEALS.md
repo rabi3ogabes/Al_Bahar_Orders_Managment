@@ -229,6 +229,14 @@ Error codes (translated in `lang/{en,ar}/errors.php`): `deal_changed`, `deal_not
   Validation: still 3 to 5 items, Home on; `center` key present and enabled.
 * Old payloads without `center` behave as `none`. Old apps ignore the field and show the item in its normal place.
 
+### The Auctions or Offers button (one-tap switch)
+
+Appearance > App footer starts with one choice: **Auctions**, **Offers** (deals) or **Both off**. Switching puts the other destination in the same place in the menu (raised or flat, as it was), also when
+the menu is full; off hides both and keeps their place and look. Both together is still possible from the item list. The button's icon is one of the app's icons, a ready-made picture (the website icon
+designs) or an own picture (PNG, JPG, WebP, 96 px or more, up to 4 MB; its middle square is redrawn at 256 px). Stored as `image` on the item (`preset:<key>` or `footer-icon/<uuid>.webp`); the theme
+payload sends it as `footer.items[].image_url` only when there is one. The app shows the picture round in the raised button and small in a flat bar, and the icon whenever the picture is missing.
+Older apps ignore `image_url` and icon keys they do not know.
+
 ## 7. Dashboard (Marketing > Deals, `admin.deals.index`)
 
 * List: name, phase badge, **live countdown** (ticks), products count, units sold / total with a small bar, orders, savings

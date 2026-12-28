@@ -176,15 +176,23 @@ const Map<String, (IconData, IconData)> footerIcons = {
   'bolt': (Icons.bolt_outlined, Icons.bolt_rounded),
   'timer': (Icons.timer_outlined, Icons.timer_rounded),
   'crown': (Icons.workspace_premium_outlined, Icons.workspace_premium_rounded),
+  'percent': (Icons.percent_rounded, Icons.percent_rounded),
+  'megaphone': (Icons.campaign_outlined, Icons.campaign_rounded),
+  'sparkles': (Icons.auto_awesome_outlined, Icons.auto_awesome_rounded),
+  'truck': (Icons.local_shipping_outlined, Icons.local_shipping_rounded),
 };
 
 /// One switched-on item of the footer.
 @immutable
 class FooterEntry {
-  const FooterEntry(this.key, {this.icon, this.labelEn, this.labelAr});
+  const FooterEntry(this.key, {this.icon, this.imageUrl, this.labelEn, this.labelAr});
 
   final String key;
   final String? icon;
+
+  /// The owner's own picture for this button, shown instead of the icon (the icon stands in until it is loaded, or if it
+  /// cannot be).
+  final String? imageUrl;
   final String? labelEn;
   final String? labelAr;
 
@@ -207,11 +215,12 @@ class FooterEntry {
       other is FooterEntry &&
       other.key == key &&
       other.icon == icon &&
+      other.imageUrl == imageUrl &&
       other.labelEn == labelEn &&
       other.labelAr == labelAr;
 
   @override
-  int get hashCode => Object.hash(key, icon, labelEn, labelAr);
+  int get hashCode => Object.hash(key, icon, imageUrl, labelEn, labelAr);
 }
 
 /// The bottom menu as the dashboard configured it. [items] holds only the switched-on entries, in order.
@@ -250,6 +259,11 @@ class FooterConfig {
     ],
   );
 
+  static String? _webAddress(Object? value) {
+    final uri = value is String ? Uri.tryParse(value) : null;
+    return uri != null && uri.host.isNotEmpty && (uri.scheme == 'https' || uri.scheme == 'http') ? value as String : null;
+  }
+
   static const _hex = r'^#[0-9a-fA-F]{6}$';
 
   /// Returns null when the payload cannot be trusted (unknown design, fewer than 3 items, no Home...): the app then
@@ -274,6 +288,7 @@ class FooterConfig {
         FooterEntry(
           key,
           icon: icon is String && footerIcons.containsKey(icon) ? icon : null,
+          imageUrl: _webAddress(m['image_url']),
           labelEn: asStringOrNull(m['label_en']),
           labelAr: asStringOrNull(m['label_ar']),
         ),

@@ -17,9 +17,18 @@ class ArtMotion {
 /// and the nine-point edge of the Qatar flag along the bottom. Each sheet is its own repaint boundary, so a swipe only moves
 /// finished pictures and never repaints them.
 class IntroArtWindow extends StatelessWidget {
-  const IntroArtWindow({super.key, required this.layers, required this.semanticLabel, this.motion});
+  const IntroArtWindow({
+    super.key,
+    this.layers = const [],
+    this.picture,
+    required this.semanticLabel,
+    this.motion,
+  });
 
   final List<ArtLayer> layers;
+
+  /// Fills the window instead of drawn sheets (the owner's own picture).
+  final Widget? picture;
   final String semanticLabel;
   final ArtMotion? motion;
 
@@ -49,6 +58,7 @@ class IntroArtWindow extends StatelessWidget {
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
+                          if (picture case final picture?) Positioned.fill(child: picture),
                           for (final layer in layers) _sheet(layer, window, palette, moving ? motion : null, rtl),
                           Positioned.fill(
                             child: RepaintBoundary(

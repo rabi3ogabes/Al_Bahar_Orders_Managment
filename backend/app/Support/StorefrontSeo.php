@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Domain\Auctions\Models\Auction;
 use App\Domain\Auctions\Models\AuctionLot;
 use App\Domain\Branches\Models\Branch;
+use App\Domain\Branding\Services\SiteIconService;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\Room;
@@ -155,7 +156,7 @@ class StorefrontSeo
     private function home(): array
     {
         $base = $this->base();
-        $logo = $base.'/store/icons/icon-512.png';
+        $logo = app(SiteIconService::class)->url('icon-512.png') ?? $base.'/store/icons/icon-512.png';
         $branch = Branch::active()->orderBy('created_at')->orderBy('id')->first(['phone', 'email']);
         $contact = $branch && ($branch->phone || $branch->email)
             ? ['@type' => 'ContactPoint', 'contactType' => 'customer service', 'telephone' => $branch->phone ?: null, 'email' => $branch->email ?: null, 'availableLanguage' => ['en', 'ar']] : null;

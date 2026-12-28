@@ -13,6 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../helpers/home_slider_fakes.dart' show BrokenPicture, fakePictures;
+
 Map<String, Object?> _json({
   String design = 'classic',
   Object? center = 'deals',
@@ -52,12 +54,13 @@ GoRouter _router([String initial = '/home']) => GoRouter(
   ],
 );
 
-Widget _app(GoRouter router, FooterConfig config, {Locale locale = const Locale('en'), bool live = false}) =>
+Widget _app(GoRouter router, FooterConfig config, {Locale locale = const Locale('en'), bool live = false, ImageProvider Function(String)? pictures}) =>
     ProviderScope(
       overrides: [
         cartCountProvider.overrideWithValue(2),
         footerConfigProvider.overrideWithValue(config),
         liveDealsProvider.overrideWith(() => _Live(live)),
+        if (pictures != null) footerPictureProvider.overrideWithValue(pictures),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -389,6 +392,53 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(_dot, findsNothing, reason: 'the footer has no Deals button');
+    });
+  });
+
+  group('a button with the owner\'s own picture', () {
+    FooterConfig pictured({String? url = 'https://cdn.test/icon.webp', String center = 'deals'}) {
+      final json = _json(center: center);
+      (json['items']! as List)[2]['image_url'] = url;
+      return FooterConfig.fromJson(json)!;
+    }
+
+    test('reads a web address only, and tells two pictures apart', () {
+      expect(pictured().items[2].imageUrl, 'https://cdn.test/icon.webp');
+      expect(pictured(), isNot(pictured(url: 'https://cdn.test/other.webp')));
+      for (final bad in [null, '', '/storage/x.webp', 'javascript:alert(1)', 'file:///x']) {
+        expect(pictured(url: bad).items[2].imageUrl, isNull, reason: '$bad');
+      }
+    });
+
+    testWidgets('shows it round in the middle button and small in a plain bar; a missing one leaves the icon', (t) async {
+      _phone(t);
+      final good = await fakePictures(t);
+      for (final (center, picture, size) in [
+        ('deals', good, 56.0),
+        ('none', good, 26.0),
+        ('deals', (String _) => const BrokenPicture(), 0.0),
+      ]) {
+        await t.pumpWidget(
+          KeyedSubtree(
+            key: UniqueKey(),
+            child: _app(_router(), pictured(center: center), pictures: picture),
+          ),
+        );
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 300));
+        final shown = find.byType(RawImage);
+        if (size == 0) {
+          expect(find.byIcon(Icons.local_fire_department_rounded), findsOneWidget);
+        } else {
+          expect(t.getSize(shown), Size.square(size));
+          expect(find.byIcon(Icons.local_fire_department_rounded), findsNothing);
+          expect(find.byIcon(Icons.local_fire_department_outlined), findsNothing);
+        }
+        await t.tap(find.bySemanticsLabel(RegExp('Deals')).first);
+        await t.pumpAndSettle();
+        expect(find.text('page /deals'), findsOneWidget);
+        expect(t.takeException(), isNull);
+      }
     });
   });
 }

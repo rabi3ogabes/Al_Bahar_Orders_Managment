@@ -34,7 +34,7 @@ FROM php:8.3-fpm-alpine AS base
 RUN apk add --no-cache icu-libs libpq libzip libpng libjpeg-turbo libwebp freetype fcgi \
  && apk add --no-cache --virtual .build $PHPIZE_DEPS icu-dev postgresql-dev libzip-dev libpng-dev libjpeg-turbo-dev libwebp-dev freetype-dev linux-headers \
  && docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
- && docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql intl zip gd pcntl opcache bcmath sockets \
+ && docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql intl zip gd exif pcntl opcache bcmath sockets \
  && pecl install redis && docker-php-ext-enable redis \
  && apk del .build
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-app.ini

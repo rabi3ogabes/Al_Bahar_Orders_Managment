@@ -125,7 +125,8 @@ final class IntroSlides
     }
 
     /**
-     * The `intro` object of `GET /app-config`: three slides, each `{title:{en,ar}, body:{en,ar}}`, a text being the admin's or null.
+     * The `slides` of `intro` in `GET /app-config`: three slides, each `{title:{en,ar}, body:{en,ar}}`, a text being the admin's or null. (The page
+     * before them, `intro.welcome`, is App\Domain\Branding\Services\IntroWelcomeService.)
      *
      * @return array{slides: list<array<string, array<string, string|null>>>}
      */

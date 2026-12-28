@@ -2,8 +2,13 @@
 
 namespace App\Domain\Cms\Services;
 
+use App\Domain\Branding\Services\SiteIconService;
 use App\Domain\Settings\Services\Settings;
+use GdImage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -22,7 +27,7 @@ class AppFooterService
     public const ITEMS = ['home', 'categories', 'auctions', 'deals', 'cart', 'account', 'orders', 'wishlist', 'search', 'support', 'notifications'];
 
     /** Icon keys the app can draw. Each item has a default one (see DEFAULT_ICONS). */
-    public const ICONS = ['home', 'grid', 'gavel', 'bag', 'person', 'receipt', 'heart', 'search', 'headset', 'bell', 'tag', 'star', 'store', 'gift', 'flame', 'bolt', 'timer', 'crown'];
+    public const ICONS = ['home', 'grid', 'gavel', 'bag', 'person', 'receipt', 'heart', 'search', 'headset', 'bell', 'tag', 'star', 'store', 'gift', 'flame', 'bolt', 'timer', 'crown', 'percent', 'megaphone', 'sparkles', 'truck'];
 
     public const DEFAULT_ICONS = [
         'home' => 'home', 'categories' => 'grid', 'auctions' => 'gavel', 'deals' => 'flame', 'cart' => 'bag', 'account' => 'person',
@@ -34,6 +39,18 @@ class AppFooterService
      * older saved footer, without the field, means). Only an item that is switched on can be the middle button; today that is Auctions or Deals.
      */
     public const CENTERS = ['none', 'auctions', 'deals'];
+
+    /** The one button the owner switches between, or turns off altogether (pickSpecial on the dashboard page). */
+    public const SPECIAL = ['auctions', 'deals'];
+
+    /** Own pictures of a button, on the media disk: footer-icon/<uuid>.webp. The ready-made ones are the website icon designs, "preset:<key>". */
+    public const PICTURE_FOLDER = 'footer-icon';
+
+    public const PICTURE_MAX_KB = 4096;
+
+    public const PICTURE_MIN = 96;
+
+    private const PICTURE_SIZE = 256;
 
     public const MAX_ITEMS = 5;
 
@@ -84,6 +101,7 @@ class AppFooterService
             'items.*.key' => ['required', 'string', Rule::in(self::ITEMS), 'distinct'],
             'items.*.enabled' => ['required', 'boolean'],
             'items.*.icon' => ['nullable', 'string', Rule::in(self::ICONS)],
+            'items.*.image' => ['nullable', 'string', 'regex:'.self::picturePattern()],
             'items.*.label_en' => ['nullable', 'string', 'max:20'],
             'items.*.label_ar' => ['nullable', 'string', 'max:20'],
         ]);
@@ -117,7 +135,7 @@ class AppFooterService
             'items' => array_map(fn (array $i) => [
                 'key' => $i['key'], 'enabled' => (bool) $i['enabled'], 'icon' => $i['icon'] ?? null,
                 'label_en' => $label($i['label_en'] ?? null), 'label_ar' => $label($i['label_ar'] ?? null),
-            ], array_values($data['items'])),
+            ] + (empty($i['image']) ? [] : ['image' => $i['image']]), array_values($data['items'])),
         ];
     }
 
@@ -130,10 +148,93 @@ class AppFooterService
     public function save(array $input): array
     {
         $clean = $this->validate($input);
+        $before = $this->pictures($this->config());
         $this->settings->set(self::SETTING, $clean);
         $this->themes->forget();
+        // The pictures in use and the ones before them stay (a phone may hold the last answer for a minute); older ones go.
+        $keep = [...$this->pictures($clean), ...$before];
+        $this->disk()->delete(array_values(array_diff($this->disk()->files(self::PICTURE_FOLDER), $keep)));
 
         return $clean;
+    }
+
+    /** What the apps get: config() with the address of a button's own picture next to its icon (older apps draw the icon). @return array<string, mixed> */
+    public function payload(): array
+    {
+        $config = $this->config();
+        foreach ($config['items'] as $i => $item) {
+            unset($config['items'][$i]['image']);
+            if (! empty($item['image'])) {
+                $config['items'][$i]['image_url'] = $this->pictureUrl($item['image']);
+            }
+        }
+
+        return $config;
+    }
+
+    /** Absolute address of a button picture. */
+    public function pictureUrl(?string $image): ?string
+    {
+        if ($image === null || preg_match(self::picturePattern(), $image) !== 1) {
+            return null;
+        }
+        if (str_starts_with($image, 'preset:')) {
+            return asset('brand/icon-presets/'.substr($image, 7).'.png');
+        }
+        $url = $this->disk()->url($image);
+
+        return str_starts_with($url, '/') ? url($url) : $url;
+    }
+
+    /** Refuses a picture that cannot be used, before anything is stored. @throws ValidationException keyed `picture` */
+    public static function checkPicture(UploadedFile $file): void
+    {
+        $min = self::PICTURE_MIN;
+        Validator::make(['picture' => $file], ['picture' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::PICTURE_MAX_KB, "dimensions:min_width=$min,min_height=$min,max_width=5000,max_height=5000"]],
+            ['picture.dimensions' => __('footer_admin.picture_size', ['min' => $min])], ['picture' => __('footer_admin.picture')])->validate();
+        if (@getimagesize((string) $file->getRealPath()) === false) {
+            throw ValidationException::withMessages(['picture' => __('footer_admin.picture_bad')]);
+        }
+    }
+
+    /** Stores a button picture: the middle square of it, redrawn small. Returns its path; nothing uses it until the footer is saved with it. */
+    public function storePicture(UploadedFile $file): string
+    {
+        self::checkPicture($file);
+        $source = @imagecreatefromstring((string) file_get_contents((string) $file->getRealPath()));
+        if (! $source instanceof GdImage) {
+            throw ValidationException::withMessages(['picture' => __('footer_admin.picture_bad')]);
+        }
+        [$w, $h] = [imagesx($source), imagesy($source)];
+        $side = min($w, $h);
+        $canvas = imagecreatetruecolor(self::PICTURE_SIZE, self::PICTURE_SIZE);
+        imagealphablending($canvas, false);
+        imagesavealpha($canvas, true);
+        imagecopyresampled($canvas, $source, 0, 0, intdiv($w - $side, 2), intdiv($h - $side, 2), self::PICTURE_SIZE, self::PICTURE_SIZE, $side, $side);
+        ob_start();
+        imagewebp($canvas, null, 90);
+        $path = self::PICTURE_FOLDER.'/'.Str::uuid().'.webp';
+        if (! $this->disk()->put($path, (string) ob_get_clean(), 'public')) {
+            throw ValidationException::withMessages(['picture' => __('footer_admin.picture_bad')]);
+        }
+
+        return $path;
+    }
+
+    private static function picturePattern(): string
+    {
+        return '#^(preset:('.implode('|', SiteIconService::PRESETS).')|'.self::PICTURE_FOLDER.'/[0-9a-f-]{36}\.webp)$#D';
+    }
+
+    /** @param array<string, mixed> $config @return list<string> */
+    private function pictures(array $config): array
+    {
+        return array_values(array_filter(array_column($config['items'], 'image')));
+    }
+
+    private function disk()
+    {
+        return Storage::disk(config('platform.media.disk'));
     }
 
     /** Puts the original five-tab footer back. @return array<string, mixed> */
