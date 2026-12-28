@@ -33,7 +33,7 @@ function zHas(string $text, string $arabic): bool
 
 beforeEach(function () {
     $this->travelTo(qatar('2026-11-19 12:00'));
-    $this->a = opsBranch(attributes: ['code' => 'AAA', 'name_en' => 'Al Bahar Doha', 'name_ar' => 'البحر الدوحة']);
+    $this->a = opsBranch(attributes: ['code' => 'AAA', 'name_en' => 'Al Bahar Doha', 'name_ar' => 'البحار الدوحة']);
     $this->b = opsBranch(attributes: ['code' => 'BBB']);
     $this->cashier = opsStaff('branch_manager', $this->a, ['name' => 'Hassan Cashier']);
     $this->driver = opsStaff('delivery_employee', $this->a, ['name' => 'Omar Driver']);

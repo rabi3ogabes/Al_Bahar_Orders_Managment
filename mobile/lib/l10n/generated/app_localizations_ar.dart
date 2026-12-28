@@ -10,10 +10,10 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'البحر';
+  String get appName => 'البحار';
 
   @override
-  String get appFullName => 'البحر للمنزل والمعيشة';
+  String get appFullName => 'البحار للمنزل والمعيشة';
 
   @override
   String get appTagline => 'قطعٌ مختارة بعناية لمنزلٍ أجمل';
@@ -2007,7 +2007,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String referralShareText(String code, String url) {
-    return 'اكتشف البحر للمنزل والمعيشة. استخدم رمزي $code: $url';
+    return 'اكتشف البحار للمنزل والمعيشة. استخدم رمزي $code: $url';
   }
 
   @override
@@ -2184,7 +2184,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ticketStatusClosed => 'مغلق';
 
   @override
-  String get supportTeam => 'فريق دعم البحر';
+  String get supportTeam => 'فريق دعم البحار';
 
   @override
   String get you => 'أنت';
@@ -2217,7 +2217,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get privacyPolicy => 'سياسة الخصوصية';
 
   @override
-  String get aboutUs => 'عن البحر';
+  String get aboutUs => 'عن البحار';
 
   @override
   String get faq => 'الأسئلة الشائعة';
@@ -3843,7 +3843,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareOtherWays => 'طرق مشاركة أخرى';
 
   @override
-  String get shareProductIntro => 'شاهد هذا المنتج في البحر للمنزل والمعيشة:';
+  String get shareProductIntro => 'شاهد هذا المنتج في البحار للمنزل والمعيشة:';
 
   @override
   String shareProductPrice(String price) {
@@ -3851,7 +3851,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get shareBasketIntro => 'هذا ما اخترته من البحر للمنزل والمعيشة:';
+  String get shareBasketIntro => 'هذا ما اخترته من البحار للمنزل والمعيشة:';
 
   @override
   String shareBasketTotal(String total) {
@@ -4048,12 +4048,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String paymentLinkShareText(String number, String amount, String url) {
-    return 'إليك رابط الدفع الآمن عبر سداد لطلبي من البحر للمنزل والمعيشة رقم $number ($amount): $url';
+    return 'إليك رابط الدفع الآمن عبر سداد لطلبي من البحار للمنزل والمعيشة رقم $number ($amount): $url';
   }
 
   @override
   String paymentLinkShareTextPlain(String number, String url) {
-    return 'إليك رابط الدفع الآمن عبر سداد لطلبي من البحر للمنزل والمعيشة رقم $number: $url';
+    return 'إليك رابط الدفع الآمن عبر سداد لطلبي من البحار للمنزل والمعيشة رقم $number: $url';
   }
 
   @override

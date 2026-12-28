@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'staff_title' => 'البحر',
+    'staff_title' => 'البحار',
     // Short name of the stage the order is in (subtext of the customer's live order card).
     'step_0' => 'تم الطلب', 'step_1' => 'قيد التجهيز', 'step_2' => 'في الطريق', 'step_3' => 'تم التسليم',
     'driver_new_job' => 'توصيل جديد: الطلب :n. افتح التطبيق لقبوله.',
@@ -44,8 +44,8 @@ return [
             'out_for_delivery' => ':driver في الطريق إليك.',
             'out_for_delivery_anonymous' => 'طلبك في الطريق إليك.',
             'ready' => 'طلبك جاهز للاستلام من :branch.',
-            'delivered' => 'تم التسليم. نتمنى لك التمتع، وشكراً لتسوقك من البحر.',
-            'collected' => 'تم الاستلام. شكراً لتسوقك من البحر.',
+            'delivered' => 'تم التسليم. نتمنى لك التمتع، وشكراً لتسوقك من البحار.',
+            'collected' => 'تم الاستلام. شكراً لتسوقك من البحار.',
             'cancelled' => 'تم إلغاء طلبك.',
             'failed' => 'تعذر توصيل طلبك. سنتصل بك لترتيب موعد جديد.',
             'failed_offer' => 'تعذر توصيل طلبك. افتح الطلب لاختيار موعد توصيل جديد.',

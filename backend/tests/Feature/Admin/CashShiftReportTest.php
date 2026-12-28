@@ -8,7 +8,7 @@ require_once __DIR__.'/../Commerce/CashShiftSupport.php';
 
 beforeEach(function () {
     $this->travelTo(qatar('2026-11-19 12:00'));
-    $this->a = opsBranch(attributes: ['code' => 'AAA', 'name_en' => 'Al Bahar Doha', 'name_ar' => 'البحر الدوحة']);
+    $this->a = opsBranch(attributes: ['code' => 'AAA', 'name_en' => 'Al Bahar Doha', 'name_ar' => 'البحار الدوحة']);
     $this->b = opsBranch(attributes: ['code' => 'BBB']);
     $this->cashier = opsStaff('branch_manager', $this->a, ['name' => 'Hassan Cashier']);
     $this->driver = opsStaff('delivery_employee', $this->a, ['name' => 'Omar Driver']);
@@ -73,7 +73,7 @@ it('keeps the report to people who may see the branch, and to closed shifts', fu
 
 it('prints in the chosen language and numbers the reports of each branch on their own', function () {
     $url = route('admin.cash.shifts.report', $this->closed);
-    $this->actingAs($this->cashier)->get($url.'?lang=ar')->assertOk()->assertSee('dir="rtl"', false)->assertSee('تقرير Z')->assertSee('الأصل')->assertSee('البحر الدوحة')
+    $this->actingAs($this->cashier)->get($url.'?lang=ar')->assertOk()->assertSee('dir="rtl"', false)->assertSee('تقرير Z')->assertSee('الأصل')->assertSee('البحار الدوحة')
         ->assertSee('أمين الصندوق')->assertSee('النقد المتوقع');
     $this->actingAs($this->cashier)->get($url.'?lang=en')->assertOk()->assertSee('dir="ltr"', false)->assertSee('COPY 1')->assertDontSee('تقرير Z');
     $this->actingAs($this->cashier)->get($url.'?lang=fr')->assertOk();                                      // an unknown language is ignored

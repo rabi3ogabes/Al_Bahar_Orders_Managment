@@ -4,7 +4,7 @@ import { SITE_NAME, langFromSearch, pageTitle } from '../src/lib/seoCore.ts';
 
 test('a page title carries the site name in the shopper language', () => {
   assert.equal(pageTitle('Sofas', 'en'), 'Sofas · Al Bahar Home & Living');
-  assert.equal(pageTitle('الكنب', 'ar'), 'الكنب · البحر للمنزل والمعيشة');
+  assert.equal(pageTitle('الكنب', 'ar'), 'الكنب · البحار للمنزل والمعيشة');
 });
 
 test('a page without a title of its own shows just the site name', () => {

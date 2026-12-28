@@ -1,6 +1,6 @@
 # Al Bahar Home & Living — Customer App (Flutter)
 
-البحر للمنزل والمعيشة — the customer app for Android and iOS (Flutter Web-ready), built
+البحار للمنزل والمعيشة — the customer app for Android and iOS (Flutter Web-ready), built
 against the Laravel REST API in `../backend` (`docs/api/API_CONTRACT.md`).
 Arabic (RTL, default) and English (LTR), QAR, Asia/Qatar time.
 
@@ -204,7 +204,7 @@ password manager/CI secret store. R8 minification is enabled (`proguard-rules.pr
    Set `aps-environment` to `production` for App Store builds (Xcode does this per profile).
 3. Add `en.lproj/InfoPlist.strings` and `ar.lproj/InfoPlist.strings` (already in `ios/Runner/`)
    to the Runner target once (drag into the project, "Localize…") so the home-screen name shows
-   "البحر" in Arabic. `CFBundleLocalizations` already lists `ar`, `en`.
+   "البحار" in Arabic. `CFBundleLocalizations` already lists `ar`, `en`.
 4. Build:
    ```bash
    flutter build ipa --release -t lib/main_prod.dart --dart-define-from-file=config/prod.json \

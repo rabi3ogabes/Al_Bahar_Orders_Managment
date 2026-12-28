@@ -55,13 +55,13 @@ it('answers the Arabic address of a product in Arabic: lang, dir, title, canonic
     sofa();
     $html = $this->get('/products/oslo-sofa?lang=ar')->assertOk()->getContent();
 
-    expect($html)->toContain('<html lang="ar" dir="rtl">')->toContain('<title>كنبة أوسلو · البحر للمنزل والمعيشة</title>')
+    expect($html)->toContain('<html lang="ar" dir="rtl">')->toContain('<title>كنبة أوسلو · البحار للمنزل والمعيشة</title>')
         ->toContain('<link rel="canonical" href="https://shop.example/products/oslo-sofa?lang=ar" />')
         ->toContain('<link rel="alternate" hreflang="en" href="https://shop.example/products/oslo-sofa" />')
         ->toContain('<link rel="alternate" hreflang="ar" href="https://shop.example/products/oslo-sofa?lang=ar" />')
         ->toContain('<link rel="alternate" hreflang="x-default" href="https://shop.example/products/oslo-sofa" />')
-        ->toContain('property="og:locale" content="ar_QA"')->toContain('property="og:site_name" content="البحر للمنزل والمعيشة"')
-        ->toContain('name="twitter:title" content="كنبة أوسلو · البحر للمنزل والمعيشة"');
+        ->toContain('property="og:locale" content="ar_QA"')->toContain('property="og:site_name" content="البحار للمنزل والمعيشة"')
+        ->toContain('name="twitter:title" content="كنبة أوسلو · البحار للمنزل والمعيشة"');
     expect(noscriptOf($html))->toContain('<h1>كنبة أوسلو</h1>')->toContain('كنبة ثلاثية عميقة وناعمة.')->toContain('<dt>السعر</dt>');
 });
 
@@ -95,7 +95,7 @@ it('lists the products of a category and its Arabic name in the plain copy and t
 
     expect(noscriptOf($en))->toContain('<h1>Sofas</h1>')->toContain('Seats for everyone.')->toContain('href="https://shop.example/products/oslo-sofa">Oslo Sofa</a> — QAR 4,500.00')
         ->and(noscriptOf($ar))->toContain('<h1>الكنب</h1>')->toContain('مقاعد للجميع.')->toContain('href="https://shop.example/products/oslo-sofa?lang=ar">كنبة أوسلو</a>')
-        ->and($ar)->toContain('<title>الكنب · البحر للمنزل والمعيشة</title>')->toContain('"inLanguage":"ar"');
+        ->and($ar)->toContain('<title>الكنب · البحار للمنزل والمعيشة</title>')->toContain('"inLanguage":"ar"');
 });
 
 it('puts the home page content, categories and organisation data in the first HTML', function () {
@@ -106,7 +106,7 @@ it('puts the home page content, categories and organisation data in the first HT
     expect($html)->toContain('<title>Al Bahar Home &amp; Living | Furniture and household essentials in Qatar</title>')->not->toContain('Base description')
         ->and(noscriptOf($html))->toContain('<h1>Al Bahar Home &amp; Living</h1>')->toContain('>Bath</a>')->toContain('>Oslo Sofa</a>')
         ->and($html)->toContain('"logo":"https://shop.example/store/icons/icon-512.png"');
-    expect($this->get('/?lang=ar')->getContent())->toContain('<title>البحر للمنزل والمعيشة | أثاث ومستلزمات منزلية في قطر</title>');
+    expect($this->get('/?lang=ar')->getContent())->toContain('<title>البحار للمنزل والمعيشة | أثاث ومستلزمات منزلية في قطر</title>');
 });
 
 it('puts a published page\'s text in the first HTML, without scripts, handlers or unsafe links', function () {
@@ -120,7 +120,7 @@ it('puts a published page\'s text in the first HTML, without scripts, handlers o
     expect($en)->toContain('<h1>About us</h1>')->toContain('<h2>Who we are</h2>')->toContain('<a href="/shop">more</a>')->toContain('<a>home goods</a>')
         ->not->toContain('onclick')->not->toContain('javascript:')->not->toContain('<script')->not->toContain('<iframe')
         ->and(noscriptOf($ar))->toContain('<h1>من نحن</h1>')->toContain('نبيع مستلزمات المنزل.')
-        ->and($ar)->toContain('<title>من نحن · البحر للمنزل والمعيشة</title>');
+        ->and($ar)->toContain('<title>من نحن · البحار للمنزل والمعيشة</title>');
 });
 
 it('falls back to English for a page that has no Arabic text yet', function () {
@@ -137,7 +137,7 @@ it('answers a real 404 in both languages for a missing product, page, deal, auct
             expect($r->getContent())->toContain('noindex')->not->toContain('hreflang')->not->toContain('og:title');
         }
     }
-    expect($this->get('/products/nope?lang=ar')->getContent())->toContain('<title>غير موجود · البحر للمنزل والمعيشة</title>')->toContain('<html lang="ar" dir="rtl">');
+    expect($this->get('/products/nope?lang=ar')->getContent())->toContain('<title>غير موجود · البحار للمنزل والمعيشة</title>')->toContain('<html lang="ar" dir="rtl">');
 });
 
 it('serves a published auction and its lot, and answers 404 for a draft auction', function () {

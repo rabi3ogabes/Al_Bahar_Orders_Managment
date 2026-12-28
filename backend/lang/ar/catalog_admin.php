@@ -153,7 +153,7 @@ return [
     'warranty_months' => 'المدة (بالأشهر)',
     'warranty_hint' => 'اتركه فارغاً إذا لم يكن هناك ضمان.',
     'warranty_provider' => 'الجهة المقدّمة',
-    'warranty_provider_ph' => 'الشركة المصنّعة أو البحر',
+    'warranty_provider_ph' => 'الشركة المصنّعة أو البحار',
     'terms_en' => 'الشروط (بالإنجليزية)',
     'terms_ar' => 'الشروط (بالعربية)',
     'price_history' => 'سجل الأسعار',

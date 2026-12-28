@@ -4,7 +4,7 @@
  */
 export type Lang = 'en' | 'ar';
 
-export const SITE_NAME: Record<Lang, string> = { en: 'Al Bahar Home & Living', ar: 'البحر للمنزل والمعيشة' };
+export const SITE_NAME: Record<Lang, string> = { en: 'Al Bahar Home & Living', ar: 'البحار للمنزل والمعيشة' };
 
 /** "Sofas · Al Bahar Home & Living", or just the site name when a page has no title of its own. */
 export function pageTitle(title: string | null | undefined, lang: Lang): string {

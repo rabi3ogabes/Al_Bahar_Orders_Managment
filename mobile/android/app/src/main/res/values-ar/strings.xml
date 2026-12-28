@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">البحر</string>
+    <string name="app_name">البحار</string>
 
     <!-- قنوات إشعارات الخادم (PushChannels.kt): تظهر أسماؤها في إعدادات النظام وتتبع لغة الهاتف. -->
     <string name="push_channel_default_name">الطلبات والتحديثات</string>
@@ -8,7 +8,7 @@
     <string name="push_channel_auctions_name">المزادات</string>
     <string name="push_channel_auctions_description">المزايدات والمزايدات الأعلى ونتائج المزادات التي تتابعها</string>
     <string name="push_channel_offers_name">العروض والأخبار</string>
-    <string name="push_channel_offers_description">العروض وتوفر المنتجات وأخبار البحر</string>
+    <string name="push_channel_offers_description">العروض وتوفر المنتجات وأخبار البحار</string>
 
     <!-- إشعار الطلب المباشر (qa.albahar.customer.liveorder). يطابق نصوص Dart في lib/l10n/app_*.arb. -->
     <string name="live_order_channel_name">تتبع الطلب المباشر</string>

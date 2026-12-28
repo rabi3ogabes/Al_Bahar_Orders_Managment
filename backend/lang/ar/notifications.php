@@ -2,7 +2,7 @@
 
 return [
     'otp.title' => 'رمز التحقق',
-    'otp.body' => 'البحر: رمز التحقق الخاص بك هو {{code}}، صالح لمدة {{minutes}} دقائق. لا تشارك هذا الرمز مع أحد.',
+    'otp.body' => 'البحار: رمز التحقق الخاص بك هو {{code}}، صالح لمدة {{minutes}} دقائق. لا تشارك هذا الرمز مع أحد.',
     'order.created.title' => 'تم استلام طلبك {{order_number}}',
     'order.created.body' => 'شكراً لك يا {{name}}. استلمنا طلبك بإجمالي {{total}}.',
     'order.confirmed.title' => 'تم تأكيد الدفع',
@@ -18,7 +18,7 @@ return [
     'order.cancelled.title' => 'تم إلغاء الطلب',
     'order.cancelled.body' => 'تم إلغاء الطلب {{order_number}}. سيتم استرداد أي مبلغ مدفوع.',
     'payment.link.title' => 'ادفع قيمة الطلب {{order_number}}',
-    'payment.link.body' => 'مرحباً {{name}}، يرجى دفع {{total}} لطلبك من البحر رقم {{order_number}} عبر هذا الرابط الآمن: {{link}}',
+    'payment.link.body' => 'مرحباً {{name}}، يرجى دفع {{total}} لطلبك من البحار رقم {{order_number}} عبر هذا الرابط الآمن: {{link}}',
     'payment.succeeded.title' => 'تم استلام الدفعة',
     'payment.succeeded.body' => 'استلمنا {{total}} للطلب {{order_number}}.',
     'payment.failed.title' => 'لم تكتمل عملية الدفع',
@@ -51,7 +51,7 @@ return [
     'return.rejected.body' => 'لم تتم الموافقة على المطالبة {{return_number}} للطلب {{order_number}}.{{note}}',
     'return.item_received.title' => 'استلمنا القطعة',
     'return.item_received.body' => 'عادت القطعة الخاصة بالمطالبة {{return_number}} إلينا. الخطوة التالية هي استرداد المبلغ.',
-    'support.reply.title' => 'رد جديد من البحر',
+    'support.reply.title' => 'رد جديد من البحار',
     'support.reply.body' => 'رد فريقنا على طلبك {{reference}}.',
     'referral.rewarded.title' => 'وصل أول طلب لصديقك',
     'referral.rewarded.body' => 'أكمل {{friend}} أول طلب، ومكافأتك جاهزة: {{reward}}',

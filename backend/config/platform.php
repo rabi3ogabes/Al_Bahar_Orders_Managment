@@ -14,7 +14,7 @@ return [
 
     'brand' => [
         'name_en' => env('APP_NAME', 'Al Bahar Home & Living'),
-        'name_ar' => env('APP_NAME_AR', 'البحر للمنزل والمعيشة'),
+        'name_ar' => env('APP_NAME_AR', 'البحار للمنزل والمعيشة'),
     ],
 
     // Public web store address (the admin "Preview store" button opens it). null = the same host as the API.
@@ -245,7 +245,7 @@ return [
         'validity_days' => 30,
         'share_link' => null, // null = the site URL
         'share_message_en' => 'Shop on the Al Bahar app with my code {{code}}. {{reward}} {{link}}',
-        'share_message_ar' => 'تسوّق من تطبيق البحر باستخدام رمزي {{code}}. {{reward}} {{link}}',
+        'share_message_ar' => 'تسوّق من تطبيق البحار باستخدام رمزي {{code}}. {{reward}} {{link}}',
     ],
 
     // Messages staff send to customers by hand from the customers pages (Settings → Messaging; these are the fallbacks).

@@ -16,7 +16,7 @@ class ReferenceDataSeeder extends Seeder
     public function run(): void
     {
         $pages = [
-            'about' => ['About us', 'من نحن', '<p>Al Bahar Home & Living curates furniture and décor for calm, considered homes across Qatar.</p>', '<p>تقدّم البحر للمنزل والمعيشة أثاثاً وديكوراً منتقى بعناية لمنازل هادئة وراقية في جميع أنحاء قطر.</p>'],
+            'about' => ['About us', 'من نحن', '<p>Al Bahar Home & Living curates furniture and décor for calm, considered homes across Qatar.</p>', '<p>تقدّم البحار للمنزل والمعيشة أثاثاً وديكوراً منتقى بعناية لمنازل هادئة وراقية في جميع أنحاء قطر.</p>'],
             'contact' => ['Contact us', 'تواصل معنا', '<p>Our customer care team is available daily. Visit any showroom or open a support request in the app.</p>', '<p>فريق خدمة العملاء متاح يومياً. يمكنك زيارة أي معرض أو فتح طلب دعم من التطبيق.</p>'],
             'faq' => ['Frequently asked questions', 'الأسئلة الشائعة', '<h3>How long does delivery take?</h3><p>Delivery times are shown at checkout for your address.</p>', '<h3>كم يستغرق التوصيل؟</h3><p>تظهر مواعيد التوصيل عند الدفع حسب عنوانك.</p>'],
             'terms' => ['Terms & conditions', 'الشروط والأحكام', '<p>To be reviewed and approved by legal counsel before launch.</p>', '<p>تتم مراجعتها واعتمادها من المستشار القانوني قبل الإطلاق.</p>'],
