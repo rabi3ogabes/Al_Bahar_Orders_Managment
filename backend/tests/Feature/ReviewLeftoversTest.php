@@ -102,6 +102,35 @@ it('keeps the earlier code working when a resend cannot be sent, and retires it 
     expect($otp->verify('+97455123457', OtpPurpose::Login, $new)->consumed_at)->not->toBeNull();
 });
 
+it('removes an unsent code after an unexpected sending fault, so the earlier code and "send again" keep working', function () {
+    Sleep::fake();
+    config(['platform.otp.dev_echo' => true, 'platform.otp.test_code' => '', 'services.sms.driver' => 'http',
+        'services.sms.http.url' => 'https://sms.example.com/send', 'services.sms.http.auth_value' => 'k']);
+    $fault = false;
+    Http::fake(function () use (&$fault) {
+        if ($fault) {
+            throw new RuntimeException('gateway client fault');
+        }
+
+        return Http::response(['id' => 'm-1'], 200);
+    });
+    $otp = app(OtpService::class);
+    $cooldown = (int) config('platform.otp.resend_cooldown_seconds') + 1;
+
+    $first = $otp->issue('+97455123458', OtpPurpose::Login)['debug_code'];
+    $this->travel($cooldown)->seconds();
+    $fault = true;
+    expect(fn () => $otp->issue('+97455123458', OtpPurpose::Login))->toThrow(RuntimeException::class);
+    expect(OtpVerification::where('phone', '+97455123458')->count())->toBe(1, 'the unsent code is gone');
+
+    // "Send again" is not held by a cooldown for a code nobody received, and the first code still signs the customer in.
+    $fault = false;
+    expect($otp->issue('+97455123458', OtpPurpose::Login)['debug_code'])->not->toBeNull();
+    $fault = true;
+    $this->travel($cooldown)->seconds();
+    expect(fn () => $otp->issue('+97455123458', OtpPurpose::Login))->toThrow(RuntimeException::class);
+});
+
 // ─── 3 · HTTP errors on the API: standard shape, translated ───────────────────────────────────────────────────────────────────────
 
 it('answers a wrong method on an API route in the standard shape, in the reader\'s language', function () {
