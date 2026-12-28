@@ -11,6 +11,7 @@ import 'package:albahar_customer/core/theme/tokens.dart';
 import 'package:albahar_customer/core/utils/haptics.dart';
 import 'package:albahar_customer/features/cart/presentation/state/cart_controller.dart';
 import 'package:albahar_customer/features/deals/presentation/state/deals_providers.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,6 +39,13 @@ final footerConfigProvider = Provider<FooterConfig>((ref) {
   if (!customised && nav == DesignNav.centerAction) return FooterConfig.centerAction;
   return footer ?? FooterConfig.fallback;
 });
+
+/// Gives the picture of a button for an address, small in memory. The app uses the disk-cached network image; a test brings
+/// its own pictures.
+final footerPictureProvider = Provider<ImageProvider Function(String url)>(
+  (ref) =>
+      (url) => ResizeImage(CachedNetworkImageProvider(url), width: 192, policy: ResizeImagePolicy.fit),
+);
 
 /// Height of the flat part of the centre-action bar (without the system inset) and how far the round button rises above it.
 const double kCenterBarHeight = 64;
@@ -186,6 +194,7 @@ class AppFooter extends ConsumerWidget {
           // The raised middle button of the centre-action bar shows a plus for Shop unless the dashboard picked an icon.
           icon: e.icons.$1,
           iconOn: e.icons.$2,
+          picture: e.imageUrl == null ? null : ref.watch(footerPictureProvider)(e.imageUrl!),
           raisedIcon: e.icon == null && e.key == 'categories' ? Icons.add_rounded : null,
           label: e.labelFor(l10n, lang),
           badge: e.key == 'cart' && config.cartBadge ? count : 0,
@@ -248,6 +257,7 @@ class _FooterItemView {
     required this.badge,
     required this.route,
     this.raisedIcon,
+    this.picture,
     this.liveDot = false,
     this.note,
   });
@@ -264,6 +274,27 @@ class _FooterItemView {
 
   /// Icon for the raised centre button, when it should differ from [iconOn].
   final IconData? raisedIcon;
+
+  /// The owner's own picture, drawn instead of the icon.
+  final ImageProvider? picture;
+}
+
+/// A button's own picture at [size]; [icon] stands in while it loads and when it cannot be loaded, so a button is never empty.
+Widget _pictureOr(_FooterItemView v, Widget icon, double size, BorderRadius radius) {
+  final picture = v.picture;
+  if (picture == null) return icon;
+  return SizedBox.square(
+    dimension: size,
+    child: Image(
+      image: picture,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      excludeFromSemantics: true,
+      frameBuilder: (_, child, frame, sync) =>
+          sync || frame != null ? ClipRRect(borderRadius: radius, child: child) : Center(child: icon),
+      errorBuilder: (_, _, _) => Center(child: icon),
+    ),
+  );
 }
 
 Duration _motion(BuildContext context) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : AppDurations.medium;
@@ -271,7 +302,12 @@ Duration _motion(BuildContext context) => MediaQuery.disableAnimationsOf(context
 /// Icon with the cart count on it when there is one.
 /// A null [color] lets the surrounding bar (the Material one) colour the icon itself.
 Widget _iconWithBadge(BuildContext context, _FooterItemView v, bool on, Color? color, {double size = 24}) {
-  final icon = Icon(on ? v.iconOn : v.icon, color: color, size: color == null ? null : size);
+  final icon = _pictureOr(
+    v,
+    Icon(on ? v.iconOn : v.icon, color: color, size: color == null ? null : size),
+    size + 2,
+    BorderRadius.circular(7),
+  );
   if (v.liveDot) {
     return Stack(
       clipBehavior: Clip.none,
@@ -749,7 +785,13 @@ class _CenterActionBar extends StatelessWidget {
     );
 
     final spoken = _spokenLabel(raised);
-    final icon = Icon(raised.raisedIcon ?? raised.iconOn, color: onAccent, size: 30);
+    // An own picture fills the whole round button.
+    final icon = _pictureOr(
+      raised,
+      Icon(raised.raisedIcon ?? raised.iconOn, color: onAccent, size: 30),
+      _button,
+      BorderRadius.circular(_button / 2),
+    );
     return SizedBox(
       height: kCenterButtonRise + kCenterBarHeight + inset,
       child: Stack(

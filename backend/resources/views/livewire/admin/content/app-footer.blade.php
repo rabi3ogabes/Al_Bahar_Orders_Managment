@@ -3,6 +3,7 @@
     $accent = ($form['accent'] ?? null) ?: ($primary ?? '#8A1538');
     $preview = collect($form['items'] ?? [])->filter(fn ($i) => ! empty($i['enabled']))->map(fn ($i) => [
         'key' => $i['key'],
+        'picture' => $pictures[$i['key']] ?? null,
         'icon' => $i['icon'] ?: ($defaultIcons[$i['key']] ?? 'star'),
         'label' => trim((string) ($i['label_'.$loc] ?? '')) ?: __('footer_admin.short.'.$i['key']),
     ])->values()->all();
@@ -20,6 +21,59 @@
 
     <form wire:submit="save" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div class="space-y-6 [&>*]:min-w-0">
+            {{-- The one button the owner switches: auctions, offers or neither. Choosing keeps its place in the bar; its icon can be one of the app's, a ready-made picture or an own one. --}}
+            <section class="card p-4 sm:p-6" aria-labelledby="sp-h" data-footer-center data-special="{{ $special }}">
+                <h2 id="sp-h" class="font-display text-lg font-semibold">{{ __('footer_admin.special') }}</h2>
+                <p class="mb-4 text-sm text-ink-500">{{ __('footer_admin.special_hint') }}</p>
+                <div class="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-labelledby="sp-h">
+                    @foreach (['auctions' => 'gavel', 'deals' => 'percent', 'off' => 'ban'] as $w => $wIcon)
+                        @php $selW = $special === $w; @endphp
+                        <label wire:key="sp-{{ $w }}-{{ $selW ? 1 : 0 }}" class="relative flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border p-3 transition focus-within:ring-2 focus-within:ring-brass-500 {{ $selW ? 'border-brass-500 bg-brass-500/5 ring-1 ring-brass-500' : 'border-sand-200 hover:border-brass-400 dark:border-ink-700' }}">
+                            <input type="radio" name="special" value="{{ $w }}" class="sr-only" wire:click="pickSpecial('{{ $w }}')" @checked($selW) @disabled(! $canEdit)>
+                            <span class="grid size-10 shrink-0 place-items-center rounded-full {{ $selW ? 'bg-brass-500 text-white shadow-md' : 'bg-sand-100 text-ink-500 dark:bg-ink-800' }}"><x-icon :name="$wIcon" class="size-5" /></span>
+                            <span class="min-w-0">
+                                <span class="flex items-center justify-between gap-2 text-sm font-semibold">{{ __('footer_admin.special_'.$w) }}@if ($selW)<x-icon name="check" class="size-4 text-brass-600" />@endif</span>
+                                <span class="mt-0.5 block text-xs text-ink-500">{{ __('footer_admin.special_'.$w.'_hint') }}</span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+                @if ($special === 'both')<p class="mt-3 flex items-start gap-2 rounded-xl bg-brass-500/10 p-3 text-sm" role="note"><x-icon name="info" class="mt-0.5 size-4 shrink-0 text-brass-600" />{{ __('footer_admin.special_both') }}</p>@endif
+
+                @if ($specialItem)
+                    @php $chosen = $picture ? 'own' : ($specialItem['image'] ?? ($specialItem['icon'] ?: $defaultIcons[$specialItem['key']])); @endphp
+                    <label class="mt-5 flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-xl border border-sand-100 px-4 py-3 dark:border-ink-800">
+                        <span class="min-w-0"><span class="block text-sm font-medium">{{ __('footer_admin.center') }}</span><span class="mt-0.5 block text-xs text-ink-500">{{ __('footer_admin.center_hint') }}</span></span>
+                        <input type="checkbox" class="checkbox" wire:key="raised-{{ $form['center'] ?? 'none' }}" wire:click="pickCenter('{{ ($form['center'] ?? 'none') === 'none' ? $specialItem['key'] : 'none' }}')" @checked(($form['center'] ?? 'none') !== 'none') @disabled(! $canEdit)>
+                    </label>
+
+                    <h3 id="sp-icon" class="mt-6 text-sm font-semibold">{{ __('footer_admin.special_icon') }}</h3>
+                    <div class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2" role="group" aria-labelledby="sp-icon">
+                        @foreach ($icons as $ic)
+                            <button type="button" wire:key="spi-{{ $ic }}" wire:click="pickIcon('{{ $ic }}')" aria-pressed="{{ $chosen === $ic ? 'true' : 'false' }}" title="{{ __('footer_admin.icon_'.$ic) }}" aria-label="{{ __('footer_admin.icon_'.$ic) }}" @disabled(! $canEdit)
+                                    class="grid aspect-square min-h-12 place-items-center rounded-xl border transition focus-visible:outline-2 focus-visible:outline-offset-2 {{ $chosen === $ic ? 'border-brass-500 bg-brass-500/10 text-brass-700 ring-1 ring-brass-500 dark:text-brass-300' : 'border-sand-200 text-ink-600 hover:border-brass-400 dark:border-ink-700 dark:text-sand-200' }}">
+                                <x-icon :name="['grid' => 'layers', 'person' => 'user', 'headset' => 'life-buoy', 'bolt' => 'zap'][$ic] ?? $ic" class="size-5" /></button>
+                        @endforeach
+                    </div>
+                    <h3 id="sp-pic" class="mt-6 text-sm font-semibold">{{ __('footer_admin.special_picture') }}</h3>
+                    <p class="mt-0.5 text-xs text-ink-500">{{ __('footer_admin.special_picture_hint') }}</p>
+                    <div class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-2" role="group" aria-labelledby="sp-pic">
+                        @foreach ($presets as $ps)
+                            @php $psOn = $chosen === 'preset:'.$ps; @endphp
+                            <button type="button" wire:key="spp-{{ $ps }}" wire:click="pickIcon('preset:{{ $ps }}')" aria-pressed="{{ $psOn ? 'true' : 'false' }}" title="{{ __('site_icon_admin.preset_'.$ps) }}" aria-label="{{ __('site_icon_admin.preset_'.$ps) }}" @disabled(! $canEdit)
+                                    class="aspect-square rounded-xl border p-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 {{ $psOn ? 'border-brass-500 ring-1 ring-brass-500' : 'border-sand-200 hover:border-brass-400 dark:border-ink-700' }}">
+                                <img src="{{ asset('brand/icon-presets/'.$ps.'.png') }}" alt="" loading="lazy" class="size-full rounded-lg"></button>
+                        @endforeach
+                    </div>
+                    @if ($canEdit)
+                        <x-admin.image-input model="picture" :file="$picture" :current="$ownPicture" :label="__('footer_admin.picture')" :hint="__('footer_admin.picture_hint')" :max-kb="\App\Domain\Cms\Services\AppFooterService::PICTURE_MAX_KB" class="mt-5 max-w-36" />
+                    @endif
+                @endif
+                @if (($form['center'] ?? 'none') !== 'none')<p class="mt-3 flex items-start gap-2 rounded-xl bg-brass-500/10 p-3 text-sm" role="note"><x-icon name="info" class="mt-0.5 size-4 shrink-0 text-brass-600" />{{ __('footer_admin.center_note') }}</p>@endif
+                @if ($centerReset)<p class="mt-3 text-sm text-ruby-soft" role="status">{{ __('footer_admin.center_reset') }}</p>@endif
+                @error('form.center')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+            </section>
+
             <section class="card p-4 sm:p-6" aria-labelledby="style-h">
                 <h2 id="style-h" class="mb-3 font-display text-lg font-semibold">{{ __('footer_admin.style') }}</h2>
                 <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="radiogroup" aria-labelledby="style-h">
@@ -82,27 +136,6 @@
                 @if ($canEdit && count($items) < $max && $freeKeys)
                     <button type="button" wire:click="addItem" class="btn-secondary mt-3"><x-icon name="plus" class="size-4" />{{ __('footer_admin.add') }}</button>
                 @endif
-            </section>
-
-            <section class="card p-4 sm:p-6" aria-labelledby="mid-h" data-footer-center>
-                <h2 id="mid-h" class="font-display text-lg font-semibold">{{ __('footer_admin.center') }}</h2>
-                <p class="mb-4 text-sm text-ink-500">{{ __('footer_admin.center_hint') }}</p>
-                <div class="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-labelledby="mid-h">
-                    @foreach ($centers as $c)
-                        @php $selC = ($form['center'] ?? 'none') === $c; @endphp
-                        <label class="relative flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border p-3 transition focus-within:ring-2 focus-within:ring-brass-500 {{ $selC ? 'border-brass-500 bg-brass-500/5 ring-1 ring-brass-500' : 'border-sand-200 hover:border-brass-400 dark:border-ink-700' }}">
-                            <input type="radio" name="center" value="{{ $c }}" class="sr-only" wire:click="pickCenter('{{ $c }}')" @checked($selC) @disabled(! $canEdit)>
-                            <span class="grid size-10 shrink-0 place-items-center rounded-full {{ $selC && $c !== 'none' ? 'bg-brass-500 text-white shadow-md' : 'bg-sand-100 text-ink-500 dark:bg-ink-800' }}"><x-icon :name="['none' => 'minus', 'auctions' => 'gavel', 'deals' => 'flame'][$c]" class="size-5" /></span>
-                            <span class="min-w-0">
-                                <span class="flex items-center justify-between gap-2 text-sm font-semibold">{{ __('footer_admin.center_'.$c) }}@if ($selC)<x-icon name="check" class="size-4 text-brass-600" />@endif</span>
-                                <span class="mt-0.5 block text-xs text-ink-500">{{ __('footer_admin.center_'.$c.'_hint') }}</span>
-                            </span>
-                        </label>
-                    @endforeach
-                </div>
-                @if (($form['center'] ?? 'none') !== 'none')<p class="mt-3 flex items-start gap-2 rounded-xl bg-brass-500/10 p-3 text-sm" role="note"><x-icon name="info" class="mt-0.5 size-4 shrink-0 text-brass-600" />{{ __('footer_admin.center_note') }}</p>@endif
-                @if ($centerReset)<p class="mt-3 text-sm text-ruby-soft" role="status">{{ __('footer_admin.center_reset') }}</p>@endif
-                @error('form.center')<p class="field-error" role="alert">{{ $message }}</p>@enderror
             </section>
 
             <section class="card p-4 sm:p-6" aria-labelledby="opt-h">

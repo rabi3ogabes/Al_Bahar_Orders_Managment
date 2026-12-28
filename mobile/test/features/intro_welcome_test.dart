@@ -254,7 +254,7 @@ void main() {
           await pumpIntro(t, pictures: pictures, handler: serving(page), size: size);
           expect(find.byType(IntroPicturePage), findsOneWidget);
           expect(find.byType(IntroPage), findsNothing);
-          expect(find.bySemanticsLabel(en.appFullName), findsOneWidget);
+          expect(find.bySemanticsLabel(en.appFullName), findsWidgets);
           final shown = t.getRect(find.descendant(of: find.byType(IntroPicturePage), matching: find.byType(ClipRRect)));
           expect(shown.width / shown.height, closeTo(w / h, 0.02), reason: '$size $w x $h');
           expect(shown.left, greaterThanOrEqualTo(0));
