@@ -104,9 +104,10 @@ class OrderLive extends Notifier<OrderLiveState> {
   }
 
   /// Through the app's one [OrderScreensRefresh]: the live order hears the same messages, and the screens are read once for both.
+  /// [LiveSync] has already folded a burst of messages into this one call, so it is read at once.
   void _reload(LiveResync reason) {
     final refresh = ref.read(orderScreensRefreshProvider);
-    reason == LiveResync.resume ? refresh.shown() : refresh.changed();
+    reason == LiveResync.resume ? refresh.shown() : refresh.changed(settled: true);
   }
 }
 

@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 ///  - [changed]: an order moved (a real-time message, a final state such as delivered, collected, completed or cancelled, a re-read of
 ///    the live order that found a new stage, a reconnect): one re-read after a short quiet moment however many say so, and never more
-///    than one every [spacing].
+///    than one every [spacing]. A caller that already gathered its burst (`settled`) is read at once, within the same [spacing].
 ///  - [shown]: an orders screen is in view again (its tab or the page above it was left), or the app is back in front: a re-read at
 ///    once, unless one ran moments ago and nothing changed since (the screens are fresh then). A waiting re-read runs now instead.
 ///
@@ -37,11 +37,18 @@ class OrderScreensRefresh {
   @visibleForTesting
   bool get waiting => _pending?.isActive ?? false;
 
-  void changed() {
+  /// [settled]: the caller has already waited for its burst to end (the orders orchestrator folds its messages into one resync), so
+  /// waiting again would only show the change later: read now, or when the pause after the last re-read is over.
+  void changed({bool settled = false}) {
     if (_disposed) return;
     if (_cooling?.isActive ?? false) {
       // Read again when the pause between two re-reads is over.
       _changedSince = true;
+      return;
+    }
+    if (settled) {
+      _pending?.cancel();
+      _pending = Timer(Duration.zero, _run);
       return;
     }
     _pending ??= Timer(quiet, _run);

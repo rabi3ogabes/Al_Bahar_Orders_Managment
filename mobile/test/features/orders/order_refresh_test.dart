@@ -7,13 +7,8 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-OrderSummary _row(String status, int seq) => OrderSummary.fromJson({
-  'id': 'o1',
-  'number': 'AB1',
-  'status': status,
-  'status_label': status,
-  'seq': seq,
-});
+OrderSummary _row(String status, int seq) =>
+    OrderSummary.fromJson({'id': 'o1', 'number': 'AB1', 'status': status, 'status_label': status, 'seq': seq});
 
 OrderPatch _patch(String status, int seq) => OrderPatch(orderId: 'o1', seq: seq, status: status, statusLabel: status);
 
@@ -81,6 +76,27 @@ void main() {
         async.elapse(Duration.zero);
         expect(reads, 3);
         expect(r.waiting, isFalse);
+      });
+    });
+
+    test('a change already gathered by the orders orchestrator is read at once, still once per pause', () {
+      fakeAsync((async) {
+        var reads = 0;
+        // The live order heard the message first and is waiting for its quiet moment...
+        final r = OrderScreensRefresh(() => reads++)..changed();
+        expect(r.waiting, isTrue);
+        // ...then the orchestrator, which already folded the burst, reports it: read now, once for both.
+        r.changed(settled: true);
+        async.elapse(Duration.zero);
+        expect(reads, 1);
+        async.elapse(const Duration(seconds: 1));
+        expect(reads, 1);
+        // Moments after a read: when the pause is over, not at once.
+        r.changed(settled: true);
+        async.elapse(Duration.zero);
+        expect(reads, 1);
+        async.elapse(const Duration(milliseconds: 600));
+        expect(reads, 2);
       });
     });
 
