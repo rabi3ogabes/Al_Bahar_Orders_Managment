@@ -195,7 +195,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody1 =>
-      'Furniture, décor and everyday essentials, all in one place. Take your time and pick what suits your home.';
+      'Kitchen, cleaning, laundry and everyday home essentials, all in one place. Pick what suits your home.';
 
   @override
   String get onboardingTitle2 => 'From our branches to you';
@@ -205,11 +205,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'No trouble: pick a delivery time, or collect from the nearest branch. Stock and prices are live.';
 
   @override
-  String get onboardingTitle3 => 'Live auctions and majlis style';
+  String get onboardingTitle3 => 'Live auctions and great deals';
 
   @override
   String get onboardingBody3 =>
-      'Bid live on special pieces, and browse collections styled for your majlis and the rest of your home.';
+      'Bid live on special items, and catch limited-time deals on the essentials your home needs every day.';
 
   @override
   String get getStarted => 'Get started';

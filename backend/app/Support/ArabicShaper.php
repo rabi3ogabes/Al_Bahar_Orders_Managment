@@ -56,9 +56,44 @@ final class ArabicShaper
             }];
         }
 
-        // Reverse Arabic runs for visual order while keeping Latin/number runs readable.
-        $segments = preg_split('/(\s+)/u', implode('', $out), -1, PREG_SPLIT_DELIM_CAPTURE);
+        // Put the words in visual order (the line is drawn left to right): Arabic words are reversed letter by letter, numbers and
+        // Latin words keep their own order, and brackets are mirrored so "(١٢ قطعة)" still opens and closes on the right sides.
+        $segments = preg_split('/(\s+)/u', implode('', $out), -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
 
-        return implode('', array_reverse(array_map(fn ($s) => preg_match('/\p{Arabic}|[\x{FB50}-\x{FEFF}]/u', $s) ? implode('', array_reverse(mb_str_split($s))) : $s, $segments)));
+        return implode('', array_reverse(array_map(self::visual(...), $segments)));
+    }
+
+    /** A digit run, Latin or Arabic-Indic, with its decimal or thousands separators ("400", "٤٠٠", "١٫٥", "1,250.50"). */
+    private const DIGIT_RUN = '/([0-9\x{0660}-\x{0669}\x{06F0}-\x{06F9}]+(?:[.,\x{066B}\x{066C}][0-9\x{0660}-\x{0669}\x{06F0}-\x{06F9}]+)*)/u';
+
+    private const MIRROR = ['(' => ')', ')' => '(', '[' => ']', ']' => '[', '{' => '}', '}' => '{', '<' => '>', '>' => '<', '«' => '»', '»' => '«'];
+
+    /** One space-free word of the line, in visual order. */
+    private static function visual(string $segment): string
+    {
+        if (trim($segment) === '') {
+            return $segment;
+        }
+        if (preg_match('/\p{Arabic}|[\x{FB50}-\x{FEFF}]/u', $segment) !== 1) {
+            // A number or Latin word inside an Arabic line keeps its order; a bracket at its edge belongs to the right-to-left line
+            // and moves to the other side, mirrored ("(12" is drawn "12)").
+            if (preg_match('/^([(\[{<«]*)(.*?)([)\]}>»]*)$/u', $segment, $m) === 1 && ($m[1] !== '' || $m[3] !== '')) {
+                return self::mirrored($m[3]).$m[2].self::mirrored($m[1]);
+            }
+
+            return $segment;
+        }
+        $runs = preg_split(self::DIGIT_RUN, $segment, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return implode('', array_map(
+            fn (string $run) => preg_match('/^'.trim(self::DIGIT_RUN, '/u').'$/u', $run) === 1 ? $run : self::mirrored($run),
+            array_reverse($runs),
+        ));
+    }
+
+    /** Characters reversed for visual order, brackets swapped. */
+    private static function mirrored(string $text): string
+    {
+        return implode('', array_map(fn (string $c) => self::MIRROR[$c] ?? $c, array_reverse(mb_str_split($text))));
     }
 }

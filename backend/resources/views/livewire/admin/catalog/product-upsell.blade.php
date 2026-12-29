@@ -13,7 +13,7 @@
             @php $img = $p->images->first(); $units = $stock[$p->id] ?? 0; @endphp
             <div class="flex items-center gap-3 border-b border-sand-100 p-4 sm:px-6 dark:border-ink-800 {{ $p->isActive() ? '' : 'opacity-60' }}" wire:key="up-{{ $p->id }}">
                 <span class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-sand-100 text-ink-400 dark:bg-ink-800">
-                    @if ($img)<img src="{{ $img->url(320) }}" alt="" class="size-full object-cover" loading="lazy" width="56" height="56">@else<x-icon name="sofa" class="size-5" />@endif
+                    @if ($img)<img src="{{ $img->url(320) }}" alt="" class="size-full object-cover" loading="lazy" width="56" height="56">@else<x-icon name="package" class="size-5" />@endif
                 </span>
                 <div class="min-w-0 flex-1">
                     <a href="{{ route('admin.products.edit', $p) }}" wire:navigate class="block truncate font-medium text-ink-900 hover:text-brass-600 dark:text-ivory">{{ $p->trans('name') ?? $p->sku }}</a>
@@ -63,7 +63,7 @@
                             @php $img = $p->images->first(); $units = $stock[$p->id] ?? 0; @endphp
                             <button type="button" wire:click="add('{{ $p->id }}')" wire:key="cand-{{ $p->id }}" wire:loading.attr="disabled" wire:target="add" class="flex min-h-12 w-full items-center gap-3 rounded-xl p-1.5 text-start transition hover:bg-sand-50 dark:hover:bg-ink-800">
                                 <span class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-sand-100 text-ink-400 dark:bg-ink-800">
-                                    @if ($img)<img src="{{ $img->url(320) }}" alt="" class="size-full object-cover" loading="lazy" width="44" height="44">@else<x-icon name="sofa" class="size-4" />@endif
+                                    @if ($img)<img src="{{ $img->url(320) }}" alt="" class="size-full object-cover" loading="lazy" width="44" height="44">@else<x-icon name="package" class="size-4" />@endif
                                 </span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate text-sm font-medium text-ink-900 dark:text-ivory">{{ $p->trans('name') ?? $p->sku }}</span>

@@ -78,7 +78,7 @@
                             <td>
                                 <a href="{{ route('admin.products.index', ['view' => $p->id]) }}" wire:click.prevent="openView('{{ $p->id }}')" class="group flex items-center gap-3" aria-label="{{ __('drawer_admin.quick_view_of', ['name' => $p->trans('name')]) }}">
                                     <span class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-sand-100 text-ink-400 dark:bg-ink-800">
-                                        @if ($img)<img src="{{ $img->url(320) }}" alt="{{ $img->alt() }}" class="size-full object-cover" loading="lazy">@else<x-icon name="sofa" class="size-5" />@endif
+                                        @if ($img)<img src="{{ $img->url(320) }}" alt="{{ $img->alt() }}" class="size-full object-cover" loading="lazy">@else<x-icon name="package" class="size-5" />@endif
                                     </span>
                                     <span class="min-w-0">
                                         <span class="block max-w-xs truncate font-medium text-ink-900 group-hover:text-brass-600 dark:text-ivory">{{ $p->trans('name') }}</span>

@@ -122,8 +122,8 @@ return [
             1 => [
                 'title' => ['en' => 'Hala! For homes across Qatar', 'ar' => "حيّاكم الله! لكل بيت في\u{00A0}ديرتنا قطر"],
                 'body' => [
-                    'en' => 'Furniture, décor and everyday essentials, all in one place. Take your time and pick what suits your home.',
-                    'ar' => 'أثاث وديكور وأغراض يومية لبيتكم، كلها في مكان واحد. اختاروا اللي يعجبكم، على راحتكم.',
+                    'en' => 'Kitchen, cleaning, laundry and everyday home essentials, all in one place. Pick what suits your home.',
+                    'ar' => 'مستلزمات المطبخ والتنظيف والغسيل وكل ما يحتاجه بيتكم، في مكان واحد. اختاروا اللي يناسبكم، على راحتكم.',
                 ],
             ],
             2 => [
@@ -134,10 +134,10 @@ return [
                 ],
             ],
             3 => [
-                'title' => ['en' => 'Live auctions and majlis style', 'ar' => "مزادات مباشرة وقطع تزيّن\u{00A0}مجلسكم"],
+                'title' => ['en' => 'Live auctions and great deals', 'ar' => "مزادات مباشرة وعروض\u{00A0}مميزة"],
                 'body' => [
-                    'en' => 'Bid live on special pieces, and browse collections styled for your majlis and the rest of your home.',
-                    'ar' => 'تفضّلوا، زايدوا مباشرة على قطع مميزة، وشوفوا تشكيلات منسّقة للمجلس وباقي البيت.',
+                    'en' => 'Bid live on special items, and catch limited-time deals on the essentials your home needs every day.',
+                    'ar' => 'تفضّلوا، زايدوا مباشرة على منتجات مميزة، والحقوا عروضاً محدودة على مستلزمات بيتكم اليومية.',
                 ],
             ],
         ],

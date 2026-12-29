@@ -29,7 +29,7 @@
                             <li wire:key="pc-{{ $p->id }}" x-data="{ qty: 1, pick: false }" class="card flex flex-col overflow-hidden">
                                 <div class="flex gap-3 p-3">
                                     <span class="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-sand-100 text-ink-400 dark:bg-ink-800">
-                                        @if ($c['image'])<img src="{{ $c['image']->url(320) }}" alt="" class="size-full object-cover" loading="lazy">@else<x-icon name="sofa" class="size-6" />@endif
+                                        @if ($c['image'])<img src="{{ $c['image']->url(320) }}" alt="" class="size-full object-cover" loading="lazy">@else<x-icon name="package" class="size-6" />@endif
                                     </span>
                                     <div class="min-w-0 flex-1">
                                         <p class="line-clamp-2 text-sm font-medium text-ink-900 dark:text-ivory">{{ $p->trans('name') }}</p>

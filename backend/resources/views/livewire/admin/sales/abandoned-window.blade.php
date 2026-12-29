@@ -121,7 +121,7 @@
                             @foreach ($window['results'] as $p)
                                 <li wire:key="ap-{{ $p['id'] }}" class="rounded-xl border border-sand-200 bg-white p-2 dark:border-ink-700 dark:bg-ink-900">
                                     <div class="flex items-center gap-3">
-                                        <span class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-sand-100 text-ink-400 dark:bg-ink-800">@if ($p['image'])<img src="{{ $p['image'] }}" alt="" class="size-full object-cover" loading="lazy">@else<x-icon name="sofa" class="size-5" />@endif</span>
+                                        <span class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-sand-100 text-ink-400 dark:bg-ink-800">@if ($p['image'])<img src="{{ $p['image'] }}" alt="" class="size-full object-cover" loading="lazy">@else<x-icon name="package" class="size-5" />@endif</span>
                                         <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ $p['name'] }}</span><span class="block font-mono text-[0.7rem] text-ink-500" dir="ltr">{{ $p['sku'] }}</span></span>
                                     </div>
                                     <ul class="mt-2 space-y-1.5">
@@ -149,7 +149,7 @@
                     @foreach ($lines as $line)
                         <li wire:key="al-{{ $line['id'] }}" class="flex gap-3 py-3">
                             <span class="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-sand-100 text-ink-400 dark:bg-ink-800">
-                                @if ($line['product']['image'])<img src="{{ $line['product']['image']['thumb_url'] }}" alt="" class="size-full object-cover" loading="lazy">@else<x-icon name="sofa" class="size-6" />@endif
+                                @if ($line['product']['image'])<img src="{{ $line['product']['image']['thumb_url'] }}" alt="" class="size-full object-cover" loading="lazy">@else<x-icon name="package" class="size-6" />@endif
                             </span>
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-medium text-ink-900 dark:text-ivory">{{ $line['product']['name'] }}</p>

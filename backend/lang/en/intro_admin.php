@@ -15,9 +15,9 @@ return [
         3 => 'Majlis',
     ],
     'slide_meaning' => [
-        1 => 'Furniture, décor and everyday essentials for homes across Qatar.',
+        1 => 'Kitchen, cleaning, laundry and everyday essentials for homes across Qatar.',
         2 => 'From the branches to the door: delivery time or collection, live stock and prices.',
-        3 => 'Live auctions and collections styled for the majlis.',
+        3 => 'Live auctions and limited-time deals on home essentials.',
     ],
     'language' => [
         'en' => 'English',

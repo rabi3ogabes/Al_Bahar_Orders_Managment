@@ -242,7 +242,7 @@ return [
     'all_variants' => 'All variants',
     'images_uploaded' => '{1} 1 photo added.|[2,*] :count photos added.',
     'no_images' => 'No photos yet',
-    'no_images_hint' => 'Beautiful photography sells furniture. The first image is used as the cover.',
+    'no_images_hint' => 'Clear, bright photos help a product sell. The first image is used as the cover.',
     'drag_to_sort' => 'Drag photos to change their order. The first one is the cover.',
     'cover_image' => 'Cover',
     'alt_en' => 'Alt text (English)',

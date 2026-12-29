@@ -8,7 +8,7 @@
         @if ($img)
             <img src="{{ $img->url(960) }}" alt="{{ $img->alt() }}" class="size-full object-cover" width="640" height="360">
         @else
-            <span class="grid size-full place-items-center text-ink-400"><x-icon name="sofa" class="size-10" /></span>
+            <span class="grid size-full place-items-center text-ink-400"><x-icon name="package" class="size-10" /></span>
         @endif
         <x-admin.status :value="$product->status" class="absolute start-3 top-3 shadow-sm" />
     </div>

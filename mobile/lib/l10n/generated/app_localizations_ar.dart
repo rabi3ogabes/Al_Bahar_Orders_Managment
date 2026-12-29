@@ -194,7 +194,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingTitle1 => 'حيّاكم الله! لكل بيت في ديرتنا قطر';
 
   @override
-  String get onboardingBody1 => 'أثاث وديكور وأغراض يومية لبيتكم، كلها في مكان واحد. اختاروا اللي يعجبكم، على راحتكم.';
+  String get onboardingBody1 =>
+      'مستلزمات المطبخ والتنظيف والغسيل وكل ما يحتاجه بيتكم، في مكان واحد. اختاروا اللي يناسبكم، على راحتكم.';
 
   @override
   String get onboardingTitle2 => 'من فروعنا إلى باب بيتكم';
@@ -204,10 +205,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'ما يحتاج تتعبون: اختاروا وقت التوصيل، أو استلموا من أقرب فرع. المخزون والأسعار محدّثة أول بأول.';
 
   @override
-  String get onboardingTitle3 => 'مزادات مباشرة وقطع تزيّن مجلسكم';
+  String get onboardingTitle3 => 'مزادات مباشرة وعروض مميزة';
 
   @override
-  String get onboardingBody3 => 'تفضّلوا، زايدوا مباشرة على قطع مميزة، وشوفوا تشكيلات منسّقة للمجلس وباقي البيت.';
+  String get onboardingBody3 =>
+      'تفضّلوا، زايدوا مباشرة على منتجات مميزة، والحقوا عروضاً محدودة على مستلزمات بيتكم اليومية.';
 
   @override
   String get getStarted => 'ابدأ الآن';

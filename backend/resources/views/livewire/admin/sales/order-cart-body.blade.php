@@ -130,7 +130,7 @@
                 @foreach ($items as $line)
                     <li wire:key="line-{{ $line['id'] }}" class="flex gap-3 py-3">
                         <span class="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-sand-100 text-ink-400 dark:bg-ink-800">
-                            @if ($line['product']['image'])<img src="{{ $line['product']['image']['thumb_url'] }}" alt="" class="size-full object-cover" loading="lazy">@else<x-icon name="sofa" class="size-6" />@endif
+                            @if ($line['product']['image'])<img src="{{ $line['product']['image']['thumb_url'] }}" alt="" class="size-full object-cover" loading="lazy">@else<x-icon name="package" class="size-6" />@endif
                         </span>
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-medium text-ink-900 dark:text-ivory">{{ $line['product']['name'] }}</p>

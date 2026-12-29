@@ -103,10 +103,10 @@ it('puts the home page content, categories and organisation data in the first HT
     sofa();
     $html = $this->get('/')->assertOk()->getContent();
 
-    expect($html)->toContain('<title>Al Bahar Home &amp; Living | Furniture and household essentials in Qatar</title>')->not->toContain('Base description')
+    expect($html)->toContain('<title>Al Bahar Home &amp; Living | Kitchen, cleaning and home essentials in Qatar</title>')->not->toContain('Base description')
         ->and(noscriptOf($html))->toContain('<h1>Al Bahar Home &amp; Living</h1>')->toContain('>Bath</a>')->toContain('>Oslo Sofa</a>')
         ->and($html)->toContain('"logo":"https://shop.example/store/icons/icon-512.png"');
-    expect($this->get('/?lang=ar')->getContent())->toContain('<title>البحار للمنزل والمعيشة | أثاث ومستلزمات منزلية في قطر</title>');
+    expect($this->get('/?lang=ar')->getContent())->toContain('<title>البحار للمنزل والمعيشة | مستلزمات المطبخ والتنظيف والبيت في قطر</title>');
 });
 
 it('puts a published page\'s text in the first HTML, without scripts, handlers or unsafe links', function () {

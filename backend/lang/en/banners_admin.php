@@ -130,7 +130,7 @@ return [
     'save_slide' => 'Save slide',
     'save_slider' => 'Save changes',
     'search_hint' => 'Customers land on the search results for these words.',
-    'search_ph' => 'e.g. sofa sale',
+    'search_ph' => 'e.g. cleaning sale',
     'search_product_hint' => 'Type at least 2 letters of the name or the code.',
     'seconds' => ':n s',
     'shows_in' => 'Shows in',

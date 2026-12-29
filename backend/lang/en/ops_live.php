@@ -181,7 +181,7 @@ return [
     'setting_hint' => [
         'ops_clock__pending_amber_minutes' => 'Minutes a new order may wait to be accepted before it turns amber. Opening hours only.',
         'ops_clock__pending_red_minutes' => 'Minutes before a new order that nobody accepted turns red, and the branch manager is reminded.',
-        'ops_clock__preparing_amber_minutes' => 'Minutes from accepting an order until it must be ready. Furniture needs time, so this is longer.',
+        'ops_clock__preparing_amber_minutes' => 'Minutes from accepting an order until it must be ready.',
         'ops_clock__preparing_red_minutes' => 'Minutes before an order still being prepared turns red.',
         'ops_clock__ready_amber_minutes' => 'Minutes a delivery order may stay ready before a driver is named for it.',
         'ops_clock__ready_red_minutes' => 'Minutes before a ready delivery with no driver turns red.',

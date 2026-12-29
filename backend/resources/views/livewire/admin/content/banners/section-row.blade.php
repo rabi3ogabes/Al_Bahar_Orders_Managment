@@ -1,5 +1,5 @@
 @php
-    $icons = ['categories' => 'layers', 'featured_products' => 'star', 'new_arrivals' => 'sparkles', 'best_sellers' => 'chart', 'recommended' => 'gift', 'product_collection' => 'sofa',
+    $icons = ['categories' => 'layers', 'featured_products' => 'star', 'new_arrivals' => 'sparkles', 'best_sellers' => 'chart', 'recommended' => 'gift', 'product_collection' => 'package',
         'brands' => 'crown', 'promotions' => 'percent', 'upcoming_auctions' => 'calendar', 'live_auctions' => 'gavel'];
     $s = $b->section;
     $visible = $s->status === 'published' && (! $s->starts_at || $s->starts_at->lte($now)) && (! $s->ends_at || $s->ends_at->gt($now));

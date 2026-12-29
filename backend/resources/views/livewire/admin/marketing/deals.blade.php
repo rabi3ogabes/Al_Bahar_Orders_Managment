@@ -127,7 +127,7 @@
                 <section aria-labelledby="d1" class="space-y-4">
                     <h3 id="d1" class="flex items-center gap-2 font-display text-lg font-semibold"><span class="grid size-7 place-items-center rounded-full bg-ink-900 text-xs text-ivory dark:bg-brass-500 dark:text-ink-950">1</span>{{ __('deals_admin.s_basics') }}</h3>
                     <div class="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
-                        <x-admin.field :label="__('deals_admin.name_en')" for="deal-name-en" error="form.name_en" required><input id="deal-name-en" wire:model="form.name_en" class="input" dir="ltr" maxlength="255" placeholder="Weekend Furniture Drop"></x-admin.field>
+                        <x-admin.field :label="__('deals_admin.name_en')" for="deal-name-en" error="form.name_en" required><input id="deal-name-en" wire:model="form.name_en" class="input" dir="ltr" maxlength="255" placeholder="Weekend Kitchen Deals"></x-admin.field>
                         <x-admin.field :label="__('deals_admin.name_ar')" for="deal-name-ar" error="form.name_ar" required><input id="deal-name-ar" wire:model="form.name_ar" class="input" dir="rtl" maxlength="255"></x-admin.field>
                         <x-admin.field :label="__('deals_admin.tagline_en')" for="deal-tag-en" error="form.tagline_en"><input id="deal-tag-en" wire:model="form.tagline_en" class="input" dir="ltr" maxlength="255" placeholder="Big pieces, small prices"></x-admin.field>
                         <x-admin.field :label="__('deals_admin.tagline_ar')" for="deal-tag-ar" error="form.tagline_ar"><input id="deal-tag-ar" wire:model="form.tagline_ar" class="input" dir="rtl" maxlength="255"></x-admin.field>
