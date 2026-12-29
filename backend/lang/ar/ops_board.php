@@ -60,6 +60,7 @@ return [
         'pay_at_pickup' => 'الدفع عند الاستلام من الفرع',
         'pay_at_pickup_amount' => 'الدفع عند الاستلام من الفرع :amount',
         'sadad' => 'مدفوع إلكترونياً',
+        'fawran' => 'مدفوع بتحويل فوران',
     ],
     'open' => 'فتح',
     'open_order' => 'فتح الطلب :number',

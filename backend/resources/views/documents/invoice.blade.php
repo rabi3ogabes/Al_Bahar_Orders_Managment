@@ -15,7 +15,7 @@
     // A label in both languages: English on the left, Arabic (shaped) muted beside it.
     $lab = fn (string $en, string $arText) => e($en).' <span class="arl">'.e($ar($arText)).'</span>';
     $when = fn ($t) => \App\Support\BusinessTime::local($t)?->format('d M Y · H:i');
-    $methods = ['cod' => ['Cash on delivery', 'الدفع عند الاستلام'], 'sadad' => ['SADAD online payment', 'الدفع الإلكتروني سداد'], 'pay_at_pickup' => ['Pay at pickup', 'الدفع عند الاستلام من الفرع']];
+    $methods = ['cod' => ['Cash on delivery', 'الدفع عند الاستلام'], 'sadad' => ['SADAD online payment', 'الدفع الإلكتروني سداد'], 'fawran' => ['Fawran bank transfer', 'تحويل فوران'], 'pay_at_pickup' => ['Pay at pickup', 'الدفع عند الاستلام من الفرع']];
     $statuses = ['paid' => ['PAID', 'مدفوعة'], 'pending' => ['PAYMENT DUE', 'بانتظار الدفع'], 'processing' => ['PAYMENT PROCESSING', 'جارٍ الدفع'], 'authorized' => ['PAYMENT AUTHORISED', 'تم تفويض الدفع'],
         'partially_refunded' => ['PARTLY REFUNDED', 'مستردة جزئياً'], 'refunded' => ['REFUNDED', 'مستردة'], 'failed' => ['PAYMENT FAILED', 'فشل الدفع']];
     $method = $methods[$o['payment_method'] ?? ''] ?? [ucwords(str_replace('_', ' ', (string) ($o['payment_method'] ?? '—'))), ''];

@@ -9,7 +9,7 @@ namespace App\Domain\Identity\Support;
  */
 final class PermissionRegistry
 {
-    public const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'export', 'assign', 'refund', 'override'];
+    public const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'export', 'assign', 'refund', 'override', 'verify_transfer'];
 
     /** module => [actions, name_en, name_ar] */
     public const MODULES = [
@@ -30,7 +30,8 @@ final class PermissionRegistry
         'orders' => [['view', 'create', 'edit', 'approve', 'export', 'assign', 'override'], 'Orders', 'الطلبات'],
         'pickup' => [['view', 'edit', 'approve'], 'Store pickup', 'الاستلام من الفرع'],
         'deliveries' => [['view', 'create', 'edit', 'assign', 'override'], 'Deliveries', 'التوصيل'],
-        'payments' => [['view', 'create', 'edit', 'export', 'override'], 'Payments', 'المدفوعات'],
+        // verify_transfer: confirm (or turn down) a Fawran bank transfer the customer reported, after checking the bank account (docs/api/FAWRAN.md).
+        'payments' => [['view', 'create', 'edit', 'export', 'override', 'verify_transfer'], 'Payments', 'المدفوعات'],
         // The narrow right to stand behind a petty-cash payout above the limit (payments.override also counts, but opens much more): docs/guides/ASSEMBLY_SALES_AND_PETTY_CASH.md.
         'payouts' => [['approve'], 'Petty-cash payouts', 'مصروفات الصندوق النقدي'],
         'refunds' => [['view', 'create', 'approve', 'refund'], 'Refunds', 'المبالغ المستردة'],
@@ -68,7 +69,7 @@ final class PermissionRegistry
         'branch_manager' => ['branch', 'Branch Manager', 'مدير الفرع', [
             'dashboard.view', 'board.view', 'branches.view', 'branches.edit', 'employees.*', 'zones.view', 'catalog.view', 'pricing.view', 'pricing.edit',
             'inventory.*', 'transfers.*', 'stocktaking.*', 'purchasing.view', 'purchasing.create', 'purchasing.edit', 'purchasing.approve',
-            'suppliers.view', 'orders.*', 'pickup.*', 'deliveries.*', 'payments.view', 'payments.create', 'payments.edit', 'refunds.view', 'refunds.create',
+            'suppliers.view', 'orders.*', 'pickup.*', 'deliveries.*', 'payments.view', 'payments.create', 'payments.edit', 'payments.verify_transfer', 'refunds.view', 'refunds.create',
             'reconciliation.view', 'reconciliation.create', 'reports.view', 'reports.export', 'customers.view', 'support.view',
         ]],
         'inventory_manager' => ['branch', 'Inventory Manager', 'مدير المخزون', [
@@ -156,6 +157,8 @@ final class PermissionRegistry
             'cash_collect' => ['keys' => ['payments.create']],
             'cash_handover' => ['keys' => ['payments.edit'], 'needs' => ['cash_view']],
             'cash_payout_approve' => ['keys' => ['payouts.approve'], 'needs' => ['cash_view']],
+            // Confirm a Fawran transfer after checking the bank account: the order is then paid and goes to the branch.
+            'fawran_verify' => ['keys' => ['payments.verify_transfer'], 'needs' => ['orders_view']],
         ],
         'staff' => [
             'staff_view' => ['keys' => ['employees.view']],
@@ -172,7 +175,7 @@ final class PermissionRegistry
             'home', 'orders_view', 'orders_prepare', 'orders_create', 'orders_cancel', 'refunds_request', 'pickup_view', 'pickup_handover',
             'deliveries_view', 'deliveries_manage', 'deliveries_assign', 'stock_view', 'stock_adjust', 'stock_count', 'stock_transfer',
             'stock_approve', 'products_view', 'prices_edit', 'customers_view', 'support_view', 'reports_view', 'reports_export',
-            'cash_view', 'cash_collect', 'cash_handover', 'staff_view',
+            'cash_view', 'cash_collect', 'cash_handover', 'fawran_verify', 'staff_view',
         ],
         'order_desk' => [
             'home', 'orders_view', 'orders_prepare', 'orders_create', 'refunds_request', 'pickup_view', 'pickup_handover', 'deliveries_view',
@@ -216,6 +219,8 @@ final class PermissionRegistry
             'approve' => ['Approve', 'اعتماد'], 'export' => ['Export', 'تصدير'], 'assign' => ['Assign', 'تعيين'],
             'refund' => ['Refund', 'استرداد'], 'override' => ['Override', 'تجاوز'],
         ];
+        // A key whose name reads better whole than as "{action} {module}".
+        $keyNames = ['payments.verify_transfer' => ['Verify Fawran transfers', 'التحقق من تحويلات فوران']];
         $out = [];
         foreach (self::MODULES as $module => [$actions, $en, $ar]) {
             foreach ($actions as $action) {
@@ -223,8 +228,8 @@ final class PermissionRegistry
                     'key' => "{$module}.{$action}",
                     'module' => $module,
                     'action' => $action,
-                    'name_en' => "{$actionNames[$action][0]} {$en}",
-                    'name_ar' => "{$actionNames[$action][1]} {$ar}",
+                    'name_en' => $keyNames["{$module}.{$action}"][0] ?? "{$actionNames[$action][0]} {$en}",
+                    'name_ar' => $keyNames["{$module}.{$action}"][1] ?? "{$actionNames[$action][1]} {$ar}",
                 ];
             }
         }

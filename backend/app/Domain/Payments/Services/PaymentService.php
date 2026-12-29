@@ -48,30 +48,37 @@ class PaymentService
     {
         return match ($method) {
             'sadad' => app(SadadGateway::class),
-            'cod', 'pay_at_pickup' => app(OfflineGateway::class),
+            // Fawran: no provider to talk to either (a person verifies the transfer, FawranService); its money goes back by bank transfer.
+            'cod', 'pay_at_pickup', 'fawran' => app(OfflineGateway::class),
             default => throw DomainException::make('payment_method_unavailable'),
         };
     }
 
     public function createForOrder(Order $order, ?string $idempotencyKey = null): Payment
     {
-        $online = $order->payment_method === 'sadad';
+        // Paid before the order is prepared: online by card (SADAD) or by a Fawran bank transfer a person verifies (FawranService).
+        $prepaid = in_array($order->payment_method, Order::PREPAID_METHODS, true);
         $attempt = (int) Payment::where('payable_type', 'order')->where('payable_id', $order->id)->max('attempt') + 1;
 
         return Payment::create([
             'payable_type' => 'order', 'payable_id' => $order->id, 'order_id' => $order->id, 'user_id' => $order->user_id,
-            'method' => $order->payment_method, 'provider' => $online ? 'sadad' : 'offline', 'status' => PS::Pending,
+            'method' => $order->payment_method, 'provider' => $prepaid ? $order->payment_method : 'offline', 'status' => PS::Pending,
             'amount' => $order->grand_total, 'currency' => $order->currency, 'attempt' => $attempt,
             'idempotency_key' => $idempotencyKey ?? 'order:'.$order->id.':'.$attempt,
-            'expires_at' => $online ? $order->payment_due_at : null,
+            'expires_at' => $prepaid ? $order->payment_due_at : null,
         ]);
     }
 
-    /** What the client must do next (redirect for SADAD, nothing for offline methods). */
+    /** What the client must do next (redirect for SADAD, send a Fawran transfer and report it, nothing for offline methods). */
     public function action(Payment $payment): array
     {
         $base = ['payment_id' => $payment->id, 'method' => $payment->method, 'status' => $payment->status->value,
             'return_url_scheme' => 'albahar://payments/'.$payment->id.'/return', 'expires_at' => $payment->expires_at?->toIso8601String()];
+        if ($payment->method === FawranService::METHOD && $payment->order_id !== null && ($order = Order::find($payment->order_id)) !== null) {
+            $fawran = app(FawranService::class)->block($order);
+
+            return $base + ['action' => $fawran['can_report'] ? 'fawran_transfer' : 'none', 'redirect_url' => null, 'fawran' => $fawran];
+        }
         if ($payment->status !== PS::Pending || $payment->method !== 'sadad') {
             return $base + ['action' => 'none', 'redirect_url' => null];
         }
@@ -676,7 +683,8 @@ class PaymentService
                 $n++;
             });
 
-        return $n;
+        // Fawran orders: no provider to ask, a person verifies. Never one whose reported transfer waits to be checked.
+        return $n + app(FawranService::class)->expireUnreported();
     }
 
     /**
@@ -797,7 +805,8 @@ class PaymentService
         return collect((array) ($p->metadata['cancelled_parcels'] ?? []))->reduce(fn (Money $c, $row) => $c->plus(Money::of((string) ($row['amount'] ?? '0'))), Money::zero());
     }
 
-    public function setStatus(Payment $p, PS $to, ?string $reason = null): void
+    /** @param  bool|null  $visible  whether the customer's order timeline shows the step (default: every step but "processing") */
+    public function setStatus(Payment $p, PS $to, ?string $reason = null, ?bool $visible = null): void
     {
         $from = $p->status;
         if ($from === $to) {
@@ -822,7 +831,7 @@ class PaymentService
                 $order->forceFill(['payment_status' => $to])->save();
             }
             if ($order) {
-                app(OrderService::class)->history($order, null, 'payment', $from->value, $to->value, auth()->user(), $reason, ['payment_id' => $p->id], visible: $to !== PS::Processing);
+                app(OrderService::class)->history($order, null, 'payment', $from->value, $to->value, auth()->user(), $reason, ['payment_id' => $p->id], visible: $visible ?? $to !== PS::Processing);
             }
         }
         DB::afterCommit(fn () => event(new PaymentStatusChanged($p->id, $from->value, $to->value)));

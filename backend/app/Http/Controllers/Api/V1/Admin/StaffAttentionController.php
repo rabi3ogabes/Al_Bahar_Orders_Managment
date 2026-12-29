@@ -21,11 +21,15 @@ class StaffAttentionController extends ApiController
     /** The most lines one answer carries; `counts` always covers the whole inbox. */
     public const LIMIT = 20;
 
-    /** What a line asks the app to do: open the order's card, pick a driver, give a new pass; or nothing in the app (the dashboard handles it). */
+    /**
+     * What a line asks the app to do: open the order's card, pick a driver, give a new pass, check a Fawran transfer (the app's transfer screen,
+     * `transfer_id`); or nothing in the app (the dashboard handles it).
+     */
     private const TARGETS = [
         'unaccepted' => 'open_order', 'stuck' => 'open_order', 'delivery_failed' => 'open_order', 'cancellation' => 'open_order', 'substitution' => 'open_order',
         'undispatched' => 'assign_driver', 'driver_silent' => 'assign_driver',
         'pickup_waiting' => 'open_order', // becomes reissue_pass when the person may and the pass can be re-issued
+        'fawran_transfer_waiting' => 'verify_transfer',
     ];
 
     /** The lines that point at a branch part: their id is "{category}:{part id}". */
@@ -63,6 +67,7 @@ class StaffAttentionController extends ApiController
             'state' => $i->state, 'age_minutes' => $i->age?->ageMinutes ?? 0, 'age_label' => $i->age?->label,
             'branch_id' => $i->branchId, 'branch_code' => $i->branchCode,
             'order_id' => $i->action['order'] ?? null, 'fulfillment_id' => $part,
+            'transfer_id' => $i->category === 'fawran_transfer_waiting' ? Str::after($i->id, ':') : null,
             'mine' => $i->assignedTo !== null && $i->assignedTo === $this->user()->id,
             'call' => $i->call,
             'hint' => $target === 'dashboard' ? __($i->category === 'cash' ? 'staff_app_api.attention.cash_on_dashboard' : 'staff_app_api.attention.dashboard_only') : null,

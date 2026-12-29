@@ -123,6 +123,7 @@
                     [__('daily_close.l_basket'), $money($n['sales']['average']), null],
                     [__('daily_close.l_mix_cod'), $money($mix['cod']['amount']).' · '.trans_choice('daily_close.orders_n', $mix['cod']['orders'], ['count' => $mix['cod']['orders']]), null],
                     [__('daily_close.l_mix_sadad'), $money($mix['sadad']['amount']).' · '.trans_choice('daily_close.orders_n', $mix['sadad']['orders'], ['count' => $mix['sadad']['orders']]), null],
+                    [__('daily_close.l_mix_fawran'), $money($mix['fawran']['amount'] ?? '0').' · '.trans_choice('daily_close.orders_n', $mix['fawran']['orders'] ?? 0, ['count' => $mix['fawran']['orders'] ?? 0]), null],
                     [__('daily_close.l_mix_pickup'), $money($mix['pay_at_pickup']['amount']).' · '.trans_choice('daily_close.orders_n', $mix['pay_at_pickup']['orders'], ['count' => $mix['pay_at_pickup']['orders']]), null],
                 ],
                 'cash' => [

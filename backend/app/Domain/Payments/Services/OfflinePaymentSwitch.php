@@ -12,13 +12,14 @@ use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Services\OrderService;
 use App\Domain\Payments\Enums\PaymentStatus as PS;
+use App\Domain\Payments\Models\FawranTransfer;
 use App\Domain\Payments\Models\Payment;
 use App\Support\DomainException;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 
 /**
- * After a card payment did not go through, the customer may pay on delivery (or at the showroom, for a pickup order) instead, when that order
+ * After a card payment did not go through (or instead of a Fawran transfer, while nothing was paid and no transfer waits to be checked), the customer may pay on delivery (or at the showroom, for a pickup order) instead, when that order
  * could have been placed that way: the same rules as checkout (delivery only for cash, the branch and the delivery area offer it, the order is
  * inside the branch's cash limits; the branch offers payment at pickup). Auction wins keep their own payment rules and are never switched.
  *
@@ -30,18 +31,25 @@ final class OfflinePaymentSwitch
 {
     public const OFFLINE = ['cod', 'pay_at_pickup'];
 
+    /** The ways of paying before the order is prepared that can give way to paying on delivery / at pickup. */
+    public const FROM = ['sadad', 'fawran'];
+
     public function __construct(private readonly PaymentService $payments, private readonly AuditLogger $audit) {}
 
     /**
      * What the order can switch to: method `cod` | `pay_at_pickup` with `reason` null, or method null with the reason it cannot.
-     * Reasons: not_awaiting_payment, auction_order, delivery_only (a cash rule), not_offered_in_area, outside_cod_limits, not_offered_at_branch.
+     * Reasons: not_awaiting_payment, auction_order, delivery_only (a cash rule), not_offered_in_area, outside_cod_limits, not_offered_at_branch,
+     * transfer_awaiting_verification (a Fawran transfer the customer reported is being checked: the money may already be with us).
      *
      * @return array{method: ?string, reason: ?string}
      */
     public function option(Order $order): array
     {
-        if ($order->status !== OrderStatus::PendingPayment || $order->payment_method !== 'sadad' || $order->payment_status->isSettled() || $order->payment_due_at?->isPast()) {
+        if ($order->status !== OrderStatus::PendingPayment || ! in_array($order->payment_method, self::FROM, true) || $order->payment_status->isSettled() || $order->payment_due_at?->isPast()) {
             return ['method' => null, 'reason' => 'not_awaiting_payment'];
+        }
+        if ($order->payment_method === 'fawran' && FawranTransfer::query()->where('order_id', $order->id)->where('status', FawranTransfer::SUBMITTED)->exists()) {
+            return ['method' => null, 'reason' => 'transfer_awaiting_verification'];
         }
         if ($order->auction_winner_id) {
             return ['method' => null, 'reason' => 'auction_order'];
@@ -112,14 +120,16 @@ final class OfflinePaymentSwitch
             }
 
             $from = $order->payment_method;
-            $order->forceFill(['payment_method' => $option['method'], 'payment_due_at' => null])->save();
+            $order->forceFill(['payment_method' => $option['method'], 'payment_due_at' => null]
+                + ($from === 'fawran' && $order->payment_status === PS::Failed ? ['payment_status' => PS::Pending] : []))->save();
             $payment = $this->payments->createForOrder($order, 'switch:'.$order->id);
-            $payment->forceFill(['metadata' => ['switched_from_card' => true, 'at' => now()->toIso8601String()]])->save();
+            // switched_from_card marks a payment made by this switch (whatever was given up: a card payment or a Fawran transfer).
+            $payment->forceFill(['metadata' => ['switched_from_card' => true, 'switched_from' => $from, 'at' => now()->toIso8601String()]])->save();
             // A cash order keeps its stock until it is delivered or cancelled, like one placed with cash at checkout.
             StockReservation::where('reference_type', 'order_item')->whereIn('reference_id', $order->items()->pluck('id'))
                 ->where('status', 'active')->update(['expires_at' => null]);
             $orders = app(OrderService::class);
-            $orders->history($order, null, 'payment_method', $from, $option['method'], $customer, 'switched_after_failed_card_payment', ['payment_id' => $payment->id]);
+            $orders->history($order, null, 'payment_method', $from, $option['method'], $customer, $from === 'fawran' ? 'switched_from_fawran' : 'switched_after_failed_card_payment', ['payment_id' => $payment->id]);
             // Confirmed like a cash order at checkout: the branch is told and the order goes on (OrderStatusChanged after the commit).
             $orders->refreshOrderStatus($order, $customer, 'switched_to_'.$option['method']);
             $this->audit->log('order.payment_switched', $order, ['payment_method' => $from], ['payment_method' => $option['method']], actor: $customer);

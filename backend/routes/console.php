@@ -13,6 +13,7 @@ use App\Domain\Inventory\Services\ReservationService;
 use App\Domain\Marketing\Services\CampaignService;
 use App\Domain\Marketing\Services\LoyaltyService;
 use App\Domain\Orders\Services\SubstitutionService;
+use App\Domain\Payments\Services\FawranService;
 use App\Domain\Payments\Services\PaymentService;
 use App\Domain\Reports\Services\SchedulerHeartbeat;
 use Illuminate\Support\Facades\Artisan;
@@ -31,6 +32,11 @@ use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('orders:expire-unpaid', fn (PaymentService $p) => $this->info('Expired unpaid orders: '.$p->expireUnpaidOrders()))
     ->purpose('Cancel online-payment orders whose payment window elapsed and release their stock');
+// Fawran transfers waiting for a person (docs/api/FAWRAN.md): the branch's verifiers once after staff_alert_minutes, the admins once after admin_alert_minutes.
+Artisan::command('payments:fawran-alerts', function (FawranService $fawran) {
+    $r = $fawran->alert();
+    $this->info('Fawran alerts: staff '.$r['staff'].', admin '.$r['admin']);
+})->purpose('Alert the branch and the admins about Fawran transfers waiting too long to be checked');
 Artisan::command('inventory:expire-reservations', fn (ReservationService $r) => $this->info('Expired reservations: '.$r->expireDue()))
     ->purpose('Release stock reservations past their expiry (safety net)');
 Artisan::command('deals:refresh-feed', fn (DealService $d) => $this->info($d->refreshFeed() ? 'A deal started or ended: home feed refreshed' : 'Nothing to refresh'))
@@ -57,6 +63,7 @@ Schedule::command('deliveries:prune-step-keys')->dailyAt('03:50')->timezone('Asi
 Schedule::command('drivers:prune-locations')->dailyAt('03:30')->timezone('Asia/Qatar')->onOneServer();
 Schedule::command('push:prune-devices')->dailyAt('03:45')->timezone('Asia/Qatar')->onOneServer();
 Schedule::command('orders:expire-unpaid')->everyMinute()->withoutOverlapping(10)->onOneServer();
+Schedule::command('payments:fawran-alerts')->everyMinute()->withoutOverlapping(10)->onOneServer();
 Schedule::command('inventory:expire-reservations')->everyMinute()->withoutOverlapping(10)->onOneServer();
 Schedule::command('deals:refresh-feed')->everyMinute()->withoutOverlapping(10)->onOneServer();
 Schedule::command('payments:reconcile-pending')->everyFiveMinutes()->withoutOverlapping(10)->onOneServer();

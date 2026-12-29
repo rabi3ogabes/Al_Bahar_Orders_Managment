@@ -233,6 +233,48 @@
                 <div class="flex items-center justify-between p-5 sm:p-6">
                     <h2 class="font-display text-xl font-semibold">{{ __('nav.payments') }}</h2>
                 </div>
+                @if ($fawran)
+                    {{-- A Fawran bank transfer order: what the customer reported and the decision (docs/api/FAWRAN.md). --}}
+                    <div class="border-t border-sand-100 px-5 py-4 sm:px-6 dark:border-ink-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-sm font-semibold text-ink-900 dark:text-ivory"><x-icon name="wallet" class="me-1 inline size-4" />{{ __('fawran.order_panel') }}</p>
+                            <span class="{{ ['verified' => 'badge-success', 'awaiting_verification' => 'badge-warning', 'rejected' => 'badge-danger', 'expired' => 'badge'][$fawran['state']] ?? 'badge-info' }}">{{ __('fawran.state.'.$fawran['state']) }}</span>
+                        </div>
+                        @if ($fawran['latest'])
+                            @php $fl = $fawran['latest']; @endphp
+                            <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+                                <div><dt class="text-xs text-ink-500">{{ __('fawran.expected') }}</dt><dd class="font-semibold"><x-admin.money :value="$fl['expected_amount']['amount']" /></dd></div>
+                                <div><dt class="text-xs text-ink-500">{{ __('fawran.reported') }}</dt><dd><x-admin.money :value="$fl['reported_amount']['amount']" /> <span class="{{ $fl['amount_matches'] ? 'badge-success' : 'badge-warning' }}">{{ $fl['amount_matches'] ? __('fawran.amount_match') : __('fawran.amount_mismatch') }}</span></dd></div>
+                                <div><dt class="text-xs text-ink-500">{{ __('fawran.col_sender') }}</dt><dd>{{ $fl['sender_name'] }} <span class="text-ink-500" dir="ltr">•••• {{ $fl['sender_account_hint'] }}</span></dd></div>
+                                <div><dt class="text-xs text-ink-500">{{ __('fawran.col_reference') }}</dt><dd class="truncate font-mono text-xs" dir="ltr">{{ $fl['bank_reference'] ?? '—' }}</dd></div>
+                            </dl>
+                            @if ($fl['duplicate_reference'])<p class="mt-2 text-xs text-ruby-soft"><x-icon name="alert" class="me-1 inline size-3.5" />{{ __('fawran.duplicate_reference', ['number' => $fl['duplicate_reference']['order_number'], 'status' => __('fawran.status.'.$fl['duplicate_reference']['status'])]) }}</p>@endif
+                            @if ($fl['status'] !== 'submitted')
+                                <p class="mt-2 text-xs text-ink-500">{{ __($fl['status'] === 'verified' ? 'fawran.verified_by' : 'fawran.rejected_by', ['name' => $fl['reviewed_by']['name'] ?? '—']) }} · {{ \App\Support\BusinessTime::display($fl['reviewed_at']) }}@if ($fl['reject_reason_label']) · {{ $fl['reject_reason_label'] }}@endif @if ($fl['received_amount']) · {{ __('fawran.received', ['amount' => $fl['received_amount']['formatted']]) }}@endif</p>
+                                @if ($fl['review_note'])<p class="mt-1 text-xs text-ink-600 dark:text-sand-200">{{ $fl['review_note'] }}</p>@endif
+                            @endif
+                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                                @if ($fl['receipt_url'])<a href="{{ $fl['receipt_url'] }}" target="_blank" rel="noopener" class="btn-secondary btn-sm"><x-icon name="image" class="size-4" />{{ __('fawran.open_receipt') }}</a>@endif
+                                @if ($fawran['mayDecide'])
+                                    <a href="{{ route('admin.fawran.index', ['transfer' => $fl['id'], 'act' => 'verify']) }}" wire:navigate class="btn-primary btn-sm">{{ __('fawran.verify') }}</a>
+                                    <a href="{{ route('admin.fawran.index', ['transfer' => $fl['id'], 'act' => 'reject']) }}" wire:navigate class="btn-secondary btn-sm">{{ __('fawran.reject') }}</a>
+                                @endif
+                            </div>
+                            @if ($fawran['earlier'])
+                                <details class="mt-3 text-xs text-ink-500">
+                                    <summary class="cursor-pointer">{{ __('fawran.earlier_reports') }} ({{ count($fawran['earlier']) }})</summary>
+                                    <ul class="mt-2 space-y-1">@foreach ($fawran['earlier'] as $e)
+                                        <li>{{ \App\Support\BusinessTime::display($e['submitted_at']) }} · <x-admin.money :value="$e['reported_amount']['amount']" /> · {{ __('fawran.status.'.$e['status']) }}@if ($e['reject_reason_label']) · {{ $e['reject_reason_label'] }}@endif</li>
+                                    @endforeach</ul>
+                                </details>
+                            @endif
+                        @elseif ($fawran['state'] === 'expired')
+                            <p class="mt-2 text-xs text-ink-500">{{ __('fawran.order_panel_expired') }}</p>
+                        @else
+                            <p class="mt-2 text-xs text-ink-500">{{ __('fawran.order_panel_none', ['time' => \App\Support\BusinessTime::display($fawran['dueAt'])]) }}</p>
+                        @endif
+                    </div>
+                @endif
                 @if ($payLinkAvailable)
                     {{-- The order still waits for its card payment: a link the customer (or someone for them) can pay from, on any device. --}}
                     <div class="border-t border-sand-100 px-5 py-4 sm:px-6 dark:border-ink-800" x-data="{ copied: false }">

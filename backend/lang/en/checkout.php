@@ -54,6 +54,7 @@ return [
             'outside_cod_limits' => 'Paying on delivery isn\'t available for this order amount.',
             'not_offered_at_branch' => 'Paying at the branch isn\'t offered for this order.',
             'method_not_offered' => 'This way of paying isn\'t offered for this order.',
+            'transfer_awaiting_verification' => 'Your Fawran transfer is being checked. You can change how you pay only if it is not confirmed.',
         ],
     ],
 ];

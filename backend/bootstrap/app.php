@@ -110,7 +110,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof AuthenticationException => $payload('unauthenticated', __('errors.unauthenticated'), 401),
                 $e instanceof AuthorizationException => $payload('forbidden', __('errors.forbidden'), 403),
                 $e instanceof ModelNotFoundException, $e instanceof NotFoundHttpException => $payload('not_found', __('errors.not_found'), 404),
-                $e instanceof ThrottleRequestsException => $payload('too_many_requests', __('errors.too_many_requests'), 429),
+                // The seconds to wait are in the Retry-After header and, for apps that only read the body, in context.retry_after.
+                $e instanceof ThrottleRequestsException => $payload('too_many_requests', __('errors.too_many_requests'), 429,
+                    ['context' => ['retry_after' => max(1, (int) ($e->getHeaders()['Retry-After'] ?? 60))]]),
                 $e instanceof HttpExceptionInterface => $payload(
                     match ($e->getStatusCode()) {
                         403 => 'forbidden', 404 => 'not_found', 405 => 'method_not_allowed', 409 => 'conflict', 429 => 'too_many_requests', 503 => 'unavailable', default => 'http_error'

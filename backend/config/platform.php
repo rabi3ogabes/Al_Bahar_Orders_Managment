@@ -211,6 +211,22 @@ return [
                 'authorize_capture' => false,
             ],
         ],
+        // Fawran bank transfers (docs/api/FAWRAN.md). The owner fills these in Dashboard > Payments > Fawran (settings payments.fawran.*);
+        // these are only the factory defaults. Nothing here is a secret.
+        'fawran' => [
+            'enabled' => false,
+            'alias_mobile' => null,          // the Qatar mobile number registered for Fawran (8 digits)
+            'iban' => null,                  // QA + 2 check digits + 4 letters + 21 letters/digits
+            'account_name' => null,
+            'bank_name' => null,
+            'report_window_minutes' => 30,   // after placing the order, to report the transfer
+            'require_receipt' => true,
+            'retry_window_hours' => 24,      // after a rejection, to report again
+            'staff_alert_minutes' => 30,     // a report waiting this long alerts the branch's verifiers
+            'admin_alert_minutes' => 120,    // and this long raises a payment alert for the admins
+            'min_order' => null,
+            'max_order' => null,
+        ],
     ],
 
     'auctions' => [

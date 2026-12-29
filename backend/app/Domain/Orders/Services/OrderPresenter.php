@@ -14,6 +14,7 @@ use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\OrderRevision;
 use App\Domain\Orders\Models\OrderStatusHistory;
 use App\Domain\Orders\Models\ReturnRequest;
+use App\Domain\Payments\Services\FawranService;
 use App\Domain\Payments\Services\OfflinePaymentSwitch;
 use App\Domain\Payments\Services\PaymentLinks;
 use App\Domain\Settings\Services\Settings;
@@ -110,6 +111,8 @@ class OrderPresenter
             'returns' => $returns->map(fn (ReturnRequest $r) => app(ReturnClaimPresenter::class)->detail($r))->values()->all(),
             'can_review' => $o->fulfillments->contains(fn ($f) => in_array($f->status, [FS::Delivered, FS::PickedUp], true)),
             'payment_due_at' => BusinessTime::iso($o->payment_due_at),
+            // A Fawran bank transfer order: where to send the money, what was reported and what the customer may do now (docs/api/FAWRAN.md). Null otherwise.
+            'fawran' => app(FawranService::class)->block($o),
             // The live order card (null for an order with nothing to show); never waits on the routing server.
             'progress' => app(OrderProgress::class)->forOrder($o, remote: false),
         ];

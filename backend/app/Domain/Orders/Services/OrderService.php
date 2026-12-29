@@ -96,7 +96,7 @@ class OrderService
             if (! $from->canTransitionTo($to)) {
                 throw DomainException::make('invalid_state_transition', 409, ['from' => __('status.'.$from->value)]);
             }
-            if ($to !== FS::Cancelled && $order->payment_method === 'sadad' && ! $order->payment_status->isSettled()) {
+            if ($to !== FS::Cancelled && $order->awaitsPrepayment()) {
                 throw DomainException::make('order_awaiting_payment', 409);
             }
             if (in_array($to, self::HANDOVER, true)) {
@@ -289,7 +289,7 @@ class OrderService
             $active->contains(fn (FS $s) => in_array($s, [FS::Dispatched, FS::OutForDelivery, FS::Failed], true)) => OS::OutForDelivery,
             $active->every(fn (FS $s) => $s === FS::PickupReady) => OS::ReadyForPickup,
             $active->contains(fn (FS $s) => in_array($s, [FS::Accepted, FS::Preparing, FS::Ready, FS::PickupReady], true)) => OS::Processing,
-            $order->payment_method === 'sadad' && ! $order->payment_status->isSettled() => OS::PendingPayment,
+            $order->awaitsPrepayment() => OS::PendingPayment,
             default => OS::Confirmed,
         };
     }

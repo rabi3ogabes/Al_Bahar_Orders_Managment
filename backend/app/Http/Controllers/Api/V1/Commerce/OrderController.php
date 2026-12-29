@@ -14,6 +14,9 @@ use App\Domain\Orders\Services\OrderService;
 use App\Domain\Orders\Services\ReturnClaimPresenter;
 use App\Domain\Orders\Services\ReturnClaims;
 use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Services\FawranReceiptStore;
+use App\Domain\Payments\Services\FawranService;
+use App\Domain\Payments\Services\FawranSettings;
 use App\Domain\Payments\Services\OfflinePaymentSwitch;
 use App\Domain\Payments\Services\PaymentLinks;
 use App\Domain\Payments\Services\PaymentService;
@@ -207,6 +210,35 @@ class OrderController extends ApiController
         $result = $claims->submit($order, $this->user(), $data, array_values($request->file('photos', [])), $request->header('Idempotency-Key'));
 
         return response()->json(['data' => $presenter->detail($result['claim']->fresh())], $result['replayed'] ? 200 : 201);
+    }
+
+    /**
+     * The customer reports the Fawran transfer they sent for this order (multipart: the details and the receipt image). The order then waits for a
+     * person to check the bank account; it is never cancelled while it waits. Answers the updated order detail (with its `fawran` block).
+     */
+    public function fawranTransfer(Request $request, FawranService $fawran, string $id): JsonResponse
+    {
+        $order = $this->own($id);
+        // Customers type Arabic-Indic digits too: read them as western ones before checking the format.
+        $request->merge(array_map(fn ($v) => is_string($v) ? FawranSettings::westernDigits(trim($v)) : $v,
+            $request->only(['sender_account_hint', 'reported_amount', 'bank_reference'])));
+        $data = $request->validate([
+            'sender_name' => 'required|string|min:2|max:120',
+            'sender_account_hint' => ['required', 'string', 'regex:/^\d{4}$/'],
+            'sender_bank' => 'nullable|string|max:60',
+            'bank_reference' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9-]+$/'],
+            'reported_amount' => ['required', 'regex:/^\d{1,9}(\.\d{1,2})?$/', 'not_regex:/^0+(\.0+)?$/'],
+            'sent_at' => 'nullable|date|before_or_equal:'.now()->addMinutes(FawranService::CLOCK_SKEW_MINUTES)->toIso8601String(),
+            'receipt' => ['nullable', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:'.(FawranReceiptStore::MAX_BYTES / 1024)],
+        ], ['bank_reference.regex' => __('fawran.reference_format')], [
+            'sender_name' => __('fawran.field.sender_name'), 'sender_account_hint' => __('fawran.field.sender_account_hint'),
+            'sender_bank' => __('fawran.field.sender_bank'), 'bank_reference' => __('fawran.field.bank_reference'),
+            'reported_amount' => __('fawran.field.reported_amount'), 'sent_at' => __('fawran.field.sent_at'), 'receipt' => __('fawran.field.receipt'),
+        ]);
+        $fawran->submit($order, $this->user(), $data, $request->file('receipt'));
+
+        // Exactly what GET orders/{id} answers, so the app replaces the order it shows.
+        return response()->json(['data' => $this->presenter->detail($this->own($order->id))]);
     }
 
     private function own(string $id): Order

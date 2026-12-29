@@ -44,6 +44,7 @@ return [
         'queue' => ['label' => 'فشلت مهام في الخلفية', 'subject' => 'النظام'],
         'campaign' => ['label' => 'الحملة متوقفة'],
         'payment_alert' => ['label' => 'تنبيه دفع: مال عميل'],
+        'fawran_transfer_waiting' => ['label' => 'تحويل فوران بانتظار التحقق'],
     ],
     'action' => [
         'open_order' => 'فتح الطلب',
@@ -59,6 +60,7 @@ return [
         'open_dashboard' => 'فتح لوحة التحكم',
         'open_campaigns' => 'فتح الحملات',
         'open_payment_alerts' => 'فتح تنبيهات الدفع',
+        'verify_transfer' => 'مراجعة التحويل',
     ],
     'detail' => ['driver' => 'السائق :name', 'campaign_stuck' => 'لا تقدّم منذ :time', 'shift_open' => 'الصندوق مفتوح منذ :time. عُدّه وأغلق الوردية.',
         'shift_missing' => '{1} استُلم :amount في تسليم واحد دون وردية صندوق مفتوحة.|{2} استُلم :amount في تسليمين دون وردية صندوق مفتوحة.|[3,10] استُلم :amount في :count تسليمات دون وردية صندوق مفتوحة.|[11,*] استُلم :amount في :count تسليماً دون وردية صندوق مفتوحة.'],

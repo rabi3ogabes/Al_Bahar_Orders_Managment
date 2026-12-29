@@ -142,7 +142,7 @@
                             @endif
                             @if ($preview['refund'])
                                 <li class="flex items-start gap-2"><x-icon name="refund" class="mt-0.5 size-3.5 shrink-0 text-sky-soft" />{{ __('adjust_admin.refund_notice', ['amount' => $preview['refund']['amount']['formatted']]) }}</li>
-                            @elseif ($order->payment_method !== 'sadad' && ! $preview['order_cancelled'])
+                            @elseif (! in_array($order->payment_method, \App\Domain\Orders\Models\Order::PREPAID_METHODS, true) && ! $preview['order_cancelled'])
                                 <li class="flex items-start gap-2"><x-icon name="cash" class="mt-0.5 size-3.5 shrink-0 text-sky-soft" />{{ __('adjust_admin.cod_notice', ['amount' => $preview['after']['grand_total']['formatted']]) }}</li>
                             @endif
                             @if ($preview['loyalty_points_returned'] > 0)

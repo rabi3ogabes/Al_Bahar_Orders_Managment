@@ -162,6 +162,7 @@ return [
     'action_assign' => 'تعيين',
     'action_refund' => 'استرداد',
     'action_override' => 'تجاوز',
+    'action_verify_transfer' => 'التحقق من التحويل',
     'create_role' => 'إنشاء الدور',
     'role_created' => 'تم إنشاء الدور.',
     'role_saved' => 'تم حفظ الدور · أُضيفت :added وأُزيلت :removed.',

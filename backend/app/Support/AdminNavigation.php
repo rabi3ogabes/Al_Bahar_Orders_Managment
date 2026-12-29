@@ -58,6 +58,7 @@ final class AdminNavigation
             ['label' => 'nav.finance', 'items' => [
                 ['label' => 'nav.payments', 'route' => 'admin.payments.index', 'icon' => 'credit-card', 'permission' => 'payments.view'],
                 ['label' => 'nav.cash', 'route' => 'admin.cash.index', 'icon' => 'cash', 'permission' => 'payments.view'],
+                ['label' => 'fawran.nav', 'route' => 'admin.fawran.index', 'icon' => 'wallet', 'permission' => 'payments.verify_transfer', 'any' => ['settings.view'], 'badge' => 'fawran'],
                 ['label' => 'nav.refunds', 'route' => 'admin.refunds.index', 'icon' => 'refund', 'permission' => 'refunds.view'],
                 ['label' => 'payment_alerts.nav', 'route' => 'admin.payment-alerts.index', 'icon' => 'alert', 'permission' => 'payments.view'],
                 ['label' => 'nav.reconciliation', 'route' => 'admin.reconciliation.index', 'icon' => 'scale', 'permission' => 'reconciliation.view'],

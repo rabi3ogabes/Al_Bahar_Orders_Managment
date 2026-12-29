@@ -41,6 +41,7 @@ class ReportService
         'transfers' => 'transfers.view', 'damaged_lost' => 'inventory.view',
         'customers' => 'customers.view', 'deliveries' => 'deliveries.view', 'pickups' => 'pickup.view', 'auctions' => 'auctions.view',
         'finance_collections' => 'payments.view', 'finance_refunds' => 'refunds.view', 'finance_outstanding' => 'payments.view', 'sadad_reconciliation' => 'reconciliation.view',
+        'fawran_reconciliation' => 'reconciliation.view',
     ];
 
     /**
@@ -398,6 +399,30 @@ class ReportService
 
         return ['columns' => ['id', 'status', 'amount', 'captured_amount', 'refunded_amount', 'provider_reference', 'check'], 'rows' => $rows->map(fn ($r) => (array) $r)->all(),
             'summary' => ['exceptions' => $rows->where('check', '!=', 'ok')->count(), 'captured' => $this->d($rows->sum('captured_amount'))]];
+    }
+
+    /**
+     * Every Fawran transfer reported in the period (docs/api/FAWRAN.md), checked: still waiting, more money arrived than the order cost (finance owes the
+     * difference back), the bank reference also used on another order, rejected, or ok. Bank money, not cash: it never enters a cash drawer.
+     */
+    private function fawranReconciliation(BranchScope $s, $start, $end): array
+    {
+        $q = DB::table('fawran_transfers as f')->join('orders as o', 'o.id', '=', 'f.order_id')->leftJoin('branches as b', 'b.id', '=', 'f.branch_id')
+            ->leftJoin('users as u', 'u.id', '=', 'f.reviewed_by')->whereBetween('f.created_at', [$start, $end]);
+        $s->apply($q, 'f.branch_id');
+        $rows = $q->selectRaw("o.number, b.code as branch, f.status, f.expected_amount, f.reported_amount, f.received_amount, f.bank_reference, u.name as reviewed_by,
+                CASE WHEN f.status = 'submitted' THEN 'waiting'
+                     WHEN f.status = 'verified' AND f.received_amount > f.expected_amount THEN 'overpaid'
+                     WHEN f.bank_reference IS NOT NULL AND EXISTS (SELECT 1 FROM fawran_transfers d WHERE d.bank_reference = f.bank_reference AND d.order_id <> f.order_id) THEN 'duplicate_reference'
+                     WHEN f.status = 'rejected' THEN 'rejected' ELSE 'ok' END as check")
+            ->orderBy('f.created_at')->get();
+        $verified = $rows->where('status', 'verified');
+
+        return ['columns' => ['number', 'branch', 'status', 'expected_amount', 'reported_amount', 'received_amount', 'bank_reference', 'reviewed_by', 'check'],
+            'rows' => $rows->map(fn ($r) => array_merge((array) $r, ['expected_amount' => $this->d($r->expected_amount), 'reported_amount' => $this->d($r->reported_amount),
+                'received_amount' => $r->received_amount !== null ? $this->d($r->received_amount) : null]))->all(),
+            'summary' => ['verified' => $verified->count(), 'received' => $this->d($verified->sum('received_amount')), 'waiting' => $rows->where('check', 'waiting')->count(),
+                'exceptions' => $rows->whereIn('check', ['overpaid', 'duplicate_reference'])->count()]];
     }
 
     private function grouped(Builder $q, string $groupBy, array $select, int $limit = 100): array

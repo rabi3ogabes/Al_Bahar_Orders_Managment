@@ -83,7 +83,7 @@ final class DailyCloseNumbers
      */
     private function paymentMix(BranchScope $scope, CarbonImmutable $from, CarbonImmutable $to): array
     {
-        $mix = array_fill_keys(['cod', 'sadad', 'pay_at_pickup'], ['orders' => 0, 'amount' => '0.00']);
+        $mix = array_fill_keys(['cod', 'sadad', 'fawran', 'pay_at_pickup'], ['orders' => 0, 'amount' => '0.00']);
         $rows = $scope->apply(SalesBasis::orderShares($from, $to), 's.branch_id')->join('orders as po', 'po.id', '=', 's.order_id')
             ->selectRaw('po.payment_method as method, count(distinct s.order_id) as orders, coalesce(sum(s.share), 0)::numeric(14,2) as amount')
             ->groupBy('po.payment_method')->orderBy('po.payment_method')->get();

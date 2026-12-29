@@ -22,8 +22,11 @@ use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\ReturnRequest;
 use App\Domain\Orders\Models\SubstitutionRequest;
 use App\Domain\Orders\Services\SubstitutionClock;
+use App\Domain\Payments\Models\FawranTransfer;
 use App\Domain\Payments\Models\Refund;
 use App\Domain\Payments\Services\CashShiftSettings;
+use App\Domain\Payments\Services\FawranService;
+use App\Domain\Payments\Services\FawranSettings;
 use App\Domain\Reports\Services\Metrics\Cash;
 use App\Support\BusinessTime;
 use App\Support\Money;
@@ -100,6 +103,7 @@ final class AttentionFeed
             ->concat($this->assemblyItems($user, $branches))
             ->concat($this->cashItems($user, $branches))
             ->concat($this->cashShiftItems($user, $branches))
+            ->concat($this->fawranItems($user, $branches))
             ->concat($this->paymentAlertItems($user))
             ->concat($this->systemItems($user));
         $withItems = $items->pluck('branchId')->filter()->flip(); // before the filters, so a chip does not vanish when another one is picked
@@ -299,6 +303,7 @@ final class AttentionFeed
     private const ICONS = [
         'assembly' => 'package', 'unaccepted' => 'bag', 'stuck' => 'package', 'undispatched' => 'truck', 'driver_silent' => 'phone', 'delivery_failed' => 'alert', 'pickup_waiting' => 'qr',
         'cancellation' => 'x', 'refund' => 'refund', 'claim' => 'package', 'substitution' => 'bag', 'cash' => 'cash', 'cash_shift' => 'scale', 'queue' => 'settings', 'campaign' => 'megaphone', 'payment_alert' => 'credit-card',
+        'fawran_transfer_waiting' => 'wallet',
     ];
 
     // ── Cancellation requests awaiting a manager ─────────────────────────────────────────────────────────────────────
@@ -617,6 +622,47 @@ final class AttentionFeed
         return $items;
     }
 
+    // ── Fawran transfers a customer reported, waiting for someone to check the bank account (payments.verify_transfer) ──
+
+    /**
+     * Every report waiting to be checked, from the first minute (the customer is waiting): amber once it has waited longer than the branch alert time
+     * of the Fawran settings, red after the admin alert time. Opens the Fawran transfers page on that transfer.
+     *
+     * @param  Collection<string, Branch>  $branches
+     * @return list<AttentionItem>
+     */
+    private function fawranItems(User $user, Collection $branches): array
+    {
+        $scope = $this->acl->scope($user, FawranService::PERMISSION);
+        if ($scope->isEmpty() || ! $this->exists('fawran_transfers', 'status')) {
+            return [];
+        }
+        $query = FawranTransfer::query()->where('status', FawranTransfer::SUBMITTED);
+        $scope->apply($query->getQuery(), 'branch_id');
+        $rows = $query->with('order:id,number,customer_name,customer_phone')->orderBy('created_at')->limit(self::CAP + 1)
+            ->get(['id', 'order_id', 'branch_id', 'expected_amount', 'sender_name', 'created_at']);
+        $settings = app(FawranSettings::class);
+        $amber = $settings->staffAlertMinutes();
+        $red = $settings->adminAlertMinutes();
+        $items = [];
+        foreach ($rows as $t) {
+            $since = CarbonImmutable::parse($t->created_at);
+            $minutes = max(0, intdiv(CarbonImmutable::now()->getTimestamp() - $since->getTimestamp(), 60));
+            $state = $minutes >= $red ? OpsAge::RED : ($minutes >= $amber ? OpsAge::AMBER : OpsAge::OK);
+            $items[] = new AttentionItem(
+                id: 'fawran_transfer_waiting:'.$t->id, category: 'fawran_transfer_waiting', icon: self::ICONS['fawran_transfer_waiting'], subject: (string) $t->order?->number,
+                label: __('ops_live.cat.fawran_transfer_waiting.label'),
+                detail: __('fawran.attention_detail', ['amount' => $t->expected()->format(), 'sender' => $t->sender_name]), state: $state,
+                age: new OpsAge('fawran_transfer_waiting', $state, $minutes, $minutes, OpsClock::label($minutes), $since),
+                branchId: $t->branch_id, branchCode: $t->branch_id !== null ? $branches->get($t->branch_id)?->code : null,
+                action: ['type' => 'link', 'label' => __('ops_live.action.verify_transfer'), 'url' => route('admin.fawran.index', ['transfer' => $t->id]), 'order' => $t->order_id],
+                call: $t->order?->customer_phone ? ['label' => __('ops_live.call_customer'), 'phone' => $t->order->customer_phone] : null,
+            );
+        }
+
+        return $items;
+    }
+
     // ── Payment alerts (payments.view, all branches): a customer's money the system could not settle alone ───────────
 
     /** @return list<AttentionItem> */
@@ -709,7 +755,7 @@ final class AttentionFeed
     /** The branches the person can see anything of, by id (for the codes on the rows and the filter chips). @return Collection<string, Branch> */
     private function branches(User $user): Collection
     {
-        $scope = $this->union($user, ['orders.view', 'deliveries.view', 'pickup.view', 'payments.view', 'refunds.view']);
+        $scope = $this->union($user, ['orders.view', 'deliveries.view', 'pickup.view', 'payments.view', 'refunds.view', FawranService::PERMISSION]);
         if ($scope->isEmpty()) {
             return new Collection;
         }

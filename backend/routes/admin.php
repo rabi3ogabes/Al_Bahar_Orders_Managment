@@ -2,6 +2,7 @@
 
 // Admin dashboard module routes (prefix /admin, name admin., middleware auth + staff).
 
+use App\Domain\Payments\Http\FawranReceiptController;
 use App\Http\Controllers\Admin\CashPayoutReceiptController;
 use App\Http\Controllers\Admin\CashShiftReportController;
 use App\Http\Controllers\Admin\DailyClosePrintController;
@@ -92,6 +93,9 @@ Route::get('cash/shifts/{shift}/z-report', [CashShiftReportController::class, 's
 Route::get('cash/shifts/{shift}/z-report.pdf', [CashShiftReportController::class, 'pdf'])->middleware('permission:payments.view')->name('cash.shifts.report.pdf');
 Route::get('cash/payouts/{payout}/receipt', [CashPayoutReceiptController::class, 'show'])->middleware('permission:payments.view')->name('cash.payouts.receipt');
 Route::get('refunds', Admin\Finance\RefundIndex::class)->middleware('permission:refunds.view')->name('refunds.index');
+// Fawran bank transfers to verify (docs/api/FAWRAN.md), and the page's settings tab; the receipt only through a short-lived signed link.
+Route::get('fawran-transfers', Admin\Finance\FawranTransferIndex::class)->middleware('permission:payments.verify_transfer,settings.view')->name('fawran.index');
+Route::get('fawran-transfers/{transfer}/receipt', [FawranReceiptController::class, 'show'])->middleware('signed')->name('fawran.receipt');
 Route::get('payment-alerts', Admin\Finance\PaymentAlertIndex::class)->middleware('permission:payments.view')->name('payment-alerts.index');
 Route::get('reconciliation', Admin\Finance\ReconciliationIndex::class)->middleware('permission:reconciliation.view')->name('reconciliation.index');
 

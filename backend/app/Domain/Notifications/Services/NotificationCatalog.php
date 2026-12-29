@@ -30,6 +30,10 @@ final class NotificationCatalog
         'payment.link' => ['transactional', ['push', 'in_app']],
         'payment.succeeded' => ['transactional', ['push', 'in_app']],
         'payment.failed' => ['transactional', ['push', 'in_app']],
+        // A Fawran bank transfer the customer reported was checked by the team: confirmed (the order is paid and goes to the branch), or not confirmed
+        // (with the reason; the customer may report again or choose another way to pay). docs/api/FAWRAN.md.
+        'order.fawran_verified' => ['transactional', ['push', 'in_app']],
+        'order.fawran_rejected' => ['transactional', ['push', 'in_app']],
         'refund.processed' => ['transactional', ['push', 'in_app', 'email']],
         'auction.starting' => ['auction', ['push', 'in_app']],
         'auction.outbid' => ['auction', ['push', 'in_app']],
@@ -79,6 +83,8 @@ final class NotificationCatalog
         // The customer chose a new delivery time after a failed delivery; the paid assembly was reported as not done.
         'staff.slot_chosen' => ['transactional', ['push', 'in_app']],
         'staff.assembly_not_done' => ['transactional', ['push', 'in_app']],
+        // A Fawran transfer a customer reported has waited too long for someone to check the bank account (to the branch's verifiers, once).
+        'staff.fawran_waiting' => ['transactional', ['push', 'in_app']],
     ];
 
     /**

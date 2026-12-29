@@ -24,6 +24,7 @@ use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Services\OrderService;
 use App\Domain\Payments\Enums\PaymentStatus;
 use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Services\FawranSettings;
 use App\Domain\Payments\Services\PaymentService;
 use App\Support\DocumentNumber;
 use App\Support\DomainException;
@@ -156,8 +157,14 @@ class CheckoutService
                 throw new DomainException('quote_changed', __('checkout.quote_changed'), 409, ['quote' => $quote->toArray()]);
             }
 
-            $online = $quote->paymentMethod === 'sadad';
-            $dueAt = $online ? now()->addMinutes((int) config('platform.payments.online_payment_window_minutes')) : null;
+            // Paid before it is prepared (card, or a Fawran transfer a person verifies): the order waits in pending_payment and its stock is held
+            // until the time to pay runs out (the card window, or the minutes the customer has to report the transfer).
+            $online = in_array($quote->paymentMethod, Order::PREPAID_METHODS, true);
+            $dueAt = match (true) {
+                $quote->paymentMethod === 'fawran' => now()->addMinutes(app(FawranSettings::class)->reportWindowMinutes()),
+                $online => now()->addMinutes((int) config('platform.payments.online_payment_window_minutes')),
+                default => null,
+            };
             $order = $this->createOrder($user, $quote, $idempotencyKey, $notes, $online, $dueAt, $staff);
 
             // Fulfillments + item snapshots.

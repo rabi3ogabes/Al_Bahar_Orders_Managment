@@ -17,6 +17,7 @@ use App\Domain\Marketing\Services\PromotionEngine;
 use App\Domain\Orders\Models\Cart;
 use App\Domain\Orders\Models\UserAddress;
 use App\Domain\Payments\Gateways\SadadConfig;
+use App\Domain\Payments\Services\FawranSettings;
 use App\Domain\Pricing\Services\PriceResolver;
 use App\Domain\Settings\Services\Settings;
 use App\Support\AlternatePhone;
@@ -405,7 +406,17 @@ class QuoteService
             ['code' => 'cod', 'available' => $codReason === null, 'reason' => $codReason] + ($codLimits !== null ? ['limits' => $codLimits] : []),
             ['code' => 'pay_at_pickup', 'available' => $pickupReason === null, 'reason' => $pickupReason],
         ];
-        if ($q->paymentMethod && ! collect($q->paymentMethods)->firstWhere('code', $q->paymentMethod)['available']) {
+        // Fawran bank transfer: listed only while the owner has switched it on and said where the money goes (docs/api/FAWRAN.md).
+        $fawran = app(FawranSettings::class);
+        if ($fawran->available()) {
+            $min = $fawran->minOrder();
+            $max = $fawran->maxOrder();
+            $outside = ($min !== null && $grand->lessThan($min)) || ($max !== null && $grand->greaterThan($max));
+            $q->paymentMethods[] = ['code' => 'fawran', 'available' => ! $outside, 'reason' => $outside ? 'outside_limits' : null]
+                + ($outside ? ['limits' => ['min' => $min?->jsonSerialize(), 'max' => $max?->jsonSerialize()]] : []);
+        }
+        $chosen = $q->paymentMethod ? collect($q->paymentMethods)->firstWhere('code', $q->paymentMethod) : null;
+        if ($q->paymentMethod && ! ($chosen['available'] ?? false)) {
             $q->error('payment_method_unavailable', ['method' => $q->paymentMethod]);
         }
     }

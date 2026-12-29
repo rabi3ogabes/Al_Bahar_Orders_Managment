@@ -240,7 +240,7 @@ CheckoutOptions:
 ```json
 { "fulfillment_type":"delivery|pickup", "address_id":"uuid (delivery)", "branch_id":"uuid (pickup branch / preferred)",
   "pickup_slot_id":"uuid?", "pickup_date":"YYYY-MM-DD?", "delivery_slot_id":"uuid?", "delivery_date":"YYYY-MM-DD?",
-  "payment_method":"sadad|cod|pay_at_pickup", "coupon_code":"?", "loyalty_points":0,
+  "payment_method":"sadad|cod|pay_at_pickup|fawran", "coupon_code":"?", "loyalty_points":0,
   "allow_split":true, "express":false, "latitude":null, "longitude":null,
   "alternate_phone":"+97455987654|null", "no_alternate_phone":false }
 ```
@@ -271,7 +271,8 @@ Quote:
   "discounts":[{"label":"Welcome 10%","code":"WELCOME10","amount":Money}],
   "payment_methods":[{"code":"sadad","available":true,"reason":null},
                      {"code":"cod","available":false,"reason":"outside_cod_limits","limits":{"min":Money|null,"max":Money|null}},
-                     {"code":"pay_at_pickup","available":false,"reason":"pickup_only"}],
+                     {"code":"pay_at_pickup","available":false,"reason":"pickup_only"},
+                     {"code":"fawran","available":false,"reason":"outside_limits","limits":{"min":Money|null,"max":Money|null}}],
   "loyalty":{"balance":1200,"max_redeemable_points":600,"points_to_earn":350},
   "warnings":[{"code":"price_changed","message":"…"}], "errors":[{"code":"insufficient_stock","variant_id":"…","message":"…"}],
   "can_place_order": true, "expires_at":"…" }
@@ -291,6 +292,10 @@ PaymentAction (returned with new orders and by `POST /orders/{id}/payments`):
   "action": "redirect|none", "redirect_url":"https://…/payments/sadad/{id}/start?signature=…",
   "return_url_scheme":"albahar://payments/{payment_id}/return", "expires_at":"…" }
 ```
+For Fawran (bank transfer, [FAWRAN.md](FAWRAN.md)) `action` is `fawran_transfer`, `redirect_url` is null and the object carries `fawran`: the same block as the order's
+`fawran` (where to send the money, the amount, the reference to write, the time left to report it). The customer sends the money from their bank app and reports it with
+`POST /orders/{id}/fawran-transfer`; a person then checks the bank account.
+
 For SADAD the app opens `redirect_url` in a secure in-app browser (Custom Tabs / SFSafariViewController). When the browser returns to `albahar://payments/{id}/return` the app **must poll** `GET /payments/{id}` until `status` ∈ `paid|failed|expired|cancelled` — the redirect itself never proves payment.
 
 ## 7b. Delivery date promise and assembly (3.1, 3.5)
@@ -359,6 +364,7 @@ slots from `fulfillments[].earliest_date`); **422 `assembly_not_offered`** as ab
 | POST | `/returns/{id}/cancel` | Cancel the claim before it is decided |
 | GET | `/returns/{id}/photos/{photoId}` | One photo of your claim (`image/jpeg`, private, bearer token) |
 | POST | `/orders/{id}/substitutions/{requestId}` | `{answer: accept\|decline}` → `{status, replayed, order}` (8.2) |
+| POST | `/orders/{id}/fawran-transfer` | Report the Fawran transfer sent for the order: multipart `{sender_name, sender_account_hint (last 4 digits), sender_bank?, bank_reference?, reported_amount, sent_at?, receipt?}` → `{data: Order}`, exactly as `GET /orders/{id}`. 10 an hour per customer. Errors `409 fawran_report_not_allowed` (one is already waiting to be checked, or the order is not waiting for a Fawran payment), `409 fawran_report_window_passed`. See [FAWRAN.md](FAWRAN.md) |
 
 Order:
 ```json
@@ -370,17 +376,21 @@ Order:
                    "slot":{"date","starts_at","ends_at"}|null,"delivery":{"tracking_number","status","provider":"internal|provider","provider_label":"Al Bahar delivery|<courier name>","driver_name","driver_phone","eta"}|null,
                    "pickup":{"status","token_expires_at"}|null}],
   "can_cancel": false, "can_pay": false, "can_return": true, "can_review": true,
+  "fawran": FawranBlock|null,
   "return_request": {"id","number","status","status_label","requested_at","decided_at":"…"|null,"decision_note":"…"|null}|null,
   "progress": OrderProgress|null }
 ```
 Per item line: `returnable_quantity` (units that can still be asked back right now: handed over, inside the return window, not already in an open request).
 `can_return` is true only while `returnable_quantity` is above zero for some line **and** no return request is waiting on the team; `return_request` is the latest request (or null),
 and `decision_note` is the note the team typed when it approved or rejected, so show it to the customer.
+`fawran` is present on every order: `null` unless it is paid by Fawran, else the block of [FAWRAN.md](FAWRAN.md) (`state`, `amount`, `reference`, `pay_to`, `report_due_at`,
+`require_receipt`, `can_report`, `last_report`, `can_switch_to`, `server_now`). `can_pay` is for card payment only and is always `false` for a Fawran order.
 `delivery.driver_phone` is sent only while the driver has the order (delivery assigned, accepted, picked up or out for delivery), never for pickup orders and never after the delivery ended.
 
 **Why a payment method is unavailable** (`payment_methods[].reason`, `null` when available): `temporarily_unavailable` (online payment is off), `delivery_only` (cash on delivery needs a delivery order),
 `not_offered_in_area` (the branch or delivery zone does not take cash), `outside_cod_limits` (the basket is under the minimum or over the maximum for cash on delivery; `limits.min` / `limits.max` carry the numbers so
-the app can say "available up to QAR 5,000"), `pickup_only` and `not_offered_at_branch` (pay at pickup). Clients must show a plain sentence for every code and never print the raw code; when no method is available
+the app can say "available up to QAR 5,000"), `pickup_only` and `not_offered_at_branch` (pay at pickup), `outside_limits` (Fawran: the order is under its minimum or over its maximum; `limits` as for cash on delivery). Fawran is listed only
+while the owner has switched it on. Clients must show a plain sentence for every code and never print the raw code; when no method is available
 offer a way out (pay at the showroom, call the branch).
 Order statuses: `pending_payment, confirmed, processing, partially_fulfilled, ready_for_pickup, out_for_delivery, completed, cancellation_requested, cancelled, partially_cancelled, returned`.
 Fulfillment statuses: `pending, accepted, preparing, ready, dispatched, out_for_delivery, delivered, pickup_ready, picked_up, failed, cancelled, returned`.
@@ -567,3 +577,16 @@ Driver and staff apps. Guide: [DISPATCH.md](../operations/DISPATCH.md). Additive
 - `GET /admin/dispatch/queue`: rows add `driver_led`, `confirmed_at` (ISO 8601 or null) and `delivery.driver.phone`; `driver_led=1` returns only those.
 - `GET /admin/dispatch/overview`: `driver_led` (bool, the switch) and `driver_led_counts: {new, preparing, ready, out_for_delivery, failed}` (driver-led parts included in the counts above them). Both keys are present only while the switch is on or driver-led parts are still open.
 - `409 driver_led_branch`: a branch step (`fulfillments/{id}/transition`, `dispatch/fulfillments/{id}/assign`, delivery steps by someone who is not the driver) on a driver-led part by a person without company-wide `deliveries.assign`.
+
+## 17. Staff API: Fawran bank transfers to verify
+Dashboard and staff apps. Contract: [FAWRAN.md](FAWRAN.md). Permission `payments.verify_transfer` (new: deploy runs `php artisan db:seed --class=RolesAndPermissionsSeeder --force`), scoped to the person's branches; admins see every branch. A transfer outside the person's scope answers `404`.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/admin/fawran-transfers?status=submitted\|verified\|rejected&branch_id=&per_page=` | Waiting ones oldest first (decided ones: latest decision first), paged; `meta.counts` {submitted, verified, rejected} and `meta.staff_alert_minutes` / `admin_alert_minutes`; `Cache-Control: no-store` |
+| GET | `/admin/fawran-transfers/{id}` | One transfer plus `earlier_reports` of the same order (same shape, without `receipt_url`) |
+| POST | `/admin/fawran-transfers/{id}/verify` | `{received_amount, note?, confirm_checked_bank: true}` → the transfer. `422 fawran_amount_short` (less than the order), `409 fawran_already_decided`, `409 fawran_order_closed` (the order no longer waits for payment) |
+| POST | `/admin/fawran-transfers/{id}/reject` | `{reason: not_received\|wrong_amount\|wrong_reference\|unreadable_receipt\|other, note? (required for other)}` → the transfer. `409 fawran_already_decided` (`context`: status, reviewed_by, reviewed_at) |
+| GET | `/admin/fawran-transfers/{id}/receipt` | The receipt image (`image/jpeg`): only through the signed `receipt_url` of a row, valid 10 minutes, and the permission is checked again |
+
+Realtime: `fawran.transfer.updated` on `private-branches.{branch_id}` when a report arrives or is decided. Needs attention (`GET /admin/dispatch/attention`) shows a waiting transfer as kind `fawran_transfer_waiting`, target `verify_transfer`, with `transfer_id`.

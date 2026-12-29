@@ -26,7 +26,9 @@ shared by the server, the dashboard, the web store, the customer app and the sta
 ## Data
 
 - `orders.payment_method` and `payments.method` accept `fawran` (the orders check constraint gets `fawran`; migration with a working `down`).
-  `payments.provider` is `fawran`.
+  `payments.provider` is `fawran`; `payments.provider_reference` stays null (a bank reference is typed by the customer and is not unique per
+  provider). A verified payment captures exactly the order's amount; what arrived is kept on the transfer (`received_amount`) and in the
+  payment's `metadata.fawran` (`transfer_id`, `bank_reference`, `received`, `verified_by`, `at`), plus `metadata.fawran_overpaid` when more arrived.
 - Payment statuses are the existing ones: `pending` (order placed, no transfer reported) → `processing` (transfer reported, awaiting
   verification) → `paid` (verified). A rejection sets the attempt `failed`; the customer may report again, which creates a NEW attempt
   (`attempt` + 1), like a card retry. The order's `payment_status` follows the latest attempt.
@@ -41,7 +43,7 @@ shared by the server, the dashboard, the web store, the customer app and the sta
   `staff_alerted_at`, `admin_alerted_at` nullable, `lock_version`, timestamps. Indexes: (`status`, `created_at`), (`branch_id`, `status`),
   (`bank_reference`).
 
-## Settings (Dashboard → Payments → Fawran, keys `payments.fawran.*`)
+## Settings (Dashboard → Finance → Fawran transfers → Settings tab, keys `payments.fawran.*`)
 
 `enabled` (default false) · `alias_mobile` (Qatar mobile registered for Fawran, optional) · `iban` (QA IBAN, optional, validated: `QA`, 2 check
 digits, 4 letters, 21 letters/digits; shown grouped by 4) · `account_name` · `bank_name` · `report_window_minutes` (default 30) ·
@@ -52,11 +54,14 @@ secrets; the owner types them in the dashboard.
 ## Customer API
 
 Checkout quote: `payment_methods` includes `{ "code": "fawran", "available": bool, "reason": null | "outside_limits", "limits"?: {min,max} }`
-**only when Fawran is enabled**. Placing the order with `payment_method: "fawran"` creates the order as `pending_payment` with
-`payment_due_at = now + report_window_minutes`, reserves stock until then, and answers the usual `payment` object with
-`"action": "fawran_transfer"` plus the `fawran` object below.
+**only when Fawran is enabled** (switched on AND configured). `limits` is present only when `reason` is `outside_limits`; `min` and `max` are money
+objects `{amount, currency, formatted}` like cash on delivery's limits, `null` when that limit is not set. Placing the order with
+`payment_method: "fawran"` creates the order as `pending_payment` with `payment_due_at = now + report_window_minutes`, reserves stock until then,
+and answers the usual `payment` object with `"action": "fawran_transfer"`, `"redirect_url": null` AND a `fawran` key holding the same block as the
+order detail below. (The same `payment` object read later says `"action": "none"` once nothing can be reported.)
 
-Order detail (`GET orders/{id}`) gains, for a Fawran order, `fawran`:
+Order detail (`GET orders/{id}`) always has the key `fawran`: `null` for an order paid another way, else this block. `can_pay` (card payment) is
+always `false` for a Fawran order.
 
 ```json
 {
@@ -67,40 +72,80 @@ Order detail (`GET orders/{id}`) gains, for a Fawran order, `fawran`:
   "report_due_at": "ISO-8601" | null,
   "require_receipt": true,
   "can_report": true,
-  "last_report": null | { "submitted_at": "...", "status": "submitted|verified|rejected", "reject_reason": "...", "reject_reason_label": "...", "review_note": "..." },
-  "can_switch_to": ["cod", "pay_at_pickup"]
+  "last_report": null | {
+    "submitted_at": "ISO-8601", "status": "submitted|verified|rejected",
+    "reported_amount": { "amount": "39.00", "currency": "QAR", "formatted": "QAR 39.00" },
+    "sender_name": "...", "sender_account_hint": "1234", "sender_bank": "..." | null, "bank_reference": "..." | null,
+    "sent_at": "ISO-8601" | null, "has_receipt": true,
+    "reject_reason": "..." | null, "reject_reason_label": "..." | null, "review_note": "..." | null
+  },
+  "can_switch_to": ["cod", "pay_at_pickup"],
+  "server_now": "ISO-8601"
 }
 ```
+
+`last_report` is the latest report and echoes what the customer reported (never the receipt itself or its path: only `has_receipt`).
+`review_note` is filled only for a rejection (it tells the customer what to fix); a confirmation's note stays with the team. `server_now` is the
+server's clock when the block was built, so an app can correct a phone clock that is off before counting down to `report_due_at`. All times are
+ISO-8601 in Qatar time (+03:00).
 
 `can_report` is true while the order is `pending_payment`, `report_due_at` has not passed and no report is awaiting verification. After a
 rejection `report_due_at` becomes now + `retry_window_hours` and `can_report` is true again until then. `can_switch_to` reuses the existing offline switch
 (`POST orders/{id}/payment-method`), allowed only while nothing is paid and nothing is awaiting verification.
 
 `POST orders/{id}/fawran-transfer` (multipart, customer's own order, throttled 10/hour per user):
-fields `sender_name` (required, 2–120), `sender_account_hint` (required, exactly 4 digits), `sender_bank` (optional), `bank_reference`
-(optional, up to 64, letters/digits/-), `reported_amount` (required, money), `sent_at` (optional, not in the future), `receipt` (image
-jpeg/png/webp up to 8 MB; required when `require_receipt`). Answers the updated order detail. Errors: `fawran_report_not_allowed` (409),
-`fawran_report_window_passed` (409), validation errors in the usual shape. Customer text is stored as plain text and always escaped.
+fields `sender_name` (required, 2–120), `sender_account_hint` (required, exactly 4 digits), `sender_bank` (optional, up to 60), `bank_reference`
+(optional, up to 64, letters/digits/-, stored in capitals), `reported_amount` (required, money: up to 2 decimals, above zero), `sent_at`
+(optional, ISO-8601 with its offset, e.g. `2026-12-29T09:15:00+03:00`; stored in UTC; refused when more than 2 minutes in the future, the room
+left for a phone clock that runs fast), `receipt` (image jpeg/png/webp up to 8 MB; required when `require_receipt`). Arabic-Indic digits are
+read as western digits. Answers `200` with exactly the same body as `GET orders/{id}` (`{"data": Order}`), so the app replaces the order it shows.
+Errors: `fawran_report_not_allowed` (409: the order does not wait for a Fawran payment, or a report is already `submitted`, including the same
+report sent twice; no idempotency key is needed), `fawran_report_window_passed` (409), `not_found` (404, someone else's order), validation errors
+in the usual shape (422). Over the limit: `429` with `code: "too_many_requests"`, the `Retry-After` header and `context.retry_after` (seconds), the
+usual error shape (every throttled endpoint of the API now carries `context.retry_after`). Customer text is stored as plain text (markup, control
+and direction-override characters removed) and always escaped. The receipt is decoded and written again as a plain JPEG on the private disk:
+nothing the phone put in the file (location, device) is kept.
 
 The customer is notified (push + in-app, existing notification settings) on `order.fawran_verified` and `order.fawran_rejected` (with the
 reason). The order's realtime channel receives the change.
 
 ## Staff API (`/api/v1/admin`, permission `payments.verify_transfer`, scoped to the staff member's branches; admins see all)
 
-- `GET fawran-transfers?status=submitted|verified|rejected&branch_id=` → oldest first: `id`, `order` {id, number, customer name, phone},
+Route names `api.v1.admin.fawran-transfers.*`. A transfer outside the person's branches answers `404` (never `403`); without the permission `403`.
+
+- `GET fawran-transfers?status=submitted|verified|rejected&branch_id=&per_page=` (default `submitted`, 50 a page) → waiting ones oldest first,
+  decided ones latest decision first. `meta`: `current_page`, `per_page`, `total`, `last_page`, `counts` {`submitted`, `verified`, `rejected`}
+  (every status, same scope and `branch_id`, for the tabs) and `staff_alert_minutes` / `admin_alert_minutes` from the settings (colour the
+  waiting time like the dashboard: amber from the first, red from the second). Each item: `id`, `order` {id, number, customer_name, customer_phone, status, payment_status},
   `branch` {id, code, name}, `expected_amount`, `reported_amount`, `amount_matches` bool, `sender_name`, `sender_account_hint`,
   `sender_bank`, `bank_reference`, `sent_at`, `submitted_at`, `waiting_minutes`, `receipt_url` (short-lived signed URL) | null,
-  `duplicate_reference` null | {order_number, status} (same `bank_reference` already used on another order), `attempt`, `status`.
-- `GET fawran-transfers/{id}` → the same plus the order's earlier reports.
+  `duplicate_reference` null | {order_number, status} (same `bank_reference` already used on another order), `attempt`, `status`,
+  and once decided `received_amount`, `reviewed_by` {id, name}, `reviewed_at`, `reject_reason`, `reject_reason_label`, `review_note`.
+  `receipt_url` works for 10 minutes. `expected_amount`, `reported_amount` and `received_amount` (null until confirmed) are money objects
+  {amount, currency, formatted}; `reviewed_by` is {id, name} | null, `reviewed_at` ISO-8601 | null.
+- `GET fawran-transfers/{id}` → the same plus `earlier_reports`: the order's other reports, newest first, in the same item shape without
+  `receipt_url`.
 - `POST fawran-transfers/{id}/verify` {`received_amount` (required), `note`?, `confirm_checked_bank`: true (required)} →
   `received_amount` < expected: refused (`fawran_amount_short`, 422); = expected: payment `paid`, order paid and confirmed;
-  > expected: paid, and a payment alert `fawran_overpaid` is raised for a refund of the difference.
+  > expected: paid for the expected amount, and a payment alert `fawran_overpaid` (critical) is raised for a refund of the difference.
+  `received_amount` is a decimal string with up to 2 decimals. When the order no longer waits for payment (cancelled, or paid meanwhile) the
+  answer is `fawran_order_closed` (409) and nothing is paid; the person sends the money back by bank transfer.
 - `POST fawran-transfers/{id}/reject` {`reason` (one of the codes above), `note`? (required for `other`)} → attempt `failed`, order stays
   `pending_payment` (not cancelled), `payment_due_at` = now + `retry_window_hours`, stock reservations extended to it; customer notified
   and may report again or switch method.
-- Both are idempotent per transfer and lock the row: a second decision answers `fawran_already_decided` (409). Every decision is audited
+- Both are idempotent per transfer and lock the row: a second decision answers `fawran_already_decided` (409) with `context` {`status`
+  (`verified` | `rejected`), `reviewed_by` {id, name} | null, `reviewed_at`}, so the app can say who decided first. Every decision is audited
   (`payment.fawran_verified` / `payment.fawran_rejected`) with who, when, amounts and note.
-- `GET fawran-transfers/{id}/receipt` → the image, for permitted staff only (signed URL target).
+- `GET fawran-transfers/{id}/receipt` → the image (`image/jpeg`, `Cache-Control: private, no-store`), for permitted staff only (signed URL
+  target: no signature, a changed or an expired one is `403`; a valid link opened by someone of another branch is `404`).
+
+Realtime: when a report arrives and when it is decided, the order's branch hears `fawran.transfer.updated` on `private-branches.{branch_id}`
+(the channel the staff apps already hear `dispatch.updated` on) with {`id`, `order_id`, `number`, `branch_id`, `status`, `attempt`,
+`submitted_at`, `reviewed_at`, `waiting`} (`waiting`: reports of that branch still waiting). No customer data and no amounts: the app re-reads the
+list or the row. A refused decision sends nothing.
+
+The dashboard has the same page (Finance → Fawran transfers, route `admin.fawran.index`) with the two dialogs, the order page panel, a count in the
+menu and in Needs attention, and the settings tab (seen with `settings.view`, changed with `settings.edit`).
 
 ## Time limits and alerts (scheduler)
 
@@ -109,6 +154,12 @@ reason). The order's realtime channel receives the change.
 - While a report is `submitted` the order is never auto-cancelled and its stock reservations have no expiry (like a paid order).
 - A report `submitted` for `staff_alert_minutes` → staff alert (Needs attention + notification to the branch's verifiers, once);
   for `admin_alert_minutes` → admin alert (payment alert `fawran_unverified`, once). Both are cleared by the decision.
+- How: the cancellation rides on `orders:expire-unpaid` (every minute, no bank to ask); the alerts are `payments:fawran-alerts` (every minute).
+  The staff notification is the event `staff.fawran_waiting` (push and inbox, controlled on the dashboard like the other staff events; inbox
+  only during quiet hours). Its push data: `event` = `staff.fawran_waiting`, `kind` = `fawran_transfer_waiting`, `transfer_id`, `order_id`,
+  `number`, `branch_id`, `deep_link` (the dashboard page), `notification_id`. Needs attention (dashboard, and `GET /admin/dispatch/attention`
+  for the staff app) lists every waiting report from the first minute as kind `fawran_transfer_waiting` (id `fawran_transfer_waiting:{transfer id}`,
+  `target` `verify_transfer`, `transfer_id`, `order_id`): normal, amber after `staff_alert_minutes`, red after `admin_alert_minutes`. `admin_alert_minutes` is never earlier than `staff_alert_minutes`.
 
 ## Never
 
@@ -116,3 +167,40 @@ reason). The order's realtime channel receives the change.
 - The payment method of a paid or delivered order never changes.
 - Receipts are never public; their paths never appear in an API answer, only short-lived signed URLs for permitted staff.
 - No SQL error or exception text reaches a customer.
+
+## Money in the books
+
+Fawran money arrives in the bank, never in a cash drawer: it is not part of any cash hand-in. The daily close shows it on its own row
+("Paid by Fawran transfer"), `sales_by_payment_method` has a `fawran` row, and the report `fawran_reconciliation` (permission
+`reconciliation.view`) lists every report of the period with a check: `waiting`, `overpaid`, `duplicate_reference`, `rejected` or `ok`. A refund of
+a Fawran payment is paid back by bank transfer (`manual_bank_transfer`).
+
+## Deploy
+
+Run the migration, then `php artisan db:seed --class=RolesAndPermissionsSeeder --force`: it creates `payments.verify_transfer` and gives it to
+the branch manager (own branches), the accountant (every branch, through `payments.*`) and the admins. Anyone else gets it per person in the
+branch access screen ("Verify Fawran transfers"). Fawran stays off until the owner fills in the settings and switches it on.
+
+## Changes after approval (29 Dec 2026)
+
+Decided with the web store and app builders; every client follows this file:
+1. `last_report` echoes what the customer reported (`reported_amount`, `sender_name`, `sender_account_hint`, `sender_bank`, `bank_reference`,
+   `sent_at`, `has_receipt`).
+2. The `payment` answer at checkout carries `fawran` next to `action: "fawran_transfer"`; the order detail always has the key `fawran` (null for
+   other methods).
+3. The quote's Fawran `limits` are money objects, `null` when unset.
+4. The block carries `server_now`.
+5. A report while one is `submitted` is `409 fawran_report_not_allowed`, also when it is the same report again.
+6. `429` carries `context.retry_after` (seconds) in the usual error shape.
+7. `POST orders/{id}/fawran-transfer` answers exactly like `GET orders/{id}`.
+8. `sent_at`: ISO-8601 with offset, stored in UTC, refused more than 2 minutes ahead.
+9. Out of limits is `outside_limits`.
+10. `can_pay` is false for Fawran orders.
+11. Added while building: `fawran_order_closed` (409) on verify; the staff list adds the decision fields and `per_page`; a transfer outside
+    the person's branches is `404`.
+12. Staff API names agreed with the staff app: item `order` {id, number, customer_name, customer_phone, plus status and payment_status};
+    money objects; `reviewed_by` {id, name}; `earlier_reports` without `receipt_url`; `fawran_already_decided` context {status, reviewed_by,
+    reviewed_at}; list `meta.counts` and the two alert minutes; kind `fawran_transfer_waiting` (Needs attention and the push's `kind`; the push
+    event stays `staff.fawran_waiting`); realtime `fawran.transfer.updated` on the branch channel.
+13. The report endpoint does not read an `Idempotency-Key` (the API has no general idempotency layer for POSTs): a repeat while the first report
+    waits is the 409 of item 5. An app that gets that 409 after a lost answer re-reads the order, which shows `awaiting_verification`.

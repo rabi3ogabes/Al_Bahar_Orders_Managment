@@ -35,6 +35,7 @@ describe('what a day holds', function () {
         onOrder([[$w->a, '100.00', '10.00']]);                                                                      // cash on delivery, 110.00
         onOrder([[$w->a, '50.00']], ['payment_method' => 'sadad', 'payment_status' => 'paid']);                   // online, 50.00
         onOrder([[$w->a, '30.00']], ['payment_method' => 'pay_at_pickup']);                                       // pay at pickup, 30.00
+        onOrder([[$w->a, '20.00']], ['payment_method' => 'fawran', 'payment_status' => 'paid']);                  // Fawran bank transfer, 20.00
         onOrder([[$w->b, '999.00']]);                                                                               // another branch
         onOrder([[$w->a, '77.00']], ['placed_at' => now()->subDay()]);                                              // yesterday
         onOrder([[$w->a, '500.00']], ['status' => 'cancelled', 'confirmed_at' => now()]);                           // cancelled: not a sale
@@ -43,10 +44,11 @@ describe('what a day holds', function () {
         $n = ($this->numbers)();
         $dashboard = SalesBasis::totals(BranchScope::of([$w->a->id]), ...BusinessTimeRange());
 
-        expect($n['sales']['total'])->toBe('190.00')->and($n['sales']['orders'])->toBe(3)->and($n['sales']['average'])->toBe('63.33')
+        expect($n['sales']['total'])->toBe('210.00')->and($n['sales']['orders'])->toBe(4)->and($n['sales']['average'])->toBe('52.50')
             ->and($n['sales']['total'])->toBe($dashboard['total']->toDecimal())
-            ->and($n['payment_mix'])->toBe(['cod' => ['orders' => 1, 'amount' => '110.00'], 'sadad' => ['orders' => 1, 'amount' => '50.00'], 'pay_at_pickup' => ['orders' => 1, 'amount' => '30.00']])
-            ->and($n['orders']['placed'])->toBe(4);                // the three sales and the cancelled one; the unpaid online order never happened
+            ->and($n['payment_mix'])->toBe(['cod' => ['orders' => 1, 'amount' => '110.00'], 'sadad' => ['orders' => 1, 'amount' => '50.00'],
+                'fawran' => ['orders' => 1, 'amount' => '20.00'], 'pay_at_pickup' => ['orders' => 1, 'amount' => '30.00']])
+            ->and($n['orders']['placed'])->toBe(5);                // the four sales and the cancelled one; the unpaid online order never happened
     });
 
     it('gives a branch only its own share of a split order', function () {

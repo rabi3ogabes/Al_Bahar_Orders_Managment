@@ -74,6 +74,8 @@ return [
     'cash_handover_hint' => 'Hand collected cash to the office and record bank deposits.',
     'cash_payout_approve' => 'Approve petty-cash payouts above the limit',
     'cash_payout_approve_hint' => 'Can stand behind a payout from the till that is above the limit, as the second person. Does not open any other payment or cash screen.',
+    'fawran_verify' => 'Verify Fawran transfers',
+    'fawran_verify_hint' => 'Checks the bank account and confirms (or turns down) a Fawran transfer a customer reported for an order of this branch. A confirmed order is paid and goes to the branch.',
     'staff_view' => 'See staff of this branch',
     'staff_view_hint' => 'Opens the list of people who work at this branch (no changes).',
     'wall_display' => 'Wall display',
