@@ -14,7 +14,9 @@ use App\Domain\Marketing\Services\CampaignService;
 use App\Domain\Marketing\Services\LoyaltyService;
 use App\Domain\Orders\Services\SubstitutionService;
 use App\Domain\Payments\Services\PaymentService;
+use App\Domain\RepeatOrders\Services\RepeatOrderRunner;
 use App\Domain\Reports\Services\SchedulerHeartbeat;
+use App\Domain\RunningLow\Services\RunningLowService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -108,5 +110,14 @@ Schedule::command('customers:refresh-value')->everyThirtyMinutes()->withoutOverl
 // App access tokens live an hour and a renewal deletes the old one, but a phone that stops renewing (the app removed, the session ended) leaves its
 // last token behind for good: the dead ones are cleared once a day, a day after they ran out.
 Schedule::command('sanctum:prune-expired', ['--hours' => 24])->dailyAt('04:20')->timezone('Asia/Qatar')->onOneServer();
+
+// Repeat orders and "Running low?" reminders (docs/api/REPEAT_ORDERS.md, RUNNING_LOW.md). Both do nothing while switched off in Settings. A repeat
+// order is placed once per plan and date whatever runs twice (a run row per date + the checkout's idempotency key); reminders are once a week at most.
+Artisan::command('repeat-orders:tick', fn (RepeatOrderRunner $r) => $this->info(json_encode($r->tick())))
+    ->purpose('Remind customers the day before their repeat order, and place it on the day (once per date)');
+Schedule::command('repeat-orders:tick')->everyFiveMinutes()->withoutOverlapping(10)->onOneServer();
+Artisan::command('running-low:tick', fn (RunningLowService $s) => $this->info(json_encode($s->tick())))
+    ->purpose('Send "Running low?" reminders (one grouped message a customer a week at most, never in the quiet hours)');
+Schedule::command('running-low:tick')->hourlyAt(17)->withoutOverlapping(10)->onOneServer();
 
 SchedulerHeartbeat::attach(Schedule::getFacadeRoot());

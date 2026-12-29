@@ -13,6 +13,8 @@ use App\Domain\Operations\Services\OpsClock;
 use App\Domain\Operations\Services\WallDisplaySession;
 use App\Domain\Orders\Printing\PrintSettings;
 use App\Domain\Payments\Services\CashShiftSettings;
+use App\Domain\RepeatOrders\Services\RepeatOrderSettings;
+use App\Domain\RunningLow\Services\RunningLowSettings;
 use App\Domain\Settings\Services\Settings;
 use App\Livewire\Admin\Concerns\InteractsWithAdmin;
 use App\Rules\MapServiceUrl;
@@ -165,6 +167,9 @@ class SettingsIndex extends Component
                     'label' => 'driver_led.max_label', 'hint' => 'driver_led.max_hint', 'messages' => []],
             ],
             'printing' => self::printingSchema(),
+            // Repeat orders and "Running low?" reminders: their fields, words and defaults live with the features (docs/api/REPEAT_ORDERS.md, RUNNING_LOW.md).
+            'repeat_orders' => RepeatOrderSettings::schema(),
+            'running_low' => RunningLowSettings::schema(),
             'integrations' => [
                 'payments.sadad.enabled' => ['type' => 'bool', 'rules' => ['boolean']],
                 'payments.sadad.mode' => ['type' => 'select', 'rules' => ['required', 'in:sandbox,live'], 'options' => ['sandbox', 'live']],

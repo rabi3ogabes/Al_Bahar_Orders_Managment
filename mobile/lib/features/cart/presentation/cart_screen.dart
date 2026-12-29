@@ -26,6 +26,8 @@ import 'package:albahar_customer/features/checkout/presentation/promise_note.dar
 import 'package:albahar_customer/features/checkout/presentation/state/promise_providers.dart';
 import 'package:albahar_customer/features/checkout/presentation/total_action_bar.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_line_text.dart';
+import 'package:albahar_customer/features/repeat_orders/data/repeat_orders_repository.dart';
+import 'package:albahar_customer/features/repeat_orders/presentation/repeat_orders_screen.dart';
 import 'package:albahar_customer/features/scan/presentation/widgets/scan_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -124,6 +126,11 @@ class CartScreen extends ConsumerWidget {
                             ),
                           ),
                           _ShareCart(cart: c),
+                          // "Make it a repeat order": only for a signed-in customer, while the owner has repeat orders on.
+                          if (signedIn && !c.hasIssues) ...[
+                            const Gap(AppSpace.sm),
+                            RepeatOrderButton(label: l10n.repeatFromCart, source: () => const FromCart()),
+                          ],
                         ],
                       ),
                     ),

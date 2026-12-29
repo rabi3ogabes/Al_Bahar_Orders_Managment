@@ -39,6 +39,7 @@ class OrderPresenter
             'thumbnail_url' => $o->relationLoaded('items') ? $this->imageUrl(($o->items->firstWhere('quantity', '>', 0) ?? $o->items->first())?->image_path) : null,
             // The branch changed what is in the order (an item was short): the apps show a "changed" badge, the detail says exactly what changed.
             'was_adjusted' => $o->wasAdjusted(),
+            'repeat_order_id' => $o->repeat_order_id, // placed by the customer's repeat order: the apps show a "Repeat" badge
         ];
     }
 
@@ -91,6 +92,7 @@ class OrderPresenter
                     'units' => $i->deal_units, 'unit_savings' => Money::of($i->deal_unit_savings ?? '0')->jsonSerialize()] : null,
             ])->values(),
             'was_adjusted' => $o->wasAdjusted(),
+            'repeat_order_id' => $o->repeat_order_id,
             // Replacements the branch offered that the customer is asked about (newest first), and whether one still waits for their answer.
             'substitution_requests' => $substitutions,
             'waiting_for_customer' => collect($substitutions)->contains(fn (array $s) => $s['status'] === 'waiting'),

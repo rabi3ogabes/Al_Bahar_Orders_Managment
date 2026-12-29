@@ -130,6 +130,8 @@ export interface Quote {
 export interface OrderSummary {
   id: string; number: string; status: string; status_label: string; payment_status: string; payment_method: string; fulfillment_type: string
   items_count: number; grand_total: Money; placed_at: string; thumbnail_url: string | null
+  /** Placed by one of the customer's repeat orders (absent from an older server). */
+  repeat_order_id?: string | null
 }
 export interface OrderItem { id: string; product_id: string; variant_id: string; sku: string; name: string; variant_name: string | null; image_url: string | null; quantity: number; quantity_cancelled?: number; quantity_returned?: number; /** How many of this line can still be asked back right now (an older server leaves it out). */ returnable_quantity?: number; fulfillment_id?: string | null; unit_price: Money; line_total: Money; adjustment?: ItemAdjustment | null
   /** Assembly and installation bought for this line (fee per unit as placed, and what the line owes), or null. */

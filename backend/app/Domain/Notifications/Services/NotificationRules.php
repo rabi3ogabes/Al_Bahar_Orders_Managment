@@ -55,7 +55,8 @@ class NotificationRules
         'returns' => ['return.received', 'return.under_review', 'return.approved', 'return.rejected', 'return.item_received'],
         'support' => ['support.reply'],
         'referrals' => ['referral.rewarded', 'referral.friend_rewarded'],
-        'campaigns' => ['campaign', 'cart.abandoned'],
+        'repeat_orders' => ['repeat_order.reminder', 'repeat_order.placed', 'repeat_order.skipped', 'repeat_order.paused', 'repeat_order.cancelled'],
+        'campaigns' => ['campaign', 'cart.abandoned', 'running_low.reminder'],
         'account' => ['otp'],
         'staff' => self::STAFF_EVENTS,
     ];

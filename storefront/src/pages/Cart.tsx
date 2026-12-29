@@ -16,6 +16,7 @@ import { CartDealNote, CartDealsHint } from '../components/DealBits';
 import { PromiseNote } from '../components/PromiseNote';
 import { AssemblyChoice } from '../components/AssemblyChoice';
 import { positiveMoney } from '../lib/deals';
+import { RepeatOrderButton } from '../components/RepeatOrderSheet';
 
 export default function CartPage() {
   const { t, dir } = useI18n();
@@ -91,6 +92,7 @@ export default function CartPage() {
           <CartDealsHint lines={cart.lines} className="mt-4" />
           <Button size="lg" block className="mt-6" disabled={blocked} loading={busy} onClick={() => void go()}>{t('cart.checkout')}<Arrow size={18} /></Button>
           {blocked && <p className="mt-2 text-center text-xs text-danger">{t('cart.fix_items')}</p>}
+          {user && !blocked && <RepeatOrderButton variant="ghost" block className="mt-2" label={t('repeat.from_cart')} source={{ cart: true }} />}
           <a href={whatsappShareHref(basketShareText(cart.lines.map((l) => ({ name: l.name, variantName: l.variantName, qty: l.qty, slug: l.slug })), { intro: t('share.basket_intro'), total: t('pay.none.share_total', { total: cart.subtotal.formatted }) }, window.location.origin))}
             target="_blank" rel="noopener noreferrer" data-testid="share-whatsapp-basket" className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-medium text-ink-soft hover:text-ink"><MessageCircle size={17} strokeWidth={1.7} aria-hidden="true" />{t('share.whatsapp_basket')}</a>
           <ul className="mt-6 space-y-2 text-[13px] text-muted">

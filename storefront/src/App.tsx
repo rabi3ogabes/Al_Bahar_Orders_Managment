@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from './lib/api';
 import { AuthProvider } from './lib/auth';
@@ -31,6 +31,8 @@ const Overview = acc('Overview'), Orders = acc('Orders'), Addresses = acc('Addre
 const AuctionList = lazy(() => import('./pages/Auctions').then((m) => ({ default: m.AuctionList })));
 const AuctionPage = lazy(() => import('./pages/Auctions').then((m) => ({ default: m.AuctionPage })));
 const LotPage = lazy(() => import('./pages/Auctions').then((m) => ({ default: m.LotPage })));
+const RepeatOrders = lazy(() => import('./pages/AccountRepeat').then((m) => ({ default: m.RepeatOrders })));
+const RunningLow = lazy(() => import('./pages/AccountRepeat').then((m) => ({ default: m.RunningLow })));
 const DealsPage = lazy(() => import('./pages/Deals').then((m) => ({ default: m.DealsPage })));
 const DealPage = lazy(() => import('./pages/Deals').then((m) => ({ default: m.DealPage })));
 
@@ -49,6 +51,12 @@ function Wishes({ children }: { children: React.ReactNode }) {
 }
 
 const Fallback = <div className="flex min-h-[50vh] items-center justify-center"><Spinner size={28} /></div>;
+
+/** A redirect that keeps the query string (the reminder id a message carried). */
+function KeepQuery({ to }: { to: string }) {
+  const { search } = useLocation();
+  return <Navigate to={`${to}${search}`} replace />;
+}
 
 export default function App() {
   return (
@@ -82,9 +90,14 @@ export default function App() {
                               <Route path="showrooms" element={<Showrooms />} />
                               <Route path="login" element={<SignInRoute />} />
                               <Route path="pages/:slug" element={<CmsPageView />} />
+                              {/* Links in messages (albahar://repeat-orders/…, albahar://running-low?r=…) open the account pages, keeping ?r= */}
+                              <Route path="repeat-orders/*" element={<Navigate to="/account/repeat-orders" replace />} />
+                              <Route path="running-low" element={<KeepQuery to="/account/running-low" />} />
                               <Route path="account" element={<Account />}>
                                 <Route index element={<Overview />} />
                                 <Route path="orders" element={<Orders />} />
+                                <Route path="repeat-orders" element={<RepeatOrders />} />
+                                <Route path="running-low" element={<RunningLow />} />
                                 <Route path="addresses" element={<Addresses />} />
                                 <Route path="wishlist" element={<Wishlist />} />
                                 <Route path="auctions" element={<MyAuctions />} />

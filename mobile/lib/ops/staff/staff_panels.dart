@@ -351,6 +351,8 @@ class _OrderDetails extends ConsumerWidget {
                 },
               ),
               if (pickup) StatusChip(label: t.pickupOrderTag, tone: StatusTone.accent, icon: Icons.storefront_rounded),
+              if (o.repeatOrderId != null)
+                StatusChip(label: t.repeatOrderTag, tone: StatusTone.accent, icon: Icons.autorenew_rounded),
               if (o.status == 'failed')
                 StatusChip(
                   label: t.deliveryFailedTag,

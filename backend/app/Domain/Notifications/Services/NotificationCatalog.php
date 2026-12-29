@@ -49,6 +49,13 @@ final class NotificationCatalog
         'referral.rewarded' => ['transactional', ['push', 'in_app']],
         'referral.friend_rewarded' => ['transactional', ['push', 'in_app']],
         'campaign' => ['marketing', ['push', 'in_app']],
+        // Repeat orders (docs/api/REPEAT_ORDERS.md): the customer set them up, so they are service messages; "Running low?" is a suggestion (offers consent).
+        'repeat_order.reminder' => ['transactional', ['push', 'in_app']],
+        'repeat_order.placed' => ['transactional', ['push', 'in_app']],
+        'repeat_order.skipped' => ['transactional', ['push', 'in_app']],
+        'repeat_order.paused' => ['transactional', ['push', 'in_app']],
+        'repeat_order.cancelled' => ['transactional', ['push', 'in_app']],
+        'running_low.reminder' => ['marketing', ['push', 'in_app']],
     ];
 
     public const CHANNELS = ['push', 'sms', 'whatsapp', 'email', 'in_app'];

@@ -70,7 +70,9 @@ class CheckoutService
      */
     public function placeCart(User $user, ?Cart $draft, array $options, string $quoteHash, string $idempotencyKey, ?string $notes = null, ?User $staff = null): array
     {
-        if ($draft && (! $staff || $draft->staff_id !== $staff->id || $draft->user_id !== $user->id)) {
+        // A repeat-order draft is placed by the scheduler as the customer (no staff), only for the customer it was built for.
+        $repeatDraft = $draft && ! $staff && $draft->status === Cart::REPEAT_DRAFT && $draft->staff_id === null && $draft->user_id === $user->id;
+        if ($draft && ! $repeatDraft && (! $staff || $draft->staff_id !== $staff->id || $draft->user_id !== $user->id)) {
             throw DomainException::make('cart_empty', 422); // a draft can only be placed by its owner, for its customer
         }
         if ($existing = $this->existing($user, $idempotencyKey)) {
@@ -132,7 +134,7 @@ class CheckoutService
                 return $existing;
             }
             $cart = $draft
-                ? Cart::whereKey($draft->id)->where('status', Cart::STAFF_DRAFT)->lockForUpdate()->first()
+                ? Cart::whereKey($draft->id)->whereIn('status', [Cart::STAFF_DRAFT, Cart::REPEAT_DRAFT])->lockForUpdate()->first()
                 : Cart::where('user_id', $user->id)->where('status', 'active')->lockForUpdate()->first();
             if (! $cart) {
                 throw DomainException::make('cart_empty', 422);
@@ -193,7 +195,7 @@ class CheckoutService
             // Promotions, deal prices & loyalty.
             foreach ($quote->discounts as $d) {
                 OrderCoupon::create(['order_id' => $order->id, 'coupon_id' => $d->coupon?->id, 'promotion_id' => $d->promotion?->id, 'deal_id' => $d->deal?->id, 'code' => $d->coupon?->code,
-                    'label_en' => $d->deal?->name_en ?? $d->promotion?->name_en, 'label_ar' => $d->deal?->name_ar ?? $d->promotion?->name_ar,
+                    'label_en' => $d->deal?->name_en ?? $d->promotion?->name_en ?? $d->label('en'), 'label_ar' => $d->deal?->name_ar ?? $d->promotion?->name_ar ?? $d->label('ar'),
                     'discount_amount' => $d->amount->plus($d->deliveryDiscount)->toDecimal(), 'free_delivery' => $d->freeDelivery]);
             }
             $this->promotions->recordUsage(array_values(array_filter($quote->discounts, fn ($d) => $d->promotion !== null)), $order->id, $user);

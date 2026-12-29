@@ -519,6 +519,7 @@ class QueueOrder {
     this.driverLed = false,
     this.driverPhone,
     this.confirmedAt,
+    this.repeatOrderId,
   });
 
   factory QueueOrder.fromJson(JsonMap j) {
@@ -553,8 +554,12 @@ class QueueOrder {
       driverLed: asBool(j['driver_led']),
       driverPhone: asStringOrNull(driver?['phone']),
       confirmedAt: asDate(j['confirmed_at']),
+      repeatOrderId: asStringOrNull(j['repeat_order_id']),
     );
   }
+
+  /// Placed by the customer's repeat order (the card shows "Repeat"); null for any other order or from an older server.
+  final String? repeatOrderId;
 
   final String fulfillmentId;
   final String status;
@@ -617,6 +622,7 @@ class QueueOrder {
     // Another driver: the number on this row is not theirs.
     driverPhone: clearDriver || (driverId != null && driverId != this.driverId) ? null : driverPhone,
     confirmedAt: confirmedAt,
+    repeatOrderId: repeatOrderId,
   );
 
   /// `delivery` or `pickup` (an older server sends only deliveries).

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, BellRing, Gift, Heart, LogOut, MapPin, MessageCircle, Package, Pencil, Plus, Trash2, User as UserIcon, Star, Copy, Gavel } from 'lucide-react';
+import { Bell, BellRing, Gift, Heart, Hourglass, LogOut, MapPin, MessageCircle, Package, Pencil, Plus, Repeat2, Trash2, User as UserIcon, Star, Copy, Gavel } from 'lucide-react';
 import { ApiError, del, get, post } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
@@ -21,11 +21,15 @@ import { ConfirmDialog } from '../components/Dialogs';
 import { preloadOrder } from '../components/OverlayHosts';
 import { PasswordForm, ProfileForm } from '../components/ProfileForms';
 import { AddressWindow, AlertsWindow, ProfileWindow, SupportWindow } from '../components/windows';
-import { PaymentBadge, statusTone } from '../components/OrderParts';
+import { PaymentBadge, RepeatBadge, statusTone } from '../components/OrderParts';
 import { useUrlOverlay } from '../lib/useUrlOverlay';
+import { useRepeatConfig } from '../lib/repeatOrders';
+import { useRunningLowConfig } from '../lib/runningLow';
+import { RunningLowSettingsCard, RunningLowTeaser } from './AccountRepeat';
 
 const NAV = [
   { to: '/account', end: true, icon: UserIcon, key: 'account.overview' }, { to: '/account/orders', icon: Package, key: 'account.orders' },
+  { to: '/account/repeat-orders', icon: Repeat2, key: 'repeat.title', flag: 'repeat' }, { to: '/account/running-low', icon: Hourglass, key: 'low.title', flag: 'low' },
   { to: '/account/addresses', icon: MapPin, key: 'account.addresses' }, { to: '/account/wishlist', icon: Heart, key: 'wishlist.title' },
   { to: '/account/auctions', icon: Gavel, key: 'account.auctions' }, { to: '/account/loyalty', icon: Gift, key: 'account.loyalty' },
   { to: '/account/notifications', icon: Bell, key: 'account.notifications' }, { to: '/account/alerts', icon: BellRing, key: 'alerts.open' },
@@ -41,7 +45,10 @@ export function AccountLayout() {
   const [editing, setEditing] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
   // The browser tab names the section ("Orders · Al Bahar …"), not only "My account".
-  const section = NAV.find((n) => n.to !== '/account' && loc.pathname.startsWith(n.to));
+  // Repeat orders and "Running low?" appear only while the owner has them switched on.
+  const flags = { repeat: useRepeatConfig().enabled, low: useRunningLowConfig() };
+  const nav_ = NAV.filter((n) => !('flag' in n) || flags[n.flag as keyof typeof flags]);
+  const section = nav_.find((n) => n.to !== '/account' && loc.pathname.startsWith(n.to));
   useDocTitle(section ? t(section.key) : t('account.title'));
   if (loading) return <div className="wrap py-20"><Spinner /></div>;
   if (!user) return <div className="wrap py-16"><EmptyState heading="h1" icon={<UserIcon size={28} />} title={t('account.signin_title')} text={t('account.signin_text')} action={<Button size="lg" onClick={() => authModal.open()}>{t('auth.sign_in')}</Button>} /></div>;
@@ -53,7 +60,7 @@ export function AccountLayout() {
       </div>
       <div className="grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)]">
         <nav aria-label={t('account.title')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
-          {NAV.map(({ to, icon: I, key, ...r }) => to === '/account/profile' || to === '/account/alerts' ? (
+          {nav_.map(({ to, icon: I, key, ...r }) => to === '/account/profile' || to === '/account/alerts' ? (
             // Editing the profile and reading "My alerts" open a side window; the profile page itself still answers at /account/profile.
             <button key={to} type="button" onClick={() => (to === '/account/alerts' ? setAlertsOpen(true) : setEditing(true))} className={cx('flex min-h-11 shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-colors', loc.pathname === to ? 'bg-primary text-bg' : 'text-ink-soft hover:bg-sand')}><I size={17} />{t(key)}</button>
           ) : (
@@ -86,6 +93,7 @@ export function Overview() {
         <div className="mb-4 flex items-center justify-between"><h2 className="text-2xl">{t('account.recent')}</h2><Link to="/account/orders" className="inline-flex min-h-11 items-center text-sm text-brass-deep hover:underline">{t('action.view_all')}</Link></div>
         {orders.isLoading ? <Skeleton className="h-24" /> : orders.isError && !orders.data ? <ErrorState onRetry={() => void orders.refetch()} /> : orders.data?.data.length ? <OrderList items={orders.data.data} /> : <p className="py-6 text-center text-muted">{t('orders.none')}</p>}
       </section>
+      <RunningLowTeaser />
       {user && <ReferralCard />}
     </div>
   );
@@ -132,7 +140,7 @@ function OrderList({ items }: { items: OrderSummary[] }) {
             <div className="w-16 shrink-0"><Pic src={o.thumbnail_url} alt={o.number} ratio="1/1" className="rounded-2xl" /></div>
             <div className="min-w-0 flex-1"><p className="font-display text-2xl leading-none">{o.number}</p><p className="mt-1 text-sm text-muted">{date(o.placed_at, { dateStyle: 'medium' })} · {t('orders.items', { n: o.items_count })}</p></div>
             <div className="flex flex-col items-end gap-1 text-end">
-              <p className="font-semibold tabular-nums">{o.grand_total.formatted}</p><Badge tone={statusTone(o.status)}>{o.status_label}</Badge>
+              <p className="font-semibold tabular-nums">{o.grand_total.formatted}</p><Badge tone={statusTone(o.status)}>{o.status_label}</Badge><RepeatBadge o={o} />
               {/* A Fawran transfer still to be sent or being checked says which, so the customer knows if anything waits on them. */}
               {o.payment_method === 'fawran' && o.status === 'pending_payment' && <PaymentBadge o={o} />}
             </div>
@@ -257,6 +265,7 @@ export function Notifications() {
   return (
     <div className="space-y-6">
       <PushSettingsCard />
+      <RunningLowSettingsCard />
       <section className="rounded-[28px] border border-line bg-paper p-6">
         <div className="mb-4 flex items-center justify-between"><h2 className="text-3xl">{t('account.notifications')}</h2>{q.data?.data.some((n) => !n.read_at) && <Button size="sm" variant="ghost" onClick={() => readAll.mutate()}>{t('notifications.read_all')}</Button>}</div>
         {q.isLoading ? <Skeleton className="h-32" /> : q.isError && !q.data ? <ErrorState onRetry={() => void q.refetch()} /> : q.data?.data.length ? (

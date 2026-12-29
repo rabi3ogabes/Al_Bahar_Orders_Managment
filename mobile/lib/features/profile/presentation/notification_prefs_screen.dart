@@ -7,6 +7,7 @@ import 'package:albahar_customer/core/widgets/skeleton.dart';
 import 'package:albahar_customer/core/widgets/state_views.dart';
 import 'package:albahar_customer/features/profile/domain/profile_models.dart';
 import 'package:albahar_customer/features/profile/presentation/state/profile_providers.dart';
+import 'package:albahar_customer/features/running_low/presentation/running_low_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -83,6 +84,10 @@ class NotificationPrefsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+            // "Running low?" reminders: all on or off, and the products muted one by one (shown only while the owner has them on).
+            const ContentWidth(
+              child: Padding(padding: EdgeInsets.only(bottom: AppSpace.md), child: RunningLowSettingsCard()),
+            ),
             Text(l10n.transactionalNote, style: context.text.bodySmall, textAlign: TextAlign.center),
           ],
         );

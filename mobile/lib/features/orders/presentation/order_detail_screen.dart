@@ -31,6 +31,10 @@ import 'package:albahar_customer/features/orders/presentation/state/order_provid
 import 'package:albahar_customer/features/orders/presentation/widgets/claim_form.dart';
 import 'package:albahar_customer/features/orders/presentation/widgets/order_live_badge.dart';
 import 'package:albahar_customer/features/orders/presentation/widgets/return_status_card.dart';
+import 'package:albahar_customer/features/repeat_orders/data/repeat_orders_repository.dart';
+import 'package:albahar_customer/features/repeat_orders/domain/repeat_models.dart';
+import 'package:albahar_customer/features/repeat_orders/presentation/repeat_orders_screen.dart';
+import 'package:albahar_customer/features/repeat_orders/presentation/state/repeat_providers.dart';
 import 'package:albahar_customer/features/reviews/presentation/write_review_screen.dart';
 import 'package:albahar_customer/features/support/presentation/support_screens.dart';
 import 'package:flutter/foundation.dart';
@@ -586,6 +590,13 @@ mixin OrderActionsMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
           loading: _busy == 'reorder',
           onPressed: () => _reorder(o),
         ),
+      // "Repeat this order": have it delivered every few weeks (only while the owner has repeat orders on).
+      if (canRepeatOrder(
+        ref.watch(repeatConfigProvider).value ?? RepeatConfig.off,
+        status: o.status,
+        itemsCount: o.items.length,
+      ))
+        RepeatOrderButton(source: () => FromOrder(o.id)),
       if (o.hasInvoice)
         AppButton.secondary(
           // The server serves the newest revision: an order the branch changed says "updated".
