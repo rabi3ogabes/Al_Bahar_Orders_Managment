@@ -6,7 +6,8 @@ import { cx } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { useToast } from '../lib/toast';
 import { canSharePayLink, deadlineFormat, deliverLink, intentKeys, isolate, linkFresh, offlineMethod, switchCopy, switchToastKey, type OfflineMethod, type PayLink, type ShareDeps, type SwitchFrom } from '../lib/payFallback';
-import { fawranSwitchMethod } from '../lib/fawran';
+import { fawranSwitchMethod, readFawran } from '../lib/fawran';
+import { useServerClockOffset } from '../lib/useServerClock';
 import type { OrderDetail, PaymentSwitchResult } from '../lib/types';
 import { ConfirmDialog } from './Dialogs';
 import { Button } from './ui';
@@ -49,7 +50,9 @@ export function usePayInstead(id: string, o: OrderDetail | undefined, { compact 
   const hintId = useId();
   const now = Date.now();
   const via: SwitchFrom = o?.payment_method === 'fawran' ? 'fawran' : 'card';
-  const method = !o ? null : via === 'fawran' ? fawranSwitchMethod(o, now) : offlineMethod(o, now);
+  // A Fawran deadline is the server's: its clock (`fawran.server_now`) decides whether the switch is still open.
+  const offset = useServerClockOffset(via === 'fawran' ? id : null, o && via === 'fawran' ? readFawran(o)?.server_now : null);
+  const method = !o ? null : via === 'fawran' ? fawranSwitchMethod(o, now + offset) : offlineMethod(o, now);
   const shareable = !!o && via === 'card' && canSharePayLink(o, now);
 
   /* ── Pay on delivery / at the showroom instead ── */

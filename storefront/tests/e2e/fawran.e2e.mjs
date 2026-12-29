@@ -52,13 +52,17 @@ function quoteOf(lang, body, sc) {
   };
 }
 
-const minutes = (n) => new Date(Date.now() + n * 60_000).toISOString();
+// The server's clock: `SKEW` ahead of this machine's (set per scenario), so a phone with a wrong clock can be played.
+let SKEW = 0;
+const minutes = (n) => new Date(Date.now() + SKEW + n * 60_000).toISOString();
 /** The order in one of the states of the contract. */
 function orderOf(lang, S) {
   const st = S.state;
   const M = (v) => money(v, lang);
   const pending = ['awaiting_transfer', 'awaiting_verification', 'rejected'].includes(st);
-  const report = (status, extra = {}) => ({ submitted_at: S.submittedAt ?? minutes(-4), status, reject_reason: null, reject_reason_label: null, review_note: null, ...extra });
+  // What was reported, as the server records it (the last report sent here, else a sample); `S.bare` plays an older server without it.
+  const sent = S.sent ?? { reported_amount: M(389), sender_name: 'Mariam Al-Kuwari', sender_account_hint: '4821', sender_bank: 'QNB', bank_reference: 'FT26363XYZ', sent_at: minutes(-10), has_receipt: true };
+  const report = (status, extra = {}) => ({ submitted_at: S.submittedAt ?? minutes(-4), status, reject_reason: null, reject_reason_label: null, review_note: null, ...(S.bare ? {} : sent), ...extra });
   const fawran = st === 'switched' ? null : {
     state: st, amount: M(389), reference: 'AB100024',
     pay_to: { alias_mobile: '+97433445566', iban: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', account_name: 'Al Bahar Home & Living W.L.L.', bank_name: 'Doha Bank' },
@@ -67,6 +71,7 @@ function orderOf(lang, S) {
     last_report: st === 'awaiting_transfer' ? null : st === 'awaiting_verification' ? report('submitted') : st === 'verified' ? report('verified')
       : st === 'rejected' ? report('rejected', { reject_reason: 'wrong_reference', reject_reason_label: lang === 'ar' ? 'تعذّرت مطابقة رقم الطلب' : 'Reference did not match', review_note: lang === 'ar' ? 'لم نجد رقم الطلب في ملاحظة التحويل.' : 'We could not find AB100024 in the transfer note.' }) : null,
     can_switch_to: pending ? ['cod', 'pay_at_pickup'] : [],
+    ...(S.noClock ? {} : { server_now: minutes(0) }),
   };
   const status = { verified: 'confirmed', expired: 'cancelled', switched: 'confirmed' }[st] ?? 'pending_payment';
   return {
@@ -95,6 +100,7 @@ function parts(buf, ctype) {
 
 async function open(browser, sc, path, { w = 1280, h = 900 } = {}) {
   const lang = sc.lang ?? 'en';
+  SKEW = sc.skew ?? 0;
   const S = { state: sc.state ?? 'awaiting_transfer', placedAt: minutes(-6), due: minutes(sc.dueIn ?? 24), reports: [], switches: [], orders: [], orderGets: 0, ...sc.S };
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, locale: lang === 'ar' ? 'ar-QA' : 'en-GB', reducedMotion: sc.motion ? 'no-preference' : 'reduce', hasTouch: w < 500, isMobile: w < 500 });
   await ctx.addInitScript(([l]) => {
@@ -118,7 +124,7 @@ async function open(browser, sc, path, { w = 1280, h = 900 } = {}) {
     if (path === '/checkout/quote') return json({ data: quoteOf(lang, JSON.parse(req.postData() || '{}'), sc) });
     if (/\/branches\/[^/]+\/(delivery|pickup)-slots$/.test(path)) return json({ data: [] });
     if (path === '/checkout/orders' && method === 'POST') {
-      S.orders.push(JSON.parse(req.postData() || '{}')); S.placed = true; S.placedAt = new Date().toISOString(); S.due = minutes(30);
+      S.orders.push(JSON.parse(req.postData() || '{}')); S.placed = true; S.placedAt = minutes(0); S.due = minutes(30);
       const o = orderOf(lang, S);
       // The contract puts the `fawran` block with the payment answer: the order here has none, so the page must take it from there.
       return json({ data: { order: { ...o, fawran: undefined }, payment: { payment_id: 'pay1', method: 'fawran', status: 'pending', action: 'fawran_transfer', redirect_url: null, expires_at: S.due, fawran: o.fawran } } }, 201);
@@ -131,7 +137,9 @@ async function open(browser, sc, path, { w = 1280, h = 900 } = {}) {
       await sleep(sc.reportDelay ?? 500);
       const reply = sc.reportReplies?.[S.reports.length - 1];
       if (reply) { if (reply.state) S.state = reply.state; return json(reply.body, reply.status); }
-      S.state = 'awaiting_verification'; S.submittedAt = new Date().toISOString();
+      S.state = 'awaiting_verification'; S.submittedAt = minutes(0);
+      S.sent = { reported_amount: money(Number(body.reported_amount), lang), sender_name: body.sender_name ?? null, sender_account_hint: body.sender_account_hint ?? null,
+        sender_bank: body.sender_bank ?? null, bank_reference: body.bank_reference ?? null, sent_at: body.sent_at ?? null, has_receipt: !!body.receipt };
       return json({ data: orderOf(lang, S) });
     }
     if (path === `/orders/${OID}/payment-method` && method === 'POST') {
@@ -298,6 +306,44 @@ try {
     check(id, 'a sheet from the bottom on a phone', !!box && Math.abs(box.y + box.height - 844) < 2 && box.width >= 389, JSON.stringify(box));
     await page.screenshot({ path: join(SHOTS, 'ar-form.png') });
     check(id, 'no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+
+  /* ───── 3b. A phone whose clock is wrong: the countdown follows the server's clock (fawran.server_now) ───── */
+  for (const [name, skew, sc] of [['phone 10 minutes slow', 10, {}], ['phone 30 minutes fast', -30, {}], ['older server, no clock sent', 0, { S: { noClock: true } }]]) {
+    const id = `clock: ${name}`;
+    const { ctx, page, errors } = await open(browser, { dueIn: 24, skew: skew * 60_000, ...sc }, `/orders/${OID}`);
+    await panel(page).first().waitFor();
+    const shown = await page.getByTestId('fawran-clock').innerText();
+    check(id, 'the time left is the server\'s 24 minutes', /\b2[34]:\d{2}\b/.test(shown) && !/Time’s up|time is up/i.test(shown), shown.replace(/\n/g, ' | '));
+    check(id, 'the timer says it in words', /Time left to send the transfer: 2[34] minutes/.test(await page.getByRole('timer').getAttribute('aria-label')));
+    check(id, '"I\'ve sent the transfer" is still there', (await page.getByTestId('fawran-sent').count()) === 1);
+    check(id, 'paying another way is still offered', (await page.getByTestId('fawran-switch').count()) === 1);
+    check(id, 'no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+
+  /* ───── 3c. What was reported: the server's record, or (older server) what this browser sent ───── */
+  {
+    const { ctx, page } = await open(browser, { state: 'awaiting_verification' }, `/orders/${OID}`);
+    await panel(page).first().waitFor();
+    const t = (await panel(page).first().innerText()).replace(/[\u2068\u2069]/g, '');
+    check('reported: server record', 'shows what the server recorded', t.includes('FT26363XYZ') && t.includes('Mariam Al-Kuwari · ending 4821') && t.includes('QNB') && t.includes('Receipt attached'), t.replace(/\n/g, ' | '));
+    await ctx.close();
+  }
+  {
+    const id = 'reported: older server';
+    const { ctx, page } = await open(browser, { S: { bare: true, requireReceipt: false } }, `/orders/${OID}`);
+    await page.getByTestId('fawran-sent').click();
+    const dlg = page.getByRole('dialog');
+    await dlg.waitFor();
+    await dlg.getByLabel('Last 4 digits of the sending mobile or IBAN').fill('7310');
+    await dlg.getByLabel('Bank reference (optional)').fill('REF-555');
+    await dlg.getByRole('button', { name: 'Send transfer details' }).click();
+    await page.waitForFunction(() => document.querySelector('[data-testid=fawran-panel]')?.getAttribute('data-state') === 'awaiting_verification', null, { timeout: 8000 });
+    await sleep(300);
+    const t = (await panel(page).first().innerText()).replace(/[\u2068\u2069]/g, '');
+    check(id, 'falls back to what this browser sent', t.includes('REF-555') && t.includes('ending 7310'), t.replace(/\n/g, ' | '));
     await ctx.close();
   }
 

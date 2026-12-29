@@ -15,7 +15,7 @@ export interface FawranPayTo { alias_mobile: string | null; iban: string | null;
 export interface FawranReport {
   submitted_at: string; status: 'submitted' | 'verified' | 'rejected' | string
   reject_reason?: string | null; reject_reason_label?: string | null; review_note?: string | null
-  /** Not in the contract: what the customer reported. Shown back when a server sends it; otherwise the page remembers what was sent from it. */
+  /** What the customer reported. An older server leaves these out: the page then shows what this browser sent (see `serverReported`). */
   reported_amount?: Money | string | null; sender_name?: string | null; sender_account_hint?: string | null; sender_bank?: string | null
   bank_reference?: string | null; sent_at?: string | null; has_receipt?: boolean | null
 }
@@ -23,6 +23,8 @@ export interface FawranInfo {
   state: FawranState; amount: Money; reference: string; pay_to: FawranPayTo
   report_due_at: string | null; require_receipt: boolean; can_report: boolean
   last_report: FawranReport | null; can_switch_to: string[]
+  /** The server's clock when it wrote this answer (ISO-8601), to correct the device clock for the countdown; null from an older server. */
+  server_now: string | null
 }
 
 /** Arabic-Indic and Persian digits become 0-9 (the same conversion as `latinDigits` in format.ts, kept here so this file has no imports). */
@@ -64,7 +66,38 @@ export function readFawran(o: OrderLike): FawranInfo | null {
     report_due_at: str(raw.report_due_at), require_receipt: raw.require_receipt !== false, can_report: raw.can_report === true,
     last_report: r && str(r.submitted_at) ? r : null,
     can_switch_to: Array.isArray(raw.can_switch_to) ? raw.can_switch_to.filter((x): x is string => typeof x === 'string') : [],
+    server_now: str(raw.server_now) && !Number.isNaN(Date.parse(raw.server_now as string)) ? (raw.server_now as string) : null,
   };
+}
+
+const REPORTED_KEYS = ['reported_amount', 'sender_name', 'sender_account_hint', 'sender_bank', 'bank_reference', 'sent_at', 'has_receipt'] as const;
+/**
+ * Whether the server says what was reported (any of those fields present, even empty). Then its words are the truth and what this browser
+ * remembers sending is not used: the last report may have come from another device.
+ */
+export const serverReported = (r: FawranReport | null | undefined): boolean => !!r && REPORTED_KEYS.some((k) => k in r);
+
+/* ───────────── the server's clock ───────────── */
+
+/**
+ * How far the device clock is behind the server's (ms; negative when it is ahead): `server_now` minus the device time when that answer was
+ * read. Added to `Date.now()` it gives the server's time, so the countdown ends when the server's deadline does even on a phone whose clock
+ * is wrong. 0 (the device clock as it is) when the server sent no time or either moment cannot be read.
+ */
+export function clockOffset(serverNow: string | null | undefined, readAtMs: number): number {
+  const server = serverNow ? Date.parse(serverNow) : NaN;
+  if (Number.isNaN(server) || !Number.isFinite(readAtMs) || readAtMs <= 0) return 0;
+  return server - readAtMs;
+}
+
+/**
+ * The device moment an answer was read: the earliest known of when this page first saw it and when the data cache last stored it (a live
+ * update stores the order again later, with the same `server_now`; a copy read in advance is first seen later). Each is at or after the real
+ * moment, so the earlier is the closer. null when neither is known.
+ */
+export function readMoment(firstSeenMs: number | null | undefined, storedMs: number | null | undefined): number | null {
+  const ok = [firstSeenMs, storedMs].filter((x): x is number => typeof x === 'number' && Number.isFinite(x) && x > 0);
+  return ok.length ? Math.min(...ok) : null;
 }
 
 /* ───────────── what the customer copies ───────────── */

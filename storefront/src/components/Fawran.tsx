@@ -7,6 +7,7 @@ import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { useToast } from '../lib/toast';
 import { useNow } from '../lib/useNow';
+import { useServerClockOffset } from '../lib/useServerClock';
 import { LivePill } from '../lib/realtime';
 import { cx, money } from '../lib/format';
 import { plural } from '../lib/deals';
@@ -14,7 +15,7 @@ import { deadlineFormat, isolate, switchCopy, type OfflineMethod } from '../lib/
 import {
   amountDiffers, compactIban, draftProblems, fawranClock, fawranMobile, fawranStateOf, groupIban, hintDigits, MAX_BANK_REFERENCE, MAX_SENDER_BANK,
   MAX_SENDER_NAME, parseAmount, QATAR_BANKS, qatarLocalInput, readFawran, receiptProblem, REJECT_REASONS, rejectHintKey, REPORT_FIELDS, RECEIPT_MIMES, reportFailure,
-  reportParts, serverFieldErrors, stateView, type FawranInfo, type FawranState, type ReportDraft, type ReportField,
+  reportParts, serverFieldErrors, serverReported, stateView, type FawranInfo, type FawranState, type ReportDraft, type ReportField,
 } from '../lib/fawran';
 import type { OrderDetail } from '../lib/types';
 import { Modal } from './Dialogs';
@@ -118,9 +119,12 @@ function useMinutesPhrase() {
  * The time left to report the transfer. Calm: the digits tick but are hidden from screen readers (who hear the minutes in words, and one
  * spoken notice at five minutes); the colour turns amber only for the last five minutes. When the time is up the order is read again.
  */
-function Countdown({ due, startedAt, holdKey, onOver }: { due: string; startedAt?: string | null; holdKey: 'fawran.clock.until' | 'fawran.rejected.hold'; onOver: () => void }) {
+function Countdown({ due, startedAt, holdKey, offset, onOver }: {
+  due: string; startedAt?: string | null; holdKey: 'fawran.clock.until' | 'fawran.rejected.hold'; offset: number; onOver: () => void
+}) {
   const { t, date } = useI18n();
-  const now = useNow();
+  // The server's time (the device clock corrected by `server_now`), so the countdown ends when the server's deadline does.
+  const now = useNow() + offset;
   const c = fawranClock(due, now, startedAt);
   const words = useMinutesPhrase();
   const [notice, setNotice] = useState('');
@@ -237,8 +241,8 @@ function ReceiptPicker({ file, onChange, required, error, pickRef }: { file: Fil
   );
 }
 
-function ReportForm({ o, info, draft, setDraft, file, setFile, onSent, onClosed }: {
-  o: OrderDetail; info: FawranInfo; draft: Draft; setDraft: (d: Draft) => void; file: File | null; setFile: (f: File | null) => void
+function ReportForm({ o, info, offset, draft, setDraft, file, setFile, onSent, onClosed }: {
+  o: OrderDetail; info: FawranInfo; offset: number; draft: Draft; setDraft: (d: Draft) => void; file: File | null; setFile: (f: File | null) => void
   onSent: (summary: SentSummary) => void; onClosed: (key: string) => void
 }) {
   const { t, locale } = useI18n();
@@ -251,7 +255,7 @@ function ReportForm({ o, info, draft, setDraft, file, setFile, onSent, onClosed 
   const refs = useRef<Partial<Record<ReportField, HTMLElement | null>>>({});
   const pickRef = useRef<HTMLButtonElement>(null);
   const banks = useId();
-  const nowMs = Date.now();
+  const nowMs = Date.now() + offset; // the server's time: "not in the future" and the picker's latest time follow it
 
   const problems = attempted ? draftProblems({ ...draft, receipt: file }, { requireReceipt: info.require_receipt, nowMs }) : {};
   const err = (f: ReportField): string | undefined => serverErr[f] ?? (problems[f] ? t(problems[f]!) : undefined);
@@ -309,7 +313,7 @@ function ReportForm({ o, info, draft, setDraft, file, setFile, onSent, onClosed 
     e.preventDefault();
     if (busy.current || send.isPending) return;
     setAttempted(true);
-    const p = draftProblems({ ...draft, receipt: file }, { requireReceipt: info.require_receipt, nowMs: Date.now() });
+    const p = draftProblems({ ...draft, receipt: file }, { requireReceipt: info.require_receipt, nowMs: Date.now() + offset });
     const first = REPORT_FIELDS.find((f) => p[f]);
     if (first) { setFormError(t('fawran.err.check_fields')); focus(first); return; }
     setFormError('');
@@ -408,8 +412,9 @@ function Track() {
 
 function SentDetails({ o, info }: { o: OrderDetail; info: FawranInfo }) {
   const { t, date, locale } = useI18n();
+  // The server's record of what was reported comes first; what this browser sent is only for a server that does not say.
   const r = info.last_report;
-  const mem = recall(o.id);
+  const mem = serverReported(r) ? null : recall(o.id);
   const amount = r?.reported_amount
     ? (typeof r.reported_amount === 'object' ? r.reported_amount.formatted : money(parseFloat(r.reported_amount), info.amount.currency, locale))
     : mem?.amount ?? '';
@@ -451,6 +456,7 @@ export function FawranPanel({ o, compact, payInstead }: { o: OrderDetail; compac
   const qc = useQueryClient();
   const state = fawranStateOf(o);
   const info = readFawran(o);
+  const offset = useServerClockOffset(o.id, info?.server_now);
   const heading = useRef<HTMLHeadingElement>(null);
   const switchBtn = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -521,7 +527,7 @@ export function FawranPanel({ o, compact, payInstead }: { o: OrderDetail; compac
             </div>
           ) : (
             <>
-              {info.report_due_at && <Countdown key={info.report_due_at} due={info.report_due_at} startedAt={o.placed_at} holdKey="fawran.clock.until" onOver={refresh} />}
+              {info.report_due_at && <Countdown key={info.report_due_at} due={info.report_due_at} startedAt={o.placed_at} holdKey="fawran.clock.until" offset={offset} onOver={refresh} />}
               <div>
                 <StepHead n={1} title={t('fawran.step.send')} />
                 <SendDetails info={info} />
@@ -567,7 +573,7 @@ export function FawranPanel({ o, compact, payInstead }: { o: OrderDetail; compac
           </div>
           {info.can_report ? (
             <div className="space-y-3">
-              {info.report_due_at && <Countdown key={info.report_due_at} due={info.report_due_at} holdKey="fawran.rejected.hold" onOver={refresh} />}
+              {info.report_due_at && <Countdown key={info.report_due_at} due={info.report_due_at} holdKey="fawran.rejected.hold" offset={offset} onOver={refresh} />}
               <Button size="lg" block onClick={openForm} data-testid="fawran-again"><Send size={17} aria-hidden />{t('fawran.rejected.again')}</Button>
               <details className="group rounded-2xl border border-line">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
@@ -616,7 +622,7 @@ export function FawranPanel({ o, compact, payInstead }: { o: OrderDetail; compac
       {body}
       {info && (state === 'awaiting_transfer' || state === 'rejected') && (
         <Modal open={open} onClose={() => setOpen(false)} title={t('fawran.form.title')} wide>
-          <ReportForm o={o} info={info} draft={draft} setDraft={setDraft} file={file} setFile={setFile}
+          <ReportForm o={o} info={info} offset={offset} draft={draft} setDraft={setDraft} file={file} setFile={setFile}
             onSent={(sent) => {
               remember(o.id, sent);
               toast.push(t('fawran.sent_toast'));

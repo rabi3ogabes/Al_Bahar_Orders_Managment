@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  amountDiffers, compactIban, draftProblems, FAWRAN_STATES, fawranClock, fawranMobile, fawranStateOf, fawranSwitchMethod, groupIban, hintDigits,
+  amountDiffers, clockOffset, compactIban, draftProblems, FAWRAN_STATES, fawranClock, fawranMobile, fawranStateOf, fawranSwitchMethod, groupIban, hintDigits,
   isAccountHint, isQatarIban, MAX_RECEIPT_BYTES, parseAmount, qatarLocalInput, readFawran, receiptProblem, REJECT_REASONS, rejectHintKey, reportFailure,
-  reportParts, sentAtIso, serverFieldErrors, stateView,
+  readMoment, reportParts, sentAtIso, serverFieldErrors, serverReported, stateView,
 } from '../src/lib/fawran.ts';
 import { PAY_REASONS, payReason, paymentStatusKey } from '../src/lib/payReasons.ts';
 import { switchCopy, switchToastKey } from '../src/lib/payFallback.ts';
@@ -200,6 +200,52 @@ test('the block is read field by field; anything missing becomes a safe empty va
   assert.equal(readFawran(order({ fawran: null })), null);
   assert.equal(readFawran(order({}, { amount: null })), null, 'no amount, no details to show');
   assert.equal(readFawran({ payment_method: 'sadad', fawran: block() }), null);
+  assert.equal(info.server_now, null, 'an older server sends no clock');
+  assert.equal(readFawran(order({}, { server_now: '2026-12-29T10:00:05+03:00' })).server_now, '2026-12-29T10:00:05+03:00');
+  assert.equal(readFawran(order({}, { server_now: 'soon' })).server_now, null, 'a time that cannot be read is ignored');
+});
+
+test('the server\'s clock corrects the device clock for the countdown; without it the device clock is used', () => {
+  const read = Date.parse('2026-12-29T09:50:00+03:00'); // this phone is 10 minutes slow
+  const server = '2026-12-29T10:00:00+03:00';
+  assert.equal(clockOffset(server, read), 10 * 60_000);
+  assert.equal(clockOffset('2026-12-29T09:45:00+03:00', read), -5 * 60_000, 'a fast phone gives a negative correction');
+  assert.equal(clockOffset(null, read), 0);
+  assert.equal(clockOffset(undefined, read), 0);
+  assert.equal(clockOffset('not a time', read), 0);
+  assert.equal(clockOffset(server, NaN), 0);
+  assert.equal(clockOffset(server, 0), 0, 'an unknown read moment changes nothing');
+  // The deadline is 30 minutes after the server's 10:00. A minute later on the slow phone (09:51) the countdown still shows 29:00, not 39:00.
+  const due = '2026-12-29T10:30:00+03:00';
+  const offset = clockOffset(server, read);
+  const later = read + 60_000;
+  assert.equal(fawranClock(due, later + offset).text, '29:00');
+  assert.equal(fawranClock(due, later).text, '39:00', 'what the uncorrected device clock would say');
+  // A fast phone would think the time was up; the correction keeps the order open until the server's deadline.
+  const fast = clockOffset(server, Date.parse('2026-12-29T10:45:00+03:00'));
+  assert.equal(fawranClock(due, Date.parse('2026-12-29T10:45:00+03:00') + fast).kind, 'short');
+  assert.equal(fawranClock(due, Date.parse('2026-12-29T10:45:00+03:00')).kind, 'over');
+  // The same correction for the other checks that read the clock.
+  const o = order({}, { server_now: server });
+  assert.equal(fawranSwitchMethod(o, Date.parse('2026-12-29T10:45:00+03:00') + fast), 'cod');
+  // 10:00 Qatar time is in the past for the server (10:01) though after the slow phone's 09:51.
+  assert.deepEqual(draftProblems(draft({ sent_at: '2026-12-29T10:00' }), { requireReceipt: true, nowMs: later + offset }), {}, 'a real time after the slow phone\'s clock is not "in the future"');
+  assert.equal(draftProblems(draft({ sent_at: '2026-12-29T10:00' }), { requireReceipt: true, nowMs: later }).sent_at, 'fawran.err.sent_at_future', 'what the uncorrected clock would say');
+});
+
+test('the moment an answer was read: the earliest of first seen and stored, whichever is known', () => {
+  assert.equal(readMoment(1000, 5000), 1000, 'a live update stores the same answer again later');
+  assert.equal(readMoment(5000, 1000), 1000, 'an answer read in advance is first seen later');
+  assert.equal(readMoment(null, 2000), 2000);
+  assert.equal(readMoment(3000, 0), 3000, 'React Query says 0 when it never stored the data');
+  assert.equal(readMoment(undefined, NaN), null);
+});
+
+test('what was reported: the server\'s record when it gives one, else what this browser remembers sending', () => {
+  assert.equal(serverReported(null), false);
+  assert.equal(serverReported({ submitted_at: 'x', status: 'submitted' }), false, 'an older server: use the memory');
+  assert.equal(serverReported({ submitted_at: 'x', status: 'submitted', sender_bank: null }), true, 'an empty field is still the server saying');
+  assert.equal(serverReported({ submitted_at: 'x', status: 'submitted', reported_amount: money('39.00'), has_receipt: true }), true);
 });
 
 test('every state has its title, sentence and colour, in both languages', () => {
