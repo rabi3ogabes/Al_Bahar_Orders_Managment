@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Sales;
 
 use App\Domain\Branches\Models\Branch;
+use App\Domain\Branches\Services\BranchLists;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\AccessControl;
 use App\Domain\Orders\Printing\PrintParts;
@@ -98,7 +99,7 @@ class PrintWindow extends Component
         }
 
         $scope = $acl->scope($user, 'orders.view');
-        $branches = Branch::query()->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar']);
+        $branches = Branch::query()->listed(app(BranchLists::class)->withOpenOrders())->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar', 'status']);
         $branchId = $branches->contains('id', $this->branch) ? $this->branch : null;
         $driver = $this->driver === 'none' || Str::isUuid($this->driver) ? $this->driver : null;
         if ($this->kind === 'note') {

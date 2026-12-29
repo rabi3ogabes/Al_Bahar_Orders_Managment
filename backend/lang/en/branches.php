@@ -107,4 +107,9 @@ return [
     'assign' => 'Assign to branch',
     'assign_hint' => 'You can only grant roles whose permissions you hold at this branch.',
     'employee_assigned' => 'Employee assigned.',
+    'disabled_tag' => 'disabled',
+    'disabled_badge' => 'Disabled branch',
+    'disabled_hint' => 'This branch is switched off. It is shown here only until what is still open at it is finished.',
+    'show_disabled' => 'Show disabled branches (:count)',
+    'hide_disabled' => 'Hide disabled branches',
 ];

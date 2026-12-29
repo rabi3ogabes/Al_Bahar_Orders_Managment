@@ -48,7 +48,7 @@ class AdjustmentIndex extends Component
     {
         abort_unless($this->can('inventory.create'), 403);
         $this->resetValidation();
-        $branches = $this->scopedBranches('inventory.create');
+        $branches = $this->pickableBranches('inventory.create');
         $this->form = ['branch_id' => $branches->count() === 1 ? $branches->first()->id : '', 'type' => 'adjustment', 'reason' => ''];
         $this->lines = [];
         $this->variantSearch = '';
@@ -162,8 +162,8 @@ class AdjustmentIndex extends Component
             'adjustments' => $adjustments,
             'people' => $people,
             'pendingCount' => $scoped(InventoryAdjustment::query())->where('status', 'pending_approval')->count(),
-            'branches' => $this->scopedBranches('inventory.create'),
-            'filterBranches' => Branch::query()->when(! $all, fn ($b) => $b->whereIn('id', $ids))->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar']),
+            'branches' => $this->pickableBranches('inventory.create'),
+            'filterBranches' => Branch::query()->listed([$this->branch])->when(! $all, fn ($b) => $b->whereIn('id', $ids))->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar', 'status']),
             'approveScope' => $approveScope,
             'lineVariants' => $this->variantsFor(array_column($this->lines, 'variant_id')),
             'matches' => $this->variantMatches(),

@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Sales;
 
 use App\Domain\Branches\Models\Branch;
+use App\Domain\Branches\Services\BranchLists;
 use App\Domain\Fulfillment\Models\PickupReservation;
 use App\Domain\Fulfillment\Services\PickupService;
 use App\Domain\Identity\Services\AccessControl;
@@ -56,7 +57,7 @@ class PickupScanner extends Component
     {
         $scope = app(AccessControl::class)->scope(auth()->user(), 'pickup.view');
 
-        return Branch::query()->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar']);
+        return Branch::query()->listed(app(BranchLists::class)->withOpenOrders())->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar', 'status']);
     }
 
     public function updatedBranchId(): void

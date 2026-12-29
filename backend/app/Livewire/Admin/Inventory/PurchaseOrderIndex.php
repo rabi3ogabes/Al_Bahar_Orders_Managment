@@ -50,7 +50,7 @@ class PurchaseOrderIndex extends Component
     public function create(): void
     {
         abort_unless($this->can('purchasing.create'), 403);
-        $branches = $this->scopedBranches('purchasing.create');
+        $branches = $this->pickableBranches('purchasing.create');
         $this->form = ['supplier_id' => $this->filterSupplier, 'branch_id' => $branches->count() === 1 ? $branches->first()->id : '', 'expected_at' => '', 'supplier_reference' => '', 'notes' => ''];
         $this->lines = [];
         $this->resetValidation();
@@ -120,7 +120,7 @@ class PurchaseOrderIndex extends Component
         return view('livewire.admin.inventory.purchase-orders', [
             'orders' => $q->paginate($this->perPage),
             'suppliers' => Supplier::where('status', 'active')->orderBy('name')->get(['id', 'code', 'name']),
-            'branches' => $this->scopedBranches('purchasing.create'),
+            'branches' => $this->pickableBranches('purchasing.create'),
             'lineVariants' => $this->variantsFor(array_column($this->lines, 'variant_id')),
             'matches' => $this->variantMatches(),
             'draftTotal' => $total,

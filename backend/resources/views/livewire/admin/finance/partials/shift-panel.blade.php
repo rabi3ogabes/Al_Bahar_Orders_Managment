@@ -15,11 +15,12 @@
                     $minutes = $shift ? max(0, (int) $shift->opened_at->diffInMinutes(now())) : 0;
                     $tooLong = $shift && $minutes >= $shiftRules['maxHours'] * 60;
                 @endphp
-                <article class="card card-pad flex flex-col gap-4" wire:key="shift-{{ $b->id }}" data-shift-branch="{{ $b->code }}" data-shift-state="{{ $shift ? 'open' : 'shut' }}">
+                <article class="card card-pad flex flex-col gap-4" wire:key="shift-{{ $b->id }}" data-shift-branch="{{ $b->code }}" data-shift-state="{{ $shift ? 'open' : 'shut' }}" @if ($b->isDisabled()) data-shift-disabled @endif>
                     <header class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="truncate text-sm font-medium text-ink-900 dark:text-ivory"><bdi>{{ $b->localized('name') }}</bdi></p>
                             <p class="font-mono text-xs text-ink-500" dir="ltr">{{ $b->code }}</p>
+                            <x-admin.branch-disabled :branch="$b" class="mt-1" />
                         </div>
                         @if ($shift)
                             <span class="{{ $tooLong ? 'badge-warning' : 'badge-success' }}"><span class="size-1.5 rounded-full bg-current opacity-70"></span>{{ $tooLong ? __('cash_shift.open_too_long') : __('cash_shift.state_open') }}</span>

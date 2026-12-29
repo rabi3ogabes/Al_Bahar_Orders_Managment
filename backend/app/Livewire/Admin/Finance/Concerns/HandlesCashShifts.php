@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Admin\Finance\Concerns;
 
+use App\Domain\Branches\Models\Branch;
+use App\Domain\Branches\Services\BranchLists;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Support\BranchScope;
 use App\Domain\Payments\Models\CashCollection;
@@ -17,6 +19,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
 
 /**
@@ -169,7 +172,7 @@ trait HandlesCashShifts
     private function shiftViewData(CashShiftService $shifts, CashShiftSettings $settings, CarbonImmutable $start, CarbonImmutable $end): array
     {
         $scope = $this->branchScope('payments.view');
-        $branches = $this->scopedBranches('payments.view')->when($this->branch !== '', fn (Collection $b) => $b->where('id', $this->branch))->values();
+        $branches = $this->cashBranches('payments.view')->when($this->branch !== '', fn (Collection $b) => $b->where('id', $this->branch))->values();
         $ids = $branches->pluck('id')->all();
 
         $open = $ids === [] ? collect() : CashShift::query()->whereIn('branch_id', $ids)->where('status', 'open')->with('opener:id,name')->orderBy('opened_at')->get()->keyBy('branch_id');
@@ -196,6 +199,17 @@ trait HandlesCashShifts
             'handinBranch' => $this->dialog === 'handin' ? (explode('|', (string) $this->target)[1] ?? null) : null,
             'handinBlocked' => $this->dialog === 'handin' && $settings->blocksWithoutShift() && $shifts->openShift((string) (explode('|', (string) $this->target)[1] ?? '')) === null,
         ];
+    }
+
+    /**
+     * The branches of the Shift panel and the branch filter: the active ones, and a disabled one only while it still has cash to deal with (an open
+     * shift, cash not handed in or not banked, a variance to review); its card then says "Disabled branch".
+     *
+     * @return Collection<int, Branch>
+     */
+    private function cashBranches(string $permission): Collection
+    {
+        return $this->scopedBranches($permission, app(BranchLists::class)->withCashToHandle());
     }
 
     /** @return Builder<CashShift> */
@@ -233,7 +247,8 @@ trait HandlesCashShifts
         }
 
         if ($this->dialog === 'shift_open') {
-            $branch = $this->scopedBranches('payments.edit')->firstWhere('id', $this->target);
+            // A lookup, not a list: the branch being opened, if the person may handle its cash (a disabled branch with cash still to deal with included).
+            $branch = Str::isUuid((string) $this->target) && $this->can('payments.edit', (string) $this->target) ? Branch::query()->find($this->target, ['id', 'code', 'name_en', 'name_ar', 'status']) : null;
             $previous = CashShift::query()->where('branch_id', $this->target)->where('status', 'closed')->orderByDesc('closed_at')->first();
             $gap = $previous === null ? null : CashHandover::query()->where('branch_id', $this->target)->whereNull('cash_shift_id')->where('created_at', '>=', $previous->closed_at)
                 ->toBase()->selectRaw('count(*) as n, coalesce(sum(counted_amount), 0) as total')->first();

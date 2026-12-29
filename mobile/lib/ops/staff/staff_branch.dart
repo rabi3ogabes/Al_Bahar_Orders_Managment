@@ -77,6 +77,13 @@ class _BranchList extends ConsumerWidget {
             selected: b.id == selectedId,
             leading: Icon(Icons.storefront_rounded, color: b.id == selectedId ? context.colors.primary : p.muted),
             title: Text(b.name),
+            subtitle: b.disabled
+                ? Text(
+                    OpsStrings.of(context).disabledBranch,
+                    key: ValueKey('branch-disabled-${b.id}'),
+                    style: TextStyle(color: p.warning, fontWeight: FontWeight.w600),
+                  )
+                : null,
             trailing: b.id == selectedId ? Icon(Icons.check_rounded, color: context.colors.primary) : null,
             onTap: () {
               if (b.id != selectedId) {

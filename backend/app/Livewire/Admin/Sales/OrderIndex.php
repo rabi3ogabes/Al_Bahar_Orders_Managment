@@ -223,7 +223,7 @@ class OrderIndex extends Component
                 ->groupBy('order_id')->selectRaw('order_id, min(deadline_at) as deadline')->pluck('deadline', 'order_id'),
             'counts' => $counts,
             'quickCounts' => $quickCounts,
-            'branches' => $this->scopedBranches('orders.view'),
+            'branches' => $this->orderBranches('orders.view'),
             'filtered' => $filtered,
         ])->title(__('nav.orders'));
     }

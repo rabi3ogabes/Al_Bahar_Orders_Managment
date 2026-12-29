@@ -2,6 +2,7 @@
 
 namespace App\Domain\Branches\Models;
 
+use App\Domain\Branches\Services\BranchLists;
 use App\Domain\Identity\Models\User;
 use App\Domain\Shared\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,6 +37,38 @@ class Branch extends Model
     public function isActive(): bool
     {
         return $this->status === 'active';
+    }
+
+    /** Branches that are switched off (`status` is anything but active). */
+    public function scopeDisabled(Builder $q): Builder
+    {
+        return $q->where('status', '!=', 'active');
+    }
+
+    /**
+     * The branches a list shows people to look at or pick: the active ones, plus the ones in `$keep` (a disabled branch the record being edited is
+     * already linked to, or one that still holds work to finish, see {@see BranchLists}). Looking up the branch of an
+     * existing record (an order, a payment, a log line) never goes through this: old records keep their branch name.
+     *
+     * @param  iterable<int, string|null>  $keep
+     */
+    public function scopeListed(Builder $q, iterable $keep = []): Builder
+    {
+        $keep = collect($keep)->filter(fn ($id) => is_string($id) && $id !== '')->unique()->values()->all();
+
+        return $keep === [] ? $q->where('branches.status', 'active') : $q->where(fn ($w) => $w->where('branches.status', 'active')->orWhereIn('branches.id', $keep));
+    }
+
+    /** A disabled branch whose status was read (a query that did not select `status` never marks a branch disabled by mistake). */
+    public function isDisabled(): bool
+    {
+        return array_key_exists('status', $this->attributes) && $this->attributes['status'] !== 'active';
+    }
+
+    /** " (disabled)" after the name of a disabled branch a picker keeps, '' for an active one. */
+    public function disabledTag(): string
+    {
+        return $this->isDisabled() ? ' ('.__('branches.disabled_tag').')' : '';
     }
 
     /** @return HasMany<BranchHour, $this> */

@@ -201,7 +201,9 @@ class CampaignIndex extends Component
             'campaigns' => $campaigns,
             'anySending' => $campaigns->contains(fn (MarketingCampaign $c) => $c->status === 'sending'), // the list refreshes itself while one is going out
             'reach' => $this->showEditor ? $svc->audience($this->segment())->count() : null,
-            'branches' => $this->showEditor ? Branch::orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar']) : collect(),
+            // Active branches; a disabled one the campaign already targets stays (marked disabled), so saving never drops it unseen.
+            'branches' => $this->showEditor ? Branch::listed($this->editingId ? (MarketingCampaign::find($this->editingId, ['id', 'segment'])?->segment['branch_ids'] ?? []) : [])
+                ->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar', 'status']) : collect(),
             'groups' => $this->showEditor ? CustomerGroup::orderBy('name_en')->get() : collect(),
             'canSend' => $this->can('marketing.approve'),
             'canEdit' => $this->can('marketing.edit'),

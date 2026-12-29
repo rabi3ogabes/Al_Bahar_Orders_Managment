@@ -2,6 +2,8 @@
 
 namespace App\Domain\Reports\Services;
 
+use App\Domain\Branches\Models\Branch;
+use App\Domain\Branches\Services\BranchLists;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\AccessControl;
 use App\Domain\Identity\Support\BranchScope;
@@ -49,6 +51,12 @@ class ReportService
     /** The stock list shows the emptiest rows first and stops here; the low / out counts above it cover every row. */
     public const LEVEL_ROWS = 5000;
 
+    /**
+     * Reports whose rows are a breakdown per branch: they list the active branches only (a disabled branch is not shown on any page), while the summary
+     * keeps counting what happened at every branch. Stock level rows are not in it: stock still at a disabled branch is something to move.
+     */
+    public const BRANCH_BREAKDOWNS = ['sales_by_branch', 'sales_assembly', 'inventory_valuation', 'stock_movements', 'damaged_lost', 'pickups', 'finance_collections'];
+
     /** Refund reasons whose money the order lines have already dropped (cancelled quantities, items changed by the branch). */
     public const REFUNDS_ALREADY_IN_LINES = ['order_cancelled', 'order_adjustment'];
 
@@ -70,7 +78,30 @@ class ReportService
         $scope = $this->access->scope($user, $perm)->narrow($branchId);
         [$start, $end] = BusinessTime::dateRange($from, $to);
 
-        return $this->{lcfirst(str_replace('_', '', ucwords($report, '_')))}($scope, $start, $end, $assemblyOnly && in_array($report, self::ASSEMBLY_FILTER, true));
+        $result = $this->{lcfirst(str_replace('_', '', ucwords($report, '_')))}($scope, $start, $end, $assemblyOnly && in_array($report, self::ASSEMBLY_FILTER, true));
+
+        return in_array($report, self::BRANCH_BREAKDOWNS, true) ? $this->withoutDisabledBranches($result, $report, $branchId) : $result;
+    }
+
+    /**
+     * The rows of a per-branch breakdown leave out the disabled branches, except one asked for by name (an old link) and, in the collections report, one
+     * with cash still to hand in. The summary is not touched: the totals still count everything that happened there.
+     *
+     * @param  array{columns: list<string>, rows: list<array>, summary: array}  $result
+     * @return array{columns: list<string>, rows: list<array>, summary: array}
+     */
+    private function withoutDisabledBranches(array $result, string $report, ?string $branchId): array
+    {
+        if ($result['rows'] === []) {
+            return $result;
+        }
+        $keep = [$branchId, ...($report === 'finance_collections' ? app(BranchLists::class)->withCashToHandle() : [])];
+        $hidden = Branch::query()->disabled()->whereNotIn('id', array_filter($keep))->pluck('code')->flip();
+        if ($hidden->isNotEmpty()) {
+            $result['rows'] = array_values(array_filter($result['rows'], fn (array $r) => ! $hidden->has((string) ($r['branch'] ?? ''))));
+        }
+
+        return $result;
     }
 
     // ── Sales ────────────────────────────────────────────────────────────────

@@ -158,12 +158,16 @@ class PickupPass {
 /// A branch the person works in (the branch picker of a manager of several).
 @immutable
 class StaffBranchRef {
-  const StaffBranchRef({required this.id, required this.name});
+  const StaffBranchRef({required this.id, required this.name, this.disabled = false});
 
-  factory StaffBranchRef.fromJson(JsonMap j) => StaffBranchRef(id: asString(j['id']), name: asString(j['name']));
+  factory StaffBranchRef.fromJson(JsonMap j) =>
+      StaffBranchRef(id: asString(j['id']), name: asString(j['name']), disabled: asBool(j['disabled']));
 
   final String id;
   final String name;
+
+  /// A switched-off branch: the server lists it only while it still has open orders, so they can be finished.
+  final bool disabled;
 }
 
 /// Where a line of the needs-attention list takes the person.

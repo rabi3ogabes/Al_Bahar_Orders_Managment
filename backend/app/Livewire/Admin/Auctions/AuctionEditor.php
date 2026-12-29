@@ -236,7 +236,9 @@ class AuctionEditor extends Component
         return view('livewire.admin.auctions.editor', [
             'a' => $a,
             'editable' => $editable && $this->can($a ? 'auctions.edit' : 'auctions.create'),
-            'branches' => Branch::active()->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar']),
+            // Active branches; a disabled one the auction or a lot is already linked to stays (marked disabled), so saving never drops it unseen.
+            'branches' => Branch::listed($a ? $a->branches()->pluck('branches.id')->merge($a->lots->flatMap->products->pluck('branch_id')) : [])
+                ->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar', 'status']),
             'editingLot' => $editingLot,
             'canEditLots' => $lotsOpen,
             'canDeleteLots' => $lotsOpen && $this->can('auctions.delete'),

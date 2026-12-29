@@ -150,7 +150,8 @@ class ZoneIndex extends Component
     {
         $s = $this->search;
         $zones = DeliveryZone::query()
-            ->with(['branchConfigs' => fn ($q) => $q->orderBy('priority')->with('branch:id,code,name_en,name_ar')])
+            // The branches serving each zone: active ones only (a disabled branch serves nobody).
+            ->with(['branchConfigs' => fn ($q) => $q->whereHas('branch', fn ($b) => $b->listed())->orderBy('priority')->with('branch:id,code,name_en,name_ar')])
             ->when($s, fn ($q) => $q->where(fn ($w) => $w->where('name_en', 'ilike', "%{$s}%")->orWhere('name_ar', 'like', "%{$s}%")
                 ->orWhere('code', 'ilike', "%{$s}%")->orWhereRaw("(',' || replace(coalesce(zone_numbers, ''), ' ', '') || ',') like ?", ['%,'.trim($s).',%'])))
             ->when($this->filterStatus === 'active', fn ($q) => $q->where('is_active', true))

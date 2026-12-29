@@ -69,7 +69,7 @@ class PickupIndex extends Component
         return view('livewire.admin.sales.pickup', [
             'rows' => $rows,
             'counts' => $counts,
-            'branches' => $this->scopedBranches('pickup.view'),
+            'branches' => $this->orderBranches('pickup.view'),
             'canScan' => $this->can('pickup.approve'),
         ])->title(__('nav.pickup'));
     }

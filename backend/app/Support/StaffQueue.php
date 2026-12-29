@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Domain\Branches\Models\Branch;
+use App\Domain\Branches\Services\BranchLists;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\AccessControl;
 use App\Domain\Operations\Services\OpsClock;
@@ -105,9 +106,10 @@ final class StaffQueue
     }
 
     /**
-     * The branches this person may see orders of (for the branch picker of a manager of several), the selected one first by sort order.
+     * The branches this person may see orders of (for the branch picker of a manager of several), the selected one first by sort order: the active
+     * ones, and a disabled one only while it still has open orders (it carries `disabled: true`, the app marks it; {@see BranchLists}).
      *
-     * @return list<array{id: string, name: string}>
+     * @return list<array{id: string, name: string, disabled?: bool}>
      */
     public function branches(User $user): array
     {
@@ -116,8 +118,9 @@ final class StaffQueue
             return [];
         }
 
-        return Branch::query()->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->limit(100)->get(['id', 'name_en', 'name_ar', 'sort_order'])
-            ->map(fn (Branch $b) => ['id' => $b->id, 'name' => (string) $b->localized('name')])->values()->all();
+        return Branch::query()->listed(app(BranchLists::class)->withOpenOrders())->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->limit(100)
+            ->get(['id', 'name_en', 'name_ar', 'sort_order', 'status'])
+            ->map(fn (Branch $b) => ['id' => $b->id, 'name' => (string) $b->localized('name')] + ($b->isDisabled() ? ['disabled' => true] : []))->values()->all();
     }
 
     /**

@@ -22,11 +22,13 @@ class BranchAdminController extends ApiController
 {
     public function __construct(private readonly BranchService $branches) {}
 
+    /** The branches, active ones by default; `status=inactive` lists the disabled ones and `status=all` every branch (to switch one back on). */
     public function index(Request $request)
     {
+        $status = $request->validate(['status' => 'nullable|in:active,inactive,all'])['status'] ?? 'active';
         $scope = $this->scope('branches.view');
         $q = Branch::query()->withCount('employeeAssignments')
-            ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
+            ->when($status === 'active', fn ($q) => $q->listed())->when($status === 'inactive', fn ($q) => $q->disabled())
             ->when($request->query('search'), fn ($q, $s) => $q->where(fn ($w) => $w->whereRaw('lower(name_en) like ?', ['%'.mb_strtolower($s).'%'])->orWhere('name_ar', 'like', "%{$s}%")->orWhere('code', 'ilike', "%{$s}%")))
             ->orderBy('sort_order');
         $scope->apply($q->getQuery(), 'id');

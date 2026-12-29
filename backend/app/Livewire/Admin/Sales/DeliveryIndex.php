@@ -225,7 +225,7 @@ class DeliveryIndex extends Component
             'slotOptions' => $slotOptions,
             'rows' => $rows,
             'counts' => $counts,
-            'branches' => $this->scopedBranches('deliveries.view'),
+            'branches' => $this->orderBranches('deliveries.view'),
             'drivers' => $drivers,
             'providers' => DeliveryProvider::where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'isDriver' => BranchEmployee::where('user_id', auth()->id())->where('is_active', true)->where('is_delivery_driver', true)->exists(),

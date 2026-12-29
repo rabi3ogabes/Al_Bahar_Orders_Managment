@@ -300,6 +300,9 @@ extension StaffStrings on OpsStrings {
   String get branch => _s('Branch', 'الفرع');
   String get chooseBranch => _s('Choose a branch', 'اختر الفرع');
   String branchPicker(String name) => _s('Branch: $name. Tap to change.', 'الفرع: $name. اضغط للتغيير.');
+
+  /// Under a switched-off branch the server still lists because it has open orders to finish.
+  String get disabledBranch => _s('Disabled branch', 'فرع معطّل');
   String get switchingBranch => _s('Switching branch…', 'جارٍ تغيير الفرع…');
 
   // ── Connection ───────────────────────────────────────────────────────────────────────────────────────────────────

@@ -47,7 +47,7 @@ class DispatchController extends ApiController
         $u = $this->user();
         $this->assertDriver($u);
         $p = $this->dispatch->profile($u);
-        $branches = Branch::whereIn('id', $this->dispatch->driverBranchIds($u))->get();
+        $branches = Branch::listed()->whereIn('id', $this->dispatch->driverBranchIds($u))->get(); // the names under the driver's name: active branches only
 
         return response()->json(['data' => [
             'id' => $u->id, 'name' => $u->name, 'phone' => $u->phone, 'on_duty' => (bool) $p->on_duty, 'vehicle' => $p->vehicle,
@@ -164,7 +164,7 @@ class DispatchController extends ApiController
         $driverLed = $enabled || array_sum($counts) > 0 ? ['driver_led' => $enabled, 'driver_led_counts' => $counts] : [];
 
         return response()->json(['data' => [
-            'branch' => ['id' => $branch->id, 'name' => $branch->localized('name'), 'dispatch_mode' => $branch->dispatch_mode],
+            'branch' => ['id' => $branch->id, 'name' => $branch->localized('name'), 'dispatch_mode' => $branch->dispatch_mode] + ($branch->isDisabled() ? ['disabled' => true] : []),
             'new' => $count(['pending']), 'preparing' => $count(['accepted', 'preparing']), 'ready' => $count($includePickup ? ['ready', 'pickup_ready'] : ['ready']),
             'out_for_delivery' => $count(['dispatched', 'out_for_delivery']), 'failed' => $count(['failed']),
             'waiting_for_driver' => Delivery::where('branch_id', $branch->id)->where('status', 'pending')->count()
@@ -300,7 +300,8 @@ class DispatchController extends ApiController
     {
         $id = $request->validate(['branch_id' => 'nullable|uuid'])['branch_id'] ?? null;
         $scope = $this->scope($permission, $id);
-        $branch = Branch::query()->when($id, fn ($q) => $q->whereKey($id), fn ($q) => $q->orderBy('sort_order'))
+        // Without a choice the app starts on the first ACTIVE branch; a disabled one is still opened when asked for (its open orders are finished there).
+        $branch = Branch::query()->when($id, fn ($q) => $q->whereKey($id), fn ($q) => $q->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")->orderBy('sort_order'))
             ->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->first();
         abort_if(! $branch, 403, __('errors.forbidden'));
 

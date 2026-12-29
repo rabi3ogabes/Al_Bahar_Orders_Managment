@@ -108,7 +108,7 @@
                 <label class="flex min-h-11 items-center gap-3"><input type="checkbox" wire:model.live="allBranches" class="checkbox size-5"><span class="text-sm">{{ __('partner_admin.all_branches') }}</span></label>
                 @unless ($allBranches)
                     @foreach ($branches as $b)
-                        <label class="flex min-h-11 items-center gap-3" wire:key="pb-{{ $b->id }}"><input type="checkbox" wire:model="branchIds" value="{{ $b->id }}" class="checkbox size-5"><span class="text-sm">{{ $b->localized('name') }}</span></label>
+                        <label class="flex min-h-11 items-center gap-3" wire:key="pb-{{ $b->id }}"><input type="checkbox" wire:model="branchIds" value="{{ $b->id }}" class="checkbox size-5"><span class="text-sm">{{ $b->localized('name') }}{{ $b->disabledTag() }}</span></label>
                     @endforeach
                     @error('branchIds')<p class="text-sm text-ruby-soft" role="alert">{{ $message }}</p>@enderror
                 @endunless

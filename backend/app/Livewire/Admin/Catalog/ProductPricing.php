@@ -153,7 +153,7 @@ class ProductPricing extends Component
         if ($scope->isEmpty()) {
             $scope = $acl->scope($user, 'catalog.view');
         }
-        $branches = Branch::query()->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->get();
+        $branches = Branch::query()->listed()->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->get(); // one column per active branch
         $variants = $this->product->variants()->with('attributeValues')->get()->each(fn ($v) => $v->setRelation('product', $this->product));
         $productSettings = ProductBranchSetting::where('product_id', $this->product->id)->get()->keyBy('branch_id');
         $variantSettings = ProductVariantBranchSetting::whereIn('product_variant_id', $variants->pluck('id'))->get()->groupBy('branch_id');

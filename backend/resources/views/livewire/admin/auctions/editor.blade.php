@@ -77,7 +77,7 @@
                         <div class="flex flex-wrap gap-2">
                             @foreach ($branches as $b)
                                 <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm {{ in_array($b->id, $branchIds, true) ? 'border-brass-500 bg-brass-50 dark:bg-brass-500/10' : 'border-sand-200 dark:border-ink-700' }}">
-                                    <input type="checkbox" wire:model.live="branchIds" value="{{ $b->id }}" class="checkbox">{{ $b->localized('name') }}
+                                    <input type="checkbox" wire:model.live="branchIds" value="{{ $b->id }}" class="checkbox">{{ $b->localized('name') }}{{ $b->disabledTag() }}
                                 </label>
                             @endforeach
                         </div>
@@ -156,7 +156,7 @@
                         @if ($lotFull)<button type="button" wire:click="clearVariant" class="btn-ghost btn-sm px-2" aria-label="{{ __('org_admin.remove') }}"><x-icon name="x" class="size-4" /></button>@endif
                     </div>
                     <x-admin.field :label="__('auction_admin.stock_branch')" for="lot.branch_id" required class="mt-3" :hint="__('auction_admin.stock_branch_hint')">
-                        <select id="lot.branch_id" wire:model="lot.branch_id" class="input" @disabled(! $lotFull)><option value="">—</option>@foreach ($branches as $b)<option value="{{ $b->id }}">{{ $b->code }} · {{ $b->localized('name') }}</option>@endforeach</select>
+                        <select id="lot.branch_id" wire:model="lot.branch_id" class="input" @disabled(! $lotFull)><option value="">—</option>@foreach ($branches as $b)@if (! $b->isDisabled() || ($lot['branch_id'] ?? '') === $b->id)<option value="{{ $b->id }}">{{ $b->code }} · {{ $b->localized('name') }}{{ $b->disabledTag() }}</option>@endif @endforeach</select>
                     </x-admin.field>
                 @elseif ($lotFull)
                     <x-admin.variant-picker :results="$matches" :label="__('auction_admin.link_product')" />

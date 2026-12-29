@@ -41,7 +41,7 @@ class StocktakingIndex extends Component
     public function create(): void
     {
         abort_unless($this->can('stocktaking.create'), 403);
-        $branches = $this->scopedBranches('stocktaking.create');
+        $branches = $this->pickableBranches('stocktaking.create');
         $this->form = ['branch_id' => $branches->count() === 1 ? $branches->first()->id : '', 'category_id' => '', 'notes' => ''];
         $this->resetValidation();
         $this->showEditor = true;
@@ -89,7 +89,7 @@ class StocktakingIndex extends Component
             'sessions' => $sessions,
             'people' => User::whereIn('id', $sessions->pluck('started_by')->merge($sessions->pluck('submitted_by'))->filter()->unique())->pluck('name', 'id'),
             'waiting' => ['count' => (int) ($waiting->n ?? 0), 'value' => Money::of((string) ($waiting->value ?? '0')), 'unknown' => (int) ($waiting->unknown ?? 0)],
-            'branches' => $this->scopedBranches('stocktaking.create'),
+            'branches' => $this->pickableBranches('stocktaking.create'),
             'categories' => $this->showEditor ? CategoryIndex::treeOptions() : collect(),
             'viewSession' => $viewSession,
             'viewStats' => $viewStats,

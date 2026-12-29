@@ -3,6 +3,7 @@
 namespace App\Domain\Operations\Services;
 
 use App\Domain\Branches\Models\Branch;
+use App\Domain\Branches\Services\BranchLists;
 use App\Domain\Fulfillment\Enums\DeliveryStatus;
 use App\Domain\Fulfillment\Models\Delivery;
 use App\Domain\Fulfillment\Services\SlotOffers;
@@ -83,7 +84,9 @@ final class LiveBoard
             return new Collection;
         }
 
-        return Branch::query()->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->orderBy('code')->get(['id', 'code', 'name_en', 'name_ar'])->keyBy('id');
+        // Active branches, and a disabled one only while it still has open orders (its chip then says so): {@see BranchLists}.
+        return Branch::query()->listed(app(BranchLists::class)->withOpenOrders())->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))
+            ->orderBy('sort_order')->orderBy('code')->get(['id', 'code', 'name_en', 'name_ar', 'status'])->keyBy('id');
     }
 
     /**
@@ -94,7 +97,7 @@ final class LiveBoard
     {
         $now = CarbonImmutable::instance($now ?? CarbonImmutable::now());
         $branches = $this->branches($user);
-        $chips = $branches->map(fn (Branch $b) => ['id' => $b->id, 'code' => $b->code, 'name' => (string) $b->localized('name')])->values()->all();
+        $chips = $branches->map(fn (Branch $b) => ['id' => $b->id, 'code' => $b->code, 'name' => (string) $b->localized('name')] + ($b->isDisabled() ? ['disabled' => true] : []))->values()->all();
         $ids = $branchId !== null && $branchId !== '' && $branches->has($branchId) ? [$branchId] : $branches->keys()->all();
         if ($ids === []) {
             return new Board($this->lanes(collect(), $expanded), $chips, false, 0);
