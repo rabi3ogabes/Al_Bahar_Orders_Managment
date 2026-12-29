@@ -18,6 +18,10 @@ import { FawranPanel } from '../components/Fawran';
 import { fawranStateOf } from '../lib/fawran';
 import { RatingCard } from '../components/RatingCard';
 import { Alert, Badge, Button, EmptyState, LinkButton, Skeleton, Spinner } from '../components/ui';
+import { RepeatOrderButton } from '../components/RepeatOrderSheet';
+import { RepeatBadge } from '../components/OrderParts';
+import { useRepeatConfig } from '../lib/repeatOrders';
+import { canRepeatOrder } from '../lib/repeatOrdersCore';
 
 export { statusTone };
 
@@ -53,6 +57,7 @@ export default function Order() {
   const invoice = useInvoice(id, o?.number);
   // "Pay on delivery instead" / "Share a payment link" under Pay now; the dialog lives outside the unpaid block, which goes away once switched.
   const payInstead = usePayInstead(id, o);
+  const repeatCfg = useRepeatConfig();
 
   if (authLoading) return <div className="wrap py-20"><Spinner /></div>;
   if (!user) return <div className="wrap py-20"><EmptyState heading="h1" title={t('order.signin_title')} text={t('order.signin_text')} action={<Button size="lg" onClick={() => authModal.open()}>{t('auth.sign_in')}</Button>} /></div>;
@@ -88,7 +93,7 @@ export default function Order() {
           {hero ? <h2 className="font-display text-5xl leading-none">{o.number}</h2> : <h1 className="font-display text-5xl leading-none">{o.number}</h1>}
           <p className="mt-2 text-sm text-muted">{t('order.placed_on', { d: date(o.placed_at) })}</p>
         </div>
-        <div className="flex flex-wrap gap-2"><Badge tone={statusTone(o.status)}>{o.status_label}</Badge><PaymentBadge o={o} /></div>
+        <div className="flex flex-wrap gap-2"><Badge tone={statusTone(o.status)}>{o.status_label}</Badge><PaymentBadge o={o} /><RepeatBadge o={o} /></div>
       </div>
 
       {fawran && <div className="mt-6"><FawranPanel o={o} payInstead={payInstead} /></div>}
@@ -113,6 +118,7 @@ export default function Order() {
           <div className="grid gap-2.5">
             {invoiceAvailable(o) && <Button variant="outline" onClick={() => void invoice()}><Download size={16} />{o.was_adjusted ? t('order.invoice_updated') : t('order.invoice')}</Button>}
             <Button variant="outline" loading={reorder.isPending} onClick={() => reorder.mutate()}><RotateCcw size={16} />{t('order.reorder')}</Button>
+            {canRepeatOrder(repeatCfg, o) && <RepeatOrderButton source={{ orderId: o.id }} />}
             {o.can_return && <Button variant="outline" onClick={() => setReturnOpen(true)}><RotateCcw size={16} />{t('return.title')}</Button>}
             {o.can_cancel && <Button variant="ghost-danger" onClick={() => setCancelOpen(true)}><XCircle size={16} />{t('order.cancel')}</Button>}
             <ReturnWindowNote o={o} />

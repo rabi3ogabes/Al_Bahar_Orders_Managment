@@ -181,3 +181,6 @@ Route::middleware(['auth:sanctum', 'customer'])->controller(V1\Engagement\StockA
 
 // ── Store apps: is an update available or required? (public, tiny, never cached) ─────────────────────────
 Route::get('app-update', [V1\AppUpdateController::class, 'show'])->middleware('throttle:60,1')->name('app-update');
+
+// ── Repeat orders and "Running low?" reminders (their own file, docs/api/REPEAT_ORDERS.md and RUNNING_LOW.md) ──
+require __DIR__.'/api_repeat_orders.php';

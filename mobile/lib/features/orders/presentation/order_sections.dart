@@ -149,6 +149,15 @@ class _Header extends StatelessWidget {
                 icon: order.isFawran ? Icons.account_balance_outlined : null,
                 dense: true,
               ),
+            // Placed by one of the customer's repeat orders.
+            if (order.repeatOrderId != null)
+              StatusChip(
+                key: const ValueKey('order-repeat-chip'),
+                label: l10n.repeatBadge,
+                tone: StatusTone.accent,
+                icon: Icons.autorenew_rounded,
+                dense: true,
+              ),
           ],
         ),
         const Gap(AppSpace.xs),

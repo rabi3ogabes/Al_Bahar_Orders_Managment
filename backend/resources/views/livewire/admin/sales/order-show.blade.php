@@ -18,6 +18,7 @@
                 <x-admin.status :value="$o->status->value" />
                 <x-admin.status :value="$o->payment_status->value" />
                 <span class="badge-neutral">{{ __('status.'.$o->payment_method) }}</span>
+                <x-admin.repeat-badge :order="$o" />
                 <span class="tabular-nums">{{ __('sales_admin.placed_at', ['at' => \App\Support\BusinessTime::display($o->placed_at)]) }}</span>
             </div>
             @if ($o->placed_by_staff_id)

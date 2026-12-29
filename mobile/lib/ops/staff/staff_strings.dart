@@ -89,6 +89,9 @@ extension StaffStrings on OpsStrings {
   String get modePickup => _s('Pickup', 'استلام');
   String get stagePickupReady => _s('Ready for pickup', 'جاهزة للاستلام');
   String get pickupOrderTag => _s('Pickup', 'استلام من الفرع');
+  String get repeatOrderTag => _s('Repeat', 'متكرر');
+  String get repeatOrderHint =>
+      _s('Placed by the customer\'s repeat order', 'أُرسل من الطلب المتكرر للعميل');
   String get noPickupOrders => _s('No pickup orders right now', 'لا توجد طلبات استلام الآن');
   String get noPickupOrdersHint =>
       _s('New pickup orders appear here as soon as they arrive.', 'تظهر طلبات الاستلام الجديدة هنا فور وصولها.');

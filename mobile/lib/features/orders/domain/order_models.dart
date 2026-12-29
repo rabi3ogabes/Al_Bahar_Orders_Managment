@@ -33,6 +33,7 @@ class OrderSummary {
     this.thumbnails = const [],
     this.seq = 0,
     this.wasAdjusted = false,
+    this.repeatOrderId,
   });
 
   factory OrderSummary.fromJson(JsonMap json) {
@@ -40,6 +41,7 @@ class OrderSummary {
     return OrderSummary(
       seq: asInt(json['seq']),
       wasAdjusted: asBool(json['was_adjusted']),
+      repeatOrderId: asStringOrNull(json['repeat_order_id']),
       id: asString(json['id']),
       number: asString(json['number']),
       status: asString(json['status']),
@@ -61,6 +63,9 @@ class OrderSummary {
 
   final String id;
   final String number;
+  /// Placed by one of the customer's repeat orders (absent from an older server).
+  final String? repeatOrderId;
+
   final String status;
   final String? statusLabel;
   final String? paymentStatus;
@@ -80,6 +85,7 @@ class OrderSummary {
   /// The same row after a real-time message (the status the customer sees changes at once).
   OrderSummary withLive({required String status, String? statusLabel, String? paymentStatus, required int seq}) =>
       OrderSummary(
+        repeatOrderId: repeatOrderId,
         id: id,
         number: number,
         status: status,
@@ -605,6 +611,7 @@ class Order {
     this.fawran,
     this.kits = const [],
     this.rating,
+    this.repeatOrderId,
   });
 
   factory Order.fromJson(JsonMap json) {
@@ -644,6 +651,7 @@ class Order {
     fawran: FawranInfo.maybe(json['fawran']),
     kits: mapList(json['kits'], OrderKit.fromJson),
     rating: OrderRatingCard.maybe(json['rating']),
+    repeatOrderId: asStringOrNull(json['repeat_order_id']),
   );
 
   /// One entry per ready-made kit bought (docs/api/KITS.md).
@@ -684,7 +692,11 @@ class Order {
     fawran: fawran,
     kits: kits,
     rating: card,
+    repeatOrderId: repeatOrderId,
   );
+
+  /// Placed by one of the customer's repeat orders (absent from an older server).
+  final String? repeatOrderId;
 
   final String id;
   final String number;
@@ -807,6 +819,7 @@ class Order {
       fawran: fawran?.withLive(orderStatus: status, paymentStatus: paymentStatus ?? this.paymentStatus),
       kits: kits,
       rating: rating,
+      repeatOrderId: repeatOrderId,
     );
   }
 

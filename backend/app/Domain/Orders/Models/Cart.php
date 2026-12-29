@@ -19,6 +19,9 @@ class Cart extends Model
 
     public const STAFF_DRAFT = 'staff_draft';
 
+    /** A short-lived cart the repeat-order scheduler builds for the customer and places at once (App\Domain\RepeatOrders\Services\RepeatOrderPlacer). */
+    public const REPEAT_DRAFT = 'repeat_draft';
+
     protected $casts = ['staff_options' => 'array', 'last_activity_at' => 'immutable_datetime', 'abandoned_notified_at' => 'immutable_datetime', 'expires_at' => 'immutable_datetime', 'loyalty_points_to_redeem' => 'integer'];
 
     /** @return BelongsTo<User, $this> */

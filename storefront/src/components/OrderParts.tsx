@@ -35,6 +35,12 @@ export function PaymentBadge({ o }: { o: Pick<OrderDetail, 'payment_status' | 'p
   return <Badge tone={key.endsWith('_pending') ? 'brass' : statusTone(o.payment_status)}>{t(key)}</Badge>;
 }
 
+/** "Repeat": the order was placed by one of the customer's repeat orders (absent from an older server). */
+export function RepeatBadge({ o }: { o: { repeat_order_id?: string | null } }) {
+  const { t } = useI18n();
+  return o.repeat_order_id ? <Badge tone="brass">{t('repeat.badge')}</Badge> : null;
+}
+
 export function PickupPass({ orderId, fulfillmentId }: { orderId: string; fulfillmentId: string }) {
   const { t, date } = useI18n();
   const pass = useQuery({ queryKey: ['pass', orderId, fulfillmentId], retry: false, queryFn: async () => (await get<{ data: { qr_payload: string; manual_code?: string | null; expires_at: string | null; branch: { name: string } } }>(`/orders/${orderId}/fulfillments/${fulfillmentId}/pickup-pass`)).data });

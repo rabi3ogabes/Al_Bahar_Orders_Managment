@@ -71,6 +71,7 @@ Route::get('print/delivery-note/{fulfillment}', [PrintDocumentController::class,
 Route::get('print/picking-lists', [PrintDocumentController::class, 'pickingBatch'])->middleware(['permission:orders.view', 'throttle:20,1,print-batch'])->name('print.picking.batch');
 Route::get('print/delivery-notes', [PrintDocumentController::class, 'noteBatch'])->middleware(['permission:orders.view', 'throttle:20,1,print-batch'])->name('print.note.batch');
 Route::get('abandoned-orders', Admin\Sales\AbandonedCartsIndex::class)->middleware('permission:orders.view')->name('sales.abandoned');
+Route::get('repeat-orders', Admin\Sales\RepeatOrdersIndex::class)->middleware('permission:orders.view')->name('sales.repeat-orders');
 Route::get('pickup', Admin\Sales\PickupIndex::class)->middleware('permission:pickup.view')->name('pickup.index');
 Route::get('pickup/scan', Admin\Sales\PickupScanner::class)->middleware('permission:pickup.view')->name('pickup.scan');
 Route::get('deliveries', Admin\Sales\DeliveryIndex::class)->middleware('permission:deliveries.view')->name('deliveries.index');
@@ -112,6 +113,7 @@ Route::get('offer-return', Admin\Marketing\OfferReturnPage::class)->middleware('
 Route::get('deals', Admin\Marketing\DealIndex::class)->middleware('permission:marketing.view')->name('deals.index');
 Route::get('kits', Admin\Kits\KitIndex::class)->middleware('permission:kits.view')->name('kits.index');
 Route::get('journeys', Admin\Marketing\JourneyIndex::class)->middleware('permission:marketing.view')->name('journeys.index');
+Route::get('running-low', Admin\Marketing\RunningLowPage::class)->middleware('permission:marketing.view')->name('running-low.index');
 Route::get('messages', Admin\Messaging\MessageHistory::class)->middleware('permission:notifications.view')->name('messages.index');
 Route::get('referrals', Admin\Marketing\ReferralIndex::class)->middleware('permission:marketing.view')->name('referrals.index');
 Route::get('campaigns', Admin\Marketing\CampaignIndex::class)->middleware('permission:marketing.view')->name('campaigns.index');

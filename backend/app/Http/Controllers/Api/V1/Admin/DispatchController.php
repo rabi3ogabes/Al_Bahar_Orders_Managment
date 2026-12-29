@@ -221,6 +221,8 @@ class DispatchController extends ApiController
                 // Only what is still to be prepared and delivered (lines the branch removed or swapped out are not listed); the counters tell the app the order was changed.
                 'items_count' => (int) $f->items->sum(fn ($i) => max(0, (int) $i->quantity - (int) $i->quantity_cancelled)), 'items' => $this->itemRows($f->items),
                 'was_adjusted' => $f->order->wasAdjusted(), 'adjustment_count' => (int) $f->order->adjustment_count, 'can_adjust' => in_array($f->status, [FS::Accepted, FS::Preparing], true),
+                // Placed by the customer's repeat order: the staff app shows a "Repeat" badge.
+                'repeat_order_id' => $f->order->repeat_order_id,
                 // Driver-led: the branch only follows the part up (no accept / prepare / ready / assign). See docs/api/API_CONTRACT.md.
                 'driver_led' => $led, 'confirmed_at' => BusinessTime::iso($f->order->confirmed_at),
                 'waiting_for_customer' => $waiting[$f->id] ?? null,

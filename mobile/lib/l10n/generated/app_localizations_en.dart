@@ -4736,4 +4736,375 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertsCalmNote => 'We send you at most one message a day about your alerts.';
+
+  @override
+  String get listSeparator => ', ';
+
+  @override
+  String get repeatTitle => 'Repeat orders';
+
+  @override
+  String get repeatBadge => 'Repeat';
+
+  @override
+  String get repeatIntro =>
+      'Your household essentials, delivered on your rhythm at today\'s prices. Skip, pause or change anything whenever you like.';
+
+  @override
+  String repeatIntroSaving(String percent) {
+    return 'Your household essentials, delivered on your rhythm at today\'s prices, with $percent% off every repeat order. Skip, pause or change anything whenever you like.';
+  }
+
+  @override
+  String get repeatOff => 'Repeat orders aren\'t available right now. You can still order again from any past order.';
+
+  @override
+  String get repeatNone => 'No repeat orders yet';
+
+  @override
+  String get repeatNoneText =>
+      'Open any past order or your bag and tap “Repeat this order” to have it delivered every few weeks.';
+
+  @override
+  String get repeatThis => 'Repeat this order';
+
+  @override
+  String get repeatFromCart => 'Make it a repeat order';
+
+  @override
+  String get repeatSetupTitle => 'Set up a repeat order';
+
+  @override
+  String get repeatEditTitle => 'Change repeat order';
+
+  @override
+  String get repeatSetupText =>
+      'We place it for you on each date at that day\'s prices and remind you the evening before.';
+
+  @override
+  String repeatSetupTextSaving(String percent) {
+    return 'We place it for you on each date at that day\'s prices, with $percent% off, and remind you the evening before.';
+  }
+
+  @override
+  String repeatSkippedItems(String names) {
+    return 'These are no longer available, so we left them out: $names';
+  }
+
+  @override
+  String get repeatItems => 'Items';
+
+  @override
+  String get repeatItemUnavailable =>
+      'Not available right now. If it\'s still out on the day, we\'ll send the rest and let you know.';
+
+  @override
+  String get repeatRemoveItem => 'Remove';
+
+  @override
+  String get repeatHowOften => 'How often';
+
+  @override
+  String get repeatEveryWeek => 'Every week';
+
+  @override
+  String repeatEveryNWeeks(int weeks) {
+    return 'Every $weeks weeks';
+  }
+
+  @override
+  String get repeatFirstDate => 'First delivery';
+
+  @override
+  String get repeatNextDate => 'Next delivery';
+
+  @override
+  String repeatThenOn(String dates) {
+    return 'Then: $dates';
+  }
+
+  @override
+  String repeatWhenNote(String reminder, String place) {
+    return 'We\'ll remind you the day before at $reminder and place the order at $place on the day.';
+  }
+
+  @override
+  String get repeatWhere => 'Delivery or pickup';
+
+  @override
+  String get repeatDelivery => 'Delivery';
+
+  @override
+  String get repeatPickup => 'Pickup';
+
+  @override
+  String get repeatAddress => 'Delivery address';
+
+  @override
+  String get repeatChooseAddress => 'Choose an address';
+
+  @override
+  String get repeatBranch => 'Pickup branch';
+
+  @override
+  String get repeatChooseBranch => 'Choose a branch';
+
+  @override
+  String get repeatWindow => 'Preferred time';
+
+  @override
+  String get repeatWindowAny => 'Any time';
+
+  @override
+  String get repeatWindowMorning => 'Morning';
+
+  @override
+  String get repeatWindowAfternoon => 'Afternoon';
+
+  @override
+  String get repeatWindowEvening => 'Evening';
+
+  @override
+  String get repeatPayment => 'Payment';
+
+  @override
+  String get repeatMethodSadad => 'Card (SADAD)';
+
+  @override
+  String get repeatMethodCod => 'Cash on delivery';
+
+  @override
+  String get repeatMethodPayAtPickup => 'Pay at pickup';
+
+  @override
+  String get repeatMethodFawran => 'Fawran bank transfer';
+
+  @override
+  String get repeatMethodNoteSadad => 'We\'ll send you a secure payment link each time an order is placed.';
+
+  @override
+  String get repeatMethodNoteCod => 'Pay the driver when it arrives.';
+
+  @override
+  String get repeatMethodNotePayAtPickup => 'Pay at the branch when you collect it.';
+
+  @override
+  String get repeatMethodNoteFawran =>
+      'Send the transfer after each order is placed; we confirm it before it goes out.';
+
+  @override
+  String get repeatNoPayment => 'We\'ll show the payment options once the items and address are set.';
+
+  @override
+  String get repeatEstimate => 'Today\'s estimate';
+
+  @override
+  String repeatSavingLine(String percent) {
+    return 'Repeat order saving ($percent%)';
+  }
+
+  @override
+  String get repeatOtherSavings => 'Other savings';
+
+  @override
+  String get repeatDeliveryFee => 'Delivery';
+
+  @override
+  String get repeatFree => 'Free';
+
+  @override
+  String get repeatEachOrder => 'Each order';
+
+  @override
+  String get repeatPricesNote =>
+      'Each order uses that day\'s prices. If the total changes by much, we\'ll tell you in the reminder.';
+
+  @override
+  String get repeatStart => 'Start repeat order';
+
+  @override
+  String get repeatSave => 'Save changes';
+
+  @override
+  String get repeatCreated => 'Your repeat order is set up. We\'ll remind you the day before.';
+
+  @override
+  String get repeatSaved => 'Changes saved.';
+
+  @override
+  String get repeatErrNoItems => 'Please keep at least one item.';
+
+  @override
+  String get repeatErrAddress => 'Please choose a delivery address.';
+
+  @override
+  String get repeatErrBranch => 'Please choose a pickup branch.';
+
+  @override
+  String get repeatErrPayment => 'Please choose how you\'d like to pay.';
+
+  @override
+  String get repeatErrDate => 'Please choose a date from tomorrow onwards.';
+
+  @override
+  String repeatNextOn(String date) {
+    return 'Next: $date';
+  }
+
+  @override
+  String get repeatPausedText => 'Paused. Nothing will be placed until you resume it.';
+
+  @override
+  String get repeatAboutEach => 'About, per order';
+
+  @override
+  String repeatYouSave(String amount, String percent) {
+    return 'You save $amount ($percent%)';
+  }
+
+  @override
+  String repeatPickupAt(String branch) {
+    return 'Pickup at $branch';
+  }
+
+  @override
+  String get repeatActionEdit => 'Change';
+
+  @override
+  String get repeatActionSkip => 'Skip next';
+
+  @override
+  String get repeatActionPause => 'Pause';
+
+  @override
+  String get repeatActionResume => 'Resume';
+
+  @override
+  String get repeatActionCancel => 'Cancel';
+
+  @override
+  String repeatDoneSkip(String date) {
+    return 'Skipped. The next one is on $date.';
+  }
+
+  @override
+  String get repeatDonePause => 'Paused. Resume it whenever you\'re ready.';
+
+  @override
+  String repeatDoneResume(String date) {
+    return 'Welcome back. The next one is on $date.';
+  }
+
+  @override
+  String get repeatDoneCancel => 'Repeat order cancelled.';
+
+  @override
+  String get repeatCancelTitle => 'Cancel this repeat order?';
+
+  @override
+  String get repeatCancelBody => 'No more orders will be placed from it. Orders already placed are not affected.';
+
+  @override
+  String get repeatCancelConfirm => 'Yes, cancel it';
+
+  @override
+  String get repeatKeep => 'Keep it';
+
+  @override
+  String get repeatHistory => 'Past dates';
+
+  @override
+  String get repeatHistoryNone => 'Nothing yet. The first order will appear here.';
+
+  @override
+  String repeatLeftOut(String names) {
+    return 'Left out: $names';
+  }
+
+  @override
+  String get lowTitle => 'Running low?';
+
+  @override
+  String get lowIntro =>
+      'Based on how often you buy them, these may be running out soon. Tick what you need and we\'ll add it to your bag.';
+
+  @override
+  String get lowOff => 'These reminders aren\'t available right now.';
+
+  @override
+  String get lowNone => 'Nothing running low';
+
+  @override
+  String get lowNoneText => 'When something you buy regularly is about to run out, you\'ll find it here.';
+
+  @override
+  String get lowAllMuted => '“Running low?” reminders are off for you.';
+
+  @override
+  String get lowTurnOn => 'Turn them on';
+
+  @override
+  String get lowOverdue => 'Probably finished by now';
+
+  @override
+  String get lowDueToday => 'Probably running out today';
+
+  @override
+  String get lowDueTomorrow => 'Probably running out tomorrow';
+
+  @override
+  String lowDueIn(int days) {
+    return 'Probably running out in $days days';
+  }
+
+  @override
+  String lowBasisLearned(int days) {
+    return 'You usually buy it every $days days';
+  }
+
+  @override
+  String lowBasisTypical(int days) {
+    return 'Usually reordered after about $days days';
+  }
+
+  @override
+  String get lowMuteOne => 'Don\'t remind me';
+
+  @override
+  String lowMuted(String name) {
+    return 'We won\'t remind you about $name again.';
+  }
+
+  @override
+  String lowReorder(int count) {
+    return 'Add $count to bag';
+  }
+
+  @override
+  String get lowMakeRepeat => 'Make it a repeat order';
+
+  @override
+  String lowAddedAll(int count) {
+    return 'Added $count to your bag.';
+  }
+
+  @override
+  String lowAddedSome(int count, String names) {
+    return 'Added $count to your bag. Not available right now: $names';
+  }
+
+  @override
+  String get lowAddedNone => 'These aren\'t available right now. Please try again later.';
+
+  @override
+  String get lowSettingsTitle => '“Running low?” reminders';
+
+  @override
+  String get lowSettingsText => 'At most one gentle reminder a week, never at night.';
+
+  @override
+  String get lowMutedTitle => 'You asked us not to remind you about:';
+
+  @override
+  String get lowUnmute => 'Remind me again';
 }

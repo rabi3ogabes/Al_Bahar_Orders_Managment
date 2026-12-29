@@ -4819,4 +4819,369 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get alertsCalmNote => 'نرسل لكم رسالة واحدة في اليوم كحد أقصى عن تنبيهاتكم.';
+
+  @override
+  String get listSeparator => '، ';
+
+  @override
+  String get repeatTitle => 'الطلبات المتكررة';
+
+  @override
+  String get repeatBadge => 'متكرر';
+
+  @override
+  String get repeatIntro =>
+      'مستلزمات بيتك تصلك في الموعد الذي يناسبك وبأسعار اليوم، ويمكنك التخطي أو الإيقاف أو التعديل متى شئت.';
+
+  @override
+  String repeatIntroSaving(String percent) {
+    return 'مستلزمات بيتك تصلك في الموعد الذي يناسبك وبأسعار اليوم، مع خصم $percent% على كل طلب متكرر. ويمكنك التخطي أو الإيقاف أو التعديل متى شئت.';
+  }
+
+  @override
+  String get repeatOff => 'الطلبات المتكررة غير متاحة حالياً، ويمكنك إعادة الطلب من أي طلب سابق.';
+
+  @override
+  String get repeatNone => 'لا توجد طلبات متكررة بعد';
+
+  @override
+  String get repeatNoneText => 'افتح أي طلب سابق أو سلتك واضغط «كرّر هذا الطلب» ليصلك كل بضعة أسابيع.';
+
+  @override
+  String get repeatThis => 'كرّر هذا الطلب';
+
+  @override
+  String get repeatFromCart => 'اجعله طلباً متكرراً';
+
+  @override
+  String get repeatSetupTitle => 'إعداد طلب متكرر';
+
+  @override
+  String get repeatEditTitle => 'تعديل الطلب المتكرر';
+
+  @override
+  String get repeatSetupText => 'نرسل الطلب نيابةً عنك في كل موعد بأسعار ذلك اليوم، ونذكّرك مساء اليوم السابق.';
+
+  @override
+  String repeatSetupTextSaving(String percent) {
+    return 'نرسل الطلب نيابةً عنك في كل موعد بأسعار ذلك اليوم مع خصم $percent%، ونذكّرك مساء اليوم السابق.';
+  }
+
+  @override
+  String repeatSkippedItems(String names) {
+    return 'لم تعد هذه المنتجات متوفرة، لذا استبعدناها: $names';
+  }
+
+  @override
+  String get repeatItems => 'المنتجات';
+
+  @override
+  String get repeatItemUnavailable => 'غير متوفر حالياً. إن بقي كذلك يوم الطلب، نرسل الباقي ونُعلمك.';
+
+  @override
+  String get repeatRemoveItem => 'إزالة';
+
+  @override
+  String get repeatHowOften => 'كل كم';
+
+  @override
+  String get repeatEveryWeek => 'كل أسبوع';
+
+  @override
+  String repeatEveryNWeeks(int weeks) {
+    return 'كل $weeks أسابيع';
+  }
+
+  @override
+  String get repeatFirstDate => 'أول توصيل';
+
+  @override
+  String get repeatNextDate => 'التوصيل القادم';
+
+  @override
+  String repeatThenOn(String dates) {
+    return 'ثم: $dates';
+  }
+
+  @override
+  String repeatWhenNote(String reminder, String place) {
+    return 'نذكّرك في اليوم السابق الساعة $reminder، ونرسل الطلب الساعة $place يوم الموعد.';
+  }
+
+  @override
+  String get repeatWhere => 'توصيل أو استلام';
+
+  @override
+  String get repeatDelivery => 'توصيل';
+
+  @override
+  String get repeatPickup => 'استلام';
+
+  @override
+  String get repeatAddress => 'عنوان التوصيل';
+
+  @override
+  String get repeatChooseAddress => 'اختر العنوان';
+
+  @override
+  String get repeatBranch => 'فرع الاستلام';
+
+  @override
+  String get repeatChooseBranch => 'اختر الفرع';
+
+  @override
+  String get repeatWindow => 'الوقت المفضّل';
+
+  @override
+  String get repeatWindowAny => 'أي وقت';
+
+  @override
+  String get repeatWindowMorning => 'صباحاً';
+
+  @override
+  String get repeatWindowAfternoon => 'ظهراً';
+
+  @override
+  String get repeatWindowEvening => 'مساءً';
+
+  @override
+  String get repeatPayment => 'طريقة الدفع';
+
+  @override
+  String get repeatMethodSadad => 'بطاقة (سداد)';
+
+  @override
+  String get repeatMethodCod => 'الدفع عند الاستلام';
+
+  @override
+  String get repeatMethodPayAtPickup => 'الدفع في الفرع';
+
+  @override
+  String get repeatMethodFawran => 'تحويل فوران';
+
+  @override
+  String get repeatMethodNoteSadad => 'نرسل لك رابط دفع آمناً عند إرسال كل طلب.';
+
+  @override
+  String get repeatMethodNoteCod => 'تدفع للسائق عند وصول الطلب.';
+
+  @override
+  String get repeatMethodNotePayAtPickup => 'تدفع في الفرع عند الاستلام.';
+
+  @override
+  String get repeatMethodNoteFawran => 'تحوّل المبلغ بعد إرسال كل طلب، ونتحقق منه قبل خروج الطلب.';
+
+  @override
+  String get repeatNoPayment => 'تظهر طرق الدفع بعد تحديد المنتجات والعنوان.';
+
+  @override
+  String get repeatEstimate => 'التقدير بأسعار اليوم';
+
+  @override
+  String repeatSavingLine(String percent) {
+    return 'خصم الطلب المتكرر ($percent%)';
+  }
+
+  @override
+  String get repeatOtherSavings => 'خصومات أخرى';
+
+  @override
+  String get repeatDeliveryFee => 'التوصيل';
+
+  @override
+  String get repeatFree => 'مجاني';
+
+  @override
+  String get repeatEachOrder => 'كل طلب';
+
+  @override
+  String get repeatPricesNote => 'كل طلب بأسعار يومه، وإذا تغيّر المجموع بشكل ملحوظ نُعلمك في التذكير.';
+
+  @override
+  String get repeatStart => 'ابدأ الطلب المتكرر';
+
+  @override
+  String get repeatSave => 'حفظ التعديلات';
+
+  @override
+  String get repeatCreated => 'تم إعداد طلبك المتكرر، وسنذكّرك قبل موعده بيوم.';
+
+  @override
+  String get repeatSaved => 'تم حفظ التعديلات.';
+
+  @override
+  String get repeatErrNoItems => 'يُرجى إبقاء منتج واحد على الأقل.';
+
+  @override
+  String get repeatErrAddress => 'يُرجى اختيار عنوان التوصيل.';
+
+  @override
+  String get repeatErrBranch => 'يُرجى اختيار فرع الاستلام.';
+
+  @override
+  String get repeatErrPayment => 'يُرجى اختيار طريقة الدفع.';
+
+  @override
+  String get repeatErrDate => 'يُرجى اختيار تاريخ ابتداءً من الغد.';
+
+  @override
+  String repeatNextOn(String date) {
+    return 'الموعد القادم: $date';
+  }
+
+  @override
+  String get repeatPausedText => 'موقوف مؤقتاً، ولن نرسل أي طلب حتى تستأنفه.';
+
+  @override
+  String get repeatAboutEach => 'تقريباً لكل طلب';
+
+  @override
+  String repeatYouSave(String amount, String percent) {
+    return 'توفّر $amount ($percent%)';
+  }
+
+  @override
+  String repeatPickupAt(String branch) {
+    return 'استلام من $branch';
+  }
+
+  @override
+  String get repeatActionEdit => 'تعديل';
+
+  @override
+  String get repeatActionSkip => 'تخطَّ الموعد القادم';
+
+  @override
+  String get repeatActionPause => 'إيقاف مؤقت';
+
+  @override
+  String get repeatActionResume => 'استئناف';
+
+  @override
+  String get repeatActionCancel => 'إلغاء';
+
+  @override
+  String repeatDoneSkip(String date) {
+    return 'تم التخطي، والطلب القادم يوم $date.';
+  }
+
+  @override
+  String get repeatDonePause => 'تم الإيقاف المؤقت، ويمكنك الاستئناف متى شئت.';
+
+  @override
+  String repeatDoneResume(String date) {
+    return 'أهلاً بعودتك، والطلب القادم يوم $date.';
+  }
+
+  @override
+  String get repeatDoneCancel => 'تم إلغاء الطلب المتكرر.';
+
+  @override
+  String get repeatCancelTitle => 'هل تريد إلغاء هذا الطلب المتكرر؟';
+
+  @override
+  String get repeatCancelBody => 'لن نرسل منه أي طلب بعد الآن، ولن تتأثر الطلبات التي أُرسلت سابقاً.';
+
+  @override
+  String get repeatCancelConfirm => 'نعم، ألغِه';
+
+  @override
+  String get repeatKeep => 'إبقاؤه';
+
+  @override
+  String get repeatHistory => 'المواعيد السابقة';
+
+  @override
+  String get repeatHistoryNone => 'لا شيء بعد، وسيظهر هنا أول طلب.';
+
+  @override
+  String repeatLeftOut(String names) {
+    return 'لم يُضَف: $names';
+  }
+
+  @override
+  String get lowTitle => 'قرب يخلص؟';
+
+  @override
+  String get lowIntro => 'بحسب عادتك في الشراء، قد تكون هذه المنتجات على وشك النفاد. اختر ما تحتاجه ونضيفه إلى سلتك.';
+
+  @override
+  String get lowOff => 'هذه التذكيرات غير متاحة حالياً.';
+
+  @override
+  String get lowNone => 'لا شيء على وشك النفاد';
+
+  @override
+  String get lowNoneText => 'عندما يقترب نفاد منتج تشتريه بانتظام، ستجده هنا.';
+
+  @override
+  String get lowAllMuted => 'تذكيرات «قرب يخلص؟» متوقفة لديك.';
+
+  @override
+  String get lowTurnOn => 'تفعيلها';
+
+  @override
+  String get lowOverdue => 'على الأرجح نفد';
+
+  @override
+  String get lowDueToday => 'على الأرجح ينفد اليوم';
+
+  @override
+  String get lowDueTomorrow => 'على الأرجح ينفد غداً';
+
+  @override
+  String lowDueIn(int days) {
+    return 'على الأرجح ينفد خلال $days أيام';
+  }
+
+  @override
+  String lowBasisLearned(int days) {
+    return 'تشتريه عادةً كل $days يوماً';
+  }
+
+  @override
+  String lowBasisTypical(int days) {
+    return 'يُعاد طلبه عادةً بعد نحو $days يوماً';
+  }
+
+  @override
+  String get lowMuteOne => 'لا تذكّرني به';
+
+  @override
+  String lowMuted(String name) {
+    return 'لن نذكّرك بـ$name مرة أخرى.';
+  }
+
+  @override
+  String lowReorder(int count) {
+    return 'أضف $count إلى السلة';
+  }
+
+  @override
+  String get lowMakeRepeat => 'اجعله طلباً متكرراً';
+
+  @override
+  String lowAddedAll(int count) {
+    return 'أضفنا $count إلى سلتك.';
+  }
+
+  @override
+  String lowAddedSome(int count, String names) {
+    return 'أضفنا $count إلى سلتك. غير متوفر حالياً: $names';
+  }
+
+  @override
+  String get lowAddedNone => 'هذه المنتجات غير متوفرة حالياً، يُرجى المحاولة لاحقاً.';
+
+  @override
+  String get lowSettingsTitle => 'تذكيرات «قرب يخلص؟»';
+
+  @override
+  String get lowSettingsText => 'تذكير لطيف واحد في الأسبوع كحد أقصى، ولا نرسله ليلاً أبداً.';
+
+  @override
+  String get lowMutedTitle => 'طلبت ألّا نذكّرك بـ:';
+
+  @override
+  String get lowUnmute => 'ذكّرني مجدداً';
 }

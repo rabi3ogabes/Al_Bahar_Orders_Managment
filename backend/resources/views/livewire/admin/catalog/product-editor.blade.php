@@ -133,6 +133,7 @@
                     </fieldset>
                 </div>
             </form>
+            <livewire:admin.catalog.product-reorder-interval :product="$product" :key="'reorder-'.$product->id" />
 
         @elseif ($tab === 'pricing')
             <livewire:admin.catalog.product-pricing :product="$product" :key="'pricing-'.$product->id" />

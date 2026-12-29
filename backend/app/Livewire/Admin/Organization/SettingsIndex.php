@@ -16,6 +16,8 @@ use App\Domain\Operations\Services\WallDisplaySession;
 use App\Domain\Orders\Printing\PrintSettings;
 use App\Domain\Payments\Services\CashShiftSettings;
 use App\Domain\Ratings\Support\RatingSettings;
+use App\Domain\RepeatOrders\Services\RepeatOrderSettings;
+use App\Domain\RunningLow\Services\RunningLowSettings;
 use App\Domain\Settings\Services\Settings;
 use App\Domain\Trust\Services\CodTrustSettings;
 use App\Domain\Wallet\Services\WalletSettings;
@@ -176,6 +178,9 @@ class SettingsIndex extends Component
             // The customer wallet and the COD trust rules (docs/api/WALLET.md, docs/api/COD_TRUST.md): both off until an admin turns them on.
             'wallet' => WalletSettings::schema(),
             'cod_trust' => CodTrustSettings::schema(),
+            // Repeat orders and "Running low?" reminders: their fields, words and defaults live with the features (docs/api/REPEAT_ORDERS.md, RUNNING_LOW.md).
+            'repeat_orders' => RepeatOrderSettings::schema(),
+            'running_low' => RunningLowSettings::schema(),
             'integrations' => [
                 'payments.sadad.enabled' => ['type' => 'bool', 'rules' => ['boolean']],
                 'payments.sadad.mode' => ['type' => 'select', 'rules' => ['required', 'in:sandbox,live'], 'options' => ['sandbox', 'live']],

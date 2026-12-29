@@ -8353,6 +8353,654 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We send you at most one message a day about your alerts.'**
   String get alertsCalmNote;
+
+  /// No description provided for @listSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get listSeparator;
+
+  /// No description provided for @repeatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat orders'**
+  String get repeatTitle;
+
+  /// No description provided for @repeatBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeatBadge;
+
+  /// No description provided for @repeatIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your household essentials, delivered on your rhythm at today\'s prices. Skip, pause or change anything whenever you like.'**
+  String get repeatIntro;
+
+  /// No description provided for @repeatIntroSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Your household essentials, delivered on your rhythm at today\'s prices, with {percent}% off every repeat order. Skip, pause or change anything whenever you like.'**
+  String repeatIntroSaving(String percent);
+
+  /// No description provided for @repeatOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat orders aren\'t available right now. You can still order again from any past order.'**
+  String get repeatOff;
+
+  /// No description provided for @repeatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No repeat orders yet'**
+  String get repeatNone;
+
+  /// No description provided for @repeatNoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'Open any past order or your bag and tap “Repeat this order” to have it delivered every few weeks.'**
+  String get repeatNoneText;
+
+  /// No description provided for @repeatThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat this order'**
+  String get repeatThis;
+
+  /// No description provided for @repeatFromCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it a repeat order'**
+  String get repeatFromCart;
+
+  /// No description provided for @repeatSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a repeat order'**
+  String get repeatSetupTitle;
+
+  /// No description provided for @repeatEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change repeat order'**
+  String get repeatEditTitle;
+
+  /// No description provided for @repeatSetupText.
+  ///
+  /// In en, this message translates to:
+  /// **'We place it for you on each date at that day\'s prices and remind you the evening before.'**
+  String get repeatSetupText;
+
+  /// No description provided for @repeatSetupTextSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'We place it for you on each date at that day\'s prices, with {percent}% off, and remind you the evening before.'**
+  String repeatSetupTextSaving(String percent);
+
+  /// No description provided for @repeatSkippedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'These are no longer available, so we left them out: {names}'**
+  String repeatSkippedItems(String names);
+
+  /// No description provided for @repeatItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get repeatItems;
+
+  /// No description provided for @repeatItemUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available right now. If it\'s still out on the day, we\'ll send the rest and let you know.'**
+  String get repeatItemUnavailable;
+
+  /// No description provided for @repeatRemoveItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get repeatRemoveItem;
+
+  /// No description provided for @repeatHowOften.
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get repeatHowOften;
+
+  /// No description provided for @repeatEveryWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get repeatEveryWeek;
+
+  /// No description provided for @repeatEveryNWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {weeks} weeks'**
+  String repeatEveryNWeeks(int weeks);
+
+  /// No description provided for @repeatFirstDate.
+  ///
+  /// In en, this message translates to:
+  /// **'First delivery'**
+  String get repeatFirstDate;
+
+  /// No description provided for @repeatNextDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Next delivery'**
+  String get repeatNextDate;
+
+  /// No description provided for @repeatThenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Then: {dates}'**
+  String repeatThenOn(String dates);
+
+  /// No description provided for @repeatWhenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll remind you the day before at {reminder} and place the order at {place} on the day.'**
+  String repeatWhenNote(String reminder, String place);
+
+  /// No description provided for @repeatWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery or pickup'**
+  String get repeatWhere;
+
+  /// No description provided for @repeatDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get repeatDelivery;
+
+  /// No description provided for @repeatPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get repeatPickup;
+
+  /// No description provided for @repeatAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get repeatAddress;
+
+  /// No description provided for @repeatChooseAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an address'**
+  String get repeatChooseAddress;
+
+  /// No description provided for @repeatBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup branch'**
+  String get repeatBranch;
+
+  /// No description provided for @repeatChooseBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a branch'**
+  String get repeatChooseBranch;
+
+  /// No description provided for @repeatWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred time'**
+  String get repeatWindow;
+
+  /// No description provided for @repeatWindowAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get repeatWindowAny;
+
+  /// No description provided for @repeatWindowMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get repeatWindowMorning;
+
+  /// No description provided for @repeatWindowAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get repeatWindowAfternoon;
+
+  /// No description provided for @repeatWindowEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get repeatWindowEvening;
+
+  /// No description provided for @repeatPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get repeatPayment;
+
+  /// No description provided for @repeatMethodSadad.
+  ///
+  /// In en, this message translates to:
+  /// **'Card (SADAD)'**
+  String get repeatMethodSadad;
+
+  /// No description provided for @repeatMethodCod.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on delivery'**
+  String get repeatMethodCod;
+
+  /// No description provided for @repeatMethodPayAtPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at pickup'**
+  String get repeatMethodPayAtPickup;
+
+  /// No description provided for @repeatMethodFawran.
+  ///
+  /// In en, this message translates to:
+  /// **'Fawran bank transfer'**
+  String get repeatMethodFawran;
+
+  /// No description provided for @repeatMethodNoteSadad.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send you a secure payment link each time an order is placed.'**
+  String get repeatMethodNoteSadad;
+
+  /// No description provided for @repeatMethodNoteCod.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the driver when it arrives.'**
+  String get repeatMethodNoteCod;
+
+  /// No description provided for @repeatMethodNotePayAtPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at the branch when you collect it.'**
+  String get repeatMethodNotePayAtPickup;
+
+  /// No description provided for @repeatMethodNoteFawran.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the transfer after each order is placed; we confirm it before it goes out.'**
+  String get repeatMethodNoteFawran;
+
+  /// No description provided for @repeatNoPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll show the payment options once the items and address are set.'**
+  String get repeatNoPayment;
+
+  /// No description provided for @repeatEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s estimate'**
+  String get repeatEstimate;
+
+  /// No description provided for @repeatSavingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat order saving ({percent}%)'**
+  String repeatSavingLine(String percent);
+
+  /// No description provided for @repeatOtherSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Other savings'**
+  String get repeatOtherSavings;
+
+  /// No description provided for @repeatDeliveryFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get repeatDeliveryFee;
+
+  /// No description provided for @repeatFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get repeatFree;
+
+  /// No description provided for @repeatEachOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Each order'**
+  String get repeatEachOrder;
+
+  /// No description provided for @repeatPricesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each order uses that day\'s prices. If the total changes by much, we\'ll tell you in the reminder.'**
+  String get repeatPricesNote;
+
+  /// No description provided for @repeatStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start repeat order'**
+  String get repeatStart;
+
+  /// No description provided for @repeatSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get repeatSave;
+
+  /// No description provided for @repeatCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your repeat order is set up. We\'ll remind you the day before.'**
+  String get repeatCreated;
+
+  /// No description provided for @repeatSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved.'**
+  String get repeatSaved;
+
+  /// No description provided for @repeatErrNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Please keep at least one item.'**
+  String get repeatErrNoItems;
+
+  /// No description provided for @repeatErrAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a delivery address.'**
+  String get repeatErrAddress;
+
+  /// No description provided for @repeatErrBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a pickup branch.'**
+  String get repeatErrBranch;
+
+  /// No description provided for @repeatErrPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose how you\'d like to pay.'**
+  String get repeatErrPayment;
+
+  /// No description provided for @repeatErrDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a date from tomorrow onwards.'**
+  String get repeatErrDate;
+
+  /// No description provided for @repeatNextOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {date}'**
+  String repeatNextOn(String date);
+
+  /// No description provided for @repeatPausedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused. Nothing will be placed until you resume it.'**
+  String get repeatPausedText;
+
+  /// No description provided for @repeatAboutEach.
+  ///
+  /// In en, this message translates to:
+  /// **'About, per order'**
+  String get repeatAboutEach;
+
+  /// No description provided for @repeatYouSave.
+  ///
+  /// In en, this message translates to:
+  /// **'You save {amount} ({percent}%)'**
+  String repeatYouSave(String amount, String percent);
+
+  /// No description provided for @repeatPickupAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup at {branch}'**
+  String repeatPickupAt(String branch);
+
+  /// No description provided for @repeatActionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get repeatActionEdit;
+
+  /// No description provided for @repeatActionSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip next'**
+  String get repeatActionSkip;
+
+  /// No description provided for @repeatActionPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get repeatActionPause;
+
+  /// No description provided for @repeatActionResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get repeatActionResume;
+
+  /// No description provided for @repeatActionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get repeatActionCancel;
+
+  /// No description provided for @repeatDoneSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped. The next one is on {date}.'**
+  String repeatDoneSkip(String date);
+
+  /// No description provided for @repeatDonePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused. Resume it whenever you\'re ready.'**
+  String get repeatDonePause;
+
+  /// No description provided for @repeatDoneResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back. The next one is on {date}.'**
+  String repeatDoneResume(String date);
+
+  /// No description provided for @repeatDoneCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat order cancelled.'**
+  String get repeatDoneCancel;
+
+  /// No description provided for @repeatCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this repeat order?'**
+  String get repeatCancelTitle;
+
+  /// No description provided for @repeatCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No more orders will be placed from it. Orders already placed are not affected.'**
+  String get repeatCancelBody;
+
+  /// No description provided for @repeatCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, cancel it'**
+  String get repeatCancelConfirm;
+
+  /// No description provided for @repeatKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get repeatKeep;
+
+  /// No description provided for @repeatHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Past dates'**
+  String get repeatHistory;
+
+  /// No description provided for @repeatHistoryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet. The first order will appear here.'**
+  String get repeatHistoryNone;
+
+  /// No description provided for @repeatLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out: {names}'**
+  String repeatLeftOut(String names);
+
+  /// No description provided for @lowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Running low?'**
+  String get lowTitle;
+
+  /// No description provided for @lowIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on how often you buy them, these may be running out soon. Tick what you need and we\'ll add it to your bag.'**
+  String get lowIntro;
+
+  /// No description provided for @lowOff.
+  ///
+  /// In en, this message translates to:
+  /// **'These reminders aren\'t available right now.'**
+  String get lowOff;
+
+  /// No description provided for @lowNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing running low'**
+  String get lowNone;
+
+  /// No description provided for @lowNoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'When something you buy regularly is about to run out, you\'ll find it here.'**
+  String get lowNoneText;
+
+  /// No description provided for @lowAllMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'“Running low?” reminders are off for you.'**
+  String get lowAllMuted;
+
+  /// No description provided for @lowTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn them on'**
+  String get lowTurnOn;
+
+  /// No description provided for @lowOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably finished by now'**
+  String get lowOverdue;
+
+  /// No description provided for @lowDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably running out today'**
+  String get lowDueToday;
+
+  /// No description provided for @lowDueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably running out tomorrow'**
+  String get lowDueTomorrow;
+
+  /// No description provided for @lowDueIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably running out in {days} days'**
+  String lowDueIn(int days);
+
+  /// No description provided for @lowBasisLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'You usually buy it every {days} days'**
+  String lowBasisLearned(int days);
+
+  /// No description provided for @lowBasisTypical.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually reordered after about {days} days'**
+  String lowBasisTypical(int days);
+
+  /// No description provided for @lowMuteOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t remind me'**
+  String get lowMuteOne;
+
+  /// No description provided for @lowMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'We won\'t remind you about {name} again.'**
+  String lowMuted(String name);
+
+  /// No description provided for @lowReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count} to bag'**
+  String lowReorder(int count);
+
+  /// No description provided for @lowMakeRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it a repeat order'**
+  String get lowMakeRepeat;
+
+  /// No description provided for @lowAddedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count} to your bag.'**
+  String lowAddedAll(int count);
+
+  /// No description provided for @lowAddedSome.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count} to your bag. Not available right now: {names}'**
+  String lowAddedSome(int count, String names);
+
+  /// No description provided for @lowAddedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'These aren\'t available right now. Please try again later.'**
+  String get lowAddedNone;
+
+  /// No description provided for @lowSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'“Running low?” reminders'**
+  String get lowSettingsTitle;
+
+  /// No description provided for @lowSettingsText.
+  ///
+  /// In en, this message translates to:
+  /// **'At most one gentle reminder a week, never at night.'**
+  String get lowSettingsText;
+
+  /// No description provided for @lowMutedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked us not to remind you about:'**
+  String get lowMutedTitle;
+
+  /// No description provided for @lowUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me again'**
+  String get lowUnmute;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

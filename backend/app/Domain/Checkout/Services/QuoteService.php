@@ -20,6 +20,7 @@ use App\Domain\Orders\Models\UserAddress;
 use App\Domain\Payments\Gateways\SadadConfig;
 use App\Domain\Payments\Services\FawranSettings;
 use App\Domain\Pricing\Services\PriceResolver;
+use App\Domain\RepeatOrders\Support\RepeatDiscount;
 use App\Domain\Settings\Services\Settings;
 use App\Domain\Trust\Services\CodTrust;
 use App\Domain\Wallet\Services\WalletCheckout;
@@ -62,7 +63,7 @@ class QuoteService
      * @param  array{fulfillment_type?: string, address_id?: ?string, branch_id?: ?string, payment_method?: ?string, coupon_code?: ?string,
      *               loyalty_points?: int, allow_split?: bool, express?: bool, pickup_slot_id?: ?string, pickup_date?: ?string,
      *               delivery_slot_id?: ?string, delivery_date?: ?string, latitude?: ?float, longitude?: ?float, restrict_branch_ids?: list<string>,
-     *               alternate_phone?: ?string, no_alternate_phone?: bool, apply_deals?: bool, with_promise?: bool}  $o
+     *               alternate_phone?: ?string, no_alternate_phone?: bool, apply_deals?: bool, with_promise?: bool, repeat_discount_percent?: int}  $o
      */
     public function quote(User $user, Cart $cart, array $o): Quote
     {
@@ -180,6 +181,10 @@ class QuoteService
         $dealDiscounts = ($o['apply_deals'] ?? true) ? $this->deals->apply($plain, $user) : [];
         $promo = $this->promotions->evaluate($plain, $user, $q->couponCode, $q->deliveryFeeTotal());
         $q->discounts = array_merge($dealDiscounts, $promo['discounts']);
+        // Subscribe & save: only an order placed by a repeat order (RepeatOrderPlacer sets this server-only option; the controllers never pass it on).
+        if (($repeat = RepeatDiscount::apply($q->lines()->all(), (int) ($o['repeat_discount_percent'] ?? 0))) !== null) {
+            $q->discounts[] = $repeat;
+        }
         if ($q->couponCode && $promo['coupon_error']) {
             $q->warning($promo['coupon_error'], ['code' => $q->couponCode]);
         }

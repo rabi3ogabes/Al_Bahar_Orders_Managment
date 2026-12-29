@@ -18,6 +18,8 @@ import 'package:albahar_customer/features/profile/presentation/edit_profile_scre
 import 'package:albahar_customer/features/profile/presentation/loyalty_screen.dart';
 import 'package:albahar_customer/features/profile/presentation/state/profile_providers.dart';
 import 'package:albahar_customer/features/wallet/data/wallet_repository.dart';
+import 'package:albahar_customer/features/repeat_orders/presentation/state/repeat_providers.dart';
+import 'package:albahar_customer/features/running_low/data/running_low_repository.dart';
 import 'package:albahar_customer/features/wishlist/presentation/state/wishlist_controller.dart';
 import 'package:albahar_customer/features/wishlist/presentation/wishlist_screen.dart';
 import 'package:flutter/material.dart';
@@ -57,6 +59,10 @@ class AccountScreen extends ConsumerWidget {
     final rows = <Widget>[
       if (signedIn) ...[
         row(Icons.receipt_long_outlined, l10n.myOrders, '/orders'),
+        // Shown only while the owner has them switched on.
+        if (ref.watch(repeatEnabledProvider)) row(Icons.autorenew_rounded, l10n.repeatTitle, '/repeat-orders'),
+        if (ref.watch(runningLowEnabledProvider).value ?? false)
+          row(Icons.hourglass_bottom_rounded, l10n.lowTitle, '/running-low'),
         row(
           Icons.favorite_border_rounded,
           l10n.myWishlist,
