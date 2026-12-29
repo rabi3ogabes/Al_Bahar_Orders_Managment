@@ -8,6 +8,7 @@ use App\Domain\Catalog\Models\StockAlert;
 use App\Domain\Catalog\Services\StockAlertPricing;
 use App\Domain\Catalog\Services\StockAlertService;
 use App\Domain\Catalog\Services\StockAlertSettings;
+use App\Domain\Catalog\Services\StockAlertWatch;
 use App\Http\Controllers\Api\V1\ApiController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ use Illuminate\Http\Request;
  */
 class StockAlertController extends ApiController
 {
-    public function __construct(private readonly StockAlertService $alerts, private readonly StockAlertSettings $settings) {}
+    public function __construct(private readonly StockAlertService $alerts, private readonly StockAlertSettings $settings, private readonly StockAlertWatch $watch) {}
 
     /** Public: which alerts the store offers and how big a price drop has to be (so the apps only show a choice that can fire). */
     public function config(): JsonResponse
@@ -33,7 +34,8 @@ class StockAlertController extends ApiController
     {
         $rows = $this->alerts->listFor($this->user());
 
-        return response()->json(['data' => $rows, 'meta' => ['count' => count($rows), 'limit' => StockAlertSettings::MAX_PER_CUSTOMER] + $this->settings->forApi()])
+        return response()->json(['data' => $rows, 'meta' => ['count' => count($rows), 'limit' => StockAlertSettings::MAX_PER_CUSTOMER,
+            'stopped' => $this->watch->optedOut($this->user())] + $this->settings->forApi()])
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -45,6 +47,7 @@ class StockAlertController extends ApiController
             'branch_id' => 'nullable|uuid|exists:branches,id',
         ]);
         $branch = isset($data['branch_id']) ? Branch::active()->find($data['branch_id']) : null;
+        $this->watch->optIn($this->user()); // asking by hand undoes "Stop all alerts"
         ['alert' => $alert, 'created' => $created] = $this->alerts->subscribe($this->user(), ProductVariant::with('product')->findOrFail($data['variant_id']), $data['type'], $branch);
         $alert->load(['product.translations', 'product.images', 'variant']);
 
@@ -66,5 +69,17 @@ class StockAlertController extends ApiController
         $this->alerts->cancel($this->user(), $id);
 
         return response()->json(['data' => ['subscribed' => false]]);
+    }
+
+    /** "Stop alerts for this product": every alert of the customer for it (both kinds, every variant, a wishlist price watch included). */
+    public function stopProduct(string $productId): JsonResponse
+    {
+        return response()->json(['data' => ['subscribed' => false, 'removed' => $this->watch->stopProduct($this->user(), $productId)]]);
+    }
+
+    /** "Stop all alerts": removes them all and stops the store watching wishlist prices, until the customer asks for an alert again. */
+    public function stopAll(): JsonResponse
+    {
+        return response()->json(['data' => ['subscribed' => false, 'stopped' => true, 'removed' => $this->watch->stopAll($this->user())]]);
     }
 }

@@ -7,6 +7,7 @@ use App\Domain\Branches\Models\Branch;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\AccessControl;
 use App\Domain\Operations\Services\OpsClock;
+use App\Domain\Ratings\Services\RatingStats;
 use App\Support\BusinessTime;
 use App\Support\DomainException;
 use App\Support\Money;
@@ -130,7 +131,11 @@ final class ScorecardService
             return ['rows' => $rows, 'total' => $total, 'generated_at' => BusinessTime::iso(now()) ?? ''];
         });
 
-        return ['period' => $this->describe($period), 'min_sample' => $min, 'generated_at' => $cached['generated_at'], 'rows' => $cached['rows'], 'total' => $cached['total']];
+        // Each driver's average from the customers' ratings in the window (Insights > Ratings), shown under the name.
+        $ratings = app(RatingStats::class)->driverAverages($ids, array_column($cached['rows'], 'id'), ...$period->bounds());
+        $rows = array_map(fn (array $r) => $r + ['rating' => $ratings[$r['id']] ?? null], $cached['rows']);
+
+        return ['period' => $this->describe($period), 'min_sample' => $min, 'generated_at' => $cached['generated_at'], 'rows' => $rows, 'total' => $cached['total']];
     }
 
     /**

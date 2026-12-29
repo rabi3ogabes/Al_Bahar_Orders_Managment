@@ -190,7 +190,7 @@ Room = { "id": "uuid", "slug": "bedroom", "name": "Bedroom", "description": "She
 | POST/DELETE | `/me/stock-alerts` | `{variant_id, type: back_in_stock\|price_drop, branch_id?}` |
 
 ## 6b. Back-in-stock and price-drop alerts
-Guide: [ALERTS_AFTER_DELIVERY_AND_ROOMS.md](../guides/ALERTS_AFTER_DELIVERY_AND_ROOMS.md). A customer asks to be told when a variant is back in stock (`back_in_stock`: one message, then the alert is done) or when its price falls (`price_drop`: keeps watching, tells again only for a further fall). The owner's switches decide what exists: back-in-stock is on, price alerts are off until switched on.
+Guide: [ALERTS_AFTER_DELIVERY_AND_ROOMS.md](../guides/ALERTS_AFTER_DELIVERY_AND_ROOMS.md). A customer asks to be told when a variant is back in stock (`back_in_stock`: one message, then the alert is done) or when its price falls (`price_drop`: keeps watching, tells again only for a further fall). The owner's switches decide what exists: back-in-stock and price alerts are both on by default. One message a day, wishlist price watching, "stop for this product" and "stop all": [STOCK_ALERTS.md](STOCK_ALERTS.md).
 
 | Method | Path | Body / notes |
 |---|---|---|

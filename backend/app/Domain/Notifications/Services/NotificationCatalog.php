@@ -45,6 +45,12 @@ final class NotificationCatalog
         'auction.payment_reminder' => ['auction', ['push', 'in_app', 'sms']],
         'stock.back_in_stock' => ['marketing', ['push', 'in_app']],
         'stock.price_drop' => ['marketing', ['push', 'in_app']],
+        // The day's alerts of one customer in one message, when more than one came true on the same day (StockAlertDigest; one a day at most).
+        'stock.digest' => ['marketing', ['push', 'in_app']],
+        // Ratings after delivery (docs/api/RATINGS.md): the question once after the order arrived, one reminder, and the apology after a low rating.
+        'rating.request' => ['transactional', ['push', 'in_app']],
+        'rating.reminder' => ['transactional', ['push', 'in_app']],
+        'rating.apology' => ['transactional', ['push', 'in_app']],
         'cart.abandoned' => ['marketing', ['push', 'in_app', 'whatsapp']],
         // A return or damage claim: every step the customer can see (the customer's own submit only lands in the inbox; the refund itself is `refund.processed`).
         'return.received' => ['transactional', ['in_app']],
@@ -56,6 +62,13 @@ final class NotificationCatalog
         'referral.rewarded' => ['transactional', ['push', 'in_app']],
         'referral.friend_rewarded' => ['transactional', ['push', 'in_app']],
         'campaign' => ['marketing', ['push', 'in_app']],
+        // Repeat orders (docs/api/REPEAT_ORDERS.md): the customer set them up, so they are service messages; "Running low?" is a suggestion (offers consent).
+        'repeat_order.reminder' => ['transactional', ['push', 'in_app']],
+        'repeat_order.placed' => ['transactional', ['push', 'in_app']],
+        'repeat_order.skipped' => ['transactional', ['push', 'in_app']],
+        'repeat_order.paused' => ['transactional', ['push', 'in_app']],
+        'repeat_order.cancelled' => ['transactional', ['push', 'in_app']],
+        'running_low.reminder' => ['marketing', ['push', 'in_app']],
     ];
 
     public const CHANNELS = ['push', 'sms', 'whatsapp', 'email', 'in_app'];
@@ -88,6 +101,8 @@ final class NotificationCatalog
         'staff.assembly_not_done' => ['transactional', ['push', 'in_app']],
         // A Fawran transfer a customer reported has waited too long for someone to check the bank account (to the branch's verifiers, once).
         'staff.fawran_waiting' => ['transactional', ['push', 'in_app']],
+        // A customer gave a low rating (docs/api/RATINGS.md): the branch team that follows up ratings is told at once.
+        'staff.rating_low' => ['transactional', ['push', 'in_app']],
     ];
 
     /**

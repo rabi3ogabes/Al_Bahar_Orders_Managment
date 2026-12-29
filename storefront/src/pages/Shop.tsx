@@ -15,6 +15,7 @@ import { patched, productParams, readFilters, toggleAttr } from '../lib/shopQuer
 import { useAttributeFilters } from '../lib/useAttributeFilters';
 import { useRooms } from '../lib/rooms';
 import { findRoom } from '../lib/roomsCore';
+import { KitsSection } from '../components/KitsSection';
 
 export default function Shop() {
   const { t, num } = useI18n();
@@ -82,6 +83,7 @@ export default function Shop() {
       {cat && cat.children?.length > 0 && (
         <div className="mb-6 flex flex-wrap gap-2">{cat.children.map((c) => <Link key={c.id} to={`/shop?category=${c.slug}`} className="rounded-full border border-line bg-paper px-4 py-2 text-sm hover:border-brass">{c.name}</Link>)}</div>
       )}
+      {cat && <KitsSection where={{ category: cat.slug }} title={t('kits.category_title')} className="mb-10" />}
 
       <div className="grid gap-10 lg:grid-cols-[250px_minmax(0,1fr)]">
         <aside className="hidden lg:block" aria-label={t('filter.title')}><div className="sticky top-32"><h2 className="sr-only">{t('filter.title')}</h2><FilterPanel cats={cats.data ?? []} brands={brands.data ?? []} f={f} set={set} /></div></aside>

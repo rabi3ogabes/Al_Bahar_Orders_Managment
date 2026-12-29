@@ -744,6 +744,20 @@ class _OrderCard extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  // Placed by the customer's repeat order: the branch can expect it again.
+                  if (o.repeatOrderId != null) ...[
+                    const Gap(AppSpace.xs),
+                    Tooltip(
+                      message: t.repeatOrderHint,
+                      child: StatusChip(
+                        key: ValueKey('card-repeat-${o.fulfillmentId}'),
+                        label: t.repeatOrderTag,
+                        tone: StatusTone.accent,
+                        icon: Icons.autorenew_rounded,
+                        dense: true,
+                      ),
+                    ),
+                  ],
                   const Gap(AppSpace.xs),
                   Flexible(child: OrderAgeChip(order: o)),
                 ],

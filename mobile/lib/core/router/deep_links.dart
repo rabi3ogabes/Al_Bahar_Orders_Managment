@@ -15,8 +15,14 @@
 ///   albahar://wallet                   …/app/wallet   (the Al Bahar wallet: balance and movements)
 ///   albahar://deals                    …/app/deals
 ///   albahar://deals/{id}               …/app/deals/{id}
+///   albahar://kits                     …/app/kits
+///   albahar://kits/{slug}              …/app/kits/{slug}
+///   albahar://alerts                   …/app/alerts
 ///   albahar://my-auctions              …/app/my-auctions
 ///   albahar://scan                     …/app/scan
+///   albahar://repeat-orders            …/app/repeat-orders        (the customer's repeat orders)
+///   albahar://repeat-orders/{id}       …/app/repeat-orders/{id}   (one of them, shown first)
+///   albahar://running-low?r={id}       …/app/running-low?r={id}   ("Running low?": reorder in one tap)
 library;
 
 abstract final class DeepLinks {
@@ -35,6 +41,9 @@ abstract final class DeepLinks {
     RegExp(r'^/auctions$'),
     RegExp(r'^/categories/[^/]+$'),
     RegExp(r'^/categories$'),
+    RegExp(r'^/kits/[^/]+$'),
+    RegExp(r'^/kits$'),
+    RegExp(r'^/alerts$'),
     RegExp(r'^/deals/[^/]+$'),
     RegExp(r'^/deals$'),
     RegExp(r'^/payments/[^/]+/return$'),
@@ -44,6 +53,9 @@ abstract final class DeepLinks {
     RegExp(r'^/loyalty$'),
     RegExp(r'^/wallet$'),
     RegExp(r'^/my-auctions$'),
+    RegExp(r'^/repeat-orders$'),
+    RegExp(r'^/repeat-orders/[^/]+$'),
+    RegExp(r'^/running-low$'),
     RegExp(r'^/notifications$'),
     RegExp(r'^/wishlist$'),
     RegExp(r'^/cart$'),
@@ -122,6 +134,10 @@ String notificationLocation(Map<String, dynamic> data) {
     if (id('auction_id') != null) return '/auctions/${id('auction_id')}';
   }
   if (event.startsWith('support.') && id('ticket_id') != null) return '/support/${id('ticket_id')}';
+  // A repeat order's messages: "placed" is about the new order (its reference is the order), the others about the plan.
+  if (event == 'repeat_order.placed' && id('reference') != null) return '/orders/${id('reference')}';
+  if (event.startsWith('repeat_order.')) return id('reference') != null ? '/repeat-orders/${id('reference')}' : '/repeat-orders';
+  if (event.startsWith('running_low.')) return '/running-low';
   if (event.startsWith('product.') && id('product_id') != null) return '/products/${id('product_id')}';
   return '/notifications';
 }
@@ -129,7 +145,7 @@ String notificationLocation(Map<String, dynamic> data) {
 /// Notification preference category for an event name.
 String notificationCategory(String? event) {
   final e = event ?? '';
-  // Mirrors backend NotificationCatalog: `stock.*`, `cart.abandoned`, `campaign`, the messages staff send by hand (`staff.message`)
+  // Mirrors backend NotificationCatalog: `stock.*`, `running_low.*`, `cart.abandoned`, `campaign`, the messages staff send by hand (`staff.message`)
   // and the customer journeys (`journey.*`) are marketing; `auction.*` is auction; everything else transactional. The server also
   // names the category in every push (`data.category`), which wins (see pushCategory).
   if (e == 'campaign' ||
@@ -137,6 +153,7 @@ String notificationCategory(String? event) {
       e.startsWith('journey.') ||
       e.startsWith('campaign.') ||
       e.startsWith('stock.') ||
+      e.startsWith('running_low.') ||
       e.startsWith('cart.') ||
       e.startsWith('marketing.') ||
       e.startsWith('promotion.')) {

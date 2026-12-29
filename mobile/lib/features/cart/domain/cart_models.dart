@@ -3,6 +3,7 @@ import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/features/catalog/domain/catalog_models.dart';
 import 'package:albahar_customer/features/deals/domain/deal_info.dart';
 import 'package:albahar_customer/features/deals/domain/deal_lines.dart';
+import 'package:albahar_customer/features/kits/domain/kit_models.dart';
 import 'package:flutter/foundation.dart';
 
 /// Assembly and installation at the door for one cart line (docs/guides/DELIVERY_PROMISE_ASSEMBLY_AND_SHARING.md). The line carries one only
@@ -155,10 +156,13 @@ class Cart {
     this.warnings = const [],
     this.dealSavings,
     this.assemblyTotal,
+    this.kits = const [],
+    this.kitSavings,
   });
 
   factory Cart.fromJson(JsonMap json) {
     final items = mapList(json['items'], CartItem.fromJson);
+    final kits = mapList(json['kits'], CartKit.fromJson);
     return Cart(
       id: asString(json['id']),
       branchId: asStringOrNull(json['branch_id']),
@@ -166,7 +170,12 @@ class Cart {
       addressId: asStringOrNull(json['address_id']),
       couponCode: asStringOrNull(json['coupon_code']),
       items: items,
-      itemsCount: asInt(json['items_count'], items.fold<int>(0, (s, i) => s + i.quantity)),
+      itemsCount: asInt(
+        json['items_count'],
+        items.fold<int>(0, (s, i) => s + i.quantity) + kits.fold<int>(0, (s, k) => s + k.quantity),
+      ),
+      kits: kits,
+      kitSavings: _positive(Money.lenient(json['kit_savings'])),
       subtotal: Money.maybe(json['subtotal']) ?? Money.zero,
       dealSavings: Money.lenient(json['deal_savings']),
       assemblyTotal: _positive(Money.lenient(json['assembly_total'])),
@@ -197,9 +206,18 @@ class Cart {
   /// What the lines that chose assembly add to the total on delivery; null when none did. The subtotal stays goods only.
   final Money? assemblyTotal;
 
-  bool get isEmpty => items.isEmpty;
-  bool get hasIssues => items.any((i) => i.hasIssue);
-  bool get canCheckout => items.isNotEmpty && !hasIssues;
+  /// Ready-made kits in the cart, one line per kit (docs/api/KITS.md); empty from an older server and for a guest.
+  final List<CartKit> kits;
+
+  /// What the kits save against their products bought one by one; null when none.
+  final Money? kitSavings;
+
+  bool get isEmpty => items.isEmpty && kits.isEmpty;
+  bool get hasIssues => items.any((i) => i.hasIssue) || kits.any((k) => k.hasIssue);
+  bool get canCheckout => !isEmpty && !hasIssues;
+
+  /// How many of a kit are in the cart already.
+  int kitQuantity(String kitId) => kits.where((k) => k.kitId == kitId).fold<int>(0, (n, k) => n + k.quantity);
 }
 
 /// `POST /orders/{id}/reorder` → Cart + skipped.

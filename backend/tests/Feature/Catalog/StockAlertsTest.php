@@ -41,6 +41,8 @@ beforeEach(function () {
     $this->branchB = Branch::factory()->create(['code' => 'ALB']);
     $this->customer = User::factory()->create(['marketing_consent_at' => now(), 'locale' => 'en']);
     actingAsCustomer($this->customer);
+    // One message per alert here; "one message a day" (on by default) is covered in tests/Feature/Catalog/StockAlertDigestTest.php.
+    app(Settings::class)->set('alerts.daily_digest', false);
 });
 
 /** An active product whose only variant has no stock anywhere yet. */
@@ -77,7 +79,7 @@ it('lets a customer ask to be told when a product is back, shows it in the list 
     $p = alertProduct();
     $id = askAlert($p, 'back_in_stock', $this->branchA)->assertCreated()->assertJsonPath('data.subscribed', true)->assertJsonPath('data.alert.type', 'back_in_stock')->json('data.alert.id');
 
-    $list = $this->getJson('/api/v1/me/stock-alerts')->assertOk()->assertJsonPath('meta.count', 1)->assertJsonPath('meta.back_in_stock', true)->assertJsonPath('meta.price_drop', false);
+    $list = $this->getJson('/api/v1/me/stock-alerts')->assertOk()->assertJsonPath('meta.count', 1)->assertJsonPath('meta.back_in_stock', true)->assertJsonPath('meta.price_drop', true); // both on by default
     $list->assertJsonPath('data.0.id', $id)->assertJsonPath('data.0.product.id', $p->id)->assertJsonPath('data.0.variant.id', $p->variants()->first()->id)
         ->assertJsonPath('data.0.in_stock', false)->assertJsonPath('data.0.branch_id', $this->branchA->id);
     expect($list->json('data.0.since'))->toContain('2026-11-19T12:00:00+03:00')->and($list->json('data.0.product.name'))->toBe($p->trans('name'));
@@ -103,7 +105,8 @@ it('refuses a back-in-stock alert for something that can be bought now, and a pr
     alertStock($p, $this->branchA);
     askAlert($p, 'back_in_stock', $this->branchA)->assertStatus(422)->assertJsonPath('code', 'already_available');
     askAlert($p, 'back_in_stock', $this->branchB)->assertCreated(); // sold out at THEIR branch: they may wait for it
-    askAlert($p, 'price_drop')->assertStatus(422)->assertJsonPath('code', 'alerts_disabled'); // off by default: marketing-style
+    alertSettings(['price_drop_enabled' => false]); // on by default; the owner can switch it off
+    askAlert($p, 'price_drop')->assertStatus(422)->assertJsonPath('code', 'alerts_disabled');
     expect(StockAlert::where('type', 'price_drop')->count())->toBe(0);
 
     alertSettings(['back_in_stock_enabled' => false]);
@@ -128,7 +131,7 @@ it('validates the request and keeps one customer from seeing or removing another
     $this->deleteJson('/api/v1/me/stock-alerts', ['variant_id' => $p->variants()->first()->id, 'type' => 'back_in_stock'])->assertOk();
     expect(StockAlert::whereKey($mine)->exists())->toBeTrue();
 
-    $this->getJson('/api/v1/stock-alerts/config')->assertOk()->assertJsonPath('data.back_in_stock', true)->assertJsonPath('data.price_drop', false)
+    $this->getJson('/api/v1/stock-alerts/config')->assertOk()->assertJsonPath('data.back_in_stock', true)->assertJsonPath('data.price_drop', true)
         ->assertJsonPath('data.price_drop_percent', 5)->assertJsonPath('data.price_drop_min_amount', '5.00');
 });
 

@@ -8,10 +8,13 @@ import { cx } from '../lib/format';
 import type { OrderDetail } from '../lib/types';
 import { useAuthModal } from './AuthModal';
 import { DrawerLink } from './drawerLink';
-import { CancelOrderDialog, FulfillmentCard, TimelineCard, TotalsCard, OrderChangesNotice, invoiceAvailable, PaymentBadge, statusTone, useInvoice, usePay, useReorder, useOrderQuery } from './OrderParts';
+import { CancelOrderDialog, FulfillmentCard, TimelineCard, TotalsCard, OrderChangesNotice, invoiceAvailable, PaymentBadge, RepeatBadge, statusTone, useInvoice, usePay, useReorder, useOrderQuery } from './OrderParts';
 import { ReturnForm, ReturnStatusCard, ReturnWindowNote } from './ReturnClaims';
 import { SlotOfferCards } from './FollowUps';
 import { SubstitutionCards } from './Substitutions';
+import { RepeatOrderButton } from './RepeatOrderSheet';
+import { useRepeatConfig } from '../lib/repeatOrders';
+import { canRepeatOrder } from '../lib/repeatOrdersCore';
 import { SideDrawer } from './SideDrawer';
 import { usePayInstead } from './PayInstead';
 import { FawranPanel } from './Fawran';
@@ -35,6 +38,7 @@ export default function OrderDrawer({ id, open, onClose }: { id: string; open: b
   const reorder = useReorder(id);
   const invoice = useInvoice(id, o?.number);
   const payInstead = usePayInstead(id, o, { compact: true });
+  const repeatCfg = useRepeatConfig();
   useEffect(() => { setStep('order'); setCancelOpen(false); }, [id]);
 
   const Back = dir === 'rtl' ? ArrowRight : ArrowLeft;
@@ -61,7 +65,7 @@ export default function OrderDrawer({ id, open, onClose }: { id: string; open: b
         : (
           <div className="space-y-5 p-6">
             <div className={cx('rounded-3xl', flashing.has(o.id) && 'live-flash')}>
-              <div className="flex flex-wrap items-center gap-2"><Badge tone={statusTone(o.status)}>{o.status_label}</Badge><PaymentBadge o={o} /><LivePill /></div>
+              <div className="flex flex-wrap items-center gap-2"><Badge tone={statusTone(o.status)}>{o.status_label}</Badge><PaymentBadge o={o} /><RepeatBadge o={o} /><LivePill /></div>
               <p className="mt-2 text-sm text-muted">{t('order.placed_on', { d: date(o.placed_at) })}</p>
             </div>
             {fawran && <FawranPanel o={o} compact payInstead={payInstead} />}
@@ -73,6 +77,7 @@ export default function OrderDrawer({ id, open, onClose }: { id: string; open: b
             <TimelineCard events={timeline.data} loading={timeline.isLoading} compact />
             {o.fulfillments.map((f) => <FulfillmentCard key={f.id} o={o} f={f} compact />)}
             <TotalsCard o={o} compact />
+            {canRepeatOrder(repeatCfg, o) && <RepeatOrderButton block source={{ orderId: o.id }} />}
             <OrderActions o={o} onInvoice={() => void invoice()} onReturn={() => setStep('return')} onCancel={() => setCancelOpen(true)} />
           </div>
         )}

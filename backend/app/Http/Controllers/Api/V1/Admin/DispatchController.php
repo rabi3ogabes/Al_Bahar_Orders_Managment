@@ -10,6 +10,7 @@ use App\Domain\Fulfillment\Services\DriverJobPresenter;
 use App\Domain\Fulfillment\Services\DriverLed;
 use App\Domain\Fulfillment\Services\DriverPosition;
 use App\Domain\Identity\Models\User;
+use App\Domain\Kits\Support\KitBlocks;
 use App\Domain\Orders\Enums\FulfillmentStatus as FS;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\OrderFulfillment;
@@ -220,6 +221,8 @@ class DispatchController extends ApiController
                 // Only what is still to be prepared and delivered (lines the branch removed or swapped out are not listed); the counters tell the app the order was changed.
                 'items_count' => (int) $f->items->sum(fn ($i) => max(0, (int) $i->quantity - (int) $i->quantity_cancelled)), 'items' => $this->itemRows($f->items),
                 'was_adjusted' => $f->order->wasAdjusted(), 'adjustment_count' => (int) $f->order->adjustment_count, 'can_adjust' => in_array($f->status, [FS::Accepted, FS::Preparing], true),
+                // Placed by the customer's repeat order: the staff app shows a "Repeat" badge.
+                'repeat_order_id' => $f->order->repeat_order_id,
                 // Driver-led: the branch only follows the part up (no accept / prepare / ready / assign). See docs/api/API_CONTRACT.md.
                 'driver_led' => $led, 'confirmed_at' => BusinessTime::iso($f->order->confirmed_at),
                 'waiting_for_customer' => $waiting[$f->id] ?? null,
@@ -331,7 +334,9 @@ class DispatchController extends ApiController
             'quantity' => max(0, (int) $i->quantity - (int) $i->quantity_cancelled),
             // The customer paid for assembly and installation at the door for this line: the branch sees it when it prepares the order, the driver when he delivers it.
             'assembly_ordered' => Assembly::placedFee($i) !== null,
-            'adjustment' => $i->adjustment_kind ? ['kind' => $i->adjustment_kind, 'original_quantity' => (int) ($i->original_quantity ?? $i->quantity)] : null])
+            'adjustment' => $i->adjustment_kind ? ['kind' => $i->adjustment_kind, 'original_quantity' => (int) ($i->original_quantity ?? $i->quantity)] : null,
+            // The ready-made kit the line belongs to (lines of one kit share `bundle_id`): the staff app shows them together under the kit name.
+            'kit' => KitBlocks::item($i)])
             ->filter(fn (array $r) => $r['quantity'] > 0)->values()->all();
     }
 }

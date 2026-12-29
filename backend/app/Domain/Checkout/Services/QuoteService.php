@@ -12,6 +12,7 @@ use App\Domain\Checkout\Data\QuoteLine;
 use App\Domain\Checkout\Support\Assembly;
 use App\Domain\Deals\Services\DealEngine;
 use App\Domain\Identity\Models\User;
+use App\Domain\Kits\Services\KitQuoter;
 use App\Domain\Marketing\Services\LoyaltyService;
 use App\Domain\Marketing\Services\PromotionEngine;
 use App\Domain\Orders\Models\Cart;
@@ -19,6 +20,7 @@ use App\Domain\Orders\Models\UserAddress;
 use App\Domain\Payments\Gateways\SadadConfig;
 use App\Domain\Payments\Services\FawranSettings;
 use App\Domain\Pricing\Services\PriceResolver;
+use App\Domain\RepeatOrders\Support\RepeatDiscount;
 use App\Domain\Settings\Services\Settings;
 use App\Domain\Trust\Services\CodTrust;
 use App\Domain\Wallet\Services\WalletCheckout;
@@ -54,13 +56,14 @@ class QuoteService
         private readonly Settings $settings,
         private readonly DealEngine $deals,
         private readonly DeliveryPromise $promise,
+        private readonly KitQuoter $kits,
     ) {}
 
     /**
      * @param  array{fulfillment_type?: string, address_id?: ?string, branch_id?: ?string, payment_method?: ?string, coupon_code?: ?string,
      *               loyalty_points?: int, allow_split?: bool, express?: bool, pickup_slot_id?: ?string, pickup_date?: ?string,
      *               delivery_slot_id?: ?string, delivery_date?: ?string, latitude?: ?float, longitude?: ?float, restrict_branch_ids?: list<string>,
-     *               alternate_phone?: ?string, no_alternate_phone?: bool, apply_deals?: bool, with_promise?: bool}  $o
+     *               alternate_phone?: ?string, no_alternate_phone?: bool, apply_deals?: bool, with_promise?: bool, repeat_discount_percent?: int}  $o
      */
     public function quote(User $user, Cart $cart, array $o): Quote
     {
@@ -74,7 +77,9 @@ class QuoteService
         $o['allow_split'] = $this->splitEnabled() && (bool) ($o['allow_split'] ?? true);
         $cart->loadMissing(['items.variant.product.translations', 'items.variant.product.images', 'items.variant.images', 'items.variant.attributeValues.attribute']);
 
-        if ($cart->items->isEmpty()) {
+        // Ready-made kits: what each kit needs joins what the allocator must find (docs/api/KITS.md section 4).
+        $kits = $this->kits->begin($user, $cart, $q);
+        if ($cart->items->isEmpty() && $kits->isEmpty()) {
             $q->error('cart_empty');
 
             return $this->finalize($q, $user, $o);
@@ -90,6 +95,9 @@ class QuoteService
                 continue;
             }
             $wanted[$item->product_variant_id] = ($wanted[$item->product_variant_id] ?? 0) + $item->quantity;
+        }
+        foreach ($kits->wanted() as $vid => $units) {
+            $wanted[$vid] = ($wanted[$vid] ?? 0) + $units;
         }
 
         // 2. Candidate branches.
@@ -111,24 +119,28 @@ class QuoteService
             isset($o['latitude']) ? (float) $o['latitude'] : $address?->latitude, isset($o['longitude']) ? (float) $o['longitude'] : $address?->longitude);
         foreach ($alloc['shortages'] as $vid => $missing) {
             $item = $cart->items->firstWhere('product_variant_id', $vid);
-            $q->error('insufficient_stock', ['variant_id' => $vid, 'name' => $item?->variant->product->trans('name'), 'requested' => $wanted[$vid], 'available' => $wanted[$vid] - $missing]);
+            $q->error('insufficient_stock', ['variant_id' => $vid, 'name' => ($item?->variant ?? $kits->variants()->get($vid))?->product->trans('name'), 'requested' => $wanted[$vid], 'available' => $wanted[$vid] - $missing]);
         }
+        $this->kits->assign($kits, $alloc['allocations'], $q);
         $q->isSplit = count($alloc['allocations']) > 1;
         $q->splitChoice = $this->splitEnabled() && $alloc['stocked_branches'] > 1;
 
         // 4. Build priced lines per fulfillment.
         $branches = $candidates->keyBy('id');
-        $variants = $cart->items->pluck('variant')->keyBy('id');
+        $variants = $cart->items->pluck('variant')->keyBy('id')->union($kits->variants());
         foreach ($alloc['allocations'] as $branchId => $lines) {
             $branch = $branches[$branchId];
-            $this->prices->prime($variants->only(array_keys($lines))->values(), $branchId);
-            $planLines = [];
+            $this->prices->prime($variants->only(array_merge(array_keys($lines), $kits->variants()->keys()->all()))->values(), $branchId);
+            $planLines = $this->kits->lines($kits, $branch, fn (string $vid) => $this->prices->resolve($variants[$vid], $branch), $q);
             foreach ($lines as $vid => $qty) {
                 $price = $this->prices->resolve($variants[$vid], $branch);
                 if (! $price) {
                     continue;
                 }
                 $planLines[] = new QuoteLine($vid.'|'.$branchId, $variants[$vid], $branch, $qty, $price);
+            }
+            if ($planLines === []) {
+                continue;
             }
             $single = count($alloc['allocations']) === 1;
             $q->plans[] = new FulfillmentPlan($branch, $q->fulfillmentType, $planLines, $zoneConfigs[$branchId] ?? null, null,
@@ -164,9 +176,15 @@ class QuoteService
 
         // 7. Deals first (units that get a deal price are not discounted twice), then promotions; 8. loyalty, 9. fees & tax, 10. payment methods.
         // A staff-made order (`apply_deals` false, set by StaffOrderService, never by a client) does not get deal prices.
-        $dealDiscounts = ($o['apply_deals'] ?? true) ? $this->deals->apply($q->lines()->all(), $user) : [];
-        $promo = $this->promotions->evaluate($q->lines()->all(), $user, $q->couponCode, $q->deliveryFeeTotal());
+        // Kit lines already carry the kit price: deals and promotions only see the other lines.
+        $plain = $q->lines()->filter(fn (QuoteLine $l) => $l->kit === null)->values()->all();
+        $dealDiscounts = ($o['apply_deals'] ?? true) ? $this->deals->apply($plain, $user) : [];
+        $promo = $this->promotions->evaluate($plain, $user, $q->couponCode, $q->deliveryFeeTotal());
         $q->discounts = array_merge($dealDiscounts, $promo['discounts']);
+        // Subscribe & save: only an order placed by a repeat order (RepeatOrderPlacer sets this server-only option; the controllers never pass it on).
+        if (($repeat = RepeatDiscount::apply($q->lines()->all(), (int) ($o['repeat_discount_percent'] ?? 0))) !== null) {
+            $q->discounts[] = $repeat;
+        }
         if ($q->couponCode && $promo['coupon_error']) {
             $q->warning($promo['coupon_error'], ['code' => $q->couponCode]);
         }
@@ -318,7 +336,7 @@ class QuoteService
             return;
         }
         foreach ($q->lines() as $line) {
-            if ($ticked->has($line->variant->id)) {
+            if ($line->kit === null && $ticked->has($line->variant->id)) {
                 $line->assemblyFee = Assembly::unitFee($line->variant->product);
             }
         }

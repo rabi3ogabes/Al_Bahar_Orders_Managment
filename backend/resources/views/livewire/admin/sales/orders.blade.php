@@ -91,6 +91,7 @@
                                 {{-- A real link (middle-click and copy-link open the list with the window), and the whole row opens it on click. --}}
                                 <a href="{{ route('admin.orders.index', ['view' => $o->id]) }}" wire:click.prevent.stop="peekOrder('{{ $o->id }}')" class="font-mono font-medium text-ink-900 hover:text-brass-600 dark:text-ivory" dir="ltr">{{ $o->number }}</a>
                                 <span class="block text-xs text-ink-500 tabular-nums">{{ \App\Support\BusinessTime::display($o->placed_at) }}</span>
+                                <x-admin.repeat-badge :order="$o" class="mt-1" />
                                 @if ($age = $waits[$o->id] ?? null)
                                     <x-admin.ops.age-chip class="mt-1.5" :state="$age->state" :label="$age->label"
                                         :title="__('ops_live.chip.title', ['state' => __('ops_live.state.'.$age->state), 'age' => $age->label]).($age->paused ? ' · '.__('ops_live.chip.paused') : '')" />

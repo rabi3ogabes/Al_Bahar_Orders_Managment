@@ -32,6 +32,8 @@ import 'package:albahar_customer/features/checkout/presentation/product_promise.
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_clock.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_price_tag.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_product_strip.dart';
+import 'package:albahar_customer/features/kits/presentation/kit_providers.dart';
+import 'package:albahar_customer/features/kits/presentation/kit_widgets.dart';
 import 'package:albahar_customer/features/reviews/presentation/review_deep_link.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -298,6 +300,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     ReviewsPreview(productId: product.id, productName: product.name, rating: product.summary.rating),
                   ],
                 ),
+              ),
+            ),
+            // Ready-made kits that hold this product: the same things, for less, together.
+            SliverToBoxAdapter(
+              child: KitsShelf(
+                where: KitsWhere(productId: product.id),
+                title: l10n.kitsProductTitle,
               ),
             ),
             if (product.upsell.isNotEmpty)

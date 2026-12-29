@@ -72,6 +72,7 @@ return [
         'banners:purge-deleted' => 'Empty the banner bin',
         'reports:send-owner-pack' => 'Send the weekly owner pack',
         'customers:refresh-value' => 'Work out what each customer is worth',
+        'ratings:prompt' => 'Ask customers how their order was',
     ],
 
     // ── Reports ─────────────────────────────────────────────────────────────────

@@ -16,6 +16,8 @@ import { CartDealNote, CartDealsHint } from '../components/DealBits';
 import { PromiseNote } from '../components/PromiseNote';
 import { AssemblyChoice } from '../components/AssemblyChoice';
 import { positiveMoney } from '../lib/deals';
+import { CartKits } from '../components/CartKits';
+import { RepeatOrderButton } from '../components/RepeatOrderSheet';
 
 export default function CartPage() {
   const { t, dir } = useI18n();
@@ -31,10 +33,10 @@ export default function CartPage() {
   useDocTitle(t('cart.title'));
 
   if (cart.loading) return <div className="wrap py-12"><Skeleton className="h-10 w-60" /><Skeleton className="mt-8 h-40" /></div>;
-  if (!cart.lines.length) {
+  if (cart.empty) {
     return <div className="wrap py-16"><EmptyState heading="h1" icon={<ShoppingBag size={30} />} title={t('cart.empty')} text={t('cart.empty_text')} action={<Button size="lg" onClick={() => nav('/shop')}>{t('cart.continue')}</Button>} /></div>;
   }
-  const blocked = cart.lines.some((l) => !l.available);
+  const blocked = cart.lines.some((l) => !l.available) || cart.kits.some((k) => !k.available);
   const dealSavings = positiveMoney(cart.cart?.deal_savings);
   // Pending changes reach the server first; a second tap while that happens does nothing (the same as the cart panel).
   const go = async () => {
@@ -50,7 +52,8 @@ export default function CartPage() {
       <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section aria-label={t('cart.items')}>
           {cart.cart?.warnings?.map((w, i) => <div key={i} className="mb-4"><Alert tone="warning">{w.message ?? w.code}</Alert></div>)}
-          <ul className="divide-y divide-line border-y border-line">
+          <CartKits className="border-t" />
+          <ul className="divide-y divide-line border-b border-line">
             {cart.lines.map((l) => (
               <li key={l.key} className="flex gap-4 py-6 sm:gap-5">
                 <Link to={`/products/${l.slug}`} className="w-24 shrink-0 min-[400px]:w-28 sm:w-36"><Pic src={l.image} alt={l.name} ratio="1/1" className="rounded-3xl" label={l.brand ?? undefined} /></Link>
@@ -83,6 +86,7 @@ export default function CartPage() {
           <h2 className="text-3xl">{t('checkout.summary')}</h2>
           <dl className="mt-5 space-y-3 text-sm">
             <div className="flex justify-between"><dt className="text-muted">{t('cart.subtotal')}</dt><dd className="font-semibold tabular-nums">{cart.subtotal.formatted}</dd></div>
+            {positiveMoney(cart.cart?.kit_savings) && <div className="flex justify-between" data-testid="cart-kit-savings"><dt className="text-muted">{t('kits.page_title')}</dt><dd className="font-semibold tabular-nums text-success">{t('kits.cart_saving', { p: positiveMoney(cart.cart?.kit_savings)!.formatted })}</dd></div>}
             {dealSavings && <div className="flex justify-between"><dt className="text-muted">{t('deal.savings')}</dt><dd className="font-semibold tabular-nums text-success">− {dealSavings.formatted}</dd></div>}
             {cart.assemblyTotal && <div className="flex justify-between" data-testid="cart-assembly-row"><dt className="text-muted">{t('cart.assembly')}</dt><dd className="font-semibold tabular-nums">+ {cart.assemblyTotal.formatted}</dd></div>}
             <DeliveryFeeRow />
@@ -91,6 +95,7 @@ export default function CartPage() {
           <CartDealsHint lines={cart.lines} className="mt-4" />
           <Button size="lg" block className="mt-6" disabled={blocked} loading={busy} onClick={() => void go()}>{t('cart.checkout')}<Arrow size={18} /></Button>
           {blocked && <p className="mt-2 text-center text-xs text-danger">{t('cart.fix_items')}</p>}
+          {user && !blocked && <RepeatOrderButton variant="ghost" block className="mt-2" label={t('repeat.from_cart')} source={{ cart: true }} />}
           <a href={whatsappShareHref(basketShareText(cart.lines.map((l) => ({ name: l.name, variantName: l.variantName, qty: l.qty, slug: l.slug })), { intro: t('share.basket_intro'), total: t('pay.none.share_total', { total: cart.subtotal.formatted }) }, window.location.origin))}
             target="_blank" rel="noopener noreferrer" data-testid="share-whatsapp-basket" className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-medium text-ink-soft hover:text-ink"><MessageCircle size={17} strokeWidth={1.7} aria-hidden="true" />{t('share.whatsapp_basket')}</a>
           <ul className="mt-6 space-y-2 text-[13px] text-muted">

@@ -183,7 +183,7 @@ final class Quote
                 'b' => $p->branch->id, 'fee' => $p->deliveryFee->minor, 'slot' => [$p->slotId, $p->slotDate], 'x' => $p->express,
                 // The assembly fee joins a line's entry only when the customer chose it, so a quote without assembly keeps the hash it always had.
                 'l' => array_map(fn (QuoteLine $l) => array_merge([$l->variant->id, $l->quantity, $l->price->final()->minor, $l->discount->minor, $l->tax->minor, $l->deal?->deal->id, $l->deal?->units ?? 0],
-                    $l->assemblyFee !== null ? [$l->assemblyFee->minor] : []), $p->lines),
+                    $l->assemblyFee !== null ? [$l->assemblyFee->minor] : [], $l->kit !== null ? [$l->kit->hashPart()] : []), $p->lines),
             ], $this->plans),
             'disc' => array_map(fn (AppliedDiscount $d) => [$d->sourceId(), $d->amount->minor, $d->deliveryDiscount->minor], $this->discounts),
             'total' => $this->grandTotal()->minor,
@@ -214,6 +214,8 @@ final class Quote
             'deal' => $l->deal?->toArray(),
             // The assembly the customer chose for this line: the fee per unit and what the line owes for it. Null = none.
             'assembly' => $l->assemblyFee !== null ? ['fee_each' => $l->assemblyFee->jsonSerialize(), 'amount' => $l->assemblyTotal()->jsonSerialize()] : null,
+            // The ready-made kit this component belongs to (lines of one kit share `bundle_key`); null for an ordinary line (docs/api/KITS.md).
+            'kit' => $l->kit?->toArray(),
         ];
 
         return [
@@ -246,6 +248,8 @@ final class Quote
                 'discount' => $this->discountTotal()->jsonSerialize(),
                 // The part of `discount` that comes from deal prices ("0.00" when none).
                 'deal_savings' => $this->dealSavingsTotal()->jsonSerialize(),
+                // The part of `discount` that comes from ready-made kits ("0.00" when none).
+                'kit_savings' => $this->lines()->filter(fn (QuoteLine $l) => $l->kit !== null)->reduce(fn (Money $c, QuoteLine $l) => $c->plus($l->discount), Money::zero())->jsonSerialize(),
                 'delivery_fee' => $this->deliveryFeeTotal()->jsonSerialize(),
                 'extra_delivery_fee' => $this->extraDeliveryFeeTotal()->jsonSerialize(),
                 // Assembly and installation chosen on delivery lines ("0.00" when none); already inside `grand_total`.

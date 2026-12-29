@@ -15,6 +15,7 @@ import 'package:albahar_customer/features/cart/domain/cart_models.dart';
 import 'package:albahar_customer/features/cart/presentation/cart_screen.dart';
 import 'package:albahar_customer/features/cart/presentation/state/cart_controller.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_line_text.dart';
+import 'package:albahar_customer/features/kits/presentation/kit_widgets.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -182,6 +183,8 @@ class _CartPanelBodyState extends ConsumerState<CartPanelBody> {
               if (added.isNotEmpty) const _AddedConfirmation(),
               if (widget.notice != null) _Notice(message: widget.notice!),
               if (cart.warnings.isNotEmpty || cart.hasIssues) CartWarningsBanner(cart: cart),
+              if (added.isEmpty)
+                for (final k in cart.kits) CartKitLine(line: k),
               for (final item in lines) _CartPanelLine(item: item, highlight: added.isNotEmpty),
             ],
           ),

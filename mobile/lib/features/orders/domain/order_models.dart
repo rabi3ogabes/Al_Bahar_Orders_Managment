@@ -4,9 +4,11 @@ import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/features/checkout/domain/checkout_models.dart';
 import 'package:albahar_customer/features/deals/domain/deal_lines.dart';
 import 'package:albahar_customer/features/fawran/domain/fawran_models.dart';
+import 'package:albahar_customer/features/kits/domain/kit_models.dart';
 import 'package:albahar_customer/features/orders/domain/claim_models.dart';
 import 'package:albahar_customer/features/orders/domain/follow_up_models.dart';
 import 'package:albahar_customer/features/orders/domain/substitution_models.dart';
+import 'package:albahar_customer/features/ratings/domain/rating_models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -31,6 +33,7 @@ class OrderSummary {
     this.thumbnails = const [],
     this.seq = 0,
     this.wasAdjusted = false,
+    this.repeatOrderId,
   });
 
   factory OrderSummary.fromJson(JsonMap json) {
@@ -38,6 +41,7 @@ class OrderSummary {
     return OrderSummary(
       seq: asInt(json['seq']),
       wasAdjusted: asBool(json['was_adjusted']),
+      repeatOrderId: asStringOrNull(json['repeat_order_id']),
       id: asString(json['id']),
       number: asString(json['number']),
       status: asString(json['status']),
@@ -59,6 +63,9 @@ class OrderSummary {
 
   final String id;
   final String number;
+  /// Placed by one of the customer's repeat orders (absent from an older server).
+  final String? repeatOrderId;
+
   final String status;
   final String? statusLabel;
   final String? paymentStatus;
@@ -78,6 +85,7 @@ class OrderSummary {
   /// The same row after a real-time message (the status the customer sees changes at once).
   OrderSummary withLive({required String status, String? statusLabel, String? paymentStatus, required int seq}) =>
       OrderSummary(
+        repeatOrderId: repeatOrderId,
         id: id,
         number: number,
         status: status,
@@ -159,6 +167,7 @@ class OrderItem {
     this.deal,
     this.returnableQuantity,
     this.assemblyAmount,
+    this.kit,
   });
   factory OrderItem.fromJson(JsonMap json) => OrderItem(
     id: asString(json['id']),
@@ -177,7 +186,11 @@ class OrderItem {
     deal: OrderLineDeal.maybe(json['deal']),
     returnableQuantity: asIntOrNull(json['returnable_quantity']),
     assemblyAmount: _positive(Money.lenient(asMapOrNull(json['assembly'])?['amount'])),
+    kit: OrderLineKit.maybe(json['kit']),
   );
+
+  /// The ready-made kit this line was bought in (null: bought on its own).
+  final OrderLineKit? kit;
 
   static Money? _positive(Money? m) => m != null && m.displayValue > 0 ? m : null;
 
@@ -596,6 +609,9 @@ class Order {
     this.offlineSwitch,
     this.canSharePaymentLink = false,
     this.fawran,
+    this.kits = const [],
+    this.rating,
+    this.repeatOrderId,
   });
 
   factory Order.fromJson(JsonMap json) {
@@ -633,7 +649,54 @@ class Order {
     offlineSwitch: OfflinePaymentOption.maybe(json['offline_switch']),
     canSharePaymentLink: asBool(json['can_share_payment_link']),
     fawran: FawranInfo.maybe(json['fawran']),
+    kits: mapList(json['kits'], OrderKit.fromJson),
+    rating: OrderRatingCard.maybe(json['rating']),
+    repeatOrderId: asStringOrNull(json['repeat_order_id']),
   );
+
+  /// One entry per ready-made kit bought (docs/api/KITS.md).
+  final List<OrderKit> kits;
+
+  /// Rating the order once it arrived (docs/api/RATINGS.md); null while ratings are switched off.
+  final OrderRatingCard? rating;
+
+  /// The same order with the rating card the server answered after the customer rated.
+  Order withRating(OrderRatingCard? card) => Order(
+    id: id,
+    number: number,
+    status: status,
+    items: items,
+    fulfillments: fulfillments,
+    statusLabel: statusLabel,
+    paymentStatus: paymentStatus,
+    paymentMethod: paymentMethod,
+    fulfillmentType: fulfillmentType,
+    placedAt: placedAt,
+    totals: totals,
+    address: address,
+    canCancel: canCancel,
+    canPay: canPay,
+    canReturn: canReturn,
+    canReview: canReview,
+    returnRequest: returnRequest,
+    returns: returns,
+    returnWindowUntil: returnWindowUntil,
+    substitutions: substitutions,
+    seq: seq,
+    wasAdjusted: wasAdjusted,
+    revisions: revisions,
+    discounts: discounts,
+    paymentDueAt: paymentDueAt,
+    offlineSwitch: offlineSwitch,
+    canSharePaymentLink: canSharePaymentLink,
+    fawran: fawran,
+    kits: kits,
+    rating: card,
+    repeatOrderId: repeatOrderId,
+  );
+
+  /// Placed by one of the customer's repeat orders (absent from an older server).
+  final String? repeatOrderId;
 
   final String id;
   final String number;
@@ -754,6 +817,9 @@ class Order {
       offlineSwitch: status == 'pending_payment' ? offlineSwitch : null,
       canSharePaymentLink: canSharePaymentLink && status == 'pending_payment',
       fawran: fawran?.withLive(orderStatus: status, paymentStatus: paymentStatus ?? this.paymentStatus),
+      kits: kits,
+      rating: rating,
+      repeatOrderId: repeatOrderId,
     );
   }
 

@@ -29,6 +29,7 @@ import { PromiseNote } from '../components/PromiseNote';
 import { AssemblyChoice } from '../components/AssemblyChoice';
 import { StockAlertButtons } from '../components/StockAlertButtons';
 import { ReviewWindow } from '../components/windows';
+import { KitsSection } from '../components/KitsSection';
 
 function Accordion({ title, children, open: o = false }: { title: string; children: React.ReactNode; open?: boolean }) {
   const [open, setOpen] = useState(o);
@@ -294,6 +295,8 @@ export default function Product() {
           <Accordion title={t('qa.title')}><Questions productId={p.id} /></Accordion>
         </div>
       </div>
+
+      <KitsSection where={{ productId: p.id }} title={t('kits.product_title')} className="mt-16" />
 
       <section className="mt-16" aria-labelledby="rev"><h2 id="rev" className="mb-6 text-4xl">{t('reviews.title_section')}</h2><Reviews product={p} /></section>
 

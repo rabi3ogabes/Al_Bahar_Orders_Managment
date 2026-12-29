@@ -10,6 +10,7 @@ use App\Domain\Deals\Services\DealBlocks;
 use App\Domain\Deals\Services\DealEngine;
 use App\Domain\Deals\Support\DealPricing;
 use App\Domain\Identity\Models\User;
+use App\Domain\Kits\Services\KitCart;
 use App\Domain\Marketing\Services\PromotionEngine;
 use App\Domain\Orders\Models\Cart;
 use App\Domain\Orders\Models\CartItem;
@@ -258,6 +259,10 @@ class CartService
             ];
         })->values();
 
+        // Ready-made kits: one line per kit (docs/api/KITS.md section 3).
+        $kits = app(KitCart::class)->present($cart, $branch, $customer);
+        $subtotal = $subtotal->plus($kits['subtotal']);
+
         return [
             'id' => $cart->id,
             'branch_id' => $cart->branch_id,
@@ -266,7 +271,9 @@ class CartService
             'coupon_code' => $cart->coupon_code,
             'loyalty_points' => $cart->loyalty_points_to_redeem,
             'items' => $items,
-            'items_count' => $cart->items->sum('quantity'),
+            'items_count' => $cart->items->sum('quantity') + $kits['count'],
+            'kits' => $kits['kits'],
+            'kit_savings' => $kits['savings']->jsonSerialize(),
             'subtotal' => $subtotal->jsonSerialize(),
             // What the lines that chose assembly add to the total on delivery ("0.00" when none); `subtotal` stays goods only.
             'assembly_total' => $assemblyTotal->jsonSerialize(),

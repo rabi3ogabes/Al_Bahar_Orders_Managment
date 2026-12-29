@@ -16,6 +16,9 @@ final class AppliedDiscount
 
     public const DEAL = 'deal';
 
+    /** The subscribe & save discount of an order placed by a repeat order (no promotion, no deal: a label only, see RepeatDiscount). */
+    public const REPEAT = 'repeat';
+
     /** @param array<string, Money> $allocations lineKey → amount */
     public function __construct(
         public readonly ?Promotion $promotion,
@@ -25,6 +28,8 @@ final class AppliedDiscount
         public readonly bool $freeDelivery = false,
         public ?Money $deliveryDiscount = null,
         public readonly ?Deal $deal = null,
+        /** @var array<string, string>|null locale => label, for a discount that is neither a deal nor a promotion */
+        public readonly ?array $labels = null,
     ) {
         $this->deliveryDiscount ??= Money::zero();
     }
@@ -39,20 +44,34 @@ final class AppliedDiscount
         return new self(null, null, $amount, $allocations, false, null, $deal);
     }
 
+    /**
+     * The subscribe & save discount of a repeat order: a label in each language and the amount split per line.
+     *
+     * @param  array<string, string>  $labels  locale => label
+     * @param  array<string, Money>  $allocations  lineKey → amount
+     */
+    public static function forRepeat(array $labels, Money $amount, array $allocations): self
+    {
+        return new self(null, null, $amount, $allocations, false, null, null, $labels);
+    }
+
     public function source(): string
     {
-        return $this->deal !== null ? self::DEAL : self::PROMOTION;
+        return $this->deal !== null ? self::DEAL : ($this->promotion === null && $this->labels !== null ? self::REPEAT : self::PROMOTION);
     }
 
     /** The id of whatever made the discount (the deal or the promotion): what a quote hash is built from. */
     public function sourceId(): string
     {
-        return (string) ($this->deal?->id ?? $this->promotion?->id);
+        return (string) ($this->deal?->id ?? $this->promotion?->id ?? ($this->labels !== null ? self::REPEAT : ''));
     }
 
     public function label(?string $locale = null): string
     {
-        return (string) ($this->deal?->localized('name', $locale) ?? $this->promotion?->localized('name', $locale));
+        $locale ??= app()->getLocale();
+
+        return (string) ($this->deal?->localized('name', $locale) ?? $this->promotion?->localized('name', $locale)
+            ?? ($this->labels[$locale] ?? $this->labels['en'] ?? ''));
     }
 
     public function toArray(): array

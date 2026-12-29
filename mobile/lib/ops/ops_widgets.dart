@@ -11,6 +11,7 @@ import 'package:albahar_customer/ops/driver/driver_outbox_provider.dart';
 import 'package:albahar_customer/ops/driver/driver_outbox_strings.dart';
 import 'package:albahar_customer/ops/driver/driver_providers.dart';
 import 'package:albahar_customer/ops/driver/driver_strings.dart';
+import 'package:albahar_customer/ops/ops_kit_strings.dart';
 import 'package:albahar_customer/ops/ops_models.dart';
 import 'package:albahar_customer/ops/ops_repository.dart';
 import 'package:albahar_customer/ops/ops_session.dart';
@@ -513,42 +514,101 @@ class PanelItems extends StatelessWidget {
             );
     }
     final units = items.fold<int>(0, (sum, i) => sum + i.quantity);
-    final muted = context.palette.muted;
+    final groups = groupOpsItems(items);
     return PanelSection(
       title: t.itemsTitle(units),
       children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const Divider(height: AppSpace.md * 2),
-          Row(
+        for (var g = 0; g < groups.length; g++) ...[
+          if (g > 0) const Divider(height: AppSpace.md * 2),
+          if (groups[g].kit == null)
+            _PanelLine(item: groups[g].items.first)
+          else
+            _PanelKit(kit: groups[g].kit!, items: groups[g].items),
+        ],
+      ],
+    );
+  }
+}
+
+/// One line: the product, its option, assembly when ordered, and the number to pick.
+class _PanelLine extends StatelessWidget {
+  const _PanelLine({required this.item});
+  final OpsItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = OpsStrings.of(context);
+    final muted = context.palette.muted;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(items[i].name, style: context.text.bodyLarge),
-                    if (items[i].variantName != null)
-                      Text(items[i].variantName!, style: context.text.bodySmall?.copyWith(color: muted)),
-                    if (items[i].assemblyOrdered)
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpace.xxs),
-                        child: StatusChip(label: t.lineAssembly, tone: StatusTone.info, dense: true),
-                      ),
-                  ],
+              Text(item.name, style: context.text.bodyLarge),
+              if (item.variantName != null)
+                Text(item.variantName!, style: context.text.bodySmall?.copyWith(color: muted)),
+              if (item.assemblyOrdered)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpace.xxs),
+                  child: StatusChip(label: t.lineAssembly, tone: StatusTone.info, dense: true),
                 ),
-              ),
-              const Gap(AppSpace.sm),
-              // The multiplication sign and the digits read left to right in both languages.
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(
-                  '× ${items[i].quantity}',
-                  style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
             ],
           ),
-        ],
+        ),
+        const Gap(AppSpace.sm),
+        // The multiplication sign and the digits read left to right in both languages.
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text('× ${item.quantity}', style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        ),
+      ],
+    );
+  }
+}
+
+/// A ready-made kit: its name and count, then its lines, set in under a line so they are packed and handed over together.
+class _PanelKit extends StatelessWidget {
+  const _PanelKit({required this.kit, required this.items});
+  final OpsKitTag kit;
+  final List<OpsItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = OpsStrings.of(context);
+    final p = context.palette;
+    return Column(
+      key: ValueKey('ops-kit-${kit.bundleId}'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.redeem_rounded, size: 18, color: p.brass),
+            const Gap(AppSpace.xs),
+            Expanded(child: Text(t.kitLine(kit.name), style: context.text.titleSmall)),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text('× ${kit.kits}', style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ),
+        Container(
+          margin: const EdgeInsetsDirectional.only(start: AppSpace.xs, top: AppSpace.xxs),
+          padding: const EdgeInsetsDirectional.only(start: AppSpace.sm),
+          decoration: BoxDecoration(
+            border: BorderDirectional(start: BorderSide(color: p.brass.withValues(alpha: 0.4), width: 2)),
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[if (i > 0) const Gap(AppSpace.xs), _PanelLine(item: items[i])],
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpace.xxs),
+          child: Text(t.kitPackTogether, style: context.text.labelSmall?.copyWith(color: p.muted)),
+        ),
       ],
     );
   }

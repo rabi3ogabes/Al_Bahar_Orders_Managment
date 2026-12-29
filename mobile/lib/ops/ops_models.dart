@@ -99,6 +99,7 @@ class OpsItem {
     this.variantName,
     this.sku,
     this.assemblyOrdered = false,
+    this.kit,
   });
 
   factory OpsItem.fromJson(JsonMap j) => OpsItem(
@@ -108,6 +109,7 @@ class OpsItem {
     sku: asStringOrNull(j['sku']),
     quantity: asInt(j['quantity'], 1),
     assemblyOrdered: asBool(j['assembly_ordered']),
+    kit: OpsKitTag.maybe(j['kit']),
   );
 
   /// The list from a response; an older server that has no `items` gives an empty list (screens then show the count).
@@ -121,6 +123,48 @@ class OpsItem {
 
   /// The customer paid for assembly and installation at the door for this line: the branch sees it when it prepares the parcel.
   final bool assemblyOrdered;
+
+  /// The ready-made kit this line belongs to, so the lines of one kit are packed and handed over together.
+  final OpsKitTag? kit;
+}
+
+/// A line's kit: which kit bought (`bundle_id`), its name and how many of it.
+@immutable
+class OpsKitTag {
+  const OpsKitTag({required this.bundleId, required this.name, this.kits = 1});
+
+  static OpsKitTag? maybe(Object? raw) {
+    final j = asMapOrNull(raw);
+    final bundle = asStringOrNull(j?['bundle_id']);
+    if (j == null || bundle == null || bundle.isEmpty) return null;
+    return OpsKitTag(bundleId: bundle, name: asString(j['name']), kits: asInt(j['kits'], 1));
+  }
+
+  final String bundleId;
+  final String name;
+  final int kits;
+}
+
+/// The lines in the order they came, with each kit's lines together under it (at the place of its first line).
+List<({OpsKitTag? kit, List<OpsItem> items})> groupOpsItems(List<OpsItem> items) {
+  final out = <({OpsKitTag? kit, List<OpsItem> items})>[];
+  final open = <String, List<OpsItem>>{};
+  for (final i in items) {
+    final k = i.kit;
+    if (k == null) {
+      out.add((kit: null, items: [i]));
+      continue;
+    }
+    final existing = open[k.bundleId];
+    if (existing != null) {
+      existing.add(i);
+    } else {
+      final list = [i];
+      open[k.bundleId] = list;
+      out.add((kit: k, items: list));
+    }
+  }
+  return out;
 }
 
 /// An empty or blank second number is "none".
@@ -519,6 +563,7 @@ class QueueOrder {
     this.driverLed = false,
     this.driverPhone,
     this.confirmedAt,
+    this.repeatOrderId,
   });
 
   factory QueueOrder.fromJson(JsonMap j) {
@@ -553,8 +598,12 @@ class QueueOrder {
       driverLed: asBool(j['driver_led']),
       driverPhone: asStringOrNull(driver?['phone']),
       confirmedAt: asDate(j['confirmed_at']),
+      repeatOrderId: asStringOrNull(j['repeat_order_id']),
     );
   }
+
+  /// Placed by the customer's repeat order (the card shows "Repeat"); null for any other order or from an older server.
+  final String? repeatOrderId;
 
   final String fulfillmentId;
   final String status;
@@ -617,6 +666,7 @@ class QueueOrder {
     // Another driver: the number on this row is not theirs.
     driverPhone: clearDriver || (driverId != null && driverId != this.driverId) ? null : driverPhone,
     confirmedAt: confirmedAt,
+    repeatOrderId: repeatOrderId,
   );
 
   /// `delivery` or `pickup` (an older server sends only deliveries).

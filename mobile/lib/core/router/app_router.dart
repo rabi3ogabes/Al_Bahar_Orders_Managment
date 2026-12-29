@@ -1,5 +1,6 @@
 import 'package:albahar_customer/core/router/app_shell.dart';
 import 'package:albahar_customer/core/router/deep_links.dart';
+import 'package:albahar_customer/features/alerts/presentation/alerts_screen.dart';
 import 'package:albahar_customer/features/auctions/presentation/auction_detail_screen.dart';
 import 'package:albahar_customer/features/auctions/presentation/auctions_screen.dart';
 import 'package:albahar_customer/features/auctions/presentation/lot_screen.dart';
@@ -22,6 +23,7 @@ import 'package:albahar_customer/features/deals/presentation/deal_detail_screen.
 import 'package:albahar_customer/features/deals/presentation/deals_screen.dart';
 import 'package:albahar_customer/features/fawran/presentation/fawran_payment_screen.dart';
 import 'package:albahar_customer/features/home/presentation/home_screen.dart';
+import 'package:albahar_customer/features/kits/presentation/kit_screen.dart';
 import 'package:albahar_customer/features/notifications/presentation/notifications_screen.dart';
 import 'package:albahar_customer/features/onboarding/presentation/onboarding_screens.dart';
 import 'package:albahar_customer/features/onboarding/presentation/state/onboarding_state.dart';
@@ -36,7 +38,10 @@ import 'package:albahar_customer/features/profile/presentation/edit_profile_scre
 import 'package:albahar_customer/features/profile/presentation/invite_friends_screen.dart';
 import 'package:albahar_customer/features/profile/presentation/loyalty_screen.dart';
 import 'package:albahar_customer/features/profile/presentation/notification_prefs_screen.dart';
+import 'package:albahar_customer/features/repeat_orders/presentation/repeat_orders_screen.dart';
 import 'package:albahar_customer/features/reviews/presentation/write_review_screen.dart';
+import 'package:albahar_customer/features/running_low/domain/running_low_models.dart';
+import 'package:albahar_customer/features/running_low/presentation/running_low_screen.dart';
 import 'package:albahar_customer/features/scan/presentation/scan_screen.dart';
 import 'package:albahar_customer/features/settings/presentation/delete_account_screen.dart';
 import 'package:albahar_customer/features/settings/presentation/settings_screen.dart';
@@ -70,6 +75,7 @@ const protectedPrefixes = <String>[
   '/checkout',
   '/orders',
   '/wishlist',
+  '/alerts',
   '/notifications',
   '/profile',
   '/addresses',
@@ -79,6 +85,8 @@ const protectedPrefixes = <String>[
   '/wallet',
   '/support',
   '/my-auctions',
+  '/repeat-orders',
+  '/running-low',
   '/payments',
   '/auctions/wins',
   '/settings/delete-account',
@@ -311,7 +319,28 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(
+        path: '/repeat-orders',
+        builder: (_, _) => const RepeatOrdersScreen(),
+        routes: [GoRoute(path: ':id', builder: (_, s) => RepeatOrdersScreen(focusId: s.pathParameters['id']))],
+      ),
+      GoRoute(
+        path: '/running-low',
+        builder: (_, s) => RunningLowScreen(reminderId: reminderIdFrom(s.uri.queryParameters['r'])),
+      ),
       GoRoute(path: '/wishlist', builder: (_, _) => const WishlistScreen()),
+      GoRoute(path: '/alerts', builder: (_, _) => const AlertsPage()),
+      // Ready-made kits: every kit, and one kit's page (by slug or id).
+      GoRoute(
+        path: '/kits',
+        builder: (_, _) => const KitsScreen(),
+        routes: [
+          GoRoute(
+            path: ':slug',
+            builder: (_, s) => KitScreen(slug: s.pathParameters['slug']!),
+          ),
+        ],
+      ),
       GoRoute(
         path: '/my-auctions',
         builder: (_, s) => MyAuctionsScreen(initialTab: s.uri.queryParameters['tab']),

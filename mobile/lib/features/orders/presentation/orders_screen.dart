@@ -197,6 +197,18 @@ class OrderCard extends StatelessWidget {
                     ),
                   ),
                 ],
+                if (order.repeatOrderId != null) ...[
+                  const Gap(AppSpace.xs),
+                  Flexible(
+                    child: StatusChip(
+                      key: ValueKey('order-card-repeat-${order.id}'),
+                      label: l10n.repeatBadge,
+                      tone: StatusTone.accent,
+                      icon: Icons.autorenew_rounded,
+                      dense: true,
+                    ),
+                  ),
+                ],
                 const Gap(AppSpace.xs),
                 Expanded(
                   child: Text(
