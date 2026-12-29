@@ -48,6 +48,12 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function
     // ── Staff / admin API ─────────────────────────────────────────────────────
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('auth/login', [V1\Admin\StaffAuthController::class, 'login'])->middleware('throttle:login')->name('auth.login');
+        // "Forgot password?" for the staff and driver apps (StaffPasswordReset, the same flow as the dashboard; it also limits per person and per address).
+        Route::prefix('auth/password')->name('auth.password.')->controller(V1\Admin\StaffPasswordResetController::class)->group(function () {
+            Route::post('forgot', 'forgot')->middleware('throttle:10,1,staff-password-forgot')->name('forgot');
+            Route::post('verify', 'verify')->middleware('throttle:10,1,staff-password-verify')->name('verify');
+            Route::post('reset', 'reset')->middleware('throttle:10,1,staff-password-reset')->name('reset');
+        });
 
         Route::middleware(['auth:sanctum', 'staff', 'staff.query'])->group(function () {
             Route::get('me', [V1\Admin\StaffAuthController::class, 'me'])->name('me');

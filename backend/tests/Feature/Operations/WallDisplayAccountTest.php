@@ -122,7 +122,8 @@ describe('it can open nothing else', function () {
         foreach (Route::getRoutes() as $route) {
             $name = (string) $route->getName();
             if (! str_starts_with($name, 'admin.') || ! in_array('GET', $route->methods(), true) || str_contains($route->uri(), '{')
-                || in_array($name, ['admin.operations.board', 'admin.login', 'admin.two-factor.challenge'], true)) {
+                // The signed-out pages (sign-in, forgot password) send a signed-in account away instead.
+                || in_array($name, ['admin.operations.board', 'admin.login', 'admin.password.request', 'admin.two-factor.challenge'], true)) {
                 continue;
             }
             $this->actingAs($this->wall)->get(route($name))->assertForbidden();

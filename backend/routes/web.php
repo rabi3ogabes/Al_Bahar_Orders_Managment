@@ -69,6 +69,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware('guest')->group(function () {
         Route::get('login', Admin\Auth\Login::class)->name('login');
+        // "Forgot password?" (StaffPasswordReset): a link by e-mail, or a code to a mobile number. Its own limits are per person and per address.
+        Route::get('forgot-password', Admin\Auth\ForgotPassword::class)->middleware('throttle:30,1,admin-password-reset')->name('password.request');
+        Route::get('reset-password/{token}', Admin\Auth\ResetPassword::class)->middleware('throttle:30,1,admin-password-reset')->name('password.reset');
     });
     Route::middleware('auth')->group(function () {
         Route::get('two-factor', Admin\Auth\TwoFactorChallenge::class)->name('two-factor.challenge');

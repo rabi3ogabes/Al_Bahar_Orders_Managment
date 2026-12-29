@@ -135,18 +135,22 @@ class AuthService
         return ['user' => $user, 'tokens' => $this->login($user, $context, 'password')];
     }
 
+    /**
+     * Customers only. Staff reset their password through their own flow (StaffPasswordReset: active accounts only, the staff password
+     * rule, every session ended), so a staff number is refused here with the usual answer, and its code is not used up by the attempt.
+     */
     public function resetPassword(string $phone, string $code, string $password): void
     {
-        $this->otp->verify($phone, OtpPurpose::PasswordReset, $code);
         $user = User::where('phone', $phone)->first();
+        if ($user?->isStaff()) {
+            throw DomainException::make('otp_invalid');
+        }
+        $this->otp->verify($phone, OtpPurpose::PasswordReset, $code);
         if (! $user) {
             throw DomainException::make('otp_invalid');
         }
         $user->forceFill(['password' => $password])->save();
         $this->tokens->revokeAll($user, 'password_reset');
-        if ($user->isStaff()) {
-            $this->tokens->forgetWebSessions($user);
-        }
         $this->audit->log('auth.password_reset', $user, actor: $user);
     }
 
