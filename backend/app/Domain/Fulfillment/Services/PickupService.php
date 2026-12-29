@@ -29,11 +29,18 @@ use Illuminate\Support\Str;
  * The QR payload is "ABPK1.<token>" where token = base64url(HMAC-SHA256(app key, reservation id | issued-at)).
  * It contains no order number or personal data, is unguessable, verifiable only server-side (sha256 stored for
  * lookup), expires after platform.pickup.token_ttl_hours, and becomes invalid once everything is collected.
+ * Under the QR the customer also sees a short code ("K7M-4QX", see PickupCode) that staff can type when the QR cannot be scanned;
+ * it is derived from the same inputs, so it changes and expires with the pass.
  * Every scan — success or failure — is recorded in pickup_verifications.
  */
 class PickupService
 {
     private const PREFIX = 'ABPK1.';
+
+    /** Wrong short codes allowed per staff member before typing a code (not scanning the QR) locks for CODE_LOCK_MINUTES after the last one. */
+    public const CODE_ATTEMPTS = 5;
+
+    public const CODE_LOCK_MINUTES = 15;
 
     public function __construct(
         private readonly OrderService $orders,
@@ -147,13 +154,14 @@ class PickupService
 
         return [
             'qr_payload' => self::PREFIX.$this->tokenFor($r->id, $r->ready_at),
+            'manual_code' => PickupCode::format($this->manualCodeFor($r->id, $r->ready_at)),
             'expires_at' => $r->token_expires_at?->toIso8601String(),
             'status' => $r->status,
         ];
     }
 
     /**
-     * Verify a scanned pass at the counter.
+     * Verify a pass at the counter: the scanned QR payload, or the short code under it typed by hand (see verifyCode()).
      *
      * @return array{result: string, reservation: ?PickupReservation, fulfillment: ?OrderFulfillment}
      */
@@ -161,6 +169,11 @@ class PickupService
     {
         if (! $this->access->allows($staff, 'pickup.view', $branchId)) {
             throw DomainException::make('branch_forbidden', 403);
+        }
+        $scanned = trim($scanned);
+        $code = str_starts_with($scanned, self::PREFIX) ? null : PickupCode::normalize($scanned);
+        if ($code !== null) {
+            return $this->verifyCode($code, $staff, $branchId);
         }
         $token = str_starts_with($scanned, self::PREFIX) ? substr($scanned, strlen(self::PREFIX)) : $scanned;
         $r = PickupReservation::where('token_hash', hash('sha256', $token))->first();
@@ -180,6 +193,45 @@ class PickupService
 
         return ['result' => $result, 'reservation' => $result === 'success' ? $r : null,
             'fulfillment' => $result === 'success' ? $r->fulfillment()->with(['items', 'order'])->first() : null];
+    }
+
+    /**
+     * The short code under the QR, typed by hand (already normalised by PickupCode::normalize). It is looked for only at this branch, among the passes
+     * that are waiting (ready or partly collected) and not expired: anything else, a code of another branch or of an expired pass included, is
+     * `invalid_code` and costs a try, so a refusal never tells a guesser which codes exist elsewhere. Two waiting passes that share a code (about one
+     * chance in a million per busy branch) are both refused as `ambiguous_code`: the QR and the manager's hand-over without the pass still work.
+     *
+     * CODE_ATTEMPTS wrong codes by the same staff member lock typed codes (never the QR) until CODE_LOCK_MINUTES after the last wrong one. A right
+     * code does not clear the count, so right and wrong codes cannot be mixed to keep guessing.
+     *
+     * @return array{result: string, reservation: ?PickupReservation, fulfillment: ?OrderFulfillment}
+     */
+    private function verifyCode(string $code, User $staff, string $branchId): array
+    {
+        $key = 'pickup:code:'.$staff->id;
+        if ((int) Cache::get($key, 0) >= self::CODE_ATTEMPTS) {
+            throw OpsError::make('pickup_code_locked', 429, ['minutes' => self::CODE_LOCK_MINUTES]);
+        }
+
+        $matches = PickupReservation::where('branch_id', $branchId)->whereIn('status', ['ready', 'partially_collected'])
+            ->whereNotNull('ready_at')->whereNull('token_used_at')
+            ->where(fn ($q) => $q->whereNull('token_expires_at')->orWhere('token_expires_at', '>', now()))
+            ->get()->filter(fn (PickupReservation $r) => hash_equals($this->manualCodeFor($r->id, $r->ready_at), $code))->values();
+        $result = match ($matches->count()) {
+            0 => 'invalid_code',
+            1 => 'success',
+            default => 'ambiguous_code',
+        };
+        $r = $result === 'success' ? $matches->first() : null;
+        if ($result === 'invalid_code') {
+            Cache::put($key, (int) Cache::get($key, 0) + 1, now()->addMinutes(self::CODE_LOCK_MINUTES));
+        }
+
+        PickupVerification::create(['pickup_reservation_id' => $r?->id, 'verified_by' => $staff->id, 'branch_id' => $branchId, 'result' => $result, 'ip' => request()->ip()]);
+        $this->audit->log($r ? 'pickup.verified_by_code' : 'pickup.verification_failed', $r ?? 'PickupReservation', [], [], ['result' => $result, 'via' => 'code'],
+            branchId: $branchId, actor: $staff);
+
+        return ['result' => $result, 'reservation' => $r, 'fulfillment' => $r?->fulfillment()->with(['items', 'order'])->first()];
     }
 
     /**
@@ -293,5 +345,11 @@ class PickupService
         $raw = hash_hmac('sha256', 'pickup|'.$reservationId.'|'.$issuedAt->format('U'), (string) config('app.key'), true);
 
         return rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
+    }
+
+    /** The bare short code of a pass, from the same inputs as its token (see PickupCode). Protected only so a test can force two passes to share one. */
+    protected function manualCodeFor(string $reservationId, $issuedAt): string
+    {
+        return PickupCode::derive($reservationId, $issuedAt, (string) config('app.key'));
     }
 }

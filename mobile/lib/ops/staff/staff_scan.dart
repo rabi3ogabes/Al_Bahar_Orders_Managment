@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:albahar_customer/core/theme/app_theme.dart';
 import 'package:albahar_customer/core/theme/tokens.dart';
 import 'package:albahar_customer/core/utils/haptics.dart';
 import 'package:albahar_customer/core/widgets/common.dart';
@@ -311,7 +312,8 @@ class _CameraProblem extends StatelessWidget {
   }
 }
 
-/// Type the code under the QR (the camera is not allowed, or the QR is scratched).
+/// Type the short code the customer's pass shows under the QR ("K7M-4QX"), when the camera is not allowed or the QR cannot be read. The helper
+/// line says where the customer sees it, so the two screens match; the server ignores capitals, spaces and dashes (the full QR text still works).
 class _CodeDialog extends StatefulWidget {
   const _CodeDialog();
 
@@ -345,11 +347,24 @@ class _CodeDialogState extends State<_CodeDialog> {
         maxLength: 200,
         autocorrect: false,
         enableSuggestions: false,
+        textCapitalization: TextCapitalization.characters,
         textInputAction: TextInputAction.done,
         textDirection: TextDirection.ltr,
         inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
         onSubmitted: (_) => _submit(),
-        decoration: InputDecoration(labelText: t.passCode),
+        style: context.text.titleLarge?.copyWith(
+          fontFamily: 'monospace',
+          fontFamilyFallback: const ['Menlo', 'Courier New', 'Courier', AppFonts.body],
+          letterSpacing: 2,
+        ),
+        decoration: InputDecoration(
+          labelText: t.passCode,
+          hintText: 'K7M-4QX',
+          hintTextDirection: TextDirection.ltr,
+          helperText: t.passCodeHint,
+          helperMaxLines: 3,
+          counterText: '',
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.cancel)),

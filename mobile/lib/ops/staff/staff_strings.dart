@@ -127,16 +127,22 @@ extension StaffStrings on OpsStrings {
   String get scanHint => _s("Point the camera at the customer's QR code.", 'وجّه الكاميرا إلى رمز QR الخاص بالعميل.');
   String get scanCameraStarting => _s('Opening the camera…', 'جارٍ فتح الكاميرا…');
   String get scanCameraDenied => _s(
-    'The camera is not allowed. Allow it in the phone settings, or type the code under the QR.',
-    'الكاميرا غير مسموح بها. اسمح بها من إعدادات الهاتف، أو اكتب الرمز المكتوب أسفل QR.',
+    'The camera is not allowed. Allow it in the phone settings, or ask the customer for the code under their QR and type it.',
+    'الكاميرا غير مسموح بها. اسمح بها من إعدادات الهاتف، أو اطلب من العميل الرمز المكتوب أسفل رمز QR واكتبه.',
   );
   String get scanCameraUnavailable => _s(
-    'The camera cannot be opened. Type the code under the QR instead.',
-    'تعذّر فتح الكاميرا. اكتب الرمز المكتوب أسفل QR بدلاً من ذلك.',
+    'The camera cannot be opened. Ask the customer for the code under their QR and type it instead.',
+    'تعذّر فتح الكاميرا. اطلب من العميل الرمز المكتوب أسفل رمز QR واكتبه بدلاً من ذلك.',
   );
   String get openSettings => _s('Open settings', 'فتح الإعدادات');
   String get typeCode => _s('Type the code', 'اكتب الرمز');
-  String get passCode => _s('Pass code (under the QR)', 'رمز التصريح (أسفل QR)');
+  String get passCode => _s('Code under the QR', 'الرمز أسفل رمز QR');
+
+  /// Under the field: what the customer sees on their pass, so the two match ("If it can't be scanned, give the staff member this code").
+  String get passCodeHint => _s(
+    'The customer sees it under the QR on their pass, like K7M-4QX. Capitals, spaces and dashes do not matter.',
+    'يظهر للعميل أسفل رمز QR في تصريحه، مثل K7M-4QX. لا تهمّ الأحرف الكبيرة أو المسافات أو الشرطات.',
+  );
   String get checkCode => _s('Check the code', 'تحقق من الرمز');
   String get scanAnother => _s('Scan another pass', 'مسح تصريح آخر');
   String get checking => _s('Checking the pass…', 'جارٍ التحقق من التصريح…');
@@ -153,6 +159,14 @@ extension StaffStrings on OpsStrings {
     ),
     'wrong_branch' => _s('This pass is for another branch.', 'هذا التصريح لفرع آخر.'),
     'not_ready' => _s('This order is not ready for pickup yet.', 'هذا الطلب ليس جاهزاً للاستلام بعد.'),
+    'invalid_code' => _s(
+      'This code does not match a pass waiting at this branch. Check it with the customer, or scan the QR.',
+      'هذا الرمز لا يطابق تصريحاً ينتظر الاستلام في هذا الفرع. تأكد منه مع العميل أو امسح رمز QR.',
+    ),
+    'ambiguous_code' => _s(
+      'This code matches more than one pass. Scan the QR instead, or a manager can hand over without the pass.',
+      'هذا الرمز يطابق أكثر من تصريح. امسح رمز QR بدلاً منه، أو يمكن للمدير التسليم بدون التصريح.',
+    ),
     _ => _s(
       'This code is not a valid pass. Do not hand anything over.',
       'هذا الرمز ليس تصريحاً صالحاً. لا تسلّم أي شيء.',
@@ -347,6 +361,10 @@ extension StaffStrings on OpsStrings {
       'pickup_manual_locked' => _s(
         'Too many wrong tries for this order. Try again in ${minutes ?? 15} minutes.',
         'محاولات خاطئة كثيرة لهذا الطلب. حاول مرة أخرى بعد ${minutes ?? 15} دقيقة.',
+      ),
+      'pickup_code_locked' => _s(
+        'Too many wrong codes. Scan the QR instead, or type a code again in ${minutes ?? 15} minutes.',
+        'رموز خاطئة كثيرة. امسح رمز QR بدلاً من ذلك، أو اكتب الرمز مرة أخرى بعد ${minutes ?? 15} دقيقة.',
       ),
       'pickup_reason_required' => manualReasonNeeded,
       'quantity_invalid' => _s('Check the quantities to hand over.', 'راجع الكميات المراد تسليمها.'),

@@ -144,6 +144,30 @@ it('verifies a pickup pass, rejects tampered codes and records a partial then fu
     Livewire::test(PickupScanner::class)->set('branchId', $this->w->a->id)->assertSet('branchId', $this->w->a->id)->set('code', $pass['qr_payload'])->call('verify')->assertForbidden();
 });
 
+it('takes the short code under the QR at the dashboard counter, says plainly when it does not match, and locks after five wrong codes', function () {
+    $order = placePickup($this->w);
+    $f = $order->fulfillments->first();
+    $pickupStaff = staffWithRole('pickup_employee', $this->w->a);
+    $this->actingAs($pickupStaff);
+    Livewire::test(PickupIndex::class, ['tab' => 'preparing'])->call('markReady', $f->id);
+    $code = app(PickupService::class)->pass($f->pickup->fresh())['manual_code'];
+    $wrong = $code === 'K7M-4QX' ? 'K7M-4QY' : 'K7M-4QX';
+
+    Livewire::test(PickupScanner::class)->assertSee('K7M-4QX', false) // the field's example is the code's shape
+        ->set('code', $wrong)->call('verify')->assertSet('result', 'invalid_code')->assertSet('reservationId', null)
+        ->assertSee(__('sales_admin.scan_invalid_code'))
+        ->set('code', strtolower($code))->call('verify')->assertSet('result', 'success')->assertSet('reservationId', $f->pickup->id)
+        ->assertSee($order->number);
+
+    $scanner = Livewire::test(PickupScanner::class);
+    foreach (range(1, PickupService::CODE_ATTEMPTS - 1) as $_) {
+        $scanner->set('code', $wrong)->call('verify')->assertSet('result', 'invalid_code');
+    }
+    $scanner->set('code', $code)->call('verify')->assertDispatched('toast', type: 'error')->assertSet('reservationId', null);
+    // The scanned QR still works for the same person.
+    $scanner->set('code', app(PickupService::class)->pass($f->pickup->fresh())['qr_payload'])->call('verify')->assertSet('result', 'success');
+});
+
 it('runs the driver flow from dispatch to delivered with COD collection', function () {
     Storage::fake('local');
     $order = placeDeliveryOrder($this->w);

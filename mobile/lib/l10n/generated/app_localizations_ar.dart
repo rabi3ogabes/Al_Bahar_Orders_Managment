@@ -1362,6 +1362,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pickupPassInstructions => 'أظهر هذا الرمز لدى موظف الصالة لاستلام طلبك.';
 
   @override
+  String get pickupCodeHint => 'إن تعذّر المسح، أعطِ الموظف هذا الرمز.';
+
+  @override
+  String pickupCodeLabel(String code) {
+    return 'رمز الاستلام: $code';
+  }
+
+  @override
   String passExpires(String time) {
     return 'صالح حتى $time';
   }

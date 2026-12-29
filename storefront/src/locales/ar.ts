@@ -458,6 +458,8 @@ export const ar: Record<string, string> = {
   "order.directions": "الاتجاهات",
   "order.pickup_pass": "تصريح الاستلام",
   "order.pickup_pass_text": "اعرض هذا الرمز في {branch} لاستلام طلبك.",
+  "order.pickup_code_label": "رمز الاستلام: {code}",
+  "order.pickup_code_hint": "إن تعذّر المسح، أعطِ الموظف هذا الرمز.",
   "order.valid_until": "صالح حتى {d}",
   "order.progress": "مراحل الطلب",
   "order.method": "طريقة الدفع",

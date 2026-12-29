@@ -11,6 +11,7 @@ return [
         'pickup_details_mismatch' => 'These details do not match an order waiting at this branch. Check the order number and the last 4 digits of the phone number.',
         'pickup_manual_locked' => 'Too many wrong tries for this order. Try again in :minutes minutes.',
         'pickup_reason_required' => 'Write why the pass is not used (at least 3 characters).',
+        'pickup_code_locked' => 'Too many wrong pickup codes. Scan the QR instead, or type a code again in :minutes minutes.',
         'delivery_not_yours' => 'This delivery belongs to another driver.',
     ],
 

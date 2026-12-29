@@ -11,6 +11,7 @@ import { cx, mapsHref, money, telHref } from '../lib/format';
 import { orderDealSavings, orderLineDeal } from '../lib/deals';
 import { invoiceFailure } from '../lib/invoice';
 import { paymentStatusKey } from '../lib/payReasons';
+import { spellPickupCode } from '../lib/pickupCode';
 import type { OrderDetail, PaymentAction, TimelineEvent } from '../lib/types';
 import { Alert, Badge, Pic, Select, Skeleton, Textarea } from './ui';
 import { ConfirmDialog } from './Dialogs';
@@ -34,14 +35,23 @@ export function PaymentBadge({ o }: { o: Pick<OrderDetail, 'payment_status' | 'p
 
 export function PickupPass({ orderId, fulfillmentId }: { orderId: string; fulfillmentId: string }) {
   const { t, date } = useI18n();
-  const pass = useQuery({ queryKey: ['pass', orderId, fulfillmentId], retry: false, queryFn: async () => (await get<{ data: { qr_payload: string; expires_at: string | null; branch: { name: string } } }>(`/orders/${orderId}/fulfillments/${fulfillmentId}/pickup-pass`)).data });
+  const pass = useQuery({ queryKey: ['pass', orderId, fulfillmentId], retry: false, queryFn: async () => (await get<{ data: { qr_payload: string; manual_code?: string | null; expires_at: string | null; branch: { name: string } } }>(`/orders/${orderId}/fulfillments/${fulfillmentId}/pickup-pass`)).data });
   const [svg, setSvg] = useState('');
   useEffect(() => { if (pass.data) QRCode.toString(pass.data.qr_payload, { type: 'svg', margin: 1, width: 220, color: { dark: '#2a1a20', light: '#ffffff' } }).then(setSvg).catch(() => setSvg('')); }, [pass.data]);
   if (!pass.data) return null;
+  const code = pass.data.manual_code;
   return (
     <div className="mt-4 flex flex-col items-center gap-3 rounded-3xl border border-brass/40 bg-brass-tint/50 p-6 text-center">
       <p className="eyebrow">{t('order.pickup_pass')}</p>
       <div className="rounded-2xl bg-white p-3" dangerouslySetInnerHTML={{ __html: svg }} aria-label={t('order.pickup_pass')} role="img" />
+      {code && (
+        <div className="flex flex-col items-center gap-1" data-testid="pickup-code">
+          {/* The code under the QR, for when the counter cannot scan it: always left to right, never translated. */}
+          <p dir="ltr" translate="no" aria-hidden="true" className="select-all font-mono text-3xl font-semibold tracking-[0.15em] text-ink">{code}</p>
+          <span className="sr-only">{t('order.pickup_code_label', { code: spellPickupCode(code) })}</span>
+          <p className="text-sm text-ink-soft">{t('order.pickup_code_hint')}</p>
+        </div>
+      )}
       <p className="text-sm text-ink-soft">{t('order.pickup_pass_text', { branch: pass.data.branch.name })}</p>
       {pass.data.expires_at && <p className="text-xs text-muted">{t('order.valid_until', { d: date(pass.data.expires_at) })}</p>}
     </div>

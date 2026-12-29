@@ -511,6 +511,14 @@ void main() {
       ('wrong_branch', 'This pass is for another branch.'),
       ('not_ready', 'This order is not ready for pickup yet.'),
       ('invalid_token', 'This code is not a valid pass. Do not hand anything over.'),
+      (
+        'invalid_code',
+        'This code does not match a pass waiting at this branch. Check it with the customer, or scan the QR.',
+      ),
+      (
+        'ambiguous_code',
+        'This code matches more than one pass. Scan the QR instead, or a manager can hand over without the pass.',
+      ),
     ]) {
       testWidgets('a refused pass ($result) says why in plain words and nothing can be handed over', (tester) async {
         final repo = _branch()..verifyAnswer = PickupCheck(result: result);
@@ -546,7 +554,7 @@ void main() {
       expect(repo.verified.map((v) => v.code), ['ABPK1.one', 'ABPK1.two']);
     });
 
-    testWidgets('the camera is not allowed: a clear message, the settings, and the code can be typed instead', (
+    testWidgets('the camera is not allowed: a clear message, the settings, and the code under the QR can be typed instead', (
       tester,
     ) async {
       final source = FakeScanSource(camera: ScanCameraState.permissionDenied);
@@ -556,18 +564,44 @@ void main() {
       await settle(tester);
       expect(find.byKey(const ValueKey('scan-camera-problem')), findsOneWidget);
       expect(
-        find.text('The camera is not allowed. Allow it in the phone settings, or type the code under the QR.'),
+        find.text(
+          'The camera is not allowed. Allow it in the phone settings, or ask the customer for the code under their QR and type it.',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Open settings'));
       expect(source.settingsOpened, 1);
       await tester.tap(find.byKey(const ValueKey('scan-type-code')));
       await settle(tester);
+      // The field says what the customer sees on their pass, with the code's shape as the example.
+      expect(find.text('Code under the QR'), findsOneWidget);
+      expect(
+        find.text('The customer sees it under the QR on their pass, like K7M-4QX. Capitals, spaces and dashes do not matter.'),
+        findsOneWidget,
+      );
+      expect(find.text('K7M-4QX'), findsOneWidget);
+      final field = tester.widget<TextField>(find.byKey(const ValueKey('scan-code-field')));
+      expect(field.textDirection, TextDirection.ltr);
+      expect(field.textCapitalization, TextCapitalization.characters);
+      await tester.enterText(find.byKey(const ValueKey('scan-code-field')), 'k7m-4qx');
+      await tester.tap(find.text('Check the code'));
+      await settle(tester);
+      expect(repo.verified.single, (code: 'k7m-4qx', branchId: 'b1'), reason: 'the server reads any case and the dash');
+      expect(find.text('The pass is valid'), findsOneWidget);
+    });
+
+    testWidgets('the full QR text pasted into the box still works', (tester) async {
+      final source = FakeScanSource(camera: ScanCameraState.unavailable);
+      final repo = _branch()..verifyAnswer = check();
+      await _pump(tester, repo, scanner: source);
+      await tester.tap(_scanTop);
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('scan-type-code')));
+      await settle(tester);
       await tester.enterText(find.byKey(const ValueKey('scan-code-field')), 'ABPK1.typed');
       await tester.tap(find.text('Check the code'));
       await settle(tester);
       expect(repo.verified.single.code, 'ABPK1.typed');
-      expect(find.text('The pass is valid'), findsOneWidget);
     });
 
     testWidgets('no camera at all: says so and offers to try again', (tester) async {
@@ -575,9 +609,34 @@ void main() {
       await _pump(tester, _branch(), scanner: source);
       await tester.tap(_scanTop);
       await settle(tester);
-      expect(find.text('The camera cannot be opened. Type the code under the QR instead.'), findsOneWidget);
+      expect(
+        find.text('The camera cannot be opened. Ask the customer for the code under their QR and type it instead.'),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Try again'));
       expect(source.starts, 2);
+    });
+
+    testWidgets('too many wrong codes: says to scan the QR or wait, and the scanner stays ready', (tester) async {
+      final source = FakeScanSource(camera: ScanCameraState.unavailable);
+      final repo = _branch()
+        ..verifyError = const ApiException(
+          kind: ApiErrorKind.rateLimited,
+          statusCode: 429,
+          code: 'pickup_code_locked',
+          context: {'minutes': 15},
+        );
+      await _pump(tester, repo, scanner: source);
+      await tester.tap(_scanTop);
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('scan-type-code')));
+      await settle(tester);
+      await tester.enterText(find.byKey(const ValueKey('scan-code-field')), 'K7M-4QX');
+      await tester.tap(find.text('Check the code'));
+      await settle(tester);
+      expect(find.text('Too many wrong codes. Scan the QR instead, or type a code again in 15 minutes.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('handover-confirm')), findsNothing);
+      expect(find.byKey(const ValueKey('scan-type-code')), findsOneWidget);
     });
 
     testWidgets('a pass check that could not be made says why and the scanner stays ready', (tester) async {
@@ -647,6 +706,26 @@ void main() {
       await settle(tester);
       expect(find.text('التصريح صالح'), findsOneWidget);
       expect(find.text('حصّل المبلغ أولاً'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Arabic: no camera, and the code box says what the customer sees, the code itself left to right', (tester) async {
+      final repo = _branch()..verifyAnswer = check();
+      final source = FakeScanSource(camera: ScanCameraState.unavailable);
+      await _pump(tester, repo, variant: _phoneAr, scanner: source);
+      await tester.tap(_scanTop);
+      await settle(tester);
+      expect(find.text('تعذّر فتح الكاميرا. اطلب من العميل الرمز المكتوب أسفل رمز QR واكتبه بدلاً من ذلك.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('scan-type-code')));
+      await settle(tester);
+      expect(find.text('الرمز أسفل رمز QR'), findsOneWidget);
+      expect(find.text('يظهر للعميل أسفل رمز QR في تصريحه، مثل K7M-4QX. لا تهمّ الأحرف الكبيرة أو المسافات أو الشرطات.'), findsOneWidget);
+      expect(tester.widget<TextField>(find.byKey(const ValueKey('scan-code-field'))).textDirection, TextDirection.ltr);
+      await tester.enterText(find.byKey(const ValueKey('scan-code-field')), 'K7M-4QX');
+      await tester.tap(find.text('تحقق من الرمز'));
+      await settle(tester);
+      expect(repo.verified.single.code, 'K7M-4QX');
+      expect(find.text('التصريح صالح'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

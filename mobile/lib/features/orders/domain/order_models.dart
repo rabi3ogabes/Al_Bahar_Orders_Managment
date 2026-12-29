@@ -800,20 +800,24 @@ class TimelineEntry {
 
 @immutable
 class PickupPass {
-  const PickupPass({required this.qrPayload, this.expiresAt, this.branchName, this.status});
+  const PickupPass({required this.qrPayload, this.manualCode, this.expiresAt, this.branchName, this.status});
   factory PickupPass.fromJson(JsonMap json) => PickupPass(
     qrPayload: asString(json['qr_payload']),
+    manualCode: asStringOrNull(json['manual_code']),
     expiresAt: asDate(json['expires_at']),
     branchName: asStringOrNull(asMapOrNull(json['branch'])?['name'] ?? json['branch']),
     status: asStringOrNull(json['status']),
   );
   final String qrPayload;
+
+  /// The short code shown under the QR ("K7M-4QX") for when the counter cannot scan it; null from an older server.
+  final String? manualCode;
   final DateTime? expiresAt;
   final String? branchName;
   final String? status;
 
   @override
-  String toString() => 'PickupPass(status: $status)'; // never log the payload
+  String toString() => 'PickupPass(status: $status)'; // never log the payload or the code
 }
 
 /// Cancellation reason codes (subset of the backend's list, which also has `payment_issue`).

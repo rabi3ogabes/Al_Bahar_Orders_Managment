@@ -1141,6 +1141,19 @@
   "@pickupPassTitle": {},
   "pickupPassInstructions": "Show this code at the showroom counter to collect your order.",
   "@pickupPassInstructions": {},
+  "pickupCodeHint": "If it can't be scanned, give the staff member this code.",
+  "@pickupCodeHint": {
+    "description": "Under the short code below the pickup QR."
+  },
+  "pickupCodeLabel": "Pickup code: {code}",
+  "@pickupCodeLabel": {
+    "description": "Screen reader label of the short code under the pickup QR; code is spelled one character at a time.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "passExpires": "Valid until {time}",
   "@passExpires": {
     "placeholders": {
