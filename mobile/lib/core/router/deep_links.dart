@@ -138,8 +138,9 @@ String notificationLocation(Map<String, dynamic> data) {
   if (event.startsWith('support.') && id('ticket_id') != null) return '/support/${id('ticket_id')}';
   // A repeat order's messages: "placed" is about the new order (its reference is the order), the others about the plan.
   if (event == 'repeat_order.placed' && id('reference') != null) return '/orders/${id('reference')}';
-  if (event.startsWith('repeat_order.'))
+  if (event.startsWith('repeat_order.')) {
     return id('reference') != null ? '/repeat-orders/${id('reference')}' : '/repeat-orders';
+  }
   if (event.startsWith('running_low.')) return '/running-low';
   if (event.startsWith('product.') && id('product_id') != null) return '/products/${id('product_id')}';
   return '/notifications';
