@@ -98,7 +98,7 @@
                     @if ($drawer)
                         {{-- Narrow window: one readable row per line instead of a five-column table. --}}
                         <ul class="divide-y divide-sand-100 border-t border-sand-100 dark:divide-ink-800 dark:border-ink-800">
-                            @foreach ($f->items as $it)
+                            @foreach ($f->items->sortBy(fn ($i) => $i->bundle_id ?? '') as $it)
                                 <li @class(['flex items-start gap-3 px-5 py-3.5', 'opacity-60' => $it->quantity === 0]) wire:key="it-{{ $it->id }}">
                                     <div class="min-w-0 flex-1">
                                         <span @class(['block font-medium text-ink-900 dark:text-ivory', 'line-through' => $it->quantity === 0])>{{ $it->name() }}</span>
@@ -117,7 +117,7 @@
                         <table class="table">
                             <thead><tr><th>{{ __('sales_admin.item') }}</th><th class="!text-end">{{ __('admin.quantity') }}</th><th class="!text-end">{{ __('sales_admin.handed_over') }}</th><th class="!text-end">{{ __('sales_admin.unit_price') }}</th><th class="!text-end">{{ __('admin.total') }}</th></tr></thead>
                             <tbody>
-                            @foreach ($f->items as $it)
+                            @foreach ($f->items->sortBy(fn ($i) => $i->bundle_id ?? '') as $it)
                                 <tr @class(['opacity-60' => $it->quantity === 0]) wire:key="it-{{ $it->id }}">
                                     <td class="max-w-[18rem]">
                                         <span @class(['block truncate font-medium text-ink-900 dark:text-ivory', 'line-through' => $it->quantity === 0])>{{ $it->name() }}</span>

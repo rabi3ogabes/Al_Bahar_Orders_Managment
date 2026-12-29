@@ -6,6 +6,8 @@ import 'package:albahar_customer/core/widgets/state_views.dart';
 import 'package:albahar_customer/features/catalog/domain/catalog_models.dart';
 import 'package:albahar_customer/features/catalog/presentation/product_list_screen.dart';
 import 'package:albahar_customer/features/catalog/presentation/state/catalog_providers.dart';
+import 'package:albahar_customer/features/kits/presentation/kit_providers.dart';
+import 'package:albahar_customer/features/kits/presentation/kit_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -94,6 +96,11 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                   },
                 ),
               ),
+            // Ready-made kits that hold this aisle's products (nothing when there are none).
+            KitsShelf(
+              where: KitsWhere(category: widget.categoryId),
+              title: context.l10n.kitsCategoryTitle,
+            ),
           ],
         ),
       ),

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_ALERTS_CONFIG, alertStatus, findAlert, priceMove, productControls, productPath } from '../src/lib/alertsCore.ts';
+import { DEFAULT_ALERTS_CONFIG, alertStatus, findAlert, fromWishlist, priceMove, productControls, productPath } from '../src/lib/alertsCore.ts';
 import { en } from '../src/locales/en.ts';
 import { ar } from '../src/locales/ar.ts';
 
@@ -69,4 +69,13 @@ test('every alert text exists in English and Arabic', () => {
   assert.ok(keys(en).length >= 12);
   assert.deepEqual(keys(ar), keys(en));
   for (const k of keys(en)) assert.ok(en[k].trim() && ar[k].trim(), k);
+});
+
+test('a price alert the store started from the wishlist says so; one the customer asked for does not', () => {
+  assert.equal(fromWishlist({ source: 'wishlist' }), true);
+  assert.equal(fromWishlist({ source: 'customer' }), false);
+  assert.equal(fromWishlist({}), false, 'an older server sends no source');
+  for (const k of ['alerts.from_wishlist', 'alerts.stop_all', 'alerts.stop_all_confirm', 'alerts.stopped_all', 'alerts.stopped_text', 'alerts.calm_note']) {
+    assert.ok(en[k] && ar[k] && en[k] !== ar[k], `${k} in both languages`);
+  }
 });

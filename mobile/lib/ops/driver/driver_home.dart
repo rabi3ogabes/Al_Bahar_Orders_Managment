@@ -15,6 +15,7 @@ import 'package:albahar_customer/ops/driver/driver_job_view.dart';
 import 'package:albahar_customer/ops/driver/driver_offline_banner.dart';
 import 'package:albahar_customer/ops/driver/driver_outbox_widgets.dart';
 import 'package:albahar_customer/ops/driver/driver_providers.dart';
+import 'package:albahar_customer/ops/driver/driver_ratings.dart';
 import 'package:albahar_customer/ops/driver/driver_strings.dart';
 import 'package:albahar_customer/ops/driver/driver_support.dart';
 import 'package:albahar_customer/ops/driver/driver_tracker.dart';
@@ -213,6 +214,14 @@ class _DriverHomeState extends ConsumerState<DriverHome> with OpsPolling {
               icon: const Icon(Icons.today_rounded),
               onPressed: () => unawaited(
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DriverDayScreen())),
+              ),
+            ),
+            IconButton(
+              key: const ValueKey('open-my-ratings'),
+              tooltip: t.myRatings,
+              icon: const Icon(Icons.star_outline_rounded),
+              onPressed: () => unawaited(
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DriverRatingsScreen())),
               ),
             ),
             const OpsAccountMenu(),

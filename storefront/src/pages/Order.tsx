@@ -16,6 +16,7 @@ import { SideDrawer } from '../components/SideDrawer';
 import { usePayInstead } from '../components/PayInstead';
 import { FawranPanel } from '../components/Fawran';
 import { fawranStateOf } from '../lib/fawran';
+import { RatingCard } from '../components/RatingCard';
 import { Alert, Badge, Button, EmptyState, LinkButton, Skeleton, Spinner } from '../components/ui';
 
 export { statusTone };
@@ -102,6 +103,7 @@ export default function Order() {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
+          <RatingCard o={o} />
           {o.fulfillments.map((f) => <FulfillmentCard key={f.id} o={o} f={f} />)}
           <TimelineCard events={timeline.data} loading={timeline.isLoading} />
         </div>

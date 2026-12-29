@@ -15,6 +15,7 @@ import { CardSkeletons, ProductCard } from '../components/ProductCard';
 import { Pic, Skeleton } from '../components/ui';
 import { BannerSlider } from '../components/BannerSlider';
 import { AuctionBand } from './Home';
+import { KitsSection } from '../components/KitsSection';
 
 const pill = 'inline-flex h-[52px] items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold transition-transform hover:-translate-y-0.5';
 
@@ -214,6 +215,7 @@ export default function FreshHome() {
       <BuyAgain />
       <DealsStrip />
       {!has('categories') && <Categories items={catApi.data ?? []} />}
+      <KitsSection where={{ home: true }} title={t('kits.home_title')} />
       {home.isLoading && <div className="wrap fx-sec"><Skeleton className="mb-8 h-10 w-72" /><CardSkeletons n={6} /></div>}
       {!has('best_sellers', 'featured_products', 'recommended') && <ProductRow eyebrow={t('fresh.best_eyebrow')} title={t('fresh.best_title')} items={bestApi.data ?? []} />}
       {rest.map(render)}

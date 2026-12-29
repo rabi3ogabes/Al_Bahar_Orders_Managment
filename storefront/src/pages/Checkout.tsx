@@ -26,7 +26,7 @@ import { NoPaymentPanel } from '../components/NoPayment';
 import { nothingToPayWith, payReason } from '../lib/payReasons';
 import { walletAtCheckout } from '../lib/wallet';
 import { WalletRows, WalletToggle } from '../components/WalletBits';
-import { dealSavingsSplit, isDealChanged, minusDeal, quoteFromDealChanged, quoteLineText, readQuoteDeal } from '../lib/deals';
+import { dealSavingsSplit, isDealChanged, minusDeal, positiveMoney, quoteFromDealChanged, quoteLineText, readQuoteDeal } from '../lib/deals';
 
 type Method = 'sadad' | 'cod' | 'pay_at_pickup' | 'fawran';
 /** The ways to pay this page can draw. A code from a newer server is left out rather than shown without words. */
@@ -194,7 +194,7 @@ export default function Checkout() {
 
   const quote = useQuery({
     // The server prices its own copy of the bag: ask only once every change made in the cart panel has reached it (a quantity changed while this page is open).
-    queryKey: ['quote', options, cart.count], enabled: !!user && cart.lines.length > 0 && ready && !cart.adding, placeholderData: (p) => p,
+    queryKey: ['quote', options, cart.count], enabled: !!user && !cart.empty && ready && !cart.adding, placeholderData: (p) => p,
     queryFn: async () => (await post<{ data: Quote }>('/checkout/quote', options)).data,
     retry: false,
   });
@@ -283,7 +283,7 @@ export default function Checkout() {
   if (!user) {
     return <div className="wrap py-16"><EmptyState heading="h1" icon={<Lock size={28} />} title={t('checkout.signin_title')} text={t('checkout.signin_text')} action={<Button size="lg" onClick={() => authModal.open({ reason: t('auth.reason_checkout') })}>{t('auth.sign_in')}</Button>} /></div>;
   }
-  if (!cart.loading && cart.lines.length === 0 && !place.isPending && !place.isSuccess) {
+  if (!cart.loading && cart.empty && !place.isPending && !place.isSuccess) {
     return <div className="wrap py-16"><EmptyState heading="h1" title={t('cart.empty')} text={t('cart.empty_text')} action={<Button size="lg" onClick={() => nav('/shop')}>{t('cart.continue')}</Button>} /></div>;
   }
 
@@ -306,7 +306,9 @@ export default function Checkout() {
   const feeLine = deliveryFeeLine(q, (v, cur) => money(v, cur, locale));
   // The deal part of the discount is its own row ("Deal savings"), so it is not counted twice.
   const dealSplit = dealSavingsSplit(q, (v, cur) => money(v, cur, locale));
-  const discountRow = minusDeal(feeLine.discount, dealSplit, (v, cur) => money(v, cur, locale));
+  // Kits save inside the discount too: their own row ("Kits"), so the rest of the discount is what a coupon or a promotion took off.
+  const kitSave = positiveMoney((q?.totals as { kit_savings?: unknown } | undefined)?.kit_savings);
+  const discountRow = minusDeal(minusDeal(feeLine.discount, dealSplit, (v, cur) => money(v, cur, locale)), { deal: kitSave, inDiscount: true }, (v, cur) => money(v, cur, locale));
   const quoteErrors = (q?.errors ?? []).filter((e) => e.code !== 'slot_required' && e.code !== 'slot_unavailable');
   const extra = extraDelivery(q, (v, cur) => money(v, cur, locale));
   // Never twice: not while an order is on its way, nor after it was accepted (the page is then leaving for the payment page or the order). Not while a bag change is still travelling to the server.
@@ -424,6 +426,14 @@ export default function Checkout() {
           <div className="rounded-[28px] border border-line bg-paper p-6">
             <h2 className="text-3xl">{t('checkout.summary')}</h2>
             <ul className="mt-5 max-h-64 space-y-4 overflow-y-auto pe-1">
+              {cart.kits.map((r) => (
+                <li key={r.id} className="flex gap-3.5" data-testid="checkout-kit">
+                  <div className="relative w-16 shrink-0"><Pic src={r.kit?.image_url} alt={r.kit?.name ?? ''} ratio="1/1" className="rounded-xl" /><span className="absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-bg">{r.quantity}</span></div>
+                  <div className="min-w-0 flex-1 text-sm"><p className="eyebrow !text-[10px] text-brass-deep">{t('kits.cart_label')}</p><p className="line-clamp-2 font-display text-lg leading-tight">{r.kit?.name ?? t('kits.not_found')}</p>
+                    {r.kit && <p className="line-clamp-1 text-xs text-muted">{r.kit.items.map((i) => `${i.quantity} × ${i.name}`).join(' · ')}</p>}</div>
+                  <span className="text-sm font-semibold tabular-nums">{r.line_total.formatted}</span>
+                </li>
+              ))}
               {cart.lines.map((l) => {
                 const dealLine = readQuoteDeal(q?.lines.find((x) => x.variant_id === l.variantId)?.deal);
                 const dealText = quoteLineText(t, locale, dealLine, { per_order: l.deal?.limit_per_order, per_customer: l.deal?.limit_per_customer });
@@ -450,6 +460,7 @@ export default function Checkout() {
             <dl className={cx('mt-5 space-y-2.5 border-t border-line pt-5 text-sm transition-opacity', quote.isFetching && 'opacity-60')}>
               <Row k={t('cart.subtotal')} v={(q?.totals.subtotal ?? cart.subtotal).formatted} />
               {dealSplit.deal && <Row k={t('deal.savings')} v={`− ${dealSplit.deal.formatted}`} good />}
+              {kitSave && <Row k={t('kits.page_title')} v={`− ${kitSave.formatted}`} good />}
               {discountRow && <Row k={t('checkout.discount')} v={`− ${discountRow.formatted}`} good />}
               {q && parseFloat(q.totals.loyalty_discount.amount) > 0 && <Row k={t('checkout.points_discount')} v={`− ${q.totals.loyalty_discount.formatted}`} good />}
               <DeliveryFeeRow line={feeLine} />

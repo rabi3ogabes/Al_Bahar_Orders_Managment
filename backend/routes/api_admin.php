@@ -146,6 +146,7 @@ Route::controller(V1\Admin\StaffPickupController::class)->group(function () {
 });
 
 // The driver's own day and the steps that belong to him alone (docs/guides/DRIVER_APP.md): signed in as a driver is enough, no finance right needed.
+Route::get('dispatch/driver/ratings', [V1\Ratings\DriverRatingController::class, 'index'])->name('dispatch.driver.ratings');
 Route::controller(V1\Admin\DriverDayController::class)->group(function () {
     Route::get('dispatch/driver/day', 'day')->name('dispatch.driver.day');
     Route::post('dispatch/jobs/{delivery}/decline', 'decline')->middleware('throttle:30,1')->name('dispatch.jobs.decline');

@@ -40,6 +40,8 @@ final class PermissionRegistry
         // override = the per-customer COD trust decision (always allow / always block cash on delivery): docs/api/COD_TRUST.md.
         'customers' => [['view', 'edit', 'export', 'override'], 'Customers', 'العملاء'],
         'reviews' => [['view', 'approve', 'delete'], 'Reviews & Q&A', 'التقييمات والأسئلة'],
+        'ratings' => [['view', 'edit'], 'Order & driver ratings', 'تقييمات الطلبات والسائقين'],
+        'kits' => [['view', 'create', 'edit', 'delete'], 'Ready-made kits', 'الباقات الجاهزة'],
         'support' => [['view', 'create', 'edit', 'assign'], 'Support', 'الدعم'],
         'marketing' => [['view', 'create', 'edit', 'delete', 'approve'], 'Marketing', 'التسويق'],
         'loyalty' => [['view', 'edit', 'override'], 'Loyalty & referrals', 'الولاء والإحالات'],
@@ -73,7 +75,7 @@ final class PermissionRegistry
             'dashboard.view', 'board.view', 'branches.view', 'branches.edit', 'employees.*', 'zones.view', 'catalog.view', 'pricing.view', 'pricing.edit',
             'inventory.*', 'transfers.*', 'stocktaking.*', 'purchasing.view', 'purchasing.create', 'purchasing.edit', 'purchasing.approve',
             'suppliers.view', 'orders.*', 'pickup.*', 'deliveries.*', 'payments.view', 'payments.create', 'payments.edit', 'payments.verify_transfer', 'refunds.view', 'refunds.create',
-            'reconciliation.view', 'reconciliation.create', 'reports.view', 'reports.export', 'customers.view', 'support.view',
+            'reconciliation.view', 'reconciliation.create', 'reports.view', 'reports.export', 'customers.view', 'support.view', 'ratings.*',
         ]],
         'inventory_manager' => ['branch', 'Inventory Manager', 'مدير المخزون', [
             'dashboard.view', 'catalog.view', 'inventory.*', 'transfers.*', 'stocktaking.*', 'purchasing.*', 'suppliers.*', 'reports.view',
@@ -95,7 +97,7 @@ final class PermissionRegistry
         ]],
         'marketing_manager' => ['global', 'Marketing Manager', 'مدير التسويق', [
             'dashboard.view', 'marketing.*', 'cms.*', 'notifications.*', 'loyalty.view', 'loyalty.edit', 'catalog.view', 'customers.view',
-            'reviews.*', 'reports.view',
+            'reviews.*', 'reports.view', 'kits.*', 'ratings.view',
         ]],
         'accountant' => ['global', 'Accountant', 'المحاسب', [
             'dashboard.view', 'payments.*', 'refunds.*', 'reconciliation.*', 'orders.view', 'customers.view', 'reports.view', 'reports.export', 'wallet.view',
@@ -103,7 +105,7 @@ final class PermissionRegistry
         ]],
         'customer_support' => ['global', 'Customer Support', 'خدمة العملاء', [
             'dashboard.view', 'customers.view', 'customers.edit', 'orders.view', 'orders.create', 'orders.edit', 'support.*', 'reviews.*', 'refunds.view',
-            'refunds.create', 'deliveries.view', 'pickup.view', 'payments.view', 'catalog.view', 'loyalty.view', 'wallet.view',
+            'refunds.create', 'deliveries.view', 'pickup.view', 'payments.view', 'catalog.view', 'loyalty.view', 'wallet.view', 'ratings.*',
         ]],
         'auditor' => ['global', 'Auditor (read-only)', 'مدقق (قراءة فقط)', ['*.view', 'audit.export', 'reports.export']],
     ];
@@ -146,6 +148,8 @@ final class PermissionRegistry
         ],
         'customers' => [
             'customers_view' => ['keys' => ['customers.view']],
+            'ratings_view' => ['keys' => ['ratings.view']],
+            'ratings_follow_up' => ['keys' => ['ratings.edit'], 'needs' => ['ratings_view']],
         ],
         'support' => [
             'support_view' => ['keys' => ['support.view']],
@@ -177,7 +181,7 @@ final class PermissionRegistry
         'branch_manager' => [
             'home', 'orders_view', 'orders_prepare', 'orders_create', 'orders_cancel', 'refunds_request', 'pickup_view', 'pickup_handover',
             'deliveries_view', 'deliveries_manage', 'deliveries_assign', 'stock_view', 'stock_adjust', 'stock_count', 'stock_transfer',
-            'stock_approve', 'products_view', 'prices_edit', 'customers_view', 'support_view', 'reports_view', 'reports_export',
+            'stock_approve', 'products_view', 'prices_edit', 'customers_view', 'ratings_view', 'ratings_follow_up', 'support_view', 'reports_view', 'reports_export',
             'cash_view', 'cash_collect', 'cash_handover', 'fawran_verify', 'staff_view',
         ],
         'order_desk' => [
@@ -206,7 +210,7 @@ final class PermissionRegistry
      * Modules that configure the whole company (or the public site) and therefore never appear in a branch employee's checklist,
      * plus the employees.* actions that would let a branch employee create or change other accounts.
      */
-    public const ADMIN_ONLY_MODULES = ['roles', 'settings', 'notifications', 'cms', 'marketing', 'audit', 'branches', 'zones', 'auctions', 'loyalty', 'reviews', 'wallet'];
+    public const ADMIN_ONLY_MODULES = ['roles', 'settings', 'notifications', 'cms', 'marketing', 'audit', 'branches', 'zones', 'auctions', 'loyalty', 'reviews', 'wallet', 'kits'];
 
     /**
      * catalog.create/edit/delete/approve change the SHARED product catalog (every branch and the website): the dashboard needs them company-wide and the staff

@@ -3,16 +3,19 @@
 namespace App\Livewire\Admin\Organization;
 
 use App\Domain\Auctions\Services\AuctionTickSchedule;
+use App\Domain\Catalog\Services\StockAlertDigest;
 use App\Domain\Fulfillment\Services\DeliveryFollowUpSettings;
 use App\Domain\Fulfillment\Services\DispatchSettings;
 use App\Domain\Identity\Services\FreshTwoFactor;
 use App\Domain\Identity\Services\SecuritySettingGuard;
 use App\Domain\Inventory\Services\StockPlanningSettings;
 use App\Domain\Inventory\Services\StocktakeApprovals;
+use App\Domain\Kits\Support\KitSettings;
 use App\Domain\Operations\Services\OpsClock;
 use App\Domain\Operations\Services\WallDisplaySession;
 use App\Domain\Orders\Printing\PrintSettings;
 use App\Domain\Payments\Services\CashShiftSettings;
+use App\Domain\Ratings\Support\RatingSettings;
 use App\Domain\Settings\Services\Settings;
 use App\Domain\Trust\Services\CodTrustSettings;
 use App\Domain\Wallet\Services\WalletSettings;
@@ -115,6 +118,7 @@ class SettingsIndex extends Component
                 'orders.default_prep_minutes' => ['type' => 'int', 'rules' => $int(1, 240), 'suffix' => 'min'],
                 'orders.default_delivery_minutes' => ['type' => 'int', 'rules' => $int(1, 240), 'suffix' => 'min'],
                 ...self::deliveryFollowUpSchema(),
+                ...KitSettings::schema(),
             ],
             'security' => [
                 'auth.staff_two_factor_required' => ['type' => 'bool', 'rules' => ['boolean']],
@@ -159,6 +163,8 @@ class SettingsIndex extends Component
                 'alerts.retention_days' => ['type' => 'int', 'rules' => $int(7, 365), 'suffix' => 'days'],
                 'alerts.quiet_start' => ['type' => 'text', 'rules' => ['nullable', 'date_format:H:i', 'required_with:values.notifications.alerts__quiet_end'], 'dir' => 'ltr'],
                 'alerts.quiet_end' => ['type' => 'text', 'rules' => ['nullable', 'date_format:H:i', 'required_with:values.notifications.alerts__quiet_start'], 'dir' => 'ltr'],
+                ...StockAlertDigest::schema(),
+                ...RatingSettings::schema(),
             ],
             'ops_clock' => self::opsClockSchema() + self::dispatchSchema(),
             // The switch and the list of drivers act at once and are drawn above the form (DriverLedSettings); only the limit is saved with the button.

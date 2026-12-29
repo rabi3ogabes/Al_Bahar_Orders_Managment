@@ -12,23 +12,29 @@ export function useStockAlerts() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const config = useQuery({ queryKey: ['stock-alerts-config'], staleTime: 5 * 60_000, queryFn: async () => (await get<{ data: AlertsConfig }>('/stock-alerts/config')).data });
-  const list = useQuery({ queryKey: ['stock-alerts', user?.id], enabled: !!user, queryFn: async () => (await get<{ data: StockAlert[] }>('/me/stock-alerts')).data });
+  const list = useQuery({ queryKey: ['stock-alerts', user?.id], enabled: !!user, queryFn: async () => get<{ data: StockAlert[]; meta?: { stopped?: boolean } }>('/me/stock-alerts') });
   const refresh = useCallback(() => qc.invalidateQueries({ queryKey: ['stock-alerts'] }), [qc]);
   const add = useMutation({
     mutationFn: (p: { variantId: string; type: AlertType; branchId?: string | null }) => post('/me/stock-alerts', { variant_id: p.variantId, type: p.type, branch_id: p.branchId || undefined }),
     onSettled: refresh,
   });
   const remove = useMutation({ mutationFn: (id: string) => del(`/me/stock-alerts/${id}`), onSettled: refresh });
+  const stopAll = useMutation({ mutationFn: () => post('/me/stock-alerts/stop-all'), onSettled: refresh });
+  const stopProduct = useMutation({ mutationFn: (productId: string) => del(`/me/stock-alerts/products/${productId}`), onSettled: refresh });
   return {
     config: config.data ?? DEFAULT_ALERTS_CONFIG,
-    list: list.data,
+    list: list.data?.data,
+    /** The customer stopped every alert ("Stop all alerts"); asking for one on a product turns them back on. */
+    stopped: list.data?.meta?.stopped === true,
     loading: !!user && list.isLoading,
     failed: list.isError,
     reload: () => list.refetch(),
-    find: (variantId: string | null | undefined, type: AlertType) => findAlert(list.data, variantId, type),
+    find: (variantId: string | null | undefined, type: AlertType) => findAlert(list.data?.data, variantId, type),
     subscribe: add.mutateAsync,
     unsubscribe: remove.mutateAsync,
-    busy: add.isPending || remove.isPending,
+    stopAll: stopAll.mutateAsync,
+    stopProduct: stopProduct.mutateAsync,
+    busy: add.isPending || remove.isPending || stopAll.isPending || stopProduct.isPending,
   };
 }
 

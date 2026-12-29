@@ -56,7 +56,8 @@ function nbGoldenChanges(): array
  */
 function nbGoldenAdditions(): array
 {
-    return ['daily_close' => ['assembly', 'fawran'], 'owner_pack' => ['assembly_net', 'assembly_jobs', 'assembly_not_done']];
+    // + each driver's average from the customers' ratings on the scorecard (ratings after delivery, docs/api/RATINGS.md)
+    return ['daily_close' => ['assembly', 'fawran'], 'owner_pack' => ['assembly_net', 'assembly_jobs', 'assembly_not_done'], 'scorecard' => ['rating']];
 }
 
 /** @param array<mixed> $tree */

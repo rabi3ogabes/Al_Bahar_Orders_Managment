@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellRing, Gift, Heart, LogOut, MapPin, MessageCircle, Package, Pencil, Plus, Trash2, User as UserIcon, Star, Copy, Gavel, UserPlus, Wallet } from 'lucide-react';
@@ -46,6 +46,10 @@ export function AccountLayout() {
   const [alertsOpen, setAlertsOpen] = useState(false);
   const features = { wallet: useWalletEnabled(), invite: useReferralsEnabled() };
   const items = NAV.filter((n) => !('feature' in n) || features[n.feature]);
+  // `/account/alerts` (and `/alerts`, the link of an alerts message) opens "My alerts" over the account overview; closing it leaves `/account`.
+  const alertsRoute = loc.pathname === '/account/alerts';
+  useEffect(() => { if (alertsRoute) setAlertsOpen(true); }, [alertsRoute]);
+  const closeAlerts = () => { setAlertsOpen(false); if (alertsRoute) nav('/account', { replace: true }); };
   // The browser tab names the section ("Orders · Al Bahar …"), not only "My account".
   const section = NAV.find((n) => n.to !== '/account' && loc.pathname.startsWith(n.to));
   useDocTitle(section ? t(section.key) : t('account.title'));
@@ -69,7 +73,7 @@ export function AccountLayout() {
         <div className="min-w-0"><Outlet /></div>
       </div>
       <ProfileWindow open={editing} onClose={() => setEditing(false)} />
-      <AlertsWindow open={alertsOpen} onClose={() => setAlertsOpen(false)} />
+      <AlertsWindow open={alertsOpen} onClose={closeAlerts} />
     </div>
   );
 }

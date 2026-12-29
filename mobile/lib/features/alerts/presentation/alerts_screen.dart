@@ -15,7 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// "My alerts" in a side window: every back-in-stock and price alert of the customer, with what it waits for and a way to remove it.
-/// Opened from the account page and from the wishlist.
+/// Opened from the account page and from the wishlist, and as its own page at `/alerts` (a message's link).
 Future<void> showAlertsPanel(BuildContext context) => showSidePanel<void>(
   context: context,
   title: context.l10n.alertsTitle,
@@ -50,11 +50,69 @@ class AlertsScreen extends ConsumerWidget {
               onRefresh: () => ref.refresh(alertsControllerProvider.future),
               child: ListView.separated(
                 padding: const EdgeInsets.all(AppSpace.gutter),
-                itemCount: items.length,
+                itemCount: items.length + 2,
                 separatorBuilder: (_, _) => const Gap(AppSpace.sm),
-                itemBuilder: (_, i) => AlertCard(alert: items[i]),
+                itemBuilder: (_, i) => i == 0
+                    ? const _CalmNote()
+                    : (i == items.length + 1 ? const _StopAll() : AlertCard(alert: items[i - 1])),
               ),
             ),
+    );
+  }
+}
+
+/// "At most one message a day": the customer knows the alerts will not chase them. Shown only while the store sends one message a day.
+class _CalmNote extends ConsumerWidget {
+  const _CalmNote();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final daily = ref.watch(alertsConfigProvider).value?.dailyDigest ?? false;
+    if (!daily) return const SizedBox.shrink();
+    return Row(
+      children: [
+        Icon(Icons.nights_stay_outlined, size: 16, color: context.palette.muted),
+        const Gap(AppSpace.xs),
+        Expanded(
+          child: Text(
+            context.l10n.alertsCalmNote,
+            style: context.text.bodySmall?.copyWith(color: context.palette.muted),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One tap to stop every alert (after a confirmation): the wishlist is not watched any more either.
+class _StopAll extends ConsumerWidget {
+  const _StopAll();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return Align(
+      child: TextButton.icon(
+        key: const ValueKey('alerts-stop-all'),
+        icon: Icon(Icons.notifications_off_outlined, color: context.palette.danger),
+        label: Text(l10n.alertsStopAll, style: TextStyle(color: context.palette.danger)),
+        onPressed: () async {
+          final ok = await confirmAction(
+            context,
+            title: l10n.alertsStopAll,
+            message: l10n.alertsStopAllConfirm,
+            confirmLabel: l10n.alertsStopAllYes,
+            destructive: true,
+          );
+          if (!ok || !context.mounted) return;
+          try {
+            await ref.read(alertsControllerProvider.notifier).stopAll();
+            if (context.mounted) showInfoSnack(context, l10n.alertsStoppedAll);
+          } catch (e) {
+            if (context.mounted) showErrorSnack(context, e);
+          }
+        },
+      ),
     );
   }
 }
@@ -114,6 +172,19 @@ class AlertCard extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        if (a.fromWishlist) ...[
+                          const Gap(AppSpace.xs),
+                          Icon(Icons.favorite_rounded, size: 12, color: palette.danger),
+                          const Gap(2),
+                          Flexible(
+                            child: Text(
+                              l10n.alertFromWishlist,
+                              key: const ValueKey('alert-from-wishlist'),
+                              style: context.text.labelSmall?.copyWith(color: palette.muted),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                     const Gap(AppSpace.xxs),
@@ -186,4 +257,15 @@ class AlertCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// `/alerts`: the same list as a page of its own, for a message's link (albahar://alerts).
+class AlertsPage extends StatelessWidget {
+  const AlertsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(context.l10n.alertsTitle)),
+    body: const AlertsScreen(),
+  );
 }

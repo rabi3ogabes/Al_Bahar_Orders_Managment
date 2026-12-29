@@ -46,6 +46,10 @@ final class StockAlertService
         }
         $existing = StockAlert::where(['user_id' => $user->id, 'product_variant_id' => $variant->id, 'type' => $type])->first();
         if ($existing !== null && $this->isActive($existing)) {
+            if ($existing->source !== StockAlert::FROM_CUSTOMER) {
+                $existing->forceFill(['source' => StockAlert::FROM_CUSTOMER])->save(); // asked by hand now: taking it off the wishlist no longer removes it
+            }
+
             return ['alert' => $existing, 'created' => false];
         }
         if ($existing === null && StockAlert::active()->where('user_id', $user->id)->count() >= StockAlertSettings::MAX_PER_CUSTOMER) {
@@ -56,7 +60,7 @@ final class StockAlertService
             ? $this->pricing->forPairs(['now' => ['variant_id' => $variant->id, 'branch_id' => $branch?->id]])['now']['price']?->toDecimal()
             : null;
         $fields = ['product_id' => $variant->product_id, 'branch_id' => $branch?->id, 'reference_price' => $reference, 'notified_at' => null,
-            'expires_at' => now()->addDays($this->settings->retentionDays())];
+            'expires_at' => now()->addDays($this->settings->retentionDays()), 'source' => StockAlert::FROM_CUSTOMER];
         try {
             if ($existing !== null) {
                 $existing->forceFill($fields + ['created_at' => now()])->save(); // fired or expired: it starts over, with today's date and today's price
@@ -107,7 +111,7 @@ final class StockAlertService
     }
 
     /**
-     * @param  array{price: ?Money, in_stock: bool}  $state
+     * @param  array{price: ?Money, in_stock: bool, deal?: bool}  $state
      * @return array<string, mixed>
      */
     public function present(StockAlert $a, array $state): array
@@ -116,7 +120,7 @@ final class StockAlertService
         $image = $p->images->firstWhere('product_variant_id', null) ?? $p->images->first();
 
         return [
-            'id' => $a->id, 'type' => $a->type,
+            'id' => $a->id, 'type' => $a->type, 'source' => $a->source ?? StockAlert::FROM_CUSTOMER,
             'product' => ['id' => $p->id, 'slug' => $p->trans('slug'), 'name' => $p->trans('name'), 'image_url' => $image?->url(), 'thumb_url' => $image?->url(640)],
             'variant' => ['id' => $a->variant->id, 'name' => $a->variant->displayName()],
             'branch_id' => $a->branch_id,

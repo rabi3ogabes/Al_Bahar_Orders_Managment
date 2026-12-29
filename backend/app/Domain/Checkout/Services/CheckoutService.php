@@ -11,6 +11,7 @@ use App\Domain\Deals\Services\DealService;
 use App\Domain\Fulfillment\Models\PickupReservation;
 use App\Domain\Identity\Models\User;
 use App\Domain\Inventory\Services\ReservationService;
+use App\Domain\Kits\Services\KitOrders;
 use App\Domain\Marketing\Models\OrderCoupon;
 use App\Domain\Marketing\Services\LoyaltyService;
 use App\Domain\Marketing\Services\PromotionEngine;
@@ -197,6 +198,8 @@ class CheckoutService
 
             // Deals: take the units the quote promised (the rows are already locked); a unit that is gone is `deal_changed`, never a silent new price.
             $this->deals->claim($order, $user, $quote->lines()->all());
+            // Ready-made kits: one sale row per kit bought (and the limit per customer checked again under a lock).
+            app(KitOrders::class)->record($order, $user, $quote);
 
             // Promotions, deal prices & loyalty.
             foreach ($quote->discounts as $d) {
@@ -314,7 +317,7 @@ class CheckoutService
             // What the deal did to this line, as placed (invoices and revised invoices never read the live deal).
             'deal_id' => $deal?->deal->id, 'deal_name_en' => $deal?->deal->name_en, 'deal_name_ar' => $deal?->deal->name_ar,
             'deal_units' => $deal?->units ?? 0, 'deal_unit_savings' => $deal?->unitSavings->toDecimal(),
-        ]);
+        ] + ($line->kit?->orderColumns() ?? []));
     }
 
     private function existing(User $user, string $key): ?array

@@ -30,7 +30,7 @@ final class StockAlertPricing
 
     /**
      * @param  Collection<int, StockAlert>  $alerts
-     * @return array<string, array{price: ?Money, in_stock: bool}> alert id => what it costs now (null = cannot be bought there) and whether it is in stock
+     * @return array<string, array{price: ?Money, in_stock: bool, deal: bool}> alert id => what it costs now (null = cannot be bought there) and whether it is in stock
      */
     public function forAlerts(Collection $alerts): array
     {
@@ -44,7 +44,7 @@ final class StockAlertPricing
 
     /**
      * @param  array<string, array{variant_id: string, branch_id: ?string}>  $pairs  any key => the variant and the branch (null = no preferred branch)
-     * @return array<string, array{price: ?Money, in_stock: bool}>
+     * @return array<string, array{price: ?Money, in_stock: bool, deal: bool}> deal = the price is a running deal's (a deal that starts is news on its own)
      */
     public function forPairs(array $pairs): array
     {
@@ -64,18 +64,20 @@ final class StockAlertPricing
             $units = $this->catalog->stockMap($inBranch->pluck('id')->all(), $branch?->id);
             foreach ($group as $key => $p) {
                 $variant = $variants->get($p['variant_id']);
-                $out[$key] = ['price' => null, 'in_stock' => false];
+                $out[$key] = ['price' => null, 'in_stock' => false, 'deal' => false];
                 $price = $variant && ($branchId === '' || $branch) ? $this->prices->resolve($variant, $branch) : null;
                 if ($price === null) {
                     continue; // not sold at that branch (or gone): nothing to compare, nothing to announce
                 }
                 $final = $price->final();
+                $byDeal = false;
                 $entry = $entries[$variant->product_id] ?? null;
                 if ($entry !== null && $this->dealService->isRunning($entry['deal'], $now) && $entry['row']->remaining() !== 0) {
                     $dealPrice = $this->deals->variantPrice($entry, $price);
-                    $final = $dealPrice !== null && $dealPrice->lessThan($final) ? $dealPrice : $final;
+                    $byDeal = $dealPrice !== null && $dealPrice->lessThan($final);
+                    $final = $byDeal ? $dealPrice : $final;
                 }
-                $out[$key] = ['price' => $final, 'in_stock' => ($units[$variant->id] ?? 0) > 0];
+                $out[$key] = ['price' => $final, 'in_stock' => ($units[$variant->id] ?? 0) > 0, 'deal' => $byDeal];
             }
         }
 

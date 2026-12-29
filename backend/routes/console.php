@@ -16,6 +16,7 @@ use App\Domain\Marketing\Services\ReferralService;
 use App\Domain\Orders\Services\SubstitutionService;
 use App\Domain\Payments\Services\FawranService;
 use App\Domain\Payments\Services\PaymentService;
+use App\Domain\Ratings\Services\RatingPrompter;
 use App\Domain\Reports\Services\SchedulerHeartbeat;
 use App\Domain\Wallet\Services\WalletService;
 use Illuminate\Support\Facades\Artisan;
@@ -101,6 +102,10 @@ Schedule::command('alerts:process')->everyFiveMinutes()->withoutOverlapping(10)-
 Artisan::command('alerts:prune', fn (StockAlertService $a) => $this->info('Removed: '.$a->prune()))
     ->purpose('Remove alerts that expired and back-in-stock alerts that fired a month ago');
 Schedule::command('alerts:prune')->dailyAt('04:30')->timezone('Asia/Qatar')->onOneServer();
+// Ratings after delivery: "How was your order?" once after the order arrived and one reminder (docs/api/RATINGS.md). Claims are unique per order.
+Artisan::command('ratings:prompt', fn (RatingPrompter $p) => $this->info(json_encode($p->run())))
+    ->purpose('Ask customers to rate delivered and collected orders, and remind once');
+Schedule::command('ratings:prompt')->everyTenMinutes()->withoutOverlapping(10)->onOneServer();
 
 Artisan::command('rooms:ensure-home', fn (RoomService $r) => $this->info($r->ensureHomeSection() ? 'The "Shop by room" section was added to the home page' : 'Nothing to do'))
     ->purpose('Add the "Shop by room" section to the home page, once (an owner who removes it keeps it removed)');

@@ -53,6 +53,18 @@ class AlertsController extends AsyncNotifier<List<StockAlert>> {
       rethrow;
     }
   }
+
+  /// "Stop all alerts": the list empties at once and comes back if the server refuses.
+  Future<void> stopAll() async {
+    final previous = state.value ?? const <StockAlert>[];
+    state = const AsyncData([]);
+    try {
+      await ref.read(alertsRepositoryProvider).stopAll();
+    } catch (_) {
+      if (ref.mounted) state = AsyncData(previous);
+      rethrow;
+    }
+  }
 }
 
 final alertsControllerProvider = AsyncNotifierProvider<AlertsController, List<StockAlert>>(AlertsController.new);

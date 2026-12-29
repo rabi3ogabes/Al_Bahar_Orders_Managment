@@ -14,6 +14,7 @@ import { Alert, Button, Pic, PriceTag, Skeleton } from './ui';
 import { DeliveryFeeRow } from './DeliveryFeeRow';
 import { CartDealNote, CartDealsHint } from './DealBits';
 import { positiveMoney } from '../lib/deals';
+import { CartKits } from './CartKits';
 
 /**
  * The cart panel. "Add to cart" anywhere opens it over the current page (end side drawer, a bottom sheet on phones) and it
@@ -40,7 +41,7 @@ function CartFooter() {
   const go = useDrawerNavigate();
   const { close } = useContext(DrawerCtx);
   const [busy, setBusy] = useState(false);
-  const blocked = cart.lines.some((l) => !l.available);
+  const blocked = cart.lines.some((l) => !l.available) || cart.kits.some((k) => !k.available);
   const dealSavings = positiveMoney(cart.cart?.deal_savings);
   // Same guards as the cart page: signed in (else the sign-in window first), nothing unavailable. Pending cart changes reach the server first.
   const checkout = async () => {
@@ -53,13 +54,14 @@ function CartFooter() {
     <div>
       <dl className="mb-1.5 space-y-1">
         <div className="flex items-baseline justify-between"><dt className="text-sm text-muted">{t('cart.subtotal')}</dt><dd className="text-xl font-semibold tabular-nums" aria-live="polite" data-testid="cart-subtotal">{cart.subtotal.formatted}</dd></div>
+        {positiveMoney(cart.cart?.kit_savings) && <div className="flex items-baseline justify-between text-sm"><dt className="text-muted">{t('kits.page_title')}</dt><dd className="font-semibold tabular-nums text-success">{t('kits.cart_saving', { p: positiveMoney(cart.cart?.kit_savings)!.formatted })}</dd></div>}
         {dealSavings && <div className="flex items-baseline justify-between text-sm"><dt className="text-muted">{t('deal.savings')}</dt><dd className="font-semibold tabular-nums text-success">− {dealSavings.formatted}</dd></div>}
         {cart.assemblyTotal && <div className="flex items-baseline justify-between text-sm"><dt className="text-muted">{t('cart.assembly')}</dt><dd className="font-semibold tabular-nums">+ {cart.assemblyTotal.formatted}</dd></div>}
         <div className="text-sm"><DeliveryFeeRow /></div>
       </dl>
       <CartDealsHint lines={cart.lines} className="mb-2 !text-[12px]" />
       <p className="mb-3 text-xs text-muted">{t('cart.shipping_note')}</p>
-      <Button size="lg" block loading={busy} disabled={blocked || cart.lines.length === 0} onClick={() => void checkout()}>{t('cart.checkout')}</Button>
+      <Button size="lg" block loading={busy} disabled={blocked || cart.empty} onClick={() => void checkout()}>{t('cart.checkout')}</Button>
       {blocked && <p role="alert" className="mt-2 text-center text-xs text-danger">{t('cart.fix_items')}</p>}
       <Button size="lg" variant="outline" block className="mt-2" onClick={close}>{t('cart.keep')}</Button>
     </div>
@@ -91,7 +93,8 @@ function CartBody() {
           <ul className="px-6 pt-3" aria-label={t('cart.added')}><CartLine l={added} size="focus" onRemove={remove} /></ul>
         </>
       )}
-      {cart.lines.length === 0 && (
+      {cart.kits.length > 0 && <section className="px-6 pt-3" aria-label={t('kits.page_title')}><CartKits compact /></section>}
+      {cart.empty && (
         <div className="flex flex-1 flex-col items-center justify-center px-8 py-12 text-center">
           <ShoppingBag size={44} strokeWidth={1.2} className="text-brass" />
           <p className="mt-4 font-display text-2xl">{t('cart.empty')}</p>

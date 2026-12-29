@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Engagement;
 use App\Domain\Branches\Models\Branch;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Services\CatalogPresenter;
+use App\Domain\Catalog\Services\StockAlertWatch;
 use App\Domain\Cms\Models\CmsPage;
 use App\Domain\Cms\Services\HomepageService;
 use App\Domain\Marketing\Models\LoyaltyTransaction;
@@ -167,6 +168,7 @@ class EngagementController extends ApiController
         $data = $request->validate(['product_id' => 'required|uuid|exists:products,id', 'variant_id' => 'nullable|uuid|exists:product_variants,id']);
         $list = Wishlist::firstOrCreate(['user_id' => $this->user()->id, 'name' => 'Default']);
         WishlistItem::firstOrCreate(['wishlist_id' => $list->id, 'product_id' => $data['product_id'], 'product_variant_id' => $data['variant_id'] ?? null]);
+        app(StockAlertWatch::class)->wishlistAdded($this->user(), $data['product_id'], $data['variant_id'] ?? null); // the store watches its price (docs/api/STOCK_ALERTS.md)
 
         return response()->json(['data' => ['added' => true]], 201);
     }
@@ -175,6 +177,7 @@ class EngagementController extends ApiController
     {
         $list = Wishlist::where('user_id', $this->user()->id)->first();
         $list && WishlistItem::where('wishlist_id', $list->id)->where('product_id', $productId)->delete();
+        app(StockAlertWatch::class)->wishlistRemoved($this->user(), $productId);
 
         return response()->json(['data' => ['removed' => true]]);
     }

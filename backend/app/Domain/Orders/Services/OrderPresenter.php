@@ -7,6 +7,7 @@ use App\Domain\Fulfillment\Enums\DeliveryStatus as DS;
 use App\Domain\Fulfillment\Models\Delivery;
 use App\Domain\Fulfillment\Models\DeliveryStatusHistory;
 use App\Domain\Fulfillment\Services\DeliveryFollowUps;
+use App\Domain\Kits\Support\KitBlocks;
 use App\Domain\Orders\Enums\FulfillmentStatus as FS;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderFulfillment;
@@ -17,6 +18,7 @@ use App\Domain\Orders\Models\ReturnRequest;
 use App\Domain\Payments\Services\FawranService;
 use App\Domain\Payments\Services\OfflinePaymentSwitch;
 use App\Domain\Payments\Services\PaymentLinks;
+use App\Domain\Ratings\Services\RatingPresenter;
 use App\Domain\Settings\Services\Settings;
 use App\Domain\Wallet\Services\WalletCheckout;
 use App\Support\BusinessTime;
@@ -93,7 +95,10 @@ class OrderPresenter
                 // The deal price the line got, as placed (null when none): `units` of the line were sold at the deal price, `unit_savings` each.
                 'deal' => $i->deal_id !== null && $i->deal_units > 0 ? ['deal_id' => $i->deal_id, 'name' => app()->getLocale() === 'ar' ? ($i->deal_name_ar ?: $i->deal_name_en) : $i->deal_name_en,
                     'units' => $i->deal_units, 'unit_savings' => Money::of($i->deal_unit_savings ?? '0')->jsonSerialize()] : null,
+                // The ready-made kit this line belongs to, as sold (null when none); lines of one kit share `bundle_id` (docs/api/KITS.md).
+                'kit' => KitBlocks::item($i),
             ])->values(),
+            'kits' => KitBlocks::bundles($o->items),
             'was_adjusted' => $o->wasAdjusted(),
             // Replacements the branch offered that the customer is asked about (newest first), and whether one still waits for their answer.
             'substitution_requests' => $substitutions,
@@ -113,6 +118,8 @@ class OrderPresenter
             'return_request' => $returns->isEmpty() ? null : app(ReturnClaimPresenter::class)->detail($returns->first()),
             'returns' => $returns->map(fn (ReturnRequest $r) => app(ReturnClaimPresenter::class)->detail($r))->values()->all(),
             'can_review' => $o->fulfillments->contains(fn ($f) => in_array($f->status, [FS::Delivered, FS::PickedUp], true)),
+            // Rate the order and the driver after it arrived (docs/api/RATINGS.md): whether it can be rated now, and the rating once given.
+            'rating' => app(RatingPresenter::class)->forOrder($o),
             'payment_due_at' => BusinessTime::iso($o->payment_due_at),
             // A Fawran bank transfer order: where to send the money, what was reported and what the customer may do now (docs/api/FAWRAN.md). Null otherwise.
             'fawran' => app(FawranService::class)->block($o),

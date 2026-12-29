@@ -142,7 +142,7 @@
                             <tbody>
                             @foreach ($data['rows'] as $d)
                                 <tr wire:key="sc-d-{{ $d['id'] }}" data-driver="{{ $d['id'] }}">
-                                    <td><button type="button" wire:click="openDriver('{{ $d['id'] }}')" class="min-h-11 text-start font-medium text-ink-900 hover:text-brass-600 dark:text-ivory" data-testid="open-driver">{{ $d['name'] }}</button></td>
+                                    <td><button type="button" wire:click="openDriver('{{ $d['id'] }}')" class="min-h-11 text-start font-medium text-ink-900 hover:text-brass-600 dark:text-ivory" data-testid="open-driver">{{ $d['name'] }}</button>@if ($d['rating'] ?? null)<span class="block text-xs text-ink-500" data-driver-rating>{{ __('ratings.admin.scorecard', ['n' => number_format($d['rating']['average'], 1), 'count' => $d['rating']['count']]) }}</span>@endif</td>
                                     <td class="tabular-nums" dir="ltr">{{ $d['delivered']['value'] }}@php $c = ScorecardFormat::change('count', (float) $d['delivered']['change']); @endphp @if ($c)<span class="ms-1 text-xs text-ink-500" data-change="{{ $c['direction'] }}"><span aria-hidden="true">{{ $c['arrow'] }}</span><span class="sr-only">{{ $c['words'] }}</span></span>@endif</td>
                                     <td><dl><x-admin.score-metric :label="$cols['on_time']" :metric="$d['on_time']" kind="percent" :min="$data['min_sample']" class="[&>dt]:sr-only [&_[data-testid=value]]:!text-base" /></dl></td>
                                     <td><dl><x-admin.score-metric :label="$cols['trip']" :metric="$d['trip']['median']" kind="minutes" :min="$data['min_sample']" class="[&>dt]:sr-only [&_[data-testid=value]]:!text-base" /></dl></td>
@@ -160,7 +160,7 @@
                         @foreach ($data['rows'] as $d)
                             <li wire:key="sc-m-{{ $d['id'] }}" class="px-4 py-4">
                                 <button type="button" wire:click="openDriver('{{ $d['id'] }}')" class="flex min-h-11 w-full items-center justify-between gap-3 text-start" data-testid="open-driver">
-                                    <span class="font-display text-lg font-semibold">{{ $d['name'] }}</span><x-icon name="chevron-right" class="size-4 rtl-flip" />
+                                    <span class="font-display text-lg font-semibold">{{ $d['name'] }}@if ($d['rating'] ?? null)<span class="ms-2 text-xs font-normal text-ink-500" data-driver-rating>{{ __('ratings.admin.scorecard', ['n' => number_format($d['rating']['average'], 1), 'count' => $d['rating']['count']]) }}</span>@endif</span><x-icon name="chevron-right" class="size-4 rtl-flip" />
                                 </button>
                                 <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-4">
                                     <x-admin.score-metric :label="$cols['delivered']" :metric="$metricOf($d['delivered'])" kind="count" :min="$data['min_sample']" />

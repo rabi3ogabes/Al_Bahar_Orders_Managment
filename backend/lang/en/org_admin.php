@@ -326,7 +326,7 @@ return [
         'messaging__whatsapp_per_minute' => 'How fast a bulk send hands WhatsApp messages to the n8n automation, so the sending number is not flagged for spam.',
         'messaging__bulk_max' => 'The most customers one send can reach. A larger selection has to be split into several sends.',
         'alerts__back_in_stock_enabled' => 'On by default. Customers press "Notify me" on a product that is out of stock and get one message (inbox and push) when it can be bought again at their branch. The switch for the message itself is under Content > Notification controls.',
-        'alerts__price_drop_enabled' => 'Off until you switch it on. Customers can ask "Tell me if the price drops" on a product; when the price they would pay (sale and running deals included) falls by the amount below, they get one message. Only customers who agreed to marketing messages receive it.',
+        'alerts__price_drop_enabled' => 'On by default. Customers can ask "Tell me if the price drops" on a product; when the price they would pay (sale and running deals included) falls by the amount below, they get one message. Only customers who agreed to marketing messages receive it.',
         'alerts__price_drop_percent' => 'The price has to fall by at least this share of the price the customer last saw. Both this and the amount below must be met.',
         'alerts__price_drop_min_amount' => 'The price has to fall by at least this much money, so a few dirhams off a cheap item does not trigger a message. 0 = no minimum.',
         'alerts__max_price_pushes_per_week' => 'The most price drop messages one customer gets in any 7 days. When they have several drops waiting, the biggest goes first.',

@@ -7987,6 +7987,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Text message'**
   String get inviteSms;
+
+  /// No description provided for @kitsEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made kits'**
+  String get kitsEyebrow;
+
+  /// No description provided for @kitsHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made kits, better together'**
+  String get kitsHomeTitle;
+
+  /// No description provided for @kitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made kits'**
+  String get kitsTitle;
+
+  /// No description provided for @kitsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand-picked sets of home essentials at one better price, delivered together from one branch.'**
+  String get kitsSubtitle;
+
+  /// No description provided for @kitsSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All kits'**
+  String get kitsSeeAll;
+
+  /// No description provided for @kitsProductTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save more with a kit'**
+  String get kitsProductTitle;
+
+  /// No description provided for @kitsCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kits for this aisle'**
+  String get kitsCategoryTitle;
+
+  /// No description provided for @kitItemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String kitItemsCount(int count);
+
+  /// No description provided for @kitSavePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String kitSavePercent(int percent);
+
+  /// No description provided for @kitSaveMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {amount}'**
+  String kitSaveMoney(String amount);
+
+  /// No description provided for @kitInsteadOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Instead of {amount}'**
+  String kitInsteadOf(String amount);
+
+  /// No description provided for @kitAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add kit'**
+  String get kitAdd;
+
+  /// No description provided for @kitAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Kit added to your cart'**
+  String get kitAdded;
+
+  /// No description provided for @kitSoldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available at your branch right now'**
+  String get kitSoldOut;
+
+  /// No description provided for @kitLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the most of this kit allowed'**
+  String get kitLimitReached;
+
+  /// No description provided for @kitLimitPerCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} per customer'**
+  String kitLimitPerCustomer(int count);
+
+  /// No description provided for @kitInside.
+  ///
+  /// In en, this message translates to:
+  /// **'In this kit'**
+  String get kitInside;
+
+  /// No description provided for @kitEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer ends {date}'**
+  String kitEnds(String date);
+
+  /// No description provided for @kitSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to add a kit to your cart.'**
+  String get kitSignIn;
+
+  /// No description provided for @kitCartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Kit'**
+  String get kitCartLabel;
+
+  /// No description provided for @kitCartSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'You save {amount}'**
+  String kitCartSaving(String amount);
+
+  /// No description provided for @kitIssueUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This kit is no longer available. Please remove it.'**
+  String get kitIssueUnavailable;
+
+  /// No description provided for @kitIssueLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'More than you can buy of this kit. Please lower the number.'**
+  String get kitIssueLimit;
+
+  /// No description provided for @kitIssueStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough in stock for this many. Please lower the number.'**
+  String get kitIssueStock;
+
+  /// No description provided for @kitPriceChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The price of this kit has changed since you added it.'**
+  String get kitPriceChanged;
+
+  /// No description provided for @kitRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove kit'**
+  String get kitRemove;
+
+  /// No description provided for @kitNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This kit is no longer available'**
+  String get kitNotFound;
+
+  /// No description provided for @kitsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No kits right now'**
+  String get kitsEmpty;
+
+  /// No description provided for @kitsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New kits arrive often. Have a look around the shop meanwhile.'**
+  String get kitsEmptyMessage;
+
+  /// No description provided for @kitOrderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Kit: {name}'**
+  String kitOrderLabel(String name);
+
+  /// No description provided for @kitOrderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {amount}'**
+  String kitOrderSaved(String amount);
+
+  /// No description provided for @kitSavingsRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Kits'**
+  String get kitSavingsRow;
+
+  /// No description provided for @kitQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of kits'**
+  String get kitQuantity;
+
+  /// No description provided for @rateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your order?'**
+  String get rateTitle;
+
+  /// No description provided for @rateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your opinion helps us serve you better.'**
+  String get rateSubtitle;
+
+  /// No description provided for @rateOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order'**
+  String get rateOrder;
+
+  /// No description provided for @rateDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver {name}'**
+  String rateDriver(String name);
+
+  /// No description provided for @rateStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} out of 5'**
+  String rateStars(int count);
+
+  /// No description provided for @rateWord1.
+  ///
+  /// In en, this message translates to:
+  /// **'Very poor'**
+  String get rateWord1;
+
+  /// No description provided for @rateWord2.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get rateWord2;
+
+  /// No description provided for @rateWord3.
+  ///
+  /// In en, this message translates to:
+  /// **'Okay'**
+  String get rateWord3;
+
+  /// No description provided for @rateWord4.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get rateWord4;
+
+  /// No description provided for @rateWord5.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get rateWord5;
+
+  /// No description provided for @rateComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to add? (optional)'**
+  String get rateComment;
+
+  /// No description provided for @rateDriverComment.
+  ///
+  /// In en, this message translates to:
+  /// **'A word for the driver (optional)'**
+  String get rateDriverComment;
+
+  /// No description provided for @rateSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send my rating'**
+  String get rateSend;
+
+  /// No description provided for @rateThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your rating'**
+  String get rateThanks;
+
+  /// No description provided for @rateThanksLow.
+  ///
+  /// In en, this message translates to:
+  /// **'We are sorry it was not perfect. Our team will look into it and may contact you.'**
+  String get rateThanksLow;
+
+  /// No description provided for @rateThanksText.
+  ///
+  /// In en, this message translates to:
+  /// **'We read every rating. It helps us keep our service at its best.'**
+  String get rateThanksText;
+
+  /// No description provided for @rateProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate what you bought'**
+  String get rateProducts;
+
+  /// No description provided for @rateProductsText.
+  ///
+  /// In en, this message translates to:
+  /// **'A few words help other customers choose.'**
+  String get rateProductsText;
+
+  /// No description provided for @rateReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a review'**
+  String get rateReview;
+
+  /// No description provided for @rateReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get rateReviewed;
+
+  /// No description provided for @rateUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can rate this order until {date}'**
+  String rateUntil(String date);
+
+  /// No description provided for @ratePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the stars first'**
+  String get ratePick;
+
+  /// No description provided for @alertFromWishlist.
+  ///
+  /// In en, this message translates to:
+  /// **'From your wishlist'**
+  String get alertFromWishlist;
+
+  /// No description provided for @alertsStopAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop all alerts'**
+  String get alertsStopAll;
+
+  /// No description provided for @alertsStopAllConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop every alert? We will also stop watching the prices of your wishlist.'**
+  String get alertsStopAllConfirm;
+
+  /// No description provided for @alertsStopAllYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, stop all'**
+  String get alertsStopAllYes;
+
+  /// No description provided for @alertsStoppedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All alerts stopped'**
+  String get alertsStoppedAll;
+
+  /// No description provided for @alertsCalmNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We send you at most one message a day about your alerts.'**
+  String get alertsCalmNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

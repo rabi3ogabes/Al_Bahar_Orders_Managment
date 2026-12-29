@@ -24,6 +24,12 @@ class AlertsRepository {
 
   /// `DELETE /me/stock-alerts/{id}`: cancelling what is already gone is fine.
   Future<void> remove(String id) async => _api.delete('/me/stock-alerts/$id');
+
+  /// Every alert of one product (both kinds, all its variants), and its wishlist price watch.
+  Future<void> stopProduct(String productId) async => _api.delete('/me/stock-alerts/products/$productId');
+
+  /// Every alert at once; the wishlist is no longer watched until the customer asks for an alert again.
+  Future<void> stopAll() async => _api.post('/me/stock-alerts/stop-all');
 }
 
 final alertsRepositoryProvider = Provider<AlertsRepository>((ref) => AlertsRepository(ref.watch(apiClientProvider)));

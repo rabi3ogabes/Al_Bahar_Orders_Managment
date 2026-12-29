@@ -10,3 +10,7 @@
         @case('replacement')<span class="badge-brass !text-[0.65rem]">{{ __('adjust_admin.badge_replacement') }}</span>@break
     @endswitch
 @endif
+@if ($it->bundle_id)
+    {{-- A component of a ready-made kit (docs/api/KITS.md): its lines are shown together, under the kit's name. --}}
+    <span class="badge-info !text-[0.65rem]" data-kit-line="{{ $it->bundle_id }}"><x-icon name="gift" class="size-3" />{{ __('kits.admin.line_badge', ['name' => \App\Domain\Kits\Support\KitBlocks::name($it), 'n' => (int) $it->kit_quantity]) }}</span>
+@endif
