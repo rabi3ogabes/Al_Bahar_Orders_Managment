@@ -4089,4 +4089,333 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get logoutAllDevicesBody => 'سيتم تسجيل خروجك من جميع الهواتف والمتصفحات، بما فيها هذا الجهاز.';
+
+  @override
+  String get payFawran => 'تحويل فوران';
+
+  @override
+  String get payFawranHint => 'حوّل من تطبيق بنكك، نتأكد من وصول المبلغ ثم نجهّز طلبك.';
+
+  @override
+  String paymentReasonFawranMax(String max, String total) {
+    return 'التحويل عبر فوران متاح حتى $max. مجموع سلتك $total.';
+  }
+
+  @override
+  String paymentReasonFawranMin(String min, String total) {
+    return 'التحويل عبر فوران متاح ابتداءً من $min. مجموع سلتك $total.';
+  }
+
+  @override
+  String get paymentReasonFawranOutside => 'التحويل عبر فوران غير متاح لطلب بهذا المبلغ.';
+
+  @override
+  String get paymentStatusFawranWaiting => 'بانتظار تحويلك';
+
+  @override
+  String get paymentStatusFawranVerifying => 'بانتظار التحقق';
+
+  @override
+  String get paymentStatusFawranRejected => 'لم يتم تأكيد التحويل';
+
+  @override
+  String get paymentStatusFawranExpired => 'لم يُدفع في الوقت المحدد';
+
+  @override
+  String get fawranScreenTitle => 'الدفع عبر فوران';
+
+  @override
+  String get fawranAmountLabel => 'المبلغ المطلوب تحويله';
+
+  @override
+  String get fawranExactAmount => 'حوّل هذا المبلغ بالضبط لنتمكن من مطابقته بسرعة.';
+
+  @override
+  String get fawranTimeLeft => 'الوقت المتبقي للتحويل';
+
+  @override
+  String fawranDueBy(String time) {
+    return 'حوّل المبلغ وأبلغنا قبل $time، وبعدها يُلغى الطلب وتعود المنتجات إلى الرفوف.';
+  }
+
+  @override
+  String fawranHoursMinutes(String hours, String minutes) {
+    return '$hours س $minutes د';
+  }
+
+  @override
+  String get fawranTimeUp => 'انتهى وقت الإبلاغ عن هذا التحويل';
+
+  @override
+  String get fawranTimeUpBody => 'إذا كنت قد حوّلت المبلغ، يُرجى التواصل معنا وسنتابع الأمر.';
+
+  @override
+  String get fawranStepsTitle => 'طريقة الدفع';
+
+  @override
+  String get fawranStep1 => 'افتح تطبيق بنكك واختر «فوران».';
+
+  @override
+  String get fawranStep2 => 'حوّل المبلغ نفسه إلى الحساب أدناه.';
+
+  @override
+  String get fawranStep3 => 'اكتب رقم طلبك في ملاحظة التحويل، ثم اضغط «تم التحويل».';
+
+  @override
+  String get fawranPayToTitle => 'حوّل إلى';
+
+  @override
+  String get fawranMobileLabel => 'رقم الجوال المسجّل في فوران';
+
+  @override
+  String get fawranIbanLabel => 'رقم الآيبان (IBAN)';
+
+  @override
+  String get fawranAccountNameLabel => 'اسم الحساب';
+
+  @override
+  String get fawranBankLabel => 'البنك';
+
+  @override
+  String fawranCopyValue(String label) {
+    return 'نسخ $label';
+  }
+
+  @override
+  String fawranCopiedValue(String label) {
+    return 'تم نسخ $label';
+  }
+
+  @override
+  String get fawranReferenceTitle => 'مرجع الطلب';
+
+  @override
+  String get fawranReferenceHint => 'اكتبه في ملاحظة التحويل لنجد تحويلك بسرعة.';
+
+  @override
+  String get fawranSentIt => 'تم التحويل';
+
+  @override
+  String get fawranSendAgain => 'أرسل التفاصيل مرة أخرى';
+
+  @override
+  String get fawranNoPayTo => 'تفاصيل الحساب غير متاحة الآن. اسحب للأسفل للتحديث أو تواصل معنا.';
+
+  @override
+  String fawranRejectedBody(String time) {
+    return 'لم نتمكن من تأكيد تحويلك. راجع التفاصيل وأرسلها مرة أخرى قبل $time، أو اختر طريقة دفع أخرى.';
+  }
+
+  @override
+  String get fawranRejectedBodyNoTime =>
+      'لم نتمكن من تأكيد تحويلك. راجع التفاصيل وأرسلها مرة أخرى، أو اختر طريقة دفع أخرى.';
+
+  @override
+  String fawranReasonLabel(String reason) {
+    return 'السبب: $reason';
+  }
+
+  @override
+  String fawranReviewNote(String note) {
+    return 'ملاحظة من الفرع: $note';
+  }
+
+  @override
+  String get fawranVerifyingTitle => 'نتحقق من تحويلك الآن';
+
+  @override
+  String get fawranVerifyingBody =>
+      'يتأكد فريقنا من وصول المبلغ، ويستغرق ذلك عادةً دقائق قليلة خلال ساعات عمل الفرع. سنُعلمك فور التأكيد، ويمكنك مغادرة هذه الشاشة.';
+
+  @override
+  String fawranReportedAt(String time) {
+    return 'تم الإبلاغ $time';
+  }
+
+  @override
+  String get fawranStageSent => 'تم التحويل';
+
+  @override
+  String get fawranStageChecking => 'قيد التحقق';
+
+  @override
+  String get fawranStageConfirmed => 'تأكيد الطلب';
+
+  @override
+  String get fawranLiveUpdates => 'تتحدّث هذه الصفحة تلقائيًا.';
+
+  @override
+  String get fawranVerifiedTitle => 'تم تأكيد الدفع';
+
+  @override
+  String get fawranVerifiedBody => 'شكرًا لك! وصل تحويلك ونجهّز طلبك الآن.';
+
+  @override
+  String get fawranExpiredTitle => 'انتهى وقت الدفع';
+
+  @override
+  String get fawranExpiredBody =>
+      'لم تصلنا تفاصيل التحويل في الوقت المحدد، لذا أُلغي الطلب وعادت المنتجات إلى الرفوف. إذا كنت قد حوّلت المبلغ، تواصل معنا وسنتابع الأمر.';
+
+  @override
+  String get fawranNotFawranTitle => 'لم يعد هذا الطلب مدفوعًا عبر فوران';
+
+  @override
+  String get fawranUnknownBody => 'افتح الطلب لمعرفة حالته.';
+
+  @override
+  String get fawranViewOrder => 'عرض الطلب';
+
+  @override
+  String get fawranCardWaitingTitle => 'أرسل تحويل فوران';
+
+  @override
+  String fawranCardWaitingBody(String amount, String time) {
+    return 'حوّل $amount وأبلغنا قبل $time.';
+  }
+
+  @override
+  String fawranCardWaitingBodyNoTime(String amount) {
+    return 'حوّل $amount من تطبيق بنكك، ثم أبلغنا.';
+  }
+
+  @override
+  String get fawranCardOpen => 'ادفع عبر فوران';
+
+  @override
+  String get fawranCardDetails => 'عرض تفاصيل التحويل';
+
+  @override
+  String get fawranCardVerifyingBody => 'سنُعلمك فور تأكيد الفرع.';
+
+  @override
+  String get fawranOtherWays => 'تفضّل طريقة دفع أخرى؟';
+
+  @override
+  String get fawranReportTitle => 'أخبرنا عن تحويلك';
+
+  @override
+  String get fawranReportIntro => 'تساعد هذه التفاصيل الفرع على إيجاد تحويلك في الحساب البنكي.';
+
+  @override
+  String get fawranSenderName => 'اسم صاحب الحساب المحوِّل';
+
+  @override
+  String get fawranAccountHint => 'آخر ٤ أرقام من حسابك';
+
+  @override
+  String get fawranAccountHintHelp => 'من رقم الجوال أو الآيبان الذي حوّلت منه.';
+
+  @override
+  String get fawranAmountSent => 'المبلغ المحوَّل';
+
+  @override
+  String fawranAmountDiffers(String amount) {
+    return 'يختلف هذا عن إجمالي الطلب $amount. تأكد منه قبل الإرسال.';
+  }
+
+  @override
+  String get fawranSenderBank => 'بنكك (اختياري)';
+
+  @override
+  String get fawranBankReference => 'مرجع التحويل (اختياري)';
+
+  @override
+  String get fawranBankReferenceHelp => 'رقم المرجع الظاهر في تطبيق بنكك.';
+
+  @override
+  String get fawranSentAt => 'وقت التحويل (اختياري)';
+
+  @override
+  String get fawranSentAtPick => 'اختر الوقت';
+
+  @override
+  String get fawranClear => 'مسح';
+
+  @override
+  String get fawranReceipt => 'صورة إيصال التحويل';
+
+  @override
+  String get fawranReceiptRequired => 'مطلوبة: لقطة شاشة لتأكيد التحويل في تطبيق بنكك.';
+
+  @override
+  String get fawranReceiptOptional => 'اختيارية: لقطة الشاشة تُسرّع عملية التحقق.';
+
+  @override
+  String get fawranReceiptCamera => 'التقاط صورة';
+
+  @override
+  String get fawranReceiptGallery => 'اختيار لقطة شاشة';
+
+  @override
+  String get fawranReceiptReplace => 'استبدال';
+
+  @override
+  String get fawranReceiptRemove => 'إزالة';
+
+  @override
+  String get fawranReceiptMissing => 'أضف صورة الإيصال للمتابعة.';
+
+  @override
+  String get fawranReceiptTooBig => 'حجم هذه الصورة أكبر من ٨ ميغابايت. يُرجى اختيار صورة أصغر.';
+
+  @override
+  String get fawranReceiptWrongType => 'يُرجى اختيار صورة بصيغة JPG أو PNG أو WebP.';
+
+  @override
+  String get fawranSubmit => 'إرسال للتحقق';
+
+  @override
+  String get fawranSubmitted => 'شكرًا لك! نتحقق من تحويلك الآن.';
+
+  @override
+  String get fawranNameError => 'أدخل اسم صاحب الحساب (حرفان على الأقل).';
+
+  @override
+  String get fawranHintError => 'أدخل ٤ أرقام بالضبط.';
+
+  @override
+  String get fawranAmountError => 'أدخل المبلغ الذي حوّلته.';
+
+  @override
+  String get fawranReferenceError => 'استخدم الحروف والأرقام والشرطات فقط.';
+
+  @override
+  String get fawranSentAtFuture => 'هذا الوقت لم يأتِ بعد. اختر وقت التحويل.';
+
+  @override
+  String get fawranCheckFields => 'يُرجى مراجعة التفاصيل المحددة.';
+
+  @override
+  String get fawranReportNotAllowed => 'لدينا تفاصيل تحويلك بالفعل، أو لم يعد هذا الطلب يقبلها.';
+
+  @override
+  String get fawranReportWindowPassed =>
+      'انتهى وقت الإبلاغ عن هذا التحويل. إذا كنت قد حوّلت المبلغ، يُرجى التواصل معنا.';
+
+  @override
+  String get fawranTooManyTries => 'حاولت عدة مرات. يُرجى الانتظار قليلًا ثم المحاولة مجددًا.';
+
+  @override
+  String get fawranOfflineKept => 'أنت غير متصل. تفاصيلك محفوظة هنا، حاول مجددًا عند عودة الاتصال.';
+
+  @override
+  String get fawranYouSent => 'ما أرسلته';
+
+  @override
+  String get fawranSentFrom => 'من';
+
+  @override
+  String get fawranSentReference => 'مرجع البنك';
+
+  @override
+  String get fawranSentTime => 'وقت الإرسال';
+
+  @override
+  String get fawranReceiptAttached => 'الإيصال مرفق';
+
+  @override
+  String fawranTooManyTriesIn(int minutes) {
+    return 'لقد حاولت عدة مرات. يُرجى المحاولة مرة أخرى بعد $minutes د.';
+  }
 }

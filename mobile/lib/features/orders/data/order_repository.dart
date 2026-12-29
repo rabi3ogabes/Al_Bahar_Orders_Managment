@@ -7,6 +7,7 @@ import 'package:albahar_customer/core/network/interceptors.dart';
 import 'package:albahar_customer/core/providers.dart';
 import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/features/cart/domain/cart_models.dart';
+import 'package:albahar_customer/features/fawran/domain/fawran_rules.dart';
 import 'package:albahar_customer/features/orders/domain/order_models.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,6 +116,41 @@ class OrderRepository {
       options: idempotencyKey == null ? null : Options(headers: {'Idempotency-Key': idempotencyKey}),
     );
     return ReturnRequestInfo.maybe(data);
+  }
+
+  /// The customer's report of a Fawran bank transfer (`POST orders/{id}/fawran-transfer`, multipart; docs/api/FAWRAN.md): who sent it, the
+  /// last 4 digits of the account it came from, the amount, and the receipt screenshot. The same [idempotencyKey] sent again is the same
+  /// report (a retry after a lost answer never reports twice). Returns the order as it is now (its payment then awaits verification).
+  ///
+  /// Refusals: `fawran_report_not_allowed` / `fawran_report_window_passed` (409), field errors (422), too many tries (429).
+  Future<Order> reportFawranTransfer(
+    String orderId, {
+    required String senderName,
+    required String accountHint,
+    required String reportedAmount,
+    String? senderBank,
+    String? bankReference,
+    DateTime? sentAt,
+    PickedPhoto? receipt,
+    required String idempotencyKey,
+  }) async {
+    final form = FormData();
+    form.fields
+      ..add(MapEntry('sender_name', senderName.trim()))
+      ..add(MapEntry('sender_account_hint', accountHint.trim()))
+      ..add(MapEntry('reported_amount', reportedAmount.trim()));
+    final bank = senderBank?.trim() ?? '';
+    if (bank.isNotEmpty) form.fields.add(MapEntry('sender_bank', bank));
+    final reference = bankReference?.trim() ?? '';
+    if (reference.isNotEmpty) form.fields.add(MapEntry('bank_reference', reference));
+    if (sentAt != null) form.fields.add(MapEntry('sent_at', FawranRules.qatarIso(sentAt)));
+    if (receipt != null) form.files.add(MapEntry('receipt', _photo(receipt)));
+    final data = asMap(
+      await _api.post('/orders/$orderId/fawran-transfer', data: form, options: Idempotency.options(idempotencyKey)),
+    );
+    // The order itself, or wrapped as `{order: {...}}` like the other order answers.
+    final order = data['id'] == null ? asMapOrNull(data['order']) : null;
+    return Order.fromJson(order ?? data);
   }
 
   /// The customer's answer to a replacement question: accept it, or have the item removed and refunded. Answering twice the same way is harmless.

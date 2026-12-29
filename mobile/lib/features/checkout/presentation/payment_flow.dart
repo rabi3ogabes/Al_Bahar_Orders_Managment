@@ -27,7 +27,8 @@ Future<bool> openSecurePayment(PaymentAction action) async {
 }
 
 /// After an order is created: the live order notification starts at once (it needs no push service), then SADAD →
-/// browser + status polling; otherwise straight to the order with a confirmation. The first order also gets the
+/// browser + status polling; a Fawran bank transfer → the screen that shows where to send it (no web page); otherwise straight to the
+/// order with a confirmation. The first order also gets the
 /// notification permission sheet.
 Future<void> continueAfterOrder(BuildContext context, WidgetRef ref, PlacedOrder placed) async {
   final live = ref.read(liveOrderControllerProvider);
@@ -63,6 +64,11 @@ Future<void> continueAfterOrder(BuildContext context, WidgetRef ref, PlacedOrder
     if (!context.mounted) return;
     if (!opened) showErrorSnack(context, StateError('launch'));
     context.go(statusLocation);
+    askForNotifications();
+    return;
+  }
+  if (payment != null && payment.isFawranTransfer) {
+    context.go('/orders/${placed.orderId}/fawran?placed=1');
     askForNotifications();
     return;
   }

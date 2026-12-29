@@ -15,6 +15,7 @@ import 'package:albahar_customer/ops/ops_repository.dart';
 import 'package:albahar_customer/ops/ops_session.dart';
 import 'package:albahar_customer/ops/ops_staff_models.dart';
 import 'package:albahar_customer/ops/ops_widgets.dart';
+import 'package:albahar_customer/ops/staff/fawran/fawran_transfer_models.dart';
 import 'package:albahar_customer/ops/staff/staff_home.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -485,6 +486,50 @@ class FakeOps implements OpsRepository {
   Future<void> decideCancellation(String id, {required bool approve, String? note}) async {
     decisions.add((id: id, approve: approve, note: note));
     if (decideError != null) throw decideError!;
+  }
+
+  /// Fawran transfer reports by list (none unless a test sets them), and what the checks sent.
+  Map<FawranTransferStatus, List<FawranTransfer>> fawranLists = {};
+  Object? fawranError;
+  int fawranLoads = 0;
+  int fawranDetailLoads = 0;
+  final fawranBranches = <String?>[];
+  final fawranVerifications = <({String id, String received, String? note})>[];
+  final fawranRejections = <({String id, String reason, String? note})>[];
+  Object? fawranDecideError;
+
+  @override
+  Future<List<FawranTransfer>> fawranTransfers({
+    FawranTransferStatus status = FawranTransferStatus.submitted,
+    String? branchId,
+  }) async {
+    fawranLoads++;
+    fawranBranches.add(branchId);
+    if (fawranError != null) throw fawranError!;
+    return fawranLists[status] ?? const [];
+  }
+
+  @override
+  Future<FawranTransfer> fawranTransfer(String id) async {
+    fawranDetailLoads++;
+    for (final list in fawranLists.values) {
+      for (final t in list) {
+        if (t.id == id) return t;
+      }
+    }
+    throw const ApiException(kind: ApiErrorKind.notFound, statusCode: 404);
+  }
+
+  @override
+  Future<void> verifyFawranTransfer(String id, {required String receivedAmount, String? note}) async {
+    fawranVerifications.add((id: id, received: receivedAmount, note: note));
+    if (fawranDecideError != null) throw fawranDecideError!;
+  }
+
+  @override
+  Future<void> rejectFawranTransfer(String id, {required String reason, String? note}) async {
+    fawranRejections.add((id: id, reason: reason, note: note));
+    if (fawranDecideError != null) throw fawranDecideError!;
   }
 
   @override

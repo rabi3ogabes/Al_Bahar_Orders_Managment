@@ -20,6 +20,7 @@ import 'package:albahar_customer/features/checkout/presentation/checkout_screen.
 import 'package:albahar_customer/features/checkout/presentation/payment_status_screen.dart';
 import 'package:albahar_customer/features/deals/presentation/deal_detail_screen.dart';
 import 'package:albahar_customer/features/deals/presentation/deals_screen.dart';
+import 'package:albahar_customer/features/fawran/presentation/fawran_payment_screen.dart';
 import 'package:albahar_customer/features/home/presentation/home_screen.dart';
 import 'package:albahar_customer/features/notifications/presentation/notifications_screen.dart';
 import 'package:albahar_customer/features/onboarding/presentation/onboarding_screens.dart';
@@ -296,6 +297,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'pickup/:fid',
                 builder: (_, s) =>
                     PickupPassScreen(orderId: s.pathParameters['id']!, fulfillmentId: s.pathParameters['fid']!),
+              ),
+              GoRoute(
+                path: 'fawran',
+                builder: (_, s) => FawranPaymentScreen(
+                  orderId: s.pathParameters['id']!,
+                  justPlaced: s.uri.queryParameters['placed'] == '1',
+                ),
               ),
             ],
           ),
