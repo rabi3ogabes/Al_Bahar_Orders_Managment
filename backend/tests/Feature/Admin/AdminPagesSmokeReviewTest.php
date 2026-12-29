@@ -41,7 +41,8 @@ it('opens every admin page without errors or raw keys, in both languages', funct
         'admin.employees.edit' => ['employee' => $this->world->mgr->id],
         'admin.roles.edit' => ['role' => Role::query()->where('key', 'branch_manager')->value('id')],
     ];
-    $skip = ['admin.login', 'admin.two-factor.challenge', 'admin.locale', 'admin.search', 'admin.driver', 'admin.daily-close.print',
+    // Signed-out pages (sign-in, forgot password) send a signed-in admin away; their own tests open them.
+    $skip = ['admin.login', 'admin.password.request', 'admin.two-factor.challenge', 'admin.locale', 'admin.search', 'admin.driver', 'admin.daily-close.print',
         'admin.print.note.batch', 'admin.print.picking.batch', 'admin.products.labels'];
     $failures = [];
     foreach (Route::getRoutes() as $route) {
