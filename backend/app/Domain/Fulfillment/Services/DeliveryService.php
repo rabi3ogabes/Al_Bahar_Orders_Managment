@@ -36,6 +36,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -257,7 +258,7 @@ class DeliveryService
     /** The assigned driver (or a dispatcher) accepts the job before collecting it from the branch. */
     public function accept(Delivery $delivery, User $actor): Delivery
     {
-        $this->authorizeDriverOrStaff($delivery, $actor);
+        $this->authorizeDriverOrStaff($delivery, $actor, 'accept');
         $this->led()->assertDriverOrAdmin($delivery, $actor);
 
         return DB::transaction(function () use ($delivery, $actor) {
@@ -283,7 +284,7 @@ class DeliveryService
     /** Driver picked the goods up from the branch → fulfillment dispatched (stock deducted). Refused while the order is cancelled or a cancellation waits for a manager. */
     public function pickUp(Delivery $delivery, User $actor): Delivery
     {
-        $this->authorizeDriverOrStaff($delivery, $actor);
+        $this->authorizeDriverOrStaff($delivery, $actor, 'pickup');
         $this->led()->assertDriverOrAdmin($delivery, $actor);
 
         return DB::transaction(function () use ($delivery, $actor) {
@@ -303,7 +304,7 @@ class DeliveryService
 
     public function outForDelivery(Delivery $delivery, User $actor, ?float $lat = null, ?float $lng = null): Delivery
     {
-        $this->authorizeDriverOrStaff($delivery, $actor);
+        $this->authorizeDriverOrStaff($delivery, $actor, 'out-for-delivery');
         $this->led()->assertDriverOrAdmin($delivery, $actor);
 
         return DB::transaction(function () use ($delivery, $actor, $lat, $lng) {
@@ -336,7 +337,7 @@ class DeliveryService
      */
     public function deliver(Delivery $delivery, User $actor, ?string $recipientName = null, ?UploadedFile $proof = null, string $proofType = 'photo', ?array $cod = null, ?array $gps = null, bool $answersAssembly = false): Delivery
     {
-        $this->authorizeDriverOrStaff($delivery, $actor);
+        $this->authorizeDriverOrStaff($delivery, $actor, 'deliver');
         $this->led()->assertDriverOrAdmin($delivery, $actor);
 
         return DB::transaction(function () use ($delivery, $actor, $recipientName, $proof, $proofType, $cod, $gps, $answersAssembly) {
@@ -395,7 +396,7 @@ class DeliveryService
      */
     public function fail(Delivery $delivery, User $actor, string $reasonCode, ?string $notes = null, ?UploadedFile $photo = null, ?array $gps = null): Delivery
     {
-        $this->authorizeDriverOrStaff($delivery, $actor);
+        $this->authorizeDriverOrStaff($delivery, $actor, 'fail');
         $this->led()->assertDriverOrAdmin($delivery, $actor);
 
         return DB::transaction(function () use ($delivery, $actor, $reasonCode, $notes, $photo, $gps) {
@@ -501,7 +502,7 @@ class DeliveryService
      */
     public function answerAssembly(Delivery $delivery, User $actor, string $status, ?string $reason = null, ?string $note = null, ?UploadedFile $photo = null): Delivery
     {
-        $this->authorizeDriverOrStaff($delivery, $actor);
+        $this->authorizeDriverOrStaff($delivery, $actor, 'assembly');
         $note = $note !== null && trim($note) !== '' ? Str::limit(trim($note), 295, '') : null;
         if (! in_array($status, [AssemblyFacts::DONE, AssemblyFacts::NOT_DONE], true)) {
             throw FollowUpError::make('assembly_answer_invalid', 422);
@@ -674,7 +675,7 @@ class DeliveryService
     /** Failed delivery brought back to the branch: stock re-added via the fulfillment's return. Only the driver who has the job, or branch staff, may record it. */
     public function returnToBranch(Delivery $delivery, User $actor): Delivery
     {
-        $this->authorizeDriverOrStaff($delivery, $actor);
+        $this->authorizeDriverOrStaff($delivery, $actor, 'return');
 
         return DB::transaction(function () use ($delivery, $actor) {
             [$f, $d] = $this->lockJob($delivery);
@@ -937,13 +938,14 @@ class DeliveryService
     }
 
     /**
-     * The driver's own steps (arrived, decline): never a dispatcher's, whatever rights he holds. The person needs deliveries.edit at the branch, and
-     * the job must be his (a driver of the branch who tries another driver's job is told so). With $anyDriver the ownership is checked later, under
-     * the row lock (a driver whose job was already taken from him may still repeat his own decline harmlessly).
+     * The driver's own steps (arrived, decline): never a dispatcher's, whatever rights he holds. The person needs deliveries.edit at the branch, or is
+     * marked a delivery driver there (DriverJobAccess), and the job must be his (a driver of the branch who tries another driver's job is told so).
+     * With $anyDriver the ownership is checked later, under the row lock (a driver whose job was already taken from him may still repeat his own
+     * decline harmlessly).
      */
     private function authorizeDriver(Delivery $d, User $actor, bool $anyDriver = false): void
     {
-        if (! $this->access->allows($actor, 'deliveries.edit', $d->branch_id)) {
+        if (! $this->access->allows($actor, 'deliveries.edit', $d->branch_id) && ! app(DriverJobAccess::class)->isBranchDriver($actor, $d->branch_id)) {
             throw DomainException::make('branch_forbidden', 403);
         }
         if (! $anyDriver && $d->driver_id !== $actor->id) {
@@ -954,16 +956,20 @@ class DeliveryService
     /**
      * Drivers may act only on deliveries assigned to them; branch staff need deliveries.assign for the branch. A driver of the branch who tries a job
      * that is another driver's is told so (not "you are not assigned to this branch").
+     *
+     * The driver's own job needs deliveries.edit at the branch, or, for one of the driver's steps ($step, see DriverJobAccess::STEPS), only the
+     * "delivery driver" tick-box at that branch (gate DriverJobAccess::GATE). The steps that are a dispatcher's (reschedule, cancel) pass no $step.
      */
-    private function authorizeDriverOrStaff(Delivery $d, User $actor): void
+    private function authorizeDriverOrStaff(Delivery $d, User $actor, ?string $step = null): void
     {
-        if ($d->driver_id === $actor->id && $this->access->allows($actor, 'deliveries.edit', $d->branch_id)) {
+        $driverStep = $step !== null && in_array($step, DriverJobAccess::STEPS, true);
+        if ($d->driver_id === $actor->id && ($this->access->allows($actor, 'deliveries.edit', $d->branch_id) || ($driverStep && Gate::forUser($actor)->allows(DriverJobAccess::GATE, [$d, $step])))) {
             return;
         }
         if ($this->access->allows($actor, 'deliveries.assign', $d->branch_id)) {
             return;
         }
-        if ($this->access->allows($actor, 'deliveries.edit', $d->branch_id)) {
+        if ($this->access->allows($actor, 'deliveries.edit', $d->branch_id) || ($driverStep && app(DriverJobAccess::class)->isBranchDriver($actor, $d->branch_id))) {
             throw OpsError::make('delivery_not_yours', 403);
         }
         throw DomainException::make('branch_forbidden', 403);

@@ -4,6 +4,7 @@ use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnforceMinimumAppBuild;
 use App\Http\Middleware\EnsureCustomer;
 use App\Http\Middleware\EnsureStaff;
+use App\Http\Middleware\RequireDeliveryStepAccess;
 use App\Http\Middleware\RequirePermission;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetAdminLocale;
@@ -45,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'staff' => EnsureStaff::class,
             'customer' => EnsureCustomer::class,
             'permission' => RequirePermission::class,
+            'delivery.step' => RequireDeliveryStepAccess::class,
             'staff.query' => ValidateStaffQuery::class,
         ]);
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin*') || $request->is('driver*') ? route('admin.login') : null);

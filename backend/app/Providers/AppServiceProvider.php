@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Domain\Auctions\Models\AuctionDeposit;
+use App\Domain\Fulfillment\Models\Delivery;
+use App\Domain\Fulfillment\Services\DriverJobAccess;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\AccessControl;
 use App\Domain\Notifications\Channels\ConfiguredSmsSender;
@@ -102,6 +104,9 @@ class AppServiceProvider extends ServiceProvider
 
         // API docs (/docs/api): open locally, staff-only (docs viewers need settings.view) elsewhere.
         Gate::define('viewApiDocs', fn (?User $user) => $this->app->environment('local') || ($user && app(AccessControl::class)->allows($user, 'settings.view')));
+
+        // The driver's own job: a driver of the branch may take his steps on a delivery assigned to him without deliveries.edit (DriverJobAccess).
+        Gate::define(DriverJobAccess::GATE, fn (User $user, Delivery $delivery, string $step) => app(DriverJobAccess::class)->mayWork($user, $delivery, $step));
     }
 
     private function configureRateLimiting(): void

@@ -220,6 +220,35 @@ void main() {
       expect(find.text('Not your delivery'), findsOneWidget);
     });
 
+    testWidgets('403 for want of the delivery right says who to ask (not the generic error or the server words)', (
+      tester,
+    ) async {
+      const refused = 'ليست لديك صلاحية لتنفيذ هذا الإجراء.';
+      final repo = FakeOps()..stepError = apiError(ApiErrorKind.forbidden, 403, code: 'forbidden', message: refused);
+      await _pump(tester, repo);
+      await tester.tap(find.widgetWithText(FilledButton, 'Accept'));
+      await settle(tester);
+      expect(
+        find.text(
+          'Your account is not allowed to update deliveries. Ask your manager to turn on "Delivery Employee" for you.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(refused), findsNothing);
+    });
+
+    testWidgets('the same refusal from the step itself (branch_forbidden) reads in Arabic', (tester) async {
+      final repo = FakeOps()
+        ..stepError = apiError(ApiErrorKind.forbidden, 403, code: 'branch_forbidden', message: 'server text');
+      await _pump(tester, repo, variant: const Variant('390x844 ar', Size(390, 844), kAr));
+      await tester.tap(find.widgetWithText(FilledButton, 'قبول'));
+      await settle(tester);
+      expect(
+        find.text('حسابك لا يملك صلاحية تحديث التوصيلات. اطلب من المدير تفعيل «موظف التوصيل» لك.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a failed delivery can go out again or be handed back to the branch', (tester) async {
       final repo = FakeOps()..jobList = [FakeOps.job(status: 'failed')];
       await _pump(tester, repo);

@@ -184,6 +184,13 @@ extension DriverStrings on OpsStrings {
   }
 
   // ── Plain sentences for what the server can answer ────────────────────────────────────────────────────────────────────
+  /// A job step refused for want of a right (403 `forbidden` / `branch_forbidden`): the account is a driver but lacks the delivery permissions
+  /// (for example cash on delivery needs "Delivery Employee"). Only the manager can fix it, so the sentence says who to ask and for what.
+  String get noDeliveryPermission => _d(
+    'Your account is not allowed to update deliveries. Ask your manager to turn on "Delivery Employee" for you.',
+    'حسابك لا يملك صلاحية تحديث التوصيلات. اطلب من المدير تفعيل «موظف التوصيل» لك.',
+  );
+
   /// The one plain sentence for an error, or null when the app has no better words than the server's own message (which is already in the
   /// app's language). Network and server failures are worded here too, so a driver never reads a status code or a stack of English.
   String? plainError(Object error) {
@@ -228,7 +235,9 @@ extension DriverStrings on OpsStrings {
         return assemblyChooseFirst;
       case 'media_invalid':
         return _d('That photo could not be used. Please take it again.', 'تعذّر استخدام الصورة. التقطها مرة أخرى.');
+      case 'forbidden':
       case 'branch_forbidden':
+        return noDeliveryPermission;
       case 'driver_not_eligible':
         return _d('You cannot do this for this branch.', 'لا يمكنك تنفيذ هذا لهذا الفرع.');
     }

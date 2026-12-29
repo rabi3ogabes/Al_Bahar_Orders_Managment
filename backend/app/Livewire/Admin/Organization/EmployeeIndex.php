@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Organization;
 
 use App\Domain\Branches\Services\BranchEmployeeService;
 use App\Domain\Branches\Services\EmployeeService;
+use App\Domain\Fulfillment\Services\DriverJobAccess;
 use App\Domain\Identity\Models\Role;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Support\BranchFeatureCatalog;
@@ -124,8 +125,17 @@ class EmployeeIndex extends Component
         $employees = $q->paginate($this->perPage);
         $features = $branchSvc->featuresForList($employees->items());
         $manageable = [];
+        $driverGaps = []; // user id => branches where he is an active driver without what a driver needs there (the editor offers the fix)
+        $jobs = app(DriverJobAccess::class);
         foreach ($employees->items() as $e) {
             $manageable[$e->id] = $employeeSvc->canManage($actor, $e, $e->roleAssignments->whereNull('branch_id')->isNotEmpty(), $e->branchAssignments->pluck('branch_id')->all());
+            if ($e->isActive()) {
+                foreach ($e->branchAssignments->where('is_active', true)->where('is_delivery_driver', true) as $a) {
+                    if ($jobs->missingKeys($e, $a->branch_id) !== []) {
+                        $driverGaps[$e->id][] = $a->branch_id;
+                    }
+                }
+            }
         }
 
         return view('livewire.admin.organization.employees', [
@@ -133,6 +143,7 @@ class EmployeeIndex extends Component
             'features' => $features,
             'presets' => collect($features)->map(fn (array $ids) => BranchFeatureCatalog::presetFor($ids)),
             'manageable' => $manageable,
+            'driverGaps' => $driverGaps,
             'totalFeatures' => count(BranchFeatureCatalog::ids()),
             'branches' => $this->scopedBranches('employees.view'),
             'roles' => Role::shared()->orderBy('scope')->orderBy('name_en')->get(),

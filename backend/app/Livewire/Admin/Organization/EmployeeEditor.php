@@ -8,11 +8,14 @@ use App\Domain\Branches\Models\Branch;
 use App\Domain\Branches\Models\BranchEmployee;
 use App\Domain\Branches\Services\BranchEmployeeService;
 use App\Domain\Branches\Services\EmployeeService;
+use App\Domain\Fulfillment\Services\DriverJobAccess;
 use App\Domain\Identity\Models\Role;
 use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Models\UserRole;
 use App\Domain\Identity\Services\AccessControl;
 use App\Domain\Identity\Services\TokenService;
 use App\Domain\Identity\Support\BranchFeatureCatalog;
+use App\Domain\Identity\Support\PermissionRegistry;
 use App\Livewire\Admin\Concerns\InteractsWithAdmin;
 use App\Support\Phone;
 use Illuminate\Support\Collection;
@@ -404,6 +407,115 @@ class EmployeeEditor extends Component
         $this->loadFeatures();
     }
 
+    /**
+     * One click for a driver (tick-box on) who lacks delivery access at that branch: the access the editor would give him there anyway. Somebody
+     * whose access here is a feature checklist gets the delivery features ticked in it (BranchEmployeeService); anybody else gets the
+     * "Delivery Employee" role added to the roles he has (EmployeeService). Both services check the actor's authority as on every other save.
+     */
+    public function grantDriverAccess(string $branchId, EmployeeService $svc, BranchEmployeeService $branchSvc): void
+    {
+        $actor = auth()->user();
+        abort_unless($this->employee && ! $this->employee->is($actor), 403);
+        $a = BranchEmployee::where('user_id', $this->employee->id)->where('branch_id', $branchId)->where('is_active', true)->where('is_delivery_driver', true)->firstOrFail();
+        $branch = Branch::findOrFail($branchId);
+        if ($this->hasChecklistAt($branchId)) {
+            abort_unless($this->accessBranches()->contains('id', $branchId), 403);
+            $features = array_values(array_unique([...$branchSvc->featuresOf($this->employee, $branchId), ...array_values(PermissionRegistry::DRIVER_FEATURES)]));
+            $ok = $this->attempt(fn () => $branchSvc->setFeatures($actor, $this->employee, $branch, $features), __('org_admin.driver_access_granted'));
+        } else {
+            abort_unless($this->assignableBranches()->contains('id', $branchId), 403);
+            $roles = $this->employee->roleAssignments()->where('branch_id', $branchId)->with('role')->get()
+                ->reject(fn ($ur) => $ur->role->isPersonal())->pluck('role.key')->push(PermissionRegistry::DRIVER_ROLE)->unique()->values()->all();
+            $ok = $this->attempt(fn () => $svc->assignToBranch($actor, $this->employee, $branch, $roles, $a->job_title, true), __('org_admin.driver_access_granted'));
+        }
+        if ($ok) {
+            $this->employee->refresh();
+            $this->loadFeatures();
+        }
+    }
+
+    /** The assignment form's "Tick «Delivery Employee»" (the hint under the driver tick-box). */
+    public function tickDriverRole(): void
+    {
+        $this->assign['roles'] = array_values(array_unique([...(array) $this->assign['roles'], PermissionRegistry::DRIVER_ROLE]));
+    }
+
+    /** Is this person's access at the branch a feature checklist (a personal role)? */
+    private function hasChecklistAt(string $branchId): bool
+    {
+        return Role::where('personal_user_id', $this->employee->id)->where('personal_branch_id', $branchId)
+            ->whereIn('id', UserRole::where('user_id', $this->employee->id)->where('branch_id', $branchId)->select('role_id'))->exists();
+    }
+
+    /**
+     * The branches where this person is an active driver (tick-box on) but lacks some of what a driver needs there (PermissionRegistry::DRIVER_KEYS),
+     * how the access would be given (the checklist's features or the "Delivery Employee" role) and whether the actor may give it.
+     *
+     * @return array<string, array{missing: list<string>, missingText: string, path: 'features'|'role', canGrant: bool}>
+     */
+    private function driverGaps(): array
+    {
+        $e = $this->employee;
+        if (! $e || ! $e->isActive()) {
+            return [];
+        }
+        $acl = app(AccessControl::class);
+        $actor = auth()->user();
+        $gaps = [];
+        foreach ($e->branchAssignments->where('is_active', true)->where('is_delivery_driver', true) as $a) {
+            $missing = app(DriverJobAccess::class)->missingKeys($e, $a->branch_id);
+            if ($missing === []) {
+                continue;
+            }
+            $path = $this->hasChecklistAt($a->branch_id) ? 'features' : 'role';
+            $canGrant = ! $e->is($actor) && ($path === 'features'
+                ? $this->accessBranches()->contains('id', $a->branch_id)
+                    && array_diff(BranchFeatureCatalog::withNeeds(array_values(PermissionRegistry::DRIVER_FEATURES)), app(BranchEmployeeService::class)->grantable($actor, $a->branch_id)) === []
+                : $this->assignableBranches()->contains('id', $a->branch_id)
+                    && Role::where('key', PermissionRegistry::DRIVER_ROLE)->exists()
+                    && collect(PermissionRegistry::DRIVER_KEYS)->every(fn (string $k) => $acl->allows($actor, $k, $a->branch_id)));
+            $gaps[$a->branch_id] = ['missing' => $missing, 'missingText' => $this->featureNames($missing), 'path' => $path, 'canGrant' => $canGrant];
+        }
+
+        return $gaps;
+    }
+
+    /** The missing driver permissions in the checklist's plain words, quoted and listed in the page's language. @param  list<string>  $keys */
+    private function featureNames(array $keys): string
+    {
+        $ar = app()->getLocale() === 'ar';
+
+        return collect($keys)->map(fn (string $k) => ($ar ? '«' : '"').BranchFeatureCatalog::label(PermissionRegistry::DRIVER_FEATURES[$k]).($ar ? '»' : '"'))
+            ->implode($ar ? '، ' : ', ');
+    }
+
+    /**
+     * The assignment form, driver tick-box on: would what is ticked leave the driver without delivery access at that branch?
+     * 'checklist' when his access there is a feature checklist without it (roles cannot be added to it), 'role' when the ticked roles (with what he
+     * holds company-wide) do not give it, null when all is well.
+     */
+    private function driverFormHint(): ?string
+    {
+        $e = $this->employee;
+        $branchId = (string) ($this->assign['branch_id'] ?? '');
+        if (! $e || ! ($this->assign['is_delivery_driver'] ?? false) || ! Str::isUuid($branchId)) {
+            return null;
+        }
+        if ($this->hasChecklistAt($branchId)) {
+            return app(DriverJobAccess::class)->missingKeys($e, $branchId) === [] ? null : 'checklist';
+        }
+        $acl = app(AccessControl::class);
+        $keys = Role::shared()->whereIn('key', array_filter((array) ($this->assign['roles'] ?? []), 'is_string'))->with('permissions:id,key')->get()
+            ->flatMap(fn (Role $r) => $r->permissions->pluck('key'))->all();
+        foreach (PermissionRegistry::DRIVER_KEYS as $key) {
+            if (! in_array($key, $keys, true) && ! $acl->allowsGlobally($e, $key)) {
+                return 'role';
+            }
+        }
+
+        return null;
+    }
+
     public function saveGlobalRoles(EmployeeService $svc): void
     {
         $data = $this->validate(['globalRoles' => 'array', 'globalRoles.*' => 'string|exists:roles,key'])['globalRoles'];
@@ -471,6 +583,8 @@ class EmployeeEditor extends Component
                 'globalRoleOptions' => Role::shared()->where('scope', 'global')->when(! $actor->isSuperAdmin(), fn ($q) => $q->where('key', '!=', Role::SUPER_ADMIN))->orderBy('name_en')->get(),
                 'canAssignGlobal' => $acl->allowsGlobally($actor, 'roles.assign') && ! $data['isSelf'],
                 'rolesByBranch' => $this->employee->roleAssignments->whereNotNull('branch_id')->groupBy('branch_id'),
+                'driverGaps' => $this->driverGaps(),
+                'driverFormHint' => $this->driverFormHint(),
                 'recentActivity' => AuditLog::with('actor:id,name')->where('auditable_type', 'User')->where('auditable_id', $this->employee->id)->latest('id')->limit(8)->get(),
             ];
         } else {
