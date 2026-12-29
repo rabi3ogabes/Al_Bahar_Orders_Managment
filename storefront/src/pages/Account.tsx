@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, BellRing, Gift, Heart, LogOut, MapPin, MessageCircle, Package, Pencil, Plus, Trash2, User as UserIcon, Star, Copy, Gavel } from 'lucide-react';
+import { Bell, BellRing, Gift, Heart, LogOut, MapPin, MessageCircle, Package, Pencil, Plus, Trash2, User as UserIcon, Star, Copy, Gavel, UserPlus, Wallet } from 'lucide-react';
 import { ApiError, del, get, post } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
@@ -23,11 +23,15 @@ import { PasswordForm, ProfileForm } from '../components/ProfileForms';
 import { AddressWindow, AlertsWindow, ProfileWindow, SupportWindow } from '../components/windows';
 import { PaymentBadge, statusTone } from '../components/OrderParts';
 import { useUrlOverlay } from '../lib/useUrlOverlay';
+import { useReferralsEnabled, useWalletEnabled } from '../lib/appConfig';
+import { WalletCard } from './Wallet';
 
 const NAV = [
   { to: '/account', end: true, icon: UserIcon, key: 'account.overview' }, { to: '/account/orders', icon: Package, key: 'account.orders' },
   { to: '/account/addresses', icon: MapPin, key: 'account.addresses' }, { to: '/account/wishlist', icon: Heart, key: 'wishlist.title' },
   { to: '/account/auctions', icon: Gavel, key: 'account.auctions' }, { to: '/account/loyalty', icon: Gift, key: 'account.loyalty' },
+  // Shown only while switched on in the dashboard (the wallet: Settings → Wallet; refer a friend: Marketing).
+  { to: '/account/wallet', icon: Wallet, key: 'wallet.title', feature: 'wallet' }, { to: '/account/invite', icon: UserPlus, key: 'invite.nav', feature: 'invite' },
   { to: '/account/notifications', icon: Bell, key: 'account.notifications' }, { to: '/account/alerts', icon: BellRing, key: 'alerts.open' },
   { to: '/account/support', icon: MessageCircle, key: 'account.support' }, { to: '/account/profile', icon: Pencil, key: 'account.profile' },
 ] as const;
@@ -40,6 +44,8 @@ export function AccountLayout() {
   const loc = useLocation();
   const [editing, setEditing] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const features = { wallet: useWalletEnabled(), invite: useReferralsEnabled() };
+  const items = NAV.filter((n) => !('feature' in n) || features[n.feature]);
   // The browser tab names the section ("Orders · Al Bahar …"), not only "My account".
   const section = NAV.find((n) => n.to !== '/account' && loc.pathname.startsWith(n.to));
   useDocTitle(section ? t(section.key) : t('account.title'));
@@ -53,7 +59,7 @@ export function AccountLayout() {
       </div>
       <div className="grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)]">
         <nav aria-label={t('account.title')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
-          {NAV.map(({ to, icon: I, key, ...r }) => to === '/account/profile' || to === '/account/alerts' ? (
+          {items.map(({ to, icon: I, key, ...r }) => to === '/account/profile' || to === '/account/alerts' ? (
             // Editing the profile and reading "My alerts" open a side window; the profile page itself still answers at /account/profile.
             <button key={to} type="button" onClick={() => (to === '/account/alerts' ? setAlertsOpen(true) : setEditing(true))} className={cx('flex min-h-11 shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-colors', loc.pathname === to ? 'bg-primary text-bg' : 'text-ink-soft hover:bg-sand')}><I size={17} />{t(key)}</button>
           ) : (
@@ -86,6 +92,7 @@ export function Overview() {
         <div className="mb-4 flex items-center justify-between"><h2 className="text-2xl">{t('account.recent')}</h2><Link to="/account/orders" className="inline-flex min-h-11 items-center text-sm text-brass-deep hover:underline">{t('action.view_all')}</Link></div>
         {orders.isLoading ? <Skeleton className="h-24" /> : orders.isError && !orders.data ? <ErrorState onRetry={() => void orders.refetch()} /> : orders.data?.data.length ? <OrderList items={orders.data.data} /> : <p className="py-6 text-center text-muted">{t('orders.none')}</p>}
       </section>
+      <WalletCard />
       {user && <ReferralCard />}
     </div>
   );
@@ -112,6 +119,7 @@ function ReferralCard() {
         <code className="rounded-full bg-bg/10 px-5 py-2.5 text-lg tracking-widest" dir="ltr">{r.code}</code>
         <Button variant="outline" size="sm" onClick={copy}><Copy size={14} />{t('referral.copy')}</Button>
         <span className="text-sm text-on-primary-soft">{t('referral.count', { n: r.referred_count })}</span>
+        <Link to="/account/invite" className="inline-flex min-h-11 items-center text-sm font-medium text-bg underline-offset-2 hover:underline">{t('invite.open')}</Link>
       </div>
     </section>
   );

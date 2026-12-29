@@ -220,13 +220,26 @@ class LoyaltySummary {
 /// One invited friend: first name and progress only (no personal data).
 @immutable
 class ReferralFriend {
-  const ReferralFriend({required this.name, required this.status});
-  factory ReferralFriend.fromJson(JsonMap json) =>
-      ReferralFriend(name: asString(json['name']), status: asString(json['status'], 'pending'));
+  const ReferralFriend({required this.name, required this.status, this.rewardExpectedAt, this.reward});
+  factory ReferralFriend.fromJson(JsonMap json) {
+    final reward = json['reward'] is Map ? asMap(json['reward']) : const <String, dynamic>{};
+    return ReferralFriend(
+      name: asString(json['name']),
+      status: asString(json['status'], 'pending'),
+      rewardExpectedAt: asDate(json['reward_expected_at']),
+      reward: Money.maybe(reward['amount']),
+    );
+  }
   final String name;
 
-  /// `pending` | `rewarded` | `closed`.
+  /// `pending` (joined) | `ordered` (first order done, reward after the return window) | `rewarded` | `closed`.
   final String status;
+
+  /// When the reward is due, for an `ordered` friend (docs/api/REFERRALS.md).
+  final DateTime? rewardExpectedAt;
+
+  /// The money reward paid for this friend, when it was money.
+  final Money? reward;
 }
 
 @immutable
@@ -244,6 +257,10 @@ class ReferralInfo {
     this.earnedTotal,
     this.pendingTotal,
     this.friends = const [],
+    this.orderedCount,
+    this.returnWindowDays = 0,
+    this.rewardTo,
+    this.welcomeCoupon,
   });
   factory ReferralInfo.fromJson(JsonMap json) {
     if (json['enabled'] == false) return const ReferralInfo(enabled: false);
@@ -261,6 +278,10 @@ class ReferralInfo {
       earnedTotal: Money.maybe(json['earned_total']),
       pendingTotal: Money.maybe(json['pending_total']),
       friends: mapList(json['friends'], ReferralFriend.fromJson),
+      orderedCount: asIntOrNull(json['ordered_count']),
+      returnWindowDays: asInt(json['return_window_days']),
+      rewardTo: asStringOrNull(json['reward_to']),
+      welcomeCoupon: asStringOrNull(json['welcome_coupon']),
     );
   }
   final bool enabled;
@@ -275,6 +296,18 @@ class ReferralInfo {
   final Money? earnedTotal;
   final Money? pendingTotal;
   final List<ReferralFriend> friends;
+
+  /// Friends whose first order is done, reward on its way (null from an older server: the screen shows "waiting" instead).
+  final int? orderedCount;
+
+  /// Days after delivery before a reward is paid (the return window; 0 = right after delivery).
+  final int returnWindowDays;
+
+  /// Where a money reward goes: `wallet`, `points` or `coupon`.
+  final String? rewardTo;
+
+  /// The customer's own welcome coupon, when they joined with a friend's code.
+  final String? welcomeCoupon;
 }
 
 @immutable

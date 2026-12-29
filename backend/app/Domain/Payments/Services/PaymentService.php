@@ -26,6 +26,8 @@ use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\PaymentTransaction;
 use App\Domain\Payments\Models\PaymentWebhookEvent;
 use App\Domain\Settings\Services\Settings;
+use App\Domain\Wallet\Services\WalletCheckout;
+use App\Domain\Wallet\Services\WalletReturns;
 use App\Support\DomainException;
 use App\Support\Money;
 use App\Support\Redactor;
@@ -61,7 +63,8 @@ class PaymentService
         return Payment::create([
             'payable_type' => 'order', 'payable_id' => $order->id, 'order_id' => $order->id, 'user_id' => $order->user_id,
             'method' => $order->payment_method, 'provider' => $online ? 'sadad' : 'offline', 'status' => PS::Pending,
-            'amount' => $order->grand_total, 'currency' => $order->currency, 'attempt' => $attempt,
+            // What is still to pay: the grand total less what is already paid (the wallet part, docs/api/WALLET.md).
+            'amount' => Money::of($order->grand_total)->minus(Money::of((string) ($order->paid_total ?? '0')))->max(Money::zero())->toDecimal(), 'currency' => $order->currency, 'attempt' => $attempt,
             'idempotency_key' => $idempotencyKey ?? 'order:'.$order->id.':'.$attempt,
             'expires_at' => $online ? $order->payment_due_at : null,
         ]);
@@ -435,7 +438,7 @@ class PaymentService
 
             if ($r->status === 'paid') {
                 $order = $p->order_id ? Order::whereKey($p->order_id)->lockForUpdate()->first() : null;
-                $paidSibling = $order ? Payment::where('order_id', $order->id)->whereKeyNot($p->id)->whereIn('status', [PS::Paid->value, PS::PartiallyRefunded->value, PS::Refunded->value])->exists() : false;
+                $paidSibling = $order ? Payment::where('order_id', $order->id)->whereKeyNot($p->id)->where('method', '!=', WalletCheckout::METHOD)->whereIn('status', [PS::Paid->value, PS::PartiallyRefunded->value, PS::Refunded->value])->exists() : false;
                 if ($p->status->isSettled()) {
                     if ($ref !== null && $p->provider_reference !== null && $ref !== $p->provider_reference && SadadGateway::matchable($ref)) {
                         $alerts[] = ['duplicate_charge', $ref, $p, $ref, $r->amount, ['already_paid_with' => $p->provider_reference]];
@@ -759,6 +762,9 @@ class PaymentService
      */
     public function parcelCancelled(Order $order, OrderFulfillment $f, Collection $live, ?User $actor, string $reason): void
     {
+        if (app(WalletReturns::class)->parcelCancelled($order, $f, $live, $actor, $reason)) {
+            return; // the order was partly paid from the wallet: the wallet part goes back first
+        }
         $payment = Payment::where('order_id', $order->id)->orderByDesc('attempt')->lockForUpdate()->first();
         if ($payment === null) {
             return;

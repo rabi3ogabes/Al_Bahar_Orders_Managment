@@ -591,8 +591,8 @@ it('flags a channel that is not set up on the server instead of letting it look 
 it('filters by group and searches in both languages', function () {
     $this->actingAs(staffWithRole('marketing_manager'));
     $page = Livewire::test(NotificationRulesIndex::class)
-        ->call('toggleGroup', 'payments')->assertViewHas('total', 4)->assertViewHas('sections', fn (array $s) => count($s) === 1)
-        ->call('toggleGroup', 'staff')->assertViewHas('total', 4 + count(NotificationRules::STAFF_EVENTS))
+        ->call('toggleGroup', 'payments')->assertViewHas('total', 6)->assertViewHas('sections', fn (array $s) => count($s) === 1) // the four payment events and the two wallet ones
+        ->call('toggleGroup', 'staff')->assertViewHas('total', 6 + count(NotificationRules::STAFF_EVENTS))
         ->call('toggleGroup', 'payments')->call('toggleGroup', 'staff')->assertViewHas('total', count(NotificationCatalog::EVENTS) + count(NotificationRules::STAFF_EVENTS));
 
     $page->set('q', 'accepted')->assertViewHas('total', 1)->assertSee('Order accepted')

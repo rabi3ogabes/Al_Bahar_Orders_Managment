@@ -182,6 +182,8 @@ return [
     'ev_payment_succeeded' => 'تم استلام الدفعة',
     'ev_payment_failed' => 'فشل الدفع',
     'ev_refund_processed' => 'تمت معالجة الاسترداد',
+    'ev_wallet_credited' => 'إضافة رصيد إلى المحفظة',
+    'ev_wallet_debited' => 'خصم من رصيد المحفظة',
     'ev_auction_starting' => 'المزاد على وشك البدء',
     'ev_auction_outbid' => 'تم تجاوز مزايدتك',
     'ev_auction_won' => 'فزت بالمزاد',

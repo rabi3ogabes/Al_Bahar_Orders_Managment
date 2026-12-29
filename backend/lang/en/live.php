@@ -13,6 +13,7 @@ return [
     'controls' => 'Live notifications',
     'delivery' => 'Delivery',
     'pickup' => 'Pickup',
+    'wallet' => 'Al Bahar wallet',
     'cod' => 'Cash on delivery',
     'sadad' => 'SADAD',
     'pay_at_pickup' => 'Pay at pickup',

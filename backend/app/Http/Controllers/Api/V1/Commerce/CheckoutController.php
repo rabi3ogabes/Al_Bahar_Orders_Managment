@@ -89,7 +89,7 @@ class CheckoutController extends ApiController
     {
         $key = $this->idempotencyKey($request);
         $options = $this->options($request);
-        $request->validate(['quote_hash' => 'required|string|size:64', 'customer_notes' => 'nullable|string|max:1000', 'payment_method' => 'required|in:sadad,cod,pay_at_pickup']);
+        $request->validate(['quote_hash' => 'required|string|size:64', 'customer_notes' => 'nullable|string|max:1000', 'payment_method' => 'required|in:sadad,cod,pay_at_pickup,wallet']);
         $this->carts->current($this->user()); // ensure the cart exists
         $result = $checkout->place($this->user(), $options, $request->input('quote_hash'), $key, $request->input('customer_notes'));
 
@@ -105,7 +105,8 @@ class CheckoutController extends ApiController
         return $request->validate([
             'fulfillment_type' => 'sometimes|in:delivery,pickup', 'address_id' => 'nullable|uuid', 'branch_id' => 'nullable|uuid',
             'pickup_slot_id' => 'nullable|uuid', 'pickup_date' => 'nullable|date_format:Y-m-d', 'delivery_slot_id' => 'nullable|uuid',
-            'delivery_date' => 'nullable|date_format:Y-m-d', 'payment_method' => 'nullable|in:sadad,cod,pay_at_pickup', 'coupon_code' => 'nullable|string|max:48',
+            'delivery_date' => 'nullable|date_format:Y-m-d', 'payment_method' => 'nullable|in:sadad,cod,pay_at_pickup,wallet', 'coupon_code' => 'nullable|string|max:48',
+            'use_wallet' => 'nullable|boolean', // pay with the wallet balance first (docs/api/WALLET.md)
             'loyalty_points' => 'nullable|integer|min:0', 'allow_split' => 'nullable|boolean', 'express' => 'nullable|boolean',
             // The customer's second number for the driver (delivery only). Checked and normalised by QuoteService, which answers in plain words.
             // With the dashboard switch off the two fields are not even read: an older app that still sends them is ignored, never rejected.

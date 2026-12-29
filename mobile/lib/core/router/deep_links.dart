@@ -12,6 +12,7 @@
 ///   albahar://support/{ticketId}       …/app/support/{ticketId}
 ///   albahar://referral (or invite)     …/app/invite
 ///   albahar://loyalty                  …/app/loyalty
+///   albahar://wallet                   …/app/wallet   (the Al Bahar wallet: balance and movements)
 ///   albahar://deals                    …/app/deals
 ///   albahar://deals/{id}               …/app/deals/{id}
 ///   albahar://my-auctions              …/app/my-auctions
@@ -41,6 +42,7 @@ abstract final class DeepLinks {
     RegExp(r'^/support$'),
     RegExp(r'^/invite$'),
     RegExp(r'^/loyalty$'),
+    RegExp(r'^/wallet$'),
     RegExp(r'^/my-auctions$'),
     RegExp(r'^/notifications$'),
     RegExp(r'^/wishlist$'),

@@ -14,6 +14,8 @@ use App\Domain\Operations\Services\WallDisplaySession;
 use App\Domain\Orders\Printing\PrintSettings;
 use App\Domain\Payments\Services\CashShiftSettings;
 use App\Domain\Settings\Services\Settings;
+use App\Domain\Trust\Services\CodTrustSettings;
+use App\Domain\Wallet\Services\WalletSettings;
 use App\Livewire\Admin\Concerns\InteractsWithAdmin;
 use App\Rules\MapServiceUrl;
 use App\Rules\MapTileUrl;
@@ -165,6 +167,9 @@ class SettingsIndex extends Component
                     'label' => 'driver_led.max_label', 'hint' => 'driver_led.max_hint', 'messages' => []],
             ],
             'printing' => self::printingSchema(),
+            // The customer wallet and the COD trust rules (docs/api/WALLET.md, docs/api/COD_TRUST.md): both off until an admin turns them on.
+            'wallet' => WalletSettings::schema(),
+            'cod_trust' => CodTrustSettings::schema(),
             'integrations' => [
                 'payments.sadad.enabled' => ['type' => 'bool', 'rules' => ['boolean']],
                 'payments.sadad.mode' => ['type' => 'select', 'rules' => ['required', 'in:sandbox,live'], 'options' => ['sandbox', 'live']],

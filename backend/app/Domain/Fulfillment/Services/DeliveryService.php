@@ -24,6 +24,7 @@ use App\Domain\Payments\Models\CashCollection;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Services\CodSplit;
 use App\Domain\Payments\Services\PaymentService;
+use App\Domain\Trust\Services\CodTrust;
 use App\Support\BusinessTime;
 use App\Support\DomainException;
 use App\Support\Money;
@@ -429,6 +430,7 @@ class DeliveryService
                     'collected_by' => $actor->id, 'context' => 'cod', 'tender' => 'cash', 'amount_due' => $d->cod_amount, 'amount_collected' => '0.00',
                     'status' => 'failed', 'failure_reason' => $reasonCode, 'collected_at' => StepTime::now()]);
             }
+            app(CodTrust::class)->deliveryFailed($f, $d->fresh(), $reasonCode, $actor); // a refused / unreachable attempt for the COD trust rules
             // The customer is offered new times to choose from (SlotOffers decides whether this failure gets an offer); never at the cost of the attempt itself.
             $id = $d->id;
             DB::afterCommit(fn () => rescue(fn () => app(SlotOffers::class)->offerAfterFailure($id), report: true));

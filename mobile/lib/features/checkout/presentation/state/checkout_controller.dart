@@ -16,6 +16,7 @@ import 'package:albahar_customer/features/checkout/domain/slot_selection.dart';
 import 'package:albahar_customer/features/checkout/presentation/state/slot_providers.dart';
 import 'package:albahar_customer/features/profile/presentation/state/profile_providers.dart';
 import 'package:albahar_customer/features/public_config/presentation/state/public_config_state.dart';
+import 'package:albahar_customer/features/wallet/data/wallet_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -423,6 +424,8 @@ class CheckoutController extends Notifier<CheckoutState> {
       );
       // The order exists on the server now and the cart was converted into it: the cart is refreshed first, whatever became of the screen.
       ref.invalidate(cartControllerProvider);
+      // The wallet may have paid part of it (docs/api/WALLET.md): its balance is asked for again.
+      ref.invalidate(walletProvider);
       if (!ref.mounted) return placed;
       state = state.copyWith(placing: false);
       // The saved second number may have changed with the order.

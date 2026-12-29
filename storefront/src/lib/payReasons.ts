@@ -14,7 +14,8 @@ export interface PayOption {
 }
 
 /** Fawran (docs/api/FAWRAN.md) answers `outside_limits` when the basket is below `min_order` or above `max_order`. */
-export const PAY_REASONS = ['temporarily_unavailable', 'delivery_only', 'pickup_only', 'not_offered_in_area', 'not_offered_at_branch', 'outside_cod_limits', 'exceeds_cod_limit', 'outside_limits'] as const;
+/** COD trust rules (docs/api/COD_TRUST.md): `cod_restricted` (cash on delivery paused after refused deliveries) and `cod_first_order_limit` (a first order above the set amount). */
+export const PAY_REASONS = ['temporarily_unavailable', 'delivery_only', 'pickup_only', 'not_offered_in_area', 'not_offered_at_branch', 'outside_cod_limits', 'exceeds_cod_limit', 'outside_limits', 'cod_restricted', 'cod_first_order_limit'] as const;
 
 export interface PayReasonText { key: string; vars: Record<string, string> }
 
@@ -41,6 +42,10 @@ export function payReason(opt: Pick<PayOption, 'reason' | 'limits'> & { code?: s
     if (total && max && amount > parseFloat(max.amount)) return { key: `${prefix}_max`, vars: { max: fmt(max), total: fmt(total) } };
     if (total && min && amount < parseFloat(min.amount)) return { key: `${prefix}_min`, vars: { min: fmt(min), total: fmt(total) } };
     return { key: fawran ? 'pay.reason.fawran_limits' : 'pay.reason.outside_cod_limits', vars: {} };
+  }
+  if (reason === 'cod_first_order_limit') {
+    const max = asMoney(opt.limits?.max, total?.currency ?? 'QAR');
+    return max ? { key: 'pay.reason.cod_first_order_max', vars: { max: fmt(max) } } : { key: 'pay.reason.cod_first_order_limit', vars: {} };
   }
   return { key: `pay.reason.${reason}`, vars: {} };
 }

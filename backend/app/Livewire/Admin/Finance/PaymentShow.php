@@ -7,6 +7,7 @@ use App\Domain\Identity\Services\AccessControl;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Services\PaymentService;
 use App\Domain\Payments\Services\RefundService;
+use App\Domain\Wallet\Services\WalletRefunds;
 use App\Livewire\Admin\Concerns\InteractsWithAdmin;
 use App\Support\Money;
 use Illuminate\Support\Str;
@@ -91,7 +92,7 @@ class PaymentShow extends Component
     public function openRefund(): void
     {
         $p = $this->payment();
-        $this->refund = ['amount' => $p->refundable()->toDecimal(), 'reason_code' => 'customer_request', 'reason' => '', 'method' => 'original'];
+        $this->refund = ['amount' => $p->refundable()->toDecimal(), 'reason_code' => 'customer_request', 'reason' => '', 'method' => WalletRefunds::defaultMethod()];
         $this->refundKey = (string) Str::uuid();
         $this->resetValidation();
         $this->showRefund = true;
@@ -103,7 +104,7 @@ class PaymentShow extends Component
             'refund.amount' => 'required|numeric|min:0.01',
             'refund.reason_code' => 'required|in:customer_request,order_cancelled,damaged,goodwill,duplicate_charge,other',
             'refund.reason' => 'nullable|string|max:1000',
-            'refund.method' => 'required|in:original,manual_cash,manual_bank_transfer',
+            'refund.method' => 'required|in:'.implode(',', WalletRefunds::staffMethods()),
         ], [], ['refund.amount' => __('finance_admin.amount')])['refund'];
         $p = $this->payment();
         $r = $this->attempt(fn () => $svc->request($p, Money::of((string) $data['amount']), $data['reason_code'], $data['reason'] ?: null, auth()->user(), 'staff:'.$this->refundKey, $data['method']), __('finance_admin.refund_requested'));

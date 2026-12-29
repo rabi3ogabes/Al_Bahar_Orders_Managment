@@ -140,6 +140,7 @@ Route::controller(V1\Engagement\EngagementController::class)->group(function () 
         Route::put('me/notification-preferences', 'updatePreferences')->name('me.preferences.update');
         Route::get('me/loyalty', 'loyalty')->name('me.loyalty');
         Route::get('me/referral', 'referral')->name('me.referral');
+        Route::get('me/wallet', [V1\Engagement\WalletController::class, 'show'])->name('me.wallet'); // docs/api/WALLET.md
         Route::get('me/buy-again', 'buyAgain')->name('me.buy-again');
         Route::get('me/wishlist', 'wishlist')->name('me.wishlist');
         Route::post('me/wishlist', 'addWishlist')->name('me.wishlist.add');

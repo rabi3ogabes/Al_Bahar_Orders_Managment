@@ -148,6 +148,7 @@ return [
     'flag_hint_amount_mismatch' => 'مبلغ المزود يختلف عن إجمالي الطلب.',
     'method_original' => 'طريقة الدفع الأصلية',
     'method_manual_cash' => 'نقداً (يدوي)',
+    'method_wallet' => 'إلى محفظة العميل (فوري)',
     'method_manual_bank_transfer' => 'تحويل بنكي (يدوي)',
     'outcome_paid' => 'تم تأكيد الدفع',
     'outcome_already_paid' => 'مدفوعة مسبقاً',

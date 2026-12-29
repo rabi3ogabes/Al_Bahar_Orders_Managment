@@ -3,6 +3,7 @@ import type { SubstitutionRequest } from './substitutions';
 import type { AssemblyAnswer, DeliveryProof, SlotOffer } from './followUps';
 import type { DealBlock } from './deals';
 import type { BasketPromise, PromiseParcel } from './promise';
+import type { QuoteWallet } from './wallet';
 export interface Money { amount: string; currency: string; formatted: string }
 /** Money as the server may send it: the usual object, or (for the extra delivery fee) a bare decimal such as "50.00". Read with `parseMoney` (lib/deliveryFee.ts). */
 export type MoneyLike = Money | string | number
@@ -117,7 +118,11 @@ export interface Quote {
   /** `delivery_fee` is the gross delivery total: it already holds `extra_delivery_fee` (the part that comes from bulky products). Both extra fields are absent from an older server. */
   totals: { subtotal: Money; discount: Money; delivery_fee: Money; extra_delivery_fee?: MoneyLike | null; /** Assembly and installation ("0.00" when none); inside the grand total. */ assembly_fee?: Money | null; service_fee: Money; tax: Money; loyalty_discount: Money; grand_total: Money
     /** What the deals took off ("0.00" when none). Absent from an older server. */
-    deal_savings?: Money | null }
+    deal_savings?: Money | null
+    /** Paid from the Al Bahar wallet ("0.00" when not used) and what is left for the chosen way to pay (docs/api/WALLET.md). */
+    wallet_applied?: Money | null; amount_due?: Money | null }
+  /** The wallet block, only while the wallet is switched on. */
+  wallet?: QuoteWallet | null
   /** What makes up `totals.extra_delivery_fee`, one row per product; empty or missing when there is none. */
   delivery_extras?: DeliveryExtra[] | null
   /** `free_delivery`: this discount is a free-delivery coupon (it waives the delivery fee; its amount counts that fee). */

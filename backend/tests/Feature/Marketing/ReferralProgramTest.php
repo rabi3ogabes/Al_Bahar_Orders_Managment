@@ -43,7 +43,7 @@ it('does nothing while the programme is off', function () {
 });
 
 it('rewards balance to both sides, once, with the reward recorded', function () {
-    refSet(['enabled' => true]);
+    refSet(['enabled' => true, 'return_window_days' => 0]);
     $ref = $this->svc->attach($this->w->customer, 'abrefer1');
     $order = refOrder($this->w->customer);
     $this->svc->qualify($order);
@@ -57,7 +57,7 @@ it('rewards balance to both sides, once, with the reward recorded', function () 
 
 it('issues a personal single-use coupon and a notification in the customer language', function () {
     $promo = Promotion::create(['name_en' => 'Friend 10%', 'name_ar' => 'صديق', 'type' => 'percentage', 'value' => '10', 'scope' => 'order', 'requires_coupon' => true, 'is_active' => true]);
-    refSet(['enabled' => true, 'referrer_type' => 'coupon', 'referrer_promotion_id' => $promo->id, 'referrer_prefix' => 'FR', 'friend_type' => 'none']);
+    refSet(['enabled' => true, 'referrer_type' => 'coupon', 'referrer_promotion_id' => $promo->id, 'referrer_prefix' => 'FR', 'friend_type' => 'none', 'return_window_days' => 0]);
     $this->referrer->update(['locale' => 'ar']);
     $this->svc->attach($this->w->customer, 'ABREFER1');
     $this->svc->qualify(refOrder($this->w->customer));
@@ -83,7 +83,7 @@ it('rejects an order placed after the validity window', function () {
 });
 
 it('stops rewarding a referrer who reached the cap', function () {
-    refSet(['enabled' => true, 'max_rewards_per_referrer' => 1]);
+    refSet(['enabled' => true, 'max_rewards_per_referrer' => 1, 'return_window_days' => 0]);
     Referral::create(['referrer_id' => $this->referrer->id, 'referee_id' => User::factory()->create()->id, 'code' => 'ABREFER1', 'status' => 'rewarded']);
     $ref = $this->svc->attach($this->w->customer, 'ABREFER1');
     $this->svc->qualify(refOrder($this->w->customer));
@@ -95,7 +95,8 @@ it('blocks self referral, shared devices and refunded orders', function () {
     expect($this->svc->attach($this->referrer, 'ABREFER1'))->toBeNull();
     UserDevice::create(['user_id' => $this->referrer->id, 'device_id' => 'dev-1', 'platform' => 'android', 'push_token' => 'tok-1']);
     $shared = $this->svc->attach(User::factory()->create(), 'ABREFER1', 'dev-1');
-    expect($shared->status)->toBe('rejected')->and($shared->rejection_reason)->toBe('shared_device')->and($shared->fraud_flags)->toBe(['shared_device']);
+    // A shared device no longer rejects at once: the referral is flagged and will wait in the review queue (docs/api/REFERRALS.md).
+    expect($shared->status)->toBe('pending')->and($shared->fraud_flags)->toBe(['shared_device']);
 
     $ref = $this->svc->attach($this->w->customer, 'ABREFER1');
     $order = refOrder($this->w->customer, ['paid_total' => '1000.00', 'refunded_total' => '1000.00', 'payment_status' => 'refunded']);

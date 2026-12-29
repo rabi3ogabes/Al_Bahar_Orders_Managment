@@ -28,6 +28,8 @@ const Order = lazy(() => import('./pages/Order'));
 const Account = lazy(() => import('./pages/Account').then((m) => ({ default: m.AccountLayout })));
 const acc = <K extends string>(k: K) => lazy(() => import('./pages/Account').then((m) => ({ default: (m as any)[k] })));
 const Overview = acc('Overview'), Orders = acc('Orders'), Addresses = acc('Addresses'), Wishlist = acc('Wishlist'), Loyalty = acc('LoyaltyPage'), Notifications = acc('Notifications'), Support = acc('Support'), Profile = acc('Profile'), MyAuctions = acc('MyAuctions');
+const WalletPage = lazy(() => import('./pages/Wallet').then((m) => ({ default: m.WalletPage })));
+const InvitePage = lazy(() => import('./pages/Wallet').then((m) => ({ default: m.InvitePage })));
 const AuctionList = lazy(() => import('./pages/Auctions').then((m) => ({ default: m.AuctionList })));
 const AuctionPage = lazy(() => import('./pages/Auctions').then((m) => ({ default: m.AuctionPage })));
 const LotPage = lazy(() => import('./pages/Auctions').then((m) => ({ default: m.LotPage })));
@@ -89,6 +91,8 @@ export default function App() {
                                 <Route path="wishlist" element={<Wishlist />} />
                                 <Route path="auctions" element={<MyAuctions />} />
                                 <Route path="loyalty" element={<Loyalty />} />
+                                <Route path="wallet" element={<WalletPage />} />
+                                <Route path="invite" element={<InvitePage />} />
                                 <Route path="notifications" element={<Notifications />} />
                                 <Route path="support" element={<Support />} />
                                 <Route path="profile" element={<Profile />} />

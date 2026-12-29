@@ -8,6 +8,7 @@ use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\ReturnRequest;
 use App\Domain\Orders\Services\ReturnService;
 use App\Domain\Payments\Models\Refund;
+use App\Domain\Wallet\Services\WalletRefunds;
 use App\Livewire\Admin\Concerns\WithAdminTable;
 use App\Livewire\Admin\Sales\Concerns\PeeksAtOrder;
 use App\Support\Money;
@@ -79,7 +80,7 @@ class ReturnIndex extends Component
         // A claim about the condition of the goods never goes back on the shelf by itself: the manager has to choose it.
         $this->stockChoice = $rr->isDefect() ? 'write_off' : 'restock';
         $this->refundAmount = $this->suggestedRefund($rr)->toDecimal();
-        $this->refundMethod = 'original';
+        $this->refundMethod = WalletRefunds::defaultMethod();
         $this->resetValidation();
         $this->showDetail = true;
     }
@@ -143,7 +144,7 @@ class ReturnIndex extends Component
     {
         $rr = $this->selected();
         $this->authorizeBranch('refunds.create', $rr->branch_id);
-        $this->validate(['refundAmount' => 'required|numeric|min:0.01', 'refundMethod' => 'required|in:original,manual_cash,manual_bank_transfer'], [], ['refundAmount' => __('finance_admin.amount')]);
+        $this->validate(['refundAmount' => 'required|numeric|min:0.01', 'refundMethod' => 'required|in:'.implode(',', WalletRefunds::staffMethods())], [], ['refundAmount' => __('finance_admin.amount')]);
         $this->attempt(fn () => $svc->refund($rr, auth()->user(), Money::of((string) $this->refundAmount), $this->refundMethod), __('sales_admin.return_refund_raised'));
     }
 

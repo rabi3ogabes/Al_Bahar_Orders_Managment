@@ -17,6 +17,7 @@ import 'package:albahar_customer/features/notifications/presentation/state/notif
 import 'package:albahar_customer/features/profile/presentation/edit_profile_screen.dart';
 import 'package:albahar_customer/features/profile/presentation/loyalty_screen.dart';
 import 'package:albahar_customer/features/profile/presentation/state/profile_providers.dart';
+import 'package:albahar_customer/features/wallet/data/wallet_repository.dart';
 import 'package:albahar_customer/features/wishlist/presentation/state/wishlist_controller.dart';
 import 'package:albahar_customer/features/wishlist/presentation/wishlist_screen.dart';
 import 'package:flutter/material.dart';
@@ -83,6 +84,16 @@ class AccountScreen extends ConsumerWidget {
           '/loyalty',
           open: () => unawaited(showLoyaltyPanel(context)),
         ),
+        // The Al Bahar wallet (docs/api/WALLET.md), only while the dashboard has it switched on.
+        if (ref.watch(walletEnabledProvider))
+          row(
+            Icons.account_balance_wallet_outlined,
+            l10n.walletTitle,
+            '/wallet',
+            subtitle: ref.watch(walletProvider).value?.enabled ?? false
+                ? ref.watch(walletProvider).value!.balance.formatted
+                : null,
+          ),
         if (ref.watch(referralEnabledProvider).value ?? false)
           row(Icons.card_giftcard_rounded, l10n.inviteOpen, '/invite'),
         row(Icons.support_agent_outlined, l10n.support, '/support'),

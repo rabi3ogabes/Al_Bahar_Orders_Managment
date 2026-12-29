@@ -55,6 +55,7 @@ return [
     'today' => 'Today',
     'tomorrow' => 'Tomorrow',
     'pay' => [
+        'wallet' => 'Paid from the wallet',
         'cod' => 'Cash on delivery',
         'cod_amount' => 'Cash on delivery :amount',
         'pay_at_pickup' => 'Pay at pickup',

@@ -323,6 +323,7 @@ return [
     'rc_fraud_suspected' => 'اشتباه احتيال',
     'rc_duplicate_order' => 'طلب مكرر',
     'rc_damaged' => 'بضاعة تالفة',
+    'rc_customer_no_show' => 'لم يحضر العميل للاستلام',
     'rc_other' => 'أخرى',
     'reason_damaged' => 'تالف',
     'reason_wrong_item' => 'منتج خاطئ',

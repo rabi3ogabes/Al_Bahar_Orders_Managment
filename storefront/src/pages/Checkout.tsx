@@ -24,6 +24,8 @@ import { DealLineNote } from '../components/DealBits';
 import { PromiseNote } from '../components/PromiseNote';
 import { NoPaymentPanel } from '../components/NoPayment';
 import { nothingToPayWith, payReason } from '../lib/payReasons';
+import { walletAtCheckout } from '../lib/wallet';
+import { WalletRows, WalletToggle } from '../components/WalletBits';
 import { dealSavingsSplit, isDealChanged, minusDeal, quoteFromDealChanged, quoteLineText, readQuoteDeal } from '../lib/deals';
 
 type Method = 'sadad' | 'cod' | 'pay_at_pickup' | 'fawran';
@@ -159,6 +161,8 @@ export default function Checkout() {
   const [coupon, setCoupon] = useState('');
   const [couponApplied, setCouponApplied] = useState('');
   const [points, setPoints] = useState(0);
+  // "Use my Al Bahar wallet balance" (docs/api/WALLET.md): off until the customer turns it on.
+  const [payWallet, setPayWallet] = useState(false);
   const [notes, setNotes] = useState('');
   const [newAddr, setNewAddr] = useState(false);
   const [err, setErr] = useState('');
@@ -185,8 +189,8 @@ export default function Checkout() {
     address_id: ful === 'delivery' ? addressId : undefined,
     branch_id: ful === 'pickup' ? pickBranch : undefined,
     ...(ful === 'delivery' ? { delivery_slot_id: slotId || undefined, delivery_date: slotDate || undefined } : { pickup_slot_id: slotId || undefined, pickup_date: slotDate || undefined }),
-    payment_method: method || undefined, coupon_code: couponApplied || undefined, loyalty_points: points || undefined,
-  }), [ful, addressId, pickBranch, slotId, slotDate, method, couponApplied, points]);
+    payment_method: method || undefined, coupon_code: couponApplied || undefined, loyalty_points: points || undefined, use_wallet: payWallet || undefined,
+  }), [ful, addressId, pickBranch, slotId, slotDate, method, couponApplied, points, payWallet]);
 
   const quote = useQuery({
     // The server prices its own copy of the bag: ask only once every change made in the cart panel has reached it (a quantity changed while this page is open).
@@ -290,6 +294,8 @@ export default function Checkout() {
     fawran: { icon: <Landmark size={22} />, title: t('pay.fawran'), text: t('pay.fawran_text') },
   };
   const grand = q?.totals.grand_total.formatted;
+  // The wallet pays first: the button and the summary say what is left to pay (and nothing is, when it covers everything).
+  const wallet = walletAtCheckout(q);
   // Why a way to pay is missing, in a kind sentence with the numbers (for example cash on delivery's limit next to this basket's total).
   // A limit sent as a bare amount (Fawran's `limits` may be) has no `formatted`: it is written in the store's money format.
   const payText = (m: Quote['payment_methods'][number]) => { const r = payReason(m, q?.totals.grand_total, (v) => v.formatted || money(parseFloat(v.amount), v.currency, locale)); return t(r.key, r.vars); };
@@ -372,7 +378,8 @@ export default function Checkout() {
           )}
 
           <Step n={showSlots ? 3 : 2} title={t('checkout.pay')} done={!!method}>
-            {!q ? <p className="text-sm text-muted">{t('checkout.pay_after')}</p> : (
+            {!q ? <p className="text-sm text-muted">{t('checkout.pay_after')}</p> : (<>
+              <WalletToggle q={q} on={payWallet} onChange={setPayWallet} />
               <div role="radiogroup" aria-label={t('checkout.pay')} className="space-y-3">
                 {q.payment_methods.filter(knownMethod).map((m) => {
                   const meta = methodMeta[m.code]; const on = method === m.code;
@@ -387,7 +394,7 @@ export default function Checkout() {
                 {noPay && <NoPaymentPanel pickup={payPickup ? { name: payPickup.name, onChoose: () => { setFul('pickup'); setPickBranch(payPickup.id); } } : null} phone={contactBranch?.phone ?? null}
                   lines={cart.lines.map((l) => ({ name: l.name, variantName: l.variantName, qty: l.qty, slug: l.slug }))} total={grand ?? null} />}
               </div>
-            )}
+            </>)}
           </Step>
 
           <Step n={showSlots ? 4 : 3} title={t('checkout.extras')}>
@@ -451,14 +458,15 @@ export default function Checkout() {
               {q && parseFloat(q.totals.service_fee.amount) > 0 && <Row k={t('checkout.service_fee')} v={q.totals.service_fee.formatted} />}
               {q && parseFloat(q.totals.tax.amount) > 0 && <Row k={t('checkout.tax')} v={q.totals.tax.formatted} />}
               <div className="flex items-baseline justify-between gap-3 border-t border-line pt-4"><dt className="text-base font-semibold">{t('checkout.total')}</dt><dd className="whitespace-nowrap font-display text-[clamp(26px,9vw,36px)] tabular-nums">{grand ?? '—'}</dd></div>
+              {q && <WalletRows q={q} Row={Row} />}
             </dl>
             {q && q.loyalty.points_to_earn ? <p className="mt-3 flex items-center gap-2 text-[13px] text-brass-deep"><Gift size={14} />{t('checkout.earn', { n: q.loyalty.points_to_earn })}</p> : null}
             {err && <div className="mt-4"><Alert tone="danger">{err}</Alert></div>}
             {holdReason && <p className="mt-5 text-center text-sm font-medium text-warning" role="status" data-testid="place-hold-reason">{holdReason}</p>}
             <Button size="lg" block className="mt-6" disabled={!canPlace} loading={place.isPending || place.isSuccess} onClick={() => { if (placing.current) return; placing.current = true; setErr(''); setDealChanged(false); place.mutate(); }}>
-              <Lock size={16} />{method === 'sadad' ? t('checkout.pay_now') : t('checkout.place')}{grand && <span className="max-[360px]:hidden">{` · ${grand}`}</span>}
+              <Lock size={16} />{method === 'sadad' && !wallet.coversAll ? t('checkout.pay_now') : t('checkout.place')}{(wallet.applied ? wallet.due?.formatted : grand) && <span className="max-[360px]:hidden">{` · ${wallet.applied ? wallet.due?.formatted : grand}`}</span>}
             </Button>
-            {method === 'fawran' && <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-[13px] text-ink-soft" data-testid="fawran-next"><Landmark size={14} aria-hidden className="mt-0.5 shrink-0 text-brass" />{t('checkout.fawran_next')}</p>}
+            {method === 'fawran' && !wallet.coversAll && <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-[13px] text-ink-soft" data-testid="fawran-next"><Landmark size={14} aria-hidden className="mt-0.5 shrink-0 text-brass" />{t('checkout.fawran_next')}</p>}
             <p className="mt-3 text-center text-xs text-muted">{t('checkout.agree')} <Link to="/pages/terms" className="underline">{t('footer.terms')}</Link></p>
           </div>
           <div className="flex items-center gap-3 rounded-2xl bg-sand/70 px-5 py-4 text-sm text-ink-soft"><Truck size={20} className="shrink-0 text-brass" />{t('checkout.assure')}</div>

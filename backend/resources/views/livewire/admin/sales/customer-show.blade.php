@@ -5,6 +5,12 @@
         $tabs['messages'] = ['message', __('messaging_history.tl_title'), null];
     }
     $tabs['consent'] = ['shield', __('sales_admin.consents'), null];
+    // Customer wallet (docs/api/WALLET.md) and cash-on-delivery trust (docs/api/COD_TRUST.md): each tab is its own component.
+    if (app(\App\Domain\Identity\Services\AccessControl::class)->allowsGlobally(auth()->user(), 'wallet.view')) {
+        $tabs['wallet'] = ['wallet', __('wallet.admin.tab'), null];
+    }
+    $tabs['trust'] = ['scale', __('cod_trust.admin.tab'), null];
+    $codPaused = app(\App\Domain\Trust\Services\CodTrust::class)->status($c)['restricted'];
 @endphp
 <div @class(['mx-auto max-w-7xl' => ! $drawer])>
     @if (! $drawer)
@@ -21,6 +27,7 @@
                 @if ($c->email)<span class="inline-flex min-w-0 items-center gap-1.5"><x-icon name="mail" class="size-3.5 shrink-0" /><span class="truncate" dir="ltr">{{ $reveal ? $c->email : CustomerIndex::maskEmail($c->email) }}</span></span>@endif
                 <span>{{ __('sales_admin.joined', ['date' => \App\Support\BusinessTime::display($c->created_at, 'd M Y')]) }}</span>
                 @unless ($reveal)<span class="inline-flex items-center gap-1 text-xs"><x-icon name="lock" class="size-3" />{{ __('sales_admin.masked') }}</span>@endunless
+                @if ($codPaused)<span class="badge-danger" data-testid="cod-paused"><x-icon name="ban" class="size-3" />{{ __('cod_trust.admin.badge_paused') }}</span>@endif
             </div>
         </div>
         @if (($canEdit || $canMessage) && ! $drawer)
@@ -173,6 +180,10 @@
                 </div>
             </div>
         </div>
+    @elseif ($current === 'wallet' && isset($tabs['wallet']))
+        @livewire(\App\Livewire\Admin\Wallet\CustomerWallet::class, ['customer' => $c, 'drawer' => $drawer], key('wallet-'.$c->id))
+    @elseif ($current === 'trust')
+        @livewire(\App\Livewire\Admin\Trust\CustomerTrust::class, ['customer' => $c, 'drawer' => $drawer], key('trust-'.$c->id))
     @elseif ($current === 'messages' && isset($tabs['messages']))
         {{-- Every message the team and the automatic journeys sent to this customer (own component: it reads nothing until this tab is opened). --}}
         @livewire(\App\Livewire\Admin\Messaging\CustomerTimeline::class, ['customer' => $c], key('msg-timeline-'.$c->id))

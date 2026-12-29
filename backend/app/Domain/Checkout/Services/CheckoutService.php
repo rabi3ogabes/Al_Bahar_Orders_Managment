@@ -25,6 +25,7 @@ use App\Domain\Orders\Services\OrderService;
 use App\Domain\Payments\Enums\PaymentStatus;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Services\PaymentService;
+use App\Domain\Wallet\Services\WalletCheckout;
 use App\Support\DocumentNumber;
 use App\Support\DomainException;
 use Illuminate\Database\DeadlockException;
@@ -207,7 +208,8 @@ class CheckoutService
                 $user->forceFill(['alternate_phone' => $quote->alternatePhone])->save();
             }
 
-            $payment = $this->payments->createForOrder($order, 'order:'.$order->id.':1');
+            // The wallet pays first when the customer chose to use it (docs/api/WALLET.md); the chosen method's payment is for the rest.
+            $payment = app(WalletCheckout::class)->settle($order, $quote, $user, $staff, fn () => $this->payments->createForOrder($order, 'order:'.$order->id.':1'));
             $this->orders->history($order, null, 'order', null, $order->status->value, $staff ?? $user, 'placed',
                 ['payment_method' => $order->payment_method] + ($staff ? ['on_behalf_of' => $user->id] : []));
             $cart->update(['status' => 'converted', 'converted_order_id' => $order->id]);

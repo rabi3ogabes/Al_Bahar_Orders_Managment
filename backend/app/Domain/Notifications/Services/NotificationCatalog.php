@@ -31,6 +31,9 @@ final class NotificationCatalog
         'payment.succeeded' => ['transactional', ['push', 'in_app']],
         'payment.failed' => ['transactional', ['push', 'in_app']],
         'refund.processed' => ['transactional', ['push', 'in_app', 'email']],
+        // The customer wallet (docs/api/WALLET.md): money added (refund, reward, goodwill) and money taken by staff or by expiry.
+        'wallet.credited' => ['transactional', ['push', 'in_app']],
+        'wallet.debited' => ['transactional', ['push', 'in_app']],
         'auction.starting' => ['auction', ['push', 'in_app']],
         'auction.outbid' => ['auction', ['push', 'in_app']],
         'auction.won' => ['auction', ['push', 'in_app', 'sms', 'email']],

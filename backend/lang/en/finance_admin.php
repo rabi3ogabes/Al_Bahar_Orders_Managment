@@ -148,6 +148,7 @@ return [
     'flag_hint_amount_mismatch' => 'Provider amount differs from the order total.',
     'method_original' => 'Original payment method',
     'method_manual_cash' => 'Cash (manual)',
+    'method_wallet' => 'To the customer\'s wallet (instant)',
     'method_manual_bank_transfer' => 'Bank transfer (manual)',
     'outcome_paid' => 'confirmed paid',
     'outcome_already_paid' => 'already paid',

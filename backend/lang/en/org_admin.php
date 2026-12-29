@@ -162,6 +162,7 @@ return [
     'action_assign' => 'Assign',
     'action_refund' => 'Refund',
     'action_override' => 'Override',
+    'action_adjust' => 'Adjust',
     'create_role' => 'Create role',
     'role_created' => 'Role created.',
     'role_saved' => 'Role saved · :added added, :removed removed.',

@@ -19,6 +19,8 @@ use App\Domain\Orders\Models\UserAddress;
 use App\Domain\Payments\Gateways\SadadConfig;
 use App\Domain\Pricing\Services\PriceResolver;
 use App\Domain\Settings\Services\Settings;
+use App\Domain\Trust\Services\CodTrust;
+use App\Domain\Wallet\Services\WalletCheckout;
 use App\Support\AlternatePhone;
 use App\Support\Money;
 use App\Support\Phone;
@@ -64,6 +66,7 @@ class QuoteService
         $q = new Quote;
         $q->fulfillmentType = $o['fulfillment_type'] ?? $cart->fulfillment_type ?? 'delivery';
         $q->paymentMethod = $o['payment_method'] ?? null;
+        $q->useWallet = (bool) ($o['use_wallet'] ?? false);
         $q->couponCode = array_key_exists('coupon_code', $o) ? ($o['coupon_code'] ?: null) : $cart->coupon_code;
         $this->alternatePhone($user, $q, $o);
         // The admin switch wins over whatever the client sent: with it off an order is never split.
@@ -405,7 +408,9 @@ class QuoteService
             ['code' => 'cod', 'available' => $codReason === null, 'reason' => $codReason] + ($codLimits !== null ? ['limits' => $codLimits] : []),
             ['code' => 'pay_at_pickup', 'available' => $pickupReason === null, 'reason' => $pickupReason],
         ];
-        if ($q->paymentMethod && ! collect($q->paymentMethods)->firstWhere('code', $q->paymentMethod)['available']) {
+        app(WalletCheckout::class)->applyToQuote($q, $user); // the wallet part, and `wallet` as the method when it pays everything
+        app(CodTrust::class)->applyToQuote($q, $user); // cash on delivery paused for a customer who keeps refusing it
+        if ($q->paymentMethod && $q->paymentMethod !== WalletCheckout::METHOD && ! (collect($q->paymentMethods)->firstWhere('code', $q->paymentMethod)['available'] ?? false)) {
             $q->error('payment_method_unavailable', ['method' => $q->paymentMethod]);
         }
     }

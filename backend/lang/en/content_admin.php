@@ -182,6 +182,8 @@ return [
     'ev_payment_succeeded' => 'Payment received',
     'ev_payment_failed' => 'Payment failed',
     'ev_refund_processed' => 'Refund processed',
+    'ev_wallet_credited' => 'Money added to the wallet',
+    'ev_wallet_debited' => 'Money taken from the wallet',
     'ev_auction_starting' => 'Auction starting',
     'ev_auction_outbid' => 'Outbid',
     'ev_auction_won' => 'Auction won',

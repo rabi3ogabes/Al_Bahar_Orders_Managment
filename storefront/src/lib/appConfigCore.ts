@@ -1,6 +1,6 @@
 // The public settings the store reads from `GET /app-config` before anyone signs in. Pure (no imports) so it runs in plain node tests (tests/app-config.test.mjs).
 
-export interface AppConfig { alternate_phone_enabled?: boolean; returns_enabled?: boolean }
+export interface AppConfig { alternate_phone_enabled?: boolean; returns_enabled?: boolean; /** The Al Bahar wallet (docs/api/WALLET.md). */ wallet_enabled?: boolean; /** Refer a friend (docs/api/REFERRALS.md). */ referrals_enabled?: boolean }
 
 /** Anything but an explicit `false` means on: an older server, a failed request or a missing value never hides the field. */
 export const altPhoneEnabled = (c?: { alternate_phone_enabled?: unknown } | null): boolean => c?.alternate_phone_enabled !== false;
@@ -10,6 +10,15 @@ export function parseCachedConfig(raw: string | null): AppConfig {
   if (!raw) return {};
   try {
     const v = JSON.parse(raw);
-    return v && typeof v === 'object' && !Array.isArray(v) ? { alternate_phone_enabled: typeof v.alternate_phone_enabled === 'boolean' ? v.alternate_phone_enabled : undefined } : {};
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    const out: AppConfig = { alternate_phone_enabled: typeof v.alternate_phone_enabled === 'boolean' ? v.alternate_phone_enabled : undefined };
+    // The wallet and refer-a-friend switches are kept only when known (a value never seen stays absent: both are off until the server says on).
+    if (typeof v.wallet_enabled === 'boolean') out.wallet_enabled = v.wallet_enabled;
+    if (typeof v.referrals_enabled === 'boolean') out.referrals_enabled = v.referrals_enabled;
+    return out;
   } catch { return {}; }
 }
+
+/** The wallet and refer-a-friend are off by default: only an explicit `true` from the server shows them. */
+export const walletEnabled = (c?: { wallet_enabled?: unknown } | null): boolean => c?.wallet_enabled === true;
+export const referralsEnabled = (c?: { referrals_enabled?: unknown } | null): boolean => c?.referrals_enabled === true;

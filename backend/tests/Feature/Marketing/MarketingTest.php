@@ -122,7 +122,11 @@ it('rewards referrals only after the referee completes a first order, and blocks
     $order = Order::find(quoteAndPlace($this->opts)->json('data.order.id'));
     $order->forceFill(['status' => 'completed'])->save();
     $svc->qualify($order);
-    expect($ref->fresh()->status)->toBe('rewarded')
+    // The reward waits for the return window (docs/api/REFERRALS.md), then the hourly release pays it.
+    expect($ref->fresh()->status)->toBe('qualified');
+    $this->travel(8)->days();
+    expect($svc->releaseDue())->toBe(1)
+        ->and($ref->fresh()->status)->toBe('rewarded')
         ->and(app(LoyaltyService::class)->account($referrer)->fresh()->balance)->toBe(500)
         ->and(app(LoyaltyService::class)->account($this->w->customer)->fresh()->balance)->toBe(250);
 });

@@ -1,6 +1,6 @@
 @php
-    $tabIcons = ['general' => 'sparkles', 'checkout' => 'cart', 'loyalty' => 'gift', 'auctions' => 'gavel', 'notifications' => 'bell', 'stock' => 'boxes', 'cash' => 'cash', 'printing' => 'printer', 'ops_clock' => 'timer', 'dispatch' => 'truck', 'integrations' => 'key', 'security' => 'shield'];
-    $tabTitle = fn (string $g) => match ($g) { 'ops_clock' => __('ops_live.tab'), 'dispatch' => __('driver_led.tab'), default => __('org_admin.settings_tab.'.$g) };
+    $tabIcons = ['general' => 'sparkles', 'checkout' => 'cart', 'loyalty' => 'gift', 'auctions' => 'gavel', 'notifications' => 'bell', 'stock' => 'boxes', 'cash' => 'cash', 'printing' => 'printer', 'ops_clock' => 'timer', 'dispatch' => 'truck', 'integrations' => 'key', 'security' => 'shield', 'wallet' => 'wallet', 'cod_trust' => 'scale'];
+    $tabTitle = fn (string $g) => match ($g) { 'ops_clock' => __('ops_live.tab'), 'dispatch' => __('driver_led.tab'), 'wallet' => __('wallet.settings.tab'), 'cod_trust' => __('cod_trust.settings.tab'), default => __('org_admin.settings_tab.'.$g) };
     $tabs = collect($schema)->keys()->mapWithKeys(fn ($g) => [$g => [$tabIcons[$g], $tabTitle($g)]])->all();
 @endphp
 <div class="mx-auto max-w-5xl">
@@ -13,7 +13,7 @@
     <form wire:submit="save" class="card overflow-hidden" wire:key="settings-{{ $tab }}">
         <div class="border-b border-sand-100 p-5 sm:p-6 dark:border-ink-800">
             <h2 class="font-display text-xl font-semibold">{{ $tabTitle($tab) }}</h2>
-            <p class="mt-1 text-sm text-ink-500">{{ match ($tab) { 'ops_clock' => __('ops_live.tab_hint'), 'dispatch' => __('driver_led.tab_hint'), default => __('org_admin.settings_tab_hint.'.$tab) } }}</p>
+            <p class="mt-1 text-sm text-ink-500">{{ match ($tab) { 'ops_clock' => __('ops_live.tab_hint'), 'dispatch' => __('driver_led.tab_hint'), 'wallet' => __('wallet.settings.tab_hint'), 'cod_trust' => __('cod_trust.settings.tab_hint'), default => __('org_admin.settings_tab_hint.'.$tab) } }}</p>
         </div>
         <fieldset class="divide-y divide-sand-100 dark:divide-ink-800" @disabled(! $canEdit)>
             @foreach ($schema[$tab] as $key => $def)
@@ -31,7 +31,7 @@
                                 @break
                             @case('select')
                                 <select id="{{ $f }}" wire:model="{{ $path }}" class="input pe-10 rtl:[background-position:left_0.5rem_center] sm:max-w-xs">
-                                    @foreach ($def['options'] as $o)<option value="{{ $o }}">{{ __('org_admin.option.'.$o) }}</option>@endforeach
+                                    @foreach ($def['options'] as $o)<option value="{{ $o }}">{{ __(($def['option_prefix'] ?? 'org_admin.option.').$o) }}</option>@endforeach
                                 </select>
                                 @break
                             @case('secret')
@@ -54,7 +54,7 @@
                         @endswitch
                         @error($path)<p class="field-error" role="alert">{{ $message }}</p>@enderror
                         @if ($def['type'] !== 'secret' && $default !== null && ! is_array($default))
-                            <p class="mt-1.5 text-xs text-ink-400">{{ __('org_admin.default_value', ['value' => is_bool($default) ? ($default ? __('admin.yes') : __('admin.no')) : ($def['type'] === 'select' && \Illuminate\Support\Facades\Lang::has('org_admin.option.'.$default) ? __('org_admin.option.'.$default) : $default)]) }}</p>
+                            <p class="mt-1.5 text-xs text-ink-400">{{ __('org_admin.default_value', ['value' => is_bool($default) ? ($default ? __('admin.yes') : __('admin.no')) : ($def['type'] === 'select' && \Illuminate\Support\Facades\Lang::has(($def['option_prefix'] ?? 'org_admin.option.').$default) ? __(($def['option_prefix'] ?? 'org_admin.option.').$default) : $default)]) }}</p>
                         @endif
                     </div>
                 </div>

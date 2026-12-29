@@ -83,6 +83,7 @@ return [
     'sent' => 'Sent',
     'sending' => 'Sending',
     'skipped' => 'Skipped',
+    'wallet' => 'Al Bahar wallet',
     'delivery' => 'Delivery',
     'sadad' => 'SADAD',
     'cod' => 'Cash on delivery',

@@ -184,7 +184,7 @@
                         <div class="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
                             <x-admin.field :label="__('finance_admin.amount')" for="refundAmount" required><input id="refundAmount" type="number" step="0.01" min="0.01" wire:model="refundAmount" class="input tabular-nums" dir="ltr"></x-admin.field>
                             <x-admin.field :label="__('finance_admin.method')" for="refundMethod">
-                                <select id="refundMethod" wire:model="refundMethod" class="input">@foreach (['original', 'manual_cash', 'manual_bank_transfer'] as $m)<option value="{{ $m }}">{{ __('finance_admin.method_'.$m) }}</option>@endforeach</select>
+                                <select id="refundMethod" wire:model="refundMethod" class="input">@foreach (\App\Domain\Wallet\Services\WalletRefunds::staffMethods() as $m)<option value="{{ $m }}">{{ __('finance_admin.method_'.$m) }}</option>@endforeach</select>
                             </x-admin.field>
                         </div>
                         <p class="text-xs text-ink-500">{{ __('sales_admin.refund_dual_control_hint') }}</p>
