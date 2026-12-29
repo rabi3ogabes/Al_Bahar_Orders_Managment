@@ -35,6 +35,13 @@ class NotificationService
         // A caller that names its own channels keeps them (a rule can only switch some off); with the event's defaults a channel the admin switched on is added too.
         $channels = $this->rules->effectiveChannels($event, $channels ?? NotificationCatalog::defaultChannels($event), allowAdditions: $channels === null);
         $locale = $user->preferredLocale();
+        // WhatsApp order updates (docs/api/WHATSAPP_UPDATES.md): while switched on, the WhatsApp of these events goes as an approved template to a
+        // customer who said yes, once per order, never as free text. It is queued after the other channels, below.
+        $updates = app(WhatsAppUpdates::class);
+        $asUpdate = $updates->handles($event);
+        if ($asUpdate) {
+            $channels = array_values(array_diff($channels, ['whatsapp']));
+        }
         $sent = [];
         $inAppId = null;
         // In-app first, so push payloads can reference the in-app notification (tap → mark read).
@@ -64,6 +71,10 @@ class NotificationService
             $texts = $channel === 'push' ? $this->inEveryLanguage($event, $channel, $data) : null;
             DB::afterCommit(fn () => SendNotificationJob::dispatch($log->id, $msg['subject'], $msg['body'], $data['deep_link'] ?? null, $inAppId, $texts));
             $sent[] = $channel;
+        }
+        if ($asUpdate && $this->allowed($user, 'whatsapp', $category, $event) && $updates->queue($user, $event, $data, $locale, in_array('sms', $sent, true))) {
+            $channels[] = 'whatsapp';
+            $sent[] = 'whatsapp';
         }
 
         return array_values(array_intersect($channels, $sent)); // report in the caller's channel order

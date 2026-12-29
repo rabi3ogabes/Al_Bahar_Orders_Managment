@@ -1,4 +1,5 @@
 import 'package:albahar_customer/core/models/money.dart';
+import 'package:albahar_customer/core/utils/blue_plate.dart';
 import 'package:albahar_customer/core/utils/json.dart';
 import 'package:flutter/foundation.dart';
 
@@ -21,6 +22,7 @@ class Address {
     this.latitude,
     this.longitude,
     this.isDefault = false,
+    this.bluePlate,
   });
 
   factory Address.fromJson(JsonMap json) => Address(
@@ -40,6 +42,7 @@ class Address {
     latitude: asDoubleOrNull(json['latitude']),
     longitude: asDoubleOrNull(json['longitude']),
     isDefault: asBool(json['is_default']),
+    bluePlate: BluePlate.fromAddress(json),
   );
 
   final String id;
@@ -58,6 +61,9 @@ class Address {
   final double? latitude;
   final double? longitude;
   final bool isDefault;
+
+  /// The Qatar blue plate (docs/api/BLUE_PLATE.md), or null when the address has none (a pin-only address).
+  final BluePlate? bluePlate;
 
   bool get hasPin => latitude != null && longitude != null;
 

@@ -5756,4 +5756,60 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get companyApplyMenuHint => 'تشترون لنشاط تجاري؟ قدّموا هنا';
+
+  @override
+  String get bluePlateTitle => 'اللوحة الزرقاء';
+
+  @override
+  String bluePlateRange(String field, int max) {
+    return '$field رقم من 1 إلى $max.';
+  }
+
+  @override
+  String get bluePlateIncomplete => 'أدخل أرقام اللوحة الثلاثة: المنطقة والشارع والمبنى.';
+
+  @override
+  String get bluePlateUnit => 'وحدة';
+
+  @override
+  String get whatsAppUpdatesTitle => 'تحديثات الطلب على واتساب';
+
+  @override
+  String get whatsAppUpdatesText =>
+      'رسالة عند تأكيد طلبك، وعند خروجه للتوصيل مع رابط التتبع المباشر، وعند جاهزيته للاستلام أو تسليمه، وعند ردّ المبلغ.';
+
+  @override
+  String get whatsAppUpdatesSwitch => 'أرسلوا لي تحديثات الطلب على واتساب';
+
+  @override
+  String whatsAppUpdatesSentTo(String phone) {
+    return 'تُرسل إلى $phone. يمكنك إيقافها في أي وقت.';
+  }
+
+  @override
+  String get whatsAppUpdatesNeedsPhone => 'أضف رقم جوال إلى ملفك لتصلك التحديثات على واتساب.';
+
+  @override
+  String get whatsAppUpdatesOnToast => 'ستصلك تحديثات الطلب على واتساب.';
+
+  @override
+  String get whatsAppUpdatesOffToast => 'أُوقفت تحديثات الطلب على واتساب.';
+
+  @override
+  String get whatsAppUpdatesUnavailable => 'تحديثات واتساب غير متاحة الآن. حاول مرة أخرى لاحقاً.';
+
+  @override
+  String get whatsAppUpdatesSaveFailed => 'تعذّر حفظ اختيارك. حاول مرة أخرى.';
+
+  @override
+  String get whatsAppOfferTitle => 'هل تريد تحديثات الطلب على واتساب؟';
+
+  @override
+  String get whatsAppOfferText => 'رسائل التأكيد والتتبع المباشر والتسليم، لهذا الطلب والطلبات القادمة.';
+
+  @override
+  String get whatsAppOfferYes => 'نعم، على واتساب';
+
+  @override
+  String get whatsAppOfferDone => 'تم. ستصلك التحديثات على واتساب، ويمكنك تغيير ذلك من تفضيلات الإشعارات.';
 }

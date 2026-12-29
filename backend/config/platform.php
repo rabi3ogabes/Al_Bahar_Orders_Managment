@@ -310,6 +310,15 @@ return [
     'notifications' => [
         'abandoned_cart_min_interval_hours' => 24,
         'max_attempts' => 5,
+        // WhatsApp order updates (docs/api/WHATSAPP_UPDATES.md), edited in Dashboard > Content > WhatsApp order updates (settings
+        // notifications.whatsapp_updates.*). Off: customers see nothing and nothing is sent. The provider keys stay in Settings > Messaging providers.
+        'whatsapp_updates' => [
+            'enabled' => false,
+            'sms_fallback' => false,     // when a WhatsApp update fails, send the same update by SMS (only if no SMS of it went out already)
+            'quiet_start' => '22:00',    // Qatar time: updates that are not urgent wait until quiet_end; empty = no quiet hours
+            'quiet_end' => '08:00',
+            'templates' => [],           // event => {on, name, name_ar, language_en, language_ar, variables}
+        ],
     ],
 
     // Maps: the tile provider, the default view and the optional routing service. Editable in Settings → Integrations

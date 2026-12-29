@@ -50,10 +50,13 @@ class OpsAddress {
 
   factory OpsAddress.fromJson(Object? raw) {
     final j = raw is Map ? asMap(raw) : <String, dynamic>{};
-    final zone = asStringOrNull(j['zone_number']);
-    final street = asStringOrNull(j['street_number']);
-    final building = asStringOrNull(j['building_number']);
-    final unit = asStringOrNull(j['unit_number']);
+    // The blue plate as the server cleaned it (`blue_plate`, docs/api/BLUE_PLATE.md: Western digits, no leading zeros); an older
+    // server or an old snapshot has only the loose fields.
+    final plate = j['blue_plate'] is Map ? asMap(j['blue_plate']) : const <String, dynamic>{};
+    final zone = asStringOrNull(plate['zone']) ?? asStringOrNull(j['zone_number']);
+    final street = asStringOrNull(plate['street']) ?? asStringOrNull(j['street_number']);
+    final building = asStringOrNull(plate['building']) ?? asStringOrNull(j['building_number']);
+    final unit = asStringOrNull(plate['unit']) ?? asStringOrNull(j['unit_number']);
     final area = asStringOrNull(j['area']);
     final parts = <String>[
       if (zone != null) 'Zone $zone',
@@ -86,6 +89,9 @@ class OpsAddress {
   final double? lat;
   final double? lng;
   final String? notes;
+
+  /// The address has a blue plate (zone, street or building): the driver reads it first.
+  bool get hasPlate => zone != null || street != null || building != null;
 }
 
 /// One product line of a parcel (`items` on a delivery job and on a queue order). [quantity] is what is still to be

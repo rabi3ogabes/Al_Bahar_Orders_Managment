@@ -12,6 +12,7 @@ import { useDocTitle } from '../lib/hooks';
 import { cx } from '../lib/format';
 import type { Address, Auction, Loyalty, Lot, OrderSummary, Paged, Referral, Ticket } from '../lib/types';
 import { PushPrompt, PushSettingsCard } from '../components/PushUI';
+import { WhatsAppUpdatesCard } from '../components/WhatsAppUpdates';
 import { StockAlertButtons } from '../components/StockAlertButtons';
 import { useStockAlerts } from '../lib/alerts';
 import { useAuthModal } from '../components/AuthModal';
@@ -279,6 +280,7 @@ export function Notifications() {
     <div className="space-y-6">
       <PushSettingsCard />
       <RunningLowSettingsCard />
+      <WhatsAppUpdatesCard />
       <section className="rounded-[28px] border border-line bg-paper p-6">
         <div className="mb-4 flex items-center justify-between"><h2 className="text-3xl">{t('account.notifications')}</h2>{q.data?.data.some((n) => !n.read_at) && <Button size="sm" variant="ghost" onClick={() => readAll.mutate()}>{t('notifications.read_all')}</Button>}</div>
         {q.isLoading ? <Skeleton className="h-32" /> : q.isError && !q.data ? <ErrorState onRetry={() => void q.refetch()} /> : q.data?.data.length ? (

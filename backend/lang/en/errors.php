@@ -253,4 +253,7 @@ return [
     'credit_limit_reached' => 'This order is above the credit left on your company account. Choose another way to pay, or ask your company admin to settle the account.',
     'account_overdue' => 'Your company account has an overdue amount. Please settle it to pay on account again, or choose another way to pay.',
     'payment_reference_used' => 'A payment with this reference is already recorded for this company.',
+    // WhatsApp order updates (docs/api/WHATSAPP_UPDATES.md).
+    'whatsapp_updates_unavailable' => 'Order updates on WhatsApp are not available right now. You will still get them in the app and by notification.',
+    'whatsapp_updates_no_phone' => 'Add your mobile number to your account first, so we know where to send your order updates.',
 ];

@@ -10,6 +10,7 @@ use App\Domain\Orders\Models\OrderFulfillment;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Services\OrderPresenter;
 use App\Support\AlternatePhone;
+use App\Support\BluePlate;
 use App\Support\BusinessTime;
 use App\Support\Money;
 use App\Support\Phone;
@@ -41,7 +42,7 @@ final class DriverJobPresenter
     private const CM = ['cm' => 1.0, 'mm' => 0.1, 'm' => 100.0, 'in' => 2.54];
 
     /** The address parts that locate the door: dropped from an old history row. */
-    private const DOOR = ['street_number', 'building_number', 'unit_number', 'landmark', 'instructions', 'notes', 'latitude', 'longitude', 'recipient_name', 'recipient_phone', 'label'];
+    private const DOOR = ['street_number', 'building_number', 'unit_number', 'landmark', 'instructions', 'notes', 'latitude', 'longitude', 'recipient_name', 'recipient_phone', 'label', 'blue_plate'];
 
     public function __construct(private readonly DispatchSettings $config, private readonly DeliveryFollowUpSettings $followUps) {}
 
@@ -95,7 +96,8 @@ final class DriverJobPresenter
         $o = $f->order;
         $finished = in_array($d->status->value, ['delivered', 'returned', 'cancelled'], true);
         $items = $this->items($f->items, $catalog);
-        $address = (array) ($o->address_snapshot ?? []);
+        // The blue plate as one prominent line ("Zone 45 · Street 820 · Building 12"), docs/api/BLUE_PLATE.md.
+        $address = BluePlate::withPlate((array) ($o->address_snapshot ?? [])) ?? [];
 
         $job = [
             'id' => $d->id, 'tracking_number' => $d->tracking_number, 'status' => $d->status->value, 'fulfillment_id' => $d->order_fulfillment_id,

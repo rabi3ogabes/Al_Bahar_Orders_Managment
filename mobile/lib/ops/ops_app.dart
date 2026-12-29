@@ -11,7 +11,9 @@ import 'package:albahar_customer/ops/driver/driver_home.dart';
 import 'package:albahar_customer/ops/driver/driver_outbox_provider.dart';
 import 'package:albahar_customer/ops/ops_account_screens.dart';
 import 'package:albahar_customer/ops/ops_models.dart';
+import 'package:albahar_customer/ops/ops_password_reset.dart';
 import 'package:albahar_customer/ops/ops_read_cache.dart';
+import 'package:albahar_customer/ops/ops_reset_strings.dart';
 import 'package:albahar_customer/ops/ops_session.dart';
 import 'package:albahar_customer/ops/ops_status_style.dart';
 import 'package:albahar_customer/ops/ops_strings.dart';
@@ -151,6 +153,9 @@ class _OpsLoginScreenState extends ConsumerState<OpsLoginScreen> {
   bool _needsCode = false;
   String? _error;
 
+  /// Good news to show above the button (the password was just reset).
+  String? _info;
+
   @override
   void dispose() {
     _email.dispose();
@@ -173,6 +178,21 @@ class _OpsLoginScreenState extends ConsumerState<OpsLoginScreen> {
   String _refusal(OpsStrings t, OpsRole role) =>
       role == OpsRole.driver ? t.notDriver : context.l10n.staffNoAccessMessage;
 
+  /// "Forgot password?": the reset flow over this screen; back here with the identifier filled in and the password box empty.
+  Future<void> _forgot(OpsStrings t) async {
+    if (_busy) return;
+    final identifier = await openOpsPasswordReset(context, initialIdentifier: _email.text);
+    if (!mounted || identifier == null) return;
+    setState(() {
+      if (identifier.isNotEmpty) _email.text = identifier;
+      _password.clear();
+      _code.clear();
+      _needsCode = false;
+      _error = null;
+      _info = t.resetDoneText;
+    });
+  }
+
   Future<void> _submit(OpsStrings t, OpsRole role) async {
     if (_busy) return;
     final email = _email.text.trim();
@@ -186,6 +206,7 @@ class _OpsLoginScreenState extends ConsumerState<OpsLoginScreen> {
     setState(() {
       _busy = true;
       _error = null;
+      _info = null;
     });
     String? error;
     try {
@@ -294,6 +315,14 @@ class _OpsLoginScreenState extends ConsumerState<OpsLoginScreen> {
                         ),
                       ),
                     ),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        key: const ValueKey('ops-forgot-password'),
+                        onPressed: _busy ? null : () => unawaited(_forgot(t)),
+                        child: Text(t.forgotPassword),
+                      ),
+                    ),
                     if (_needsCode) ...[
                       const Gap(AppSpace.sm),
                       TextField(
@@ -309,6 +338,17 @@ class _OpsLoginScreenState extends ConsumerState<OpsLoginScreen> {
                         decoration: InputDecoration(
                           labelText: t.twoFactorCode,
                           prefixIcon: const Icon(Icons.verified_user_outlined),
+                        ),
+                      ),
+                    ],
+                    if (message == null && _info != null) ...[
+                      const Gap(AppSpace.sm),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _info!,
+                          style: TextStyle(color: context.palette.success),
+                          textAlign: TextAlign.center,
                         ),
                       ),
                     ],

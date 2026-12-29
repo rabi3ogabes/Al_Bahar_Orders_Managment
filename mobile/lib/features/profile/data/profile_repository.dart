@@ -2,6 +2,7 @@ import 'package:albahar_customer/core/network/api_client.dart';
 import 'package:albahar_customer/core/providers.dart';
 import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/features/profile/domain/profile_models.dart';
+import 'package:albahar_customer/features/profile/domain/whatsapp_updates.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ProfileRepository {
@@ -30,6 +31,15 @@ class ProfileRepository {
     final list = mapList(data, NotificationPreference.fromJson);
     return list.isEmpty ? prefs : list;
   }
+
+  // Order updates on WhatsApp (docs/api/WHATSAPP_UPDATES.md)
+  Future<WhatsAppUpdatesStatus> whatsAppUpdates() =>
+      _api.getObject('/me/whatsapp-updates', WhatsAppUpdatesStatus.fromJson);
+
+  Future<WhatsAppUpdatesStatus> setWhatsAppUpdates({required bool optedIn, required String source}) async =>
+      WhatsAppUpdatesStatus.fromJson(
+        asMap(await _api.put('/me/whatsapp-updates', data: {'opted_in': optedIn, 'source': source})),
+      );
 
   // Loyalty & referral
   Future<LoyaltySummary> loyalty() => _api.getObject('/me/loyalty', LoyaltySummary.fromJson);

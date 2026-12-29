@@ -34,6 +34,8 @@ final class NotificationCatalog
         // (with the reason; the customer may report again or choose another way to pay). docs/api/FAWRAN.md.
         'order.fawran_verified' => ['transactional', ['push', 'in_app']],
         'order.fawran_rejected' => ['transactional', ['push', 'in_app']],
+        // The customer chose Fawran and has not reported a transfer yet: one reminder a few minutes before the order is released (FawranService::remind).
+        'payment.fawran_reminder' => ['transactional', ['push', 'in_app']],
         'refund.processed' => ['transactional', ['push', 'in_app', 'email']],
         // The customer wallet (docs/api/WALLET.md): money added (refund, reward, goodwill) and money taken by staff or by expiry.
         'wallet.credited' => ['transactional', ['push', 'in_app']],

@@ -169,6 +169,9 @@ Route::controller(V1\Engagement\EngagementController::class)->group(function () 
         Route::post('me/notifications/{id}/read', 'readNotification')->name('me.notifications.read');
         Route::get('me/notification-preferences', 'preferences')->name('me.preferences');
         Route::put('me/notification-preferences', 'updatePreferences')->name('me.preferences.update');
+        // "Order updates on WhatsApp": the customer's yes or no, with when and where (docs/api/WHATSAPP_UPDATES.md).
+        Route::get('me/whatsapp-updates', [V1\Engagement\WhatsAppUpdatesController::class, 'show'])->name('me.whatsapp-updates');
+        Route::put('me/whatsapp-updates', [V1\Engagement\WhatsAppUpdatesController::class, 'update'])->middleware('throttle:20,1')->name('me.whatsapp-updates.update');
         Route::get('me/loyalty', 'loyalty')->name('me.loyalty');
         Route::get('me/referral', 'referral')->name('me.referral');
         Route::get('me/wallet', [V1\Engagement\WalletController::class, 'show'])->name('me.wallet'); // docs/api/WALLET.md

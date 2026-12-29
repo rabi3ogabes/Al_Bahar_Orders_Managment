@@ -61,6 +61,33 @@ final class TwilioPreset extends ProviderPreset
         return $req;
     }
 
+    public function usesTemplates(): bool
+    {
+        return true;
+    }
+
+    public function templateNameFits(string $name): bool
+    {
+        return preg_match('/^HX[0-9a-f]{32}$/i', $name) === 1;
+    }
+
+    /** An order update: the approved content template (its Content SID is the "template name"), the variables as {{1}}, {{2}}… */
+    public function templateRequest(array $c, string $to, array $template, string $text): ?array
+    {
+        if (! $this->templateNameFits($template['name']) || ($c['whatsapp_from'] ?? '') === '') {
+            return null;
+        }
+        $req = $this->request($c, $to, '', 'whatsapp');
+        $vars = [];
+        foreach (array_values($template['params']) as $i => $v) {
+            $vars[(string) ($i + 1)] = $v;
+        }
+        $req['body'] = ['To' => $req['body']['To'], 'From' => $req['body']['From'], 'ContentSid' => $template['name']]
+            + ($vars === [] ? [] : ['ContentVariables' => (string) json_encode($vars, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+
+        return $req;
+    }
+
     public function parse(int $http, array $json, array $c): array
     {
         if ($http >= 200 && $http < 300 && isset($json['sid'])) {

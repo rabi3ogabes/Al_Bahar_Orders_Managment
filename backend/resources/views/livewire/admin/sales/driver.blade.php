@@ -48,7 +48,8 @@
                     <div class="mt-3 flex gap-1" aria-hidden="true">
                         @for ($i = 1; $i <= 4; $i++)<span class="h-1 flex-1 rounded-full {{ ($steps[$st] ?? 0) >= $i ? 'bg-brass-500' : 'bg-sand-100 dark:bg-ink-800' }}"></span>@endfor
                     </div>
-                    <p class="mt-3 flex items-start gap-2 text-sm text-ink-700 dark:text-sand-100"><x-icon name="map-pin" class="mt-0.5 size-4 shrink-0 text-brass-500" />
+                    <x-admin.blue-plate :address="$a" class="mt-3" />
+                    <p class="mt-2 flex items-start gap-2 text-sm text-ink-700 dark:text-sand-100"><x-icon name="map-pin" class="mt-0.5 size-4 shrink-0 text-brass-500" />
                         <span>{{ collect([__('sales_admin.zone_n', ['n' => $a['zone_number'] ?? '—']), __('sales_admin.street_n', ['n' => $a['street_number'] ?? '—']), __('sales_admin.building_n', ['n' => $a['building_number'] ?? '—']), $a['unit_number'] ?? null])->filter()->implode(' · ') }}
                             @if (! empty($a['landmark']))<span class="block text-xs text-ink-500">{{ $a['landmark'] }}</span>@endif
                             @if (! empty($a['instructions']))<span class="block text-xs text-ink-500">{{ $a['instructions'] }}</span>@endif

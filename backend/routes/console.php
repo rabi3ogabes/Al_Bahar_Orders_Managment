@@ -43,6 +43,9 @@ Artisan::command('payments:fawran-alerts', function (FawranService $fawran) {
     $r = $fawran->alert();
     $this->info('Fawran alerts: staff '.$r['staff'].', admin '.$r['admin']);
 })->purpose('Alert the branch and the admins about Fawran transfers waiting too long to be checked');
+// "Send your Fawran transfer": one reminder per unreported Fawran order, a few minutes before it is released (docs/api/WHATSAPP_UPDATES.md).
+Artisan::command('payments:fawran-reminders', fn (FawranService $fawran) => $this->info('Fawran reminders: '.$fawran->remindUnreported()))
+    ->purpose('Remind customers who chose Fawran to send and report their transfer before the order is released');
 Artisan::command('inventory:expire-reservations', fn (ReservationService $r) => $this->info('Expired reservations: '.$r->expireDue()))
     ->purpose('Release stock reservations past their expiry (safety net)');
 Artisan::command('deals:refresh-feed', fn (DealService $d) => $this->info($d->refreshFeed() ? 'A deal started or ended: home feed refreshed' : 'Nothing to refresh'))
@@ -70,6 +73,7 @@ Schedule::command('drivers:prune-locations')->dailyAt('03:30')->timezone('Asia/Q
 Schedule::command('push:prune-devices')->dailyAt('03:45')->timezone('Asia/Qatar')->onOneServer();
 Schedule::command('orders:expire-unpaid')->everyMinute()->withoutOverlapping(10)->onOneServer();
 Schedule::command('payments:fawran-alerts')->everyMinute()->withoutOverlapping(10)->onOneServer();
+Schedule::command('payments:fawran-reminders')->everyMinute()->withoutOverlapping(10)->onOneServer();
 Schedule::command('inventory:expire-reservations')->everyMinute()->withoutOverlapping(10)->onOneServer();
 Schedule::command('deals:refresh-feed')->everyMinute()->withoutOverlapping(10)->onOneServer();
 Schedule::command('payments:reconcile-pending')->everyFiveMinutes()->withoutOverlapping(10)->onOneServer();

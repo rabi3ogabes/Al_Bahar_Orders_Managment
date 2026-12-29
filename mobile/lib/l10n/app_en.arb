@@ -4481,5 +4481,54 @@
   "companyAccountMenuHint": "Prices, colleagues and statements",
   "@companyAccountMenuHint": {},
   "companyApplyMenuHint": "Buying for a business? Apply here",
-  "@companyApplyMenuHint": {}
+  "@companyApplyMenuHint": {},
+  "bluePlateTitle": "Blue plate",
+  "@bluePlateTitle": {},
+  "bluePlateRange": "{field} is a number from 1 to {max}.",
+  "@bluePlateRange": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "bluePlateIncomplete": "Enter all three numbers from the plate: zone, street and building.",
+  "@bluePlateIncomplete": {},
+  "bluePlateUnit": "Unit",
+  "@bluePlateUnit": {},
+  "whatsAppUpdatesTitle": "Order updates on WhatsApp",
+  "@whatsAppUpdatesTitle": {},
+  "whatsAppUpdatesText": "A message when your order is confirmed, out for delivery with live tracking, ready for pickup or delivered, and when a refund is made.",
+  "@whatsAppUpdatesText": {},
+  "whatsAppUpdatesSwitch": "Send me order updates on WhatsApp",
+  "@whatsAppUpdatesSwitch": {},
+  "whatsAppUpdatesSentTo": "Sent to {phone}. You can turn this off any time.",
+  "@whatsAppUpdatesSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsAppUpdatesNeedsPhone": "Add a mobile number to your profile to get updates on WhatsApp.",
+  "@whatsAppUpdatesNeedsPhone": {},
+  "whatsAppUpdatesOnToast": "You will get order updates on WhatsApp.",
+  "@whatsAppUpdatesOnToast": {},
+  "whatsAppUpdatesOffToast": "WhatsApp order updates are off.",
+  "@whatsAppUpdatesOffToast": {},
+  "whatsAppUpdatesUnavailable": "WhatsApp updates are not available right now. Please try again later.",
+  "@whatsAppUpdatesUnavailable": {},
+  "whatsAppUpdatesSaveFailed": "We could not save your choice. Please try again.",
+  "@whatsAppUpdatesSaveFailed": {},
+  "whatsAppOfferTitle": "Get order updates on WhatsApp?",
+  "@whatsAppOfferTitle": {},
+  "whatsAppOfferText": "Confirmation, live tracking and delivery messages, for this order and the next ones.",
+  "@whatsAppOfferText": {},
+  "whatsAppOfferYes": "Yes, on WhatsApp",
+  "@whatsAppOfferYes": {},
+  "whatsAppOfferDone": "Done. Updates will come on WhatsApp. You can change this in Notification preferences.",
+  "@whatsAppOfferDone": {}
 }

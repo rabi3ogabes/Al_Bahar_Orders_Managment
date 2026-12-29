@@ -269,6 +269,23 @@ class OpsStrings {
   String get unitWord => _t('Unit', 'الوحدة');
   String get couldNotOpen => _t('Could not open this on your phone.', 'تعذّر فتح هذا على هاتفك.');
 
+  String get bluePlate => _t('Blue plate', 'اللوحة الزرقاء');
+  String get buildingFull => _t('Building', 'المبنى');
+
+  /// The blue plate as the driver reads it at the door: "Zone 45 · Street 820 · Building 12 · Unit 3"; null without a plate.
+  String? plateLine(OpsAddress a) {
+    if (!a.hasPlate) return null;
+    return [
+      if (a.zone != null) '$zoneWord ${a.zone}',
+      if (a.street != null) '$streetWord ${a.street}',
+      if (a.building != null) '$buildingFull ${a.building}',
+      if (a.unit != null) '$unitWord ${a.unit}',
+    ].join(' · ');
+  }
+
+  /// What is left to say once the plate is shown on its own line: the area (or the full address when there is no plate).
+  String addressBesidesPlate(OpsAddress a) => a.hasPlate ? (a.area ?? '') : address(a);
+
   /// "Zone 24 · Street 817 · Bldg 12" in the app language.
   String address(OpsAddress a) {
     final parts = <String>[

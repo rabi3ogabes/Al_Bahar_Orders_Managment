@@ -10051,6 +10051,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buying for a business? Apply here'**
   String get companyApplyMenuHint;
+
+  /// No description provided for @bluePlateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue plate'**
+  String get bluePlateTitle;
+
+  /// No description provided for @bluePlateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is a number from 1 to {max}.'**
+  String bluePlateRange(String field, int max);
+
+  /// No description provided for @bluePlateIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter all three numbers from the plate: zone, street and building.'**
+  String get bluePlateIncomplete;
+
+  /// No description provided for @bluePlateUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get bluePlateUnit;
+
+  /// No description provided for @whatsAppUpdatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order updates on WhatsApp'**
+  String get whatsAppUpdatesTitle;
+
+  /// No description provided for @whatsAppUpdatesText.
+  ///
+  /// In en, this message translates to:
+  /// **'A message when your order is confirmed, out for delivery with live tracking, ready for pickup or delivered, and when a refund is made.'**
+  String get whatsAppUpdatesText;
+
+  /// No description provided for @whatsAppUpdatesSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Send me order updates on WhatsApp'**
+  String get whatsAppUpdatesSwitch;
+
+  /// No description provided for @whatsAppUpdatesSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {phone}. You can turn this off any time.'**
+  String whatsAppUpdatesSentTo(String phone);
+
+  /// No description provided for @whatsAppUpdatesNeedsPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a mobile number to your profile to get updates on WhatsApp.'**
+  String get whatsAppUpdatesNeedsPhone;
+
+  /// No description provided for @whatsAppUpdatesOnToast.
+  ///
+  /// In en, this message translates to:
+  /// **'You will get order updates on WhatsApp.'**
+  String get whatsAppUpdatesOnToast;
+
+  /// No description provided for @whatsAppUpdatesOffToast.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp order updates are off.'**
+  String get whatsAppUpdatesOffToast;
+
+  /// No description provided for @whatsAppUpdatesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp updates are not available right now. Please try again later.'**
+  String get whatsAppUpdatesUnavailable;
+
+  /// No description provided for @whatsAppUpdatesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not save your choice. Please try again.'**
+  String get whatsAppUpdatesSaveFailed;
+
+  /// No description provided for @whatsAppOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get order updates on WhatsApp?'**
+  String get whatsAppOfferTitle;
+
+  /// No description provided for @whatsAppOfferText.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation, live tracking and delivery messages, for this order and the next ones.'**
+  String get whatsAppOfferText;
+
+  /// No description provided for @whatsAppOfferYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, on WhatsApp'**
+  String get whatsAppOfferYes;
+
+  /// No description provided for @whatsAppOfferDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. Updates will come on WhatsApp. You can change this in Notification preferences.'**
+  String get whatsAppOfferDone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

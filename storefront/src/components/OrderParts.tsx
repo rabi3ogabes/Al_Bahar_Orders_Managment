@@ -14,6 +14,7 @@ import { paymentStatusKey } from '../lib/payReasons';
 import { spellPickupCode } from '../lib/pickupCode';
 import type { OrderDetail, PaymentAction, TimelineEvent } from '../lib/types';
 import { Alert, Badge, Pic, Select, Skeleton, Textarea } from './ui';
+import { BluePlateLine } from './BluePlate';
 import { ConfirmDialog } from './Dialogs';
 import { AssemblyLine, DeliveredProof } from './FollowUps';
 import { groupOrderItems } from '../lib/kitsCore';
@@ -206,6 +207,7 @@ export function FulfillmentCard({ o, f, compact }: { o: OrderDetail; f: OrderDet
         <Badge tone={statusTone(f.status)}>{f.status_label}</Badge>
       </div>
       {f.slot && <p className="mt-2 flex items-center gap-2 text-sm text-ink-soft"><Clock size={15} className="text-brass" /><bdi>{f.slot.date} · {f.slot.starts_at}–{f.slot.ends_at}</bdi></p>}
+      {f.type !== 'pickup' && <BluePlateLine plate={o.address?.blue_plate} className="mt-3" />}
       <ul className="mt-4 divide-y divide-line">
         {groupOrderItems(o.items.filter((i) => i.fulfillment_id === f.id), o.kits ?? []).map((row) => row.kind === 'item'
           ? <ItemRow key={row.item.id} i={row.item} compact={compact} />

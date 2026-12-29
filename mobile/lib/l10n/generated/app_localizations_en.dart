@@ -5690,4 +5690,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get companyApplyMenuHint => 'Buying for a business? Apply here';
+
+  @override
+  String get bluePlateTitle => 'Blue plate';
+
+  @override
+  String bluePlateRange(String field, int max) {
+    return '$field is a number from 1 to $max.';
+  }
+
+  @override
+  String get bluePlateIncomplete => 'Enter all three numbers from the plate: zone, street and building.';
+
+  @override
+  String get bluePlateUnit => 'Unit';
+
+  @override
+  String get whatsAppUpdatesTitle => 'Order updates on WhatsApp';
+
+  @override
+  String get whatsAppUpdatesText =>
+      'A message when your order is confirmed, out for delivery with live tracking, ready for pickup or delivered, and when a refund is made.';
+
+  @override
+  String get whatsAppUpdatesSwitch => 'Send me order updates on WhatsApp';
+
+  @override
+  String whatsAppUpdatesSentTo(String phone) {
+    return 'Sent to $phone. You can turn this off any time.';
+  }
+
+  @override
+  String get whatsAppUpdatesNeedsPhone => 'Add a mobile number to your profile to get updates on WhatsApp.';
+
+  @override
+  String get whatsAppUpdatesOnToast => 'You will get order updates on WhatsApp.';
+
+  @override
+  String get whatsAppUpdatesOffToast => 'WhatsApp order updates are off.';
+
+  @override
+  String get whatsAppUpdatesUnavailable => 'WhatsApp updates are not available right now. Please try again later.';
+
+  @override
+  String get whatsAppUpdatesSaveFailed => 'We could not save your choice. Please try again.';
+
+  @override
+  String get whatsAppOfferTitle => 'Get order updates on WhatsApp?';
+
+  @override
+  String get whatsAppOfferText =>
+      'Confirmation, live tracking and delivery messages, for this order and the next ones.';
+
+  @override
+  String get whatsAppOfferYes => 'Yes, on WhatsApp';
+
+  @override
+  String get whatsAppOfferDone =>
+      'Done. Updates will come on WhatsApp. You can change this in Notification preferences.';
 }

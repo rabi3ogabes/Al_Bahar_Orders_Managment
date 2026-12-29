@@ -1952,5 +1952,22 @@
   "companyPriceUsual": "السعر المعتاد {price}",
   "companyMembersPhone": "رقم جوال الزميل",
   "companyAccountMenuHint": "الأسعار والزملاء والكشوف",
-  "companyApplyMenuHint": "تشترون لنشاط تجاري؟ قدّموا هنا"
+  "companyApplyMenuHint": "تشترون لنشاط تجاري؟ قدّموا هنا",
+  "bluePlateTitle": "اللوحة الزرقاء",
+  "bluePlateRange": "{field} رقم من 1 إلى {max}.",
+  "bluePlateIncomplete": "أدخل أرقام اللوحة الثلاثة: المنطقة والشارع والمبنى.",
+  "bluePlateUnit": "وحدة",
+  "whatsAppUpdatesTitle": "تحديثات الطلب على واتساب",
+  "whatsAppUpdatesText": "رسالة عند تأكيد طلبك، وعند خروجه للتوصيل مع رابط التتبع المباشر، وعند جاهزيته للاستلام أو تسليمه، وعند ردّ المبلغ.",
+  "whatsAppUpdatesSwitch": "أرسلوا لي تحديثات الطلب على واتساب",
+  "whatsAppUpdatesSentTo": "تُرسل إلى {phone}. يمكنك إيقافها في أي وقت.",
+  "whatsAppUpdatesNeedsPhone": "أضف رقم جوال إلى ملفك لتصلك التحديثات على واتساب.",
+  "whatsAppUpdatesOnToast": "ستصلك تحديثات الطلب على واتساب.",
+  "whatsAppUpdatesOffToast": "أُوقفت تحديثات الطلب على واتساب.",
+  "whatsAppUpdatesUnavailable": "تحديثات واتساب غير متاحة الآن. حاول مرة أخرى لاحقاً.",
+  "whatsAppUpdatesSaveFailed": "تعذّر حفظ اختيارك. حاول مرة أخرى.",
+  "whatsAppOfferTitle": "هل تريد تحديثات الطلب على واتساب؟",
+  "whatsAppOfferText": "رسائل التأكيد والتتبع المباشر والتسليم، لهذا الطلب والطلبات القادمة.",
+  "whatsAppOfferYes": "نعم، على واتساب",
+  "whatsAppOfferDone": "تم. ستصلك التحديثات على واتساب، ويمكنك تغيير ذلك من تفضيلات الإشعارات."
 }

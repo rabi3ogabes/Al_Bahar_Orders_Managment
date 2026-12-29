@@ -12,6 +12,7 @@ class PublicConfig {
     this.alternatePhoneEnabled = true,
     this.walletEnabled = false,
     this.companyAccountsEnabled = false,
+    this.whatsappUpdatesEnabled = false,
     this.introSlides = const [],
     this.introWelcome,
   });
@@ -28,6 +29,8 @@ class PublicConfig {
       walletEnabled: json['wallet_enabled'] == true,
       // Off until the dashboard says otherwise: an older server or a missing key never shows the company entry.
       companyAccountsEnabled: json['company_accounts_enabled'] == true,
+      // Order updates on WhatsApp (docs/api/WHATSAPP_UPDATES.md): off unless the server says on (switch on AND WhatsApp connected).
+      whatsappUpdatesEnabled: json['whatsapp_updates_enabled'] == true,
       // An older server has no `intro`; a missing or wrongly typed value is "no custom words": the app's own text.
       introSlides: asList(intro['slides']).take(introSlideCount).map(IntroSlideText.fromJson).toList(),
       introWelcome: IntroWelcome.fromJson(intro['welcome']),
@@ -49,6 +52,10 @@ class PublicConfig {
   /// Dashboard switch "Company accounts" (`company_accounts_enabled`, docs/api/COMPANY_ACCOUNTS.md). Off: no company entry in the
   /// account menu and no company choice at checkout.
   final bool companyAccountsEnabled;
+
+  /// Dashboard switch "Order updates on WhatsApp" with WhatsApp connected (`whatsapp_updates_enabled`). Off: the app neither
+  /// shows the switch nor offers it at checkout.
+  final bool whatsappUpdatesEnabled;
 
   /// The dashboard's words for the intro slides (Settings → General & brand → Intro screens), in slide order. Shorter than
   /// [introSlideCount] (an older server, nothing cached) means "the app's own words" for the missing slides: use [introSlide].
@@ -74,6 +81,7 @@ class PublicConfig {
     // Kept only when on: an absent key reads as off, so the cached answer of a shop without the wallet is unchanged.
     if (walletEnabled) 'wallet_enabled': true,
     'company_accounts_enabled': companyAccountsEnabled,
+    if (whatsappUpdatesEnabled) 'whatsapp_updates_enabled': true,
     'intro': {
       'slides': [for (final slide in introSlides) slide.toJson()],
       if (introWelcome case final welcome?) 'welcome': welcome.toJson(),
@@ -88,6 +96,7 @@ class PublicConfig {
       other.alternatePhoneEnabled == alternatePhoneEnabled &&
       other.walletEnabled == walletEnabled &&
       other.companyAccountsEnabled == companyAccountsEnabled &&
+      other.whatsappUpdatesEnabled == whatsappUpdatesEnabled &&
       other.introWelcome == introWelcome &&
       listEquals(other.introSlides, introSlides);
 
@@ -98,6 +107,7 @@ class PublicConfig {
     alternatePhoneEnabled,
     walletEnabled,
     companyAccountsEnabled,
+    whatsappUpdatesEnabled,
     introWelcome,
     Object.hashAll(introSlides),
   );

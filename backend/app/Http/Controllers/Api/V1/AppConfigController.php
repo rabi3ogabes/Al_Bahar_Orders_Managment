@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Branding\Services\IntroWelcomeService;
+use App\Domain\Notifications\Services\WhatsAppUpdates;
 use App\Domain\Settings\Services\Settings;
 use App\Http\Controllers\Controller;
 use App\Support\AlternatePhone;
@@ -43,6 +44,8 @@ class AppConfigController extends Controller
             'wallet_enabled' => (bool) $settings->get('wallet.enabled', false), // docs/api/WALLET.md
             'referrals_enabled' => (bool) $settings->get('referrals.enabled', false), // docs/api/REFERRALS.md
             'company_accounts_enabled' => (bool) $settings->get('b2b.enabled', false), // docs/api/COMPANY_ACCOUNTS.md
+            // "Order updates on WhatsApp": the account switch and the checkout offer show only while this is true (docs/api/WHATSAPP_UPDATES.md).
+            'whatsapp_updates_enabled' => app(WhatsAppUpdates::class)->available(),
             'ops' => ['status_style' => self::statusStyle($settings)],
         ]])->header('Cache-Control', 'public, max-age=60');
     }

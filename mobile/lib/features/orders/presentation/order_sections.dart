@@ -1,9 +1,11 @@
 import 'package:albahar_customer/core/l10n/l10n.dart';
 import 'package:albahar_customer/core/models/money.dart';
 import 'package:albahar_customer/core/theme/tokens.dart';
+import 'package:albahar_customer/core/utils/blue_plate.dart';
 import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/core/utils/qatar_time.dart';
 import 'package:albahar_customer/core/widgets/app_button.dart';
+import 'package:albahar_customer/core/widgets/blue_plate_fields.dart';
 import 'package:albahar_customer/core/widgets/common.dart';
 import 'package:albahar_customer/core/widgets/skeleton.dart';
 import 'package:albahar_customer/core/widgets/state_views.dart';
@@ -816,19 +818,15 @@ class _AddressBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final parts = [
-      if (address['zone_number'] != null) '${l10n.zoneNumber} ${address['zone_number']}',
-      if (address['street_number'] != null) '${l10n.streetNumber} ${address['street_number']}',
-      if (address['building_number'] != null) '${l10n.buildingNumber} ${address['building_number']}',
-      if (address['unit_number'] != null) '${l10n.unitNumber} ${address['unit_number']}',
-    ].join(', ');
+    // The blue plate on its own blue chip, as the driver reads it (docs/api/BLUE_PLATE.md); nothing for a pin-only address.
+    final plate = BluePlate.fromAddress(address);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.shippingTo, style: context.text.titleLarge),
         const Gap(AppSpace.xs),
         Text(asString(address['recipient_name']), style: context.text.titleSmall),
-        if (parts.isNotEmpty) Text(parts, style: context.text.bodyMedium),
+        if (plate != null) ...[const Gap(AppSpace.xxs), BluePlateLine(plate: plate), const Gap(AppSpace.xxs)],
         if (address['area'] != null) Text(asString(address['area']), style: context.text.bodySmall),
       ],
     );

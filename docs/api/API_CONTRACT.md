@@ -621,3 +621,56 @@ Checkout: `for_company` + `po_number` in CheckoutOptions (quote and order); the 
 `credit_limit_reached`, `account_overdue`, `feature_disabled`. Orders: `company: {id, name}|null` and `po_number`; an order paid `on_account` is
 confirmed with `payment_status: pending` and is never cancelled for want of payment. Notifications deep-link to `albahar://company`.
 Staff and driver apps: the staff order detail (`GET /admin/orders/{id}`) carries the same `company` and `po_number`; driver jobs (`GET /admin/dispatch/driver/jobs`, `/{id}`) add `company: {id, name}|null` (an order on account has `cod_amount` 0: nothing to collect).
+
+## 19. WhatsApp order updates (customer)
+Web store and customer app. Contract: [WHATSAPP_UPDATES.md](WHATSAPP_UPDATES.md).
+
+- **Off by default.** The dashboard switch `notifications.whatsapp_updates.enabled` defaults to `false`. While it is off, customers see nothing and nothing is sent.
+- `GET /app-config` adds `whatsapp_updates_enabled`. It is `true` only when the switch is on **and** a WhatsApp provider is connected. Show the switch and the checkout offer only then.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/me/whatsapp-updates` | `{available, opted_in, opted_in_at, source, phone (masked), needs_phone}`; `Cache-Control: private, no-store` |
+| PUT | `/me/whatsapp-updates` | `{opted_in: bool, source: store_account\|store_checkout\|app_account\|app_checkout}` → the same shape. The consent is stored with its time and source, and audited. Saying the same answer twice changes nothing. No is always accepted. `422 whatsapp_updates_unavailable` (yes while off or not connected), `422 whatsapp_updates_no_phone` (yes without a mobile number). Throttle 20/min |
+
+Show the account switch while `available || opted_in`, so a customer who said yes can always say no. Show the checkout offer while `available && !opted_in && !needs_phone`.
+
+There is a new notification event, `payment.fawran_reminder`: one reminder before an unreported Fawran order is released. It goes by push and in the inbox, and on WhatsApp for a customer who said yes.
+
+## 20. Blue plate on addresses
+Web store, customer app, dashboard, staff and driver apps. Contract: [BLUE_PLATE.md](BLUE_PLATE.md).
+
+The rules are the same on `POST/PUT/PATCH /me/addresses` and on the dashboard's phone orders:
+
+- `zone_number` is 1–99, `street_number` 1–999, `building_number` 1–9999, digits only. `unit_number` is optional, at most 16 characters.
+- Arabic digits, spaces and leading zeros are cleaned before the rules are checked, so `"٠٤٥"` is saved as `"45"`.
+- A zone is required only without a map pin (`latitude`) and without `delivery_zone_id`. A zone needs a street and a building with it.
+- A wrong number answers `422 validation_failed` with a field message in the request's language.
+
+Every address in an answer carries `blue_plate: {zone, street, building, unit, text} | null`. `text` is in the request's language, e.g. "Zone 45 · Street 820 · Building 12". Where it appears:
+
+- `/me/addresses`;
+- customer order answers (`address.blue_plate`);
+- `GET /admin/orders/{id}`;
+- `GET /admin/dispatch/queue`;
+- `GET /admin/dispatch/driver/jobs[/{delivery}]`, where it is hidden with the other door details on an old, finished job;
+- `GET /admin/me/deliveries`.
+
+The loose fields are still sent. New invoices print the plate; invoices already issued are never rewritten.
+
+## 21. Staff API: forgot password in the staff and driver apps
+The staff and driver apps call the existing staff reset endpoints signed out, with no token. The answers never say whether an account exists.
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/admin/auth/password/forgot` | `{identifier}`: a mobile number (Arabic digits allowed) or an e-mail address → `{sent: true, method: phone\|email, phone? (E.164), expires_in, resend_in? (phone)}` and a `message`. A number gets a 6-digit code; an e-mail address gets a link to the dashboard's reset page. `422` on `identifier` when it is neither. Throttle 10/min, plus per person and per address (`429 too_many_requests`, `context.seconds`) |
+| POST | `/admin/auth/password/verify` | `{phone, code (6 digits)}` → `{reset_token, expires_in: 600}`. `422 reset_code_invalid`, also for a number no account uses |
+| POST | `/admin/auth/password/reset` | `{reset_token, password, password_confirmation}` → `{reset: true}`. Staff password rule: at least 12 characters, upper and lower case, and a number. Every session of the account ends. `422 reset_ticket_invalid` (start again), `422` on `password` |
+
+The apps:
+
+1. Sign-in screen → "Forgot password?" (نسيت كلمة المرور؟).
+2. Mobile number or e-mail.
+3. The code, with "New code in m:ss" counted down from `resend_in`. An e-mail address gets a "Check your e-mail" page instead.
+4. The new password, with the rules ticked as they are met and a confirmation field.
+5. "Password changed" → back to sign-in with the identifier filled in.

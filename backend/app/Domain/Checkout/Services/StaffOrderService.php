@@ -24,6 +24,7 @@ use App\Domain\Orders\Services\OrderService;
 use App\Domain\Payments\Services\PaymentLinks;
 use App\Domain\Pricing\Services\PriceResolver;
 use App\Rules\PhoneNumber;
+use App\Support\BluePlate;
 use App\Support\DomainException;
 use App\Support\Money;
 use App\Support\Phone;
@@ -461,13 +462,18 @@ class StaffOrderService
         if (isset($data['recipient_phone'])) {
             $data['recipient_phone'] = Phone::normalize($data['recipient_phone']) ?? $data['recipient_phone'];
         }
+        // The blue plate: Arabic digits become 0-9 and leading zeros go, then the same ranges as the customer API (docs/api/BLUE_PLATE.md).
+        $data = array_merge($data, BluePlate::clean(array_intersect_key($data, array_flip(['zone_number', 'street_number', 'building_number', 'unit_number']))));
+        $plate = BluePlate::rules();
         $v = Validator::make($data, [
             'label' => 'nullable|string|max:48', 'recipient_name' => 'required|string|max:120', 'recipient_phone' => ['required', 'string', new PhoneNumber],
-            'delivery_zone_id' => 'nullable|uuid|exists:delivery_zones,id', 'zone_number' => 'nullable|string|max:8|required_without_all:latitude,delivery_zone_id',
-            'street_number' => 'nullable|string|max:16|required_with:zone_number', 'building_number' => 'nullable|string|max:16|required_with:zone_number',
-            'unit_number' => 'nullable|string|max:16', 'area' => 'nullable|string|max:120', 'city' => 'nullable|string|max:120', 'landmark' => 'nullable|string|max:255',
+            'delivery_zone_id' => 'nullable|uuid|exists:delivery_zones,id',
+            'zone_number' => ['nullable', 'required_without_all:latitude,delivery_zone_id', ...$plate['zone_number']],
+            'street_number' => ['nullable', 'required_with:zone_number', ...$plate['street_number']],
+            'building_number' => ['nullable', 'required_with:zone_number', ...$plate['building_number']],
+            'unit_number' => ['nullable', ...$plate['unit_number']], 'area' => 'nullable|string|max:120', 'city' => 'nullable|string|max:120', 'landmark' => 'nullable|string|max:255',
             'instructions' => 'nullable|string|max:500',
-        ])->validate();
+        ], BluePlate::messages())->validate();
         $address = DB::transaction(function () use ($customer, $v) {
             $first = ! $customer->addresses()->exists();
 
