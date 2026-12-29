@@ -187,7 +187,8 @@
                             <ul class="divide-y divide-sand-100 border-t border-sand-100 dark:divide-ink-800 dark:border-ink-800">
                                 @foreach ($employee->branchAssignments as $a)
                                     @php $canAssignHere = ! $isSelf && $assignableBranches->contains('id', $a->branch_id); @endphp
-                                    <li wire:key="a-{{ $a->id }}" class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:px-6 {{ $a->is_active ? '' : 'opacity-60' }}">
+                                    <li wire:key="a-{{ $a->id }}" class="px-5 py-4 sm:px-6">
+                                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center {{ $a->is_active ? '' : 'opacity-60' }}">
                                         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-sand-100 font-mono text-xs font-semibold text-ink-700 dark:bg-ink-800 dark:text-sand-200">{{ $a->branch->code }}</span>
                                         <div class="min-w-0 flex-1">
                                             <div class="flex flex-wrap items-center gap-2 font-medium">{{ $a->branch->localized('name') }}
@@ -204,6 +205,21 @@
                                                 <button type="button" wire:click="editAssignment('{{ $a->branch_id }}')" class="btn-ghost btn-sm"><x-icon name="edit" class="size-4" />{{ __('admin.edit') }}</button>
                                                 <button type="button" wire:click="toggleAssignment('{{ $a->branch_id }}')" class="btn-ghost btn-sm">{{ $a->is_active ? __('admin.disable') : __('admin.enable') }}</button>
                                                 <button type="button" wire:click="removeAssignment('{{ $a->branch_id }}')" wire:confirm="{{ __('org_admin.confirm_remove_assignment') }}" class="btn-ghost btn-sm text-ruby-soft" aria-label="{{ __('org_admin.remove') }}"><x-icon name="trash" class="size-4" /></button>
+                                            </div>
+                                        @endif
+                                        </div>
+                                        {{-- A driver (tick-box on) without what a driver needs at this branch: say so, and give it in one click when the actor may. --}}
+                                        @if ($gap = $driverGaps[$a->branch_id] ?? null)
+                                            <div class="mt-3 flex flex-col gap-3 rounded-xl border border-amber-soft/30 bg-amber-soft/5 p-3 text-xs leading-relaxed text-ink-700 dark:text-sand-200 sm:flex-row sm:items-start" role="note" data-driver-gap="{{ $a->branch_id }}">
+                                                <x-icon name="alert" class="mt-0.5 size-4 shrink-0 text-amber-soft" />
+                                                <div class="min-w-0 flex-1 space-y-1">
+                                                    <p class="text-sm font-medium text-ink-900 dark:text-ivory">{{ __('org_admin.driver_no_access') }}</p>
+                                                    <p>{{ __('org_admin.driver_no_access_why', ['list' => $gap['missingText']]) }} @if (in_array('payments.create', $gap['missing'], true)){{ __('org_admin.driver_no_cash') }}@endif</p>
+                                                    <p class="text-ink-500">{{ ! $gap['canGrant'] ? __('org_admin.driver_grant_cannot') : ($gap['path'] === 'features' ? __('org_admin.driver_grant_features_hint') : __('org_admin.driver_grant_role_hint')) }}</p>
+                                                </div>
+                                                @if ($gap['canGrant'])
+                                                    <button type="button" wire:click="grantDriverAccess('{{ $a->branch_id }}')" wire:loading.attr="disabled" wire:target="grantDriverAccess" class="btn-primary btn-sm min-h-11 shrink-0"><x-icon name="check" class="size-4" />{{ $gap['path'] === 'features' ? __('org_admin.driver_grant_features') : __('org_admin.driver_grant_role') }}</button>
+                                                @endif
                                             </div>
                                         @endif
                                     </li>
@@ -236,7 +252,7 @@
                     <form wire:submit="saveAssignment" class="card card-pad h-fit space-y-4 {{ $wide ? 'lg:sticky lg:top-24' : '' }}">
                         <h3 class="font-display text-lg font-semibold">{{ $assign['branch_id'] && $employee->branchAssignments->contains('branch_id', $assign['branch_id']) ? __('org_admin.update_assignment') : __('org_admin.assign_to_branch') }}</h3>
                         <x-admin.field :label="__('admin.branch')" for="assign.branch_id" required>
-                            <select id="assign.branch_id" wire:model="assign.branch_id" class="input pe-10 rtl:[background-position:left_0.5rem_center]">
+                            <select id="assign.branch_id" wire:model.live="assign.branch_id" class="input pe-10 rtl:[background-position:left_0.5rem_center]">
                                 <option value="">—</option>
                                 @foreach ($assignableBranches as $b)<option value="{{ $b->id }}">{{ $b->code }} · {{ $b->localized('name') }}</option>@endforeach
                             </select>
@@ -244,12 +260,23 @@
                         <x-admin.field :label="__('admin.roles')" error="assign.roles">
                             <div class="space-y-1.5">
                                 @foreach ($branchRoles as $r)
-                                    <label wire:key="br-{{ $r->key }}" class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-sand-50 dark:hover:bg-ink-800"><input type="checkbox" value="{{ $r->key }}" wire:model="assign.roles" class="checkbox">{{ $r->localized('name') }}</label>
+                                    <label wire:key="br-{{ $r->key }}" class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-sand-50 dark:hover:bg-ink-800"><input type="checkbox" value="{{ $r->key }}" wire:model.live="assign.roles" class="checkbox">{{ $r->localized('name') }}</label>
                                 @endforeach
                             </div>
                         </x-admin.field>
                         <x-admin.field :label="__('org_admin.job_title')" for="assign.job_title"><input id="assign.job_title" wire:model="assign.job_title" class="input"></x-admin.field>
-                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="assign.is_delivery_driver" class="checkbox">{{ __('org_admin.is_driver') }}</label>
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model.live="assign.is_delivery_driver" class="checkbox">{{ __('org_admin.is_driver') }}</label>
+                        @if ($driverFormHint)
+                            <div class="flex items-start gap-2 rounded-xl border border-amber-soft/30 bg-amber-soft/5 p-3 text-xs leading-relaxed text-ink-700 dark:text-sand-200" role="note" data-driver-form-hint>
+                                <x-icon name="alert" class="mt-0.5 size-3.5 shrink-0 text-amber-soft" />
+                                <div class="min-w-0 space-y-2">
+                                    <p>{{ $driverFormHint === 'checklist' ? __('org_admin.driver_checklist_hint') : __('org_admin.driver_role_hint') }}</p>
+                                    @if ($driverFormHint === 'role' && $branchRoles->contains('key', \App\Domain\Identity\Support\PermissionRegistry::DRIVER_ROLE))
+                                        <button type="button" wire:click="tickDriverRole" class="btn-secondary btn-sm min-h-11">{{ __('org_admin.driver_tick_role') }}</button>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
                         <p class="text-xs leading-relaxed text-ink-500">{{ __('org_admin.authority_hint') }}</p>
                         <div class="flex gap-2">
                             @if ($assign['branch_id'])<button type="button" wire:click="$set('assign', {branch_id: '', roles: [], job_title: '', is_delivery_driver: false})" class="btn-secondary">{{ __('admin.cancel') }}</button>@endif

@@ -48,6 +48,19 @@ final class PermissionRegistry
         'settings' => [['view', 'edit'], 'Settings & integrations', 'الإعدادات والتكاملات'],
     ];
 
+    /**
+     * What a delivery driver needs at his branch: see and update his deliveries, and record the cash he collects on delivery. Exactly the
+     * "Delivery Employee" role ({@see self::DRIVER_ROLE}). The employee editor and list warn about a driver (branch tick-box on) who lacks any of
+     * these at that branch, and the editor offers to grant them in one click.
+     */
+    public const DRIVER_KEYS = ['deliveries.view', 'deliveries.edit', 'payments.create'];
+
+    /** The shared branch role that gives a driver {@see self::DRIVER_KEYS}. */
+    public const DRIVER_ROLE = 'delivery_employee';
+
+    /** For a feature-checklist employee: each of {@see self::DRIVER_KEYS} => the checklist feature (BRANCH_FEATURES) that gives it. */
+    public const DRIVER_FEATURES = ['deliveries.view' => 'deliveries_view', 'deliveries.edit' => 'deliveries_manage', 'payments.create' => 'cash_collect'];
+
     /** role key => [scope, name_en, name_ar, permissions (supports "module.*" and "*.view")] */
     public const ROLES = [
         'super_admin' => ['global', 'Super Admin', 'المشرف العام', ['*']],
@@ -72,9 +85,7 @@ final class PermissionRegistry
         'pickup_employee' => ['branch', 'Pickup Employee', 'موظف الاستلام', [
             'dashboard.view', 'orders.view', 'pickup.view', 'pickup.edit', 'pickup.approve', 'payments.create',
         ]],
-        'delivery_employee' => ['branch', 'Delivery Employee', 'موظف التوصيل', [
-            'deliveries.view', 'deliveries.edit', 'payments.create',
-        ]],
+        self::DRIVER_ROLE => ['branch', 'Delivery Employee', 'موظف التوصيل', self::DRIVER_KEYS],
         'auction_manager' => ['global', 'Auction Manager', 'مدير المزادات', [
             'dashboard.view', 'auctions.*', 'catalog.view', 'inventory.view', 'customers.view', 'reports.view',
         ]],

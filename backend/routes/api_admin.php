@@ -71,7 +71,8 @@ Route::controller(V1\Admin\OrderOpsController::class)->group(function () {
     Route::post('pickup/verify', 'pickupVerify')->middleware('permission:pickup.view')->name('pickup.verify');
     Route::post('pickup/{reservation}/handover', 'pickupHandover')->middleware('permission:pickup.approve')->name('pickup.handover');
     Route::post('fulfillments/{fulfillment}/deliveries', 'createDelivery')->middleware('permission:deliveries.create')->name('deliveries.store');
-    Route::post('deliveries/{delivery}/{action}', 'deliveryAction')->middleware('permission:deliveries.edit')->whereIn('action', ['assign', 'accept', 'pickup', 'out-for-delivery', 'deliver', 'fail', 'assembly', 'reschedule', 'return', 'cancel', 'retry-booking'])->name('deliveries.action');
+    // deliveries.edit, or the delivery's own driver on one of his steps (DriverJobAccess: the driver tick-box at the branch is enough for his own jobs).
+    Route::post('deliveries/{delivery}/{action}', 'deliveryAction')->middleware('delivery.step:deliveries.edit')->whereIn('action', ['assign', 'accept', 'pickup', 'out-for-delivery', 'deliver', 'fail', 'assembly', 'reschedule', 'return', 'cancel', 'retry-booking'])->name('deliveries.action');
     Route::get('me/deliveries', 'myDeliveries')->middleware('permission:deliveries.view')->name('deliveries.mine');
     Route::post('payments/{payment}/collections', 'collect')->middleware('permission:payments.create')->name('payments.collect');
     Route::post('payments/{payment}/refunds', 'requestRefund')->middleware('permission:refunds.create')->name('refunds.store');
@@ -139,7 +140,7 @@ Route::controller(V1\Admin\StaffPickupController::class)->group(function () {
 Route::controller(V1\Admin\DriverDayController::class)->group(function () {
     Route::get('dispatch/driver/day', 'day')->name('dispatch.driver.day');
     Route::post('dispatch/jobs/{delivery}/decline', 'decline')->middleware('throttle:30,1')->name('dispatch.jobs.decline');
-    Route::post('deliveries/{delivery}/arrived', 'arrived')->middleware(['permission:deliveries.edit', 'throttle:30,1'])->name('deliveries.arrived');
+    Route::post('deliveries/{delivery}/arrived', 'arrived')->middleware(['delivery.step:deliveries.edit,arrived', 'throttle:30,1'])->name('deliveries.arrived');
 });
 
 // Push token of the staff / driver apps (same handler as the customer's /me/devices).

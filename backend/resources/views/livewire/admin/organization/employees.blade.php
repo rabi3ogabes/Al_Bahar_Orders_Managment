@@ -70,7 +70,9 @@
                             <td>
                                 <div class="flex max-w-sm flex-wrap gap-1.5">
                                     @forelse ($e->branchAssignments as $a)
-                                        <span class="{{ $a->is_active ? 'badge-neutral' : 'badge-neutral opacity-50 line-through' }}" title="{{ $a->branch->localized('name') }}">
+                                        @php $driverGap = in_array($a->branch_id, $driverGaps[$e->id] ?? [], true); @endphp
+                                        <span class="{{ $driverGap ? 'badge-warning' : ($a->is_active ? 'badge-neutral' : 'badge-neutral opacity-50 line-through') }}" title="{{ $a->branch->localized('name') }}{{ $driverGap ? ' · '.__('org_admin.driver_no_access_badge') : ($a->is_active && $a->is_delivery_driver ? ' · '.__('org_admin.driver') : '') }}" @if ($driverGap) data-driver-gap @endif>
+                                            @if ($a->is_active && $a->is_delivery_driver)<x-icon :name="$driverGap ? 'alert' : 'truck'" class="size-3" /><span class="sr-only">{{ $driverGap ? __('org_admin.driver_no_access_badge') : __('org_admin.driver') }}</span>@endif
                                             <span class="font-mono" dir="ltr">{{ $a->branch->code }}</span>
                                         </span>
                                     @empty

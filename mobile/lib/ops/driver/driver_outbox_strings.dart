@@ -92,8 +92,8 @@ extension OutboxStrings on OpsStrings {
     if (code == 'not_sent') return photoLost;
     final known = switch (code) {
       'delivery_cancelled' => noticeCancelledBody,
-      'delivery_not_yours' ||
-      'branch_forbidden' => _o('This job was given to another driver.', 'أُعطي هذا الطلب لسائق آخر.'),
+      'delivery_not_yours' => _o('This job was given to another driver.', 'أُعطي هذا الطلب لسائق آخر.'),
+      'forbidden' || 'branch_forbidden' => noDeliveryPermission,
       'invalid_state_transition' => _o(
         'The branch already moved this job on, so this step is no longer possible.',
         'نقل الفرع هذا الطلب إلى مرحلة أخرى، لذلك لم تعد هذه الخطوة ممكنة.',
