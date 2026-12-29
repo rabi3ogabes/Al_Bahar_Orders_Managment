@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/auctions/data/auction_repository.dart';
 import '../../features/auth/presentation/state/session_controller.dart';
 import '../../features/orders/data/order_repository.dart';
+import '../../features/orders/presentation/state/order_refresh.dart';
 import '../providers.dart';
 import '../push/push_service.dart';
 import '../realtime/pusher_client.dart';
@@ -83,6 +84,12 @@ class LiveOrderController {
   final Duration eventDebounce;
   final Duration minResyncGap;
   final DateTime Function() _now;
+
+  /// Called when an order of the customer changed on the server: every `order.updated` message (final ones too: delivered, collected,
+  /// completed, cancelled) and every re-read that finds an order at a new stage or finished. The order screens read again on it
+  /// (`orderScreensRefreshProvider`, which folds a burst into one read); this controller is alive the whole session, so a screen that
+  /// was hidden or not open when the order moved is still told.
+  void Function()? onOrdersChanged;
 
   /// A finished order older than this is not announced when it is found by a re-read (the app was closed for hours).
   static const _staleAfter = Duration(minutes: 30);
@@ -218,6 +225,7 @@ class LiveOrderController {
     final d = e.data;
     final id = asStringOrNull(d['order_id']);
     if (id == null) return;
+    onOrdersChanged?.call();
     final prev = _orders[id];
     // A full progress payload is used as it is; the plain event only names the status, so the phase is derived from it.
     final live = d.containsKey('phase') || d.containsKey('step')
@@ -283,6 +291,7 @@ class LiveOrderController {
         final o = await api.orderProgress(id);
         if (o == null) {
           await _forget(id);
+          onOrdersChanged?.call();
         } else {
           await _accept(o, LiveOrderSource.rest);
         }
@@ -322,12 +331,17 @@ class LiveOrderController {
     final prev = _orders[next.orderId];
     if (!next.supersedes(prev)) return false;
     if (next.isFinal && source == LiveOrderSource.rest && !_finishIsFresh(next)) {
-      // Found finished long after the fact (the app was closed): clear any old card, announce nothing.
+      // Found finished long after the fact (the app was closed): clear any old card, announce nothing (the screens still read again).
       await _forget(next.orderId);
+      if (prev != null && !prev.isFinal) onOrdersChanged?.call();
       return false;
     }
     // A re-read that says what the card already says only moves the version on (so older updates stay refused).
     final unchanged = prev != null && next.signature == prev.signature;
+    // The screens show the stage, not the estimate or the progress bar: only a new stage, or the end, makes them read again.
+    if (prev != null && (prev.phase != next.phase || prev.step != next.step || prev.isFinal != next.isFinal)) {
+      onOrdersChanged?.call();
+    }
     _orders[next.orderId] = next;
     if (next.isFinal) {
       _finishedAt[next.orderId] = _now();
@@ -476,6 +490,9 @@ final liveOrderControllerProvider = Provider<LiveOrderController>((ref) {
 /// language/brand changes. Watched once by the app widget; app lifecycle (resume) is forwarded by the widget itself.
 final liveOrderBootProvider = Provider<void>((ref) {
   final controller = ref.watch(liveOrderControllerProvider);
+  // Any change to an order makes the order screens (list, open order, home card) read again, even the hidden ones (when next shown).
+  controller.onOrdersChanged = () => ref.read(orderScreensRefreshProvider).changed();
+  ref.onDispose(() => controller.onOrdersChanged = null);
   // Pushes the app sees while it is open go through the same controller (FCM, once Firebase is configured).
   ref.read(pushServiceProvider).onOrderProgress = (data) => unawaited(controller.ingestPush(data));
   ref

@@ -6,39 +6,46 @@ import 'package:albahar_customer/core/utils/qatar_time.dart';
 import 'package:albahar_customer/core/widgets/common.dart';
 import 'package:albahar_customer/core/widgets/fresh.dart';
 import 'package:albahar_customer/core/widgets/paged.dart';
+import 'package:albahar_customer/core/widgets/shown_again.dart';
 import 'package:albahar_customer/core/widgets/skeleton.dart';
 import 'package:albahar_customer/core/widgets/state_views.dart';
 import 'package:albahar_customer/features/orders/domain/order_models.dart';
 import 'package:albahar_customer/features/orders/presentation/order_detail_screen.dart';
 import 'package:albahar_customer/features/orders/presentation/state/order_live.dart';
 import 'package:albahar_customer/features/orders/presentation/state/order_providers.dart';
+import 'package:albahar_customer/features/orders/presentation/state/order_refresh.dart';
 import 'package:albahar_customer/features/orders/presentation/widgets/order_live_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class OrdersScreen extends StatelessWidget {
+class OrdersScreen extends ConsumerWidget {
   const OrdersScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    return DefaultTabController(
-      length: OrderFilter.values.length,
-      child: FreshScaffold(
-        appBar: AppBar(title: Text(l10n.ordersTitle)),
-        header: FreshHeader(title: l10n.ordersTitle, tagline: l10n.freshTaglineOrders),
-        body: Column(
-          children: [
-            const Padding(
-              padding: EdgeInsetsDirectional.only(end: AppSpace.gutter, top: AppSpace.xxs),
-              child: Align(alignment: AlignmentDirectional.centerEnd, child: OrderLiveBadge()),
-            ),
-            _SegmentedTabs(labels: [l10n.filterAll, l10n.filterActive, l10n.filterCompleted, l10n.filterCancelled]),
-            Expanded(
-              child: TabBarView(children: [for (final f in OrderFilter.values) _OrdersList(filter: f)]),
-            ),
-          ],
+    // Back in view (the page above it closed, its tab chosen again, the app back in front): the orders are read again, so an order
+    // that was completed or cancelled meanwhile never shows its old state. Folded with the real-time re-reads (no burst of requests).
+    return ShownAgain(
+      onShown: () => ref.read(orderScreensRefreshProvider).shown(),
+      child: DefaultTabController(
+        length: OrderFilter.values.length,
+        child: FreshScaffold(
+          appBar: AppBar(title: Text(l10n.ordersTitle)),
+          header: FreshHeader(title: l10n.ordersTitle, tagline: l10n.freshTaglineOrders),
+          body: Column(
+            children: [
+              const Padding(
+                padding: EdgeInsetsDirectional.only(end: AppSpace.gutter, top: AppSpace.xxs),
+                child: Align(alignment: AlignmentDirectional.centerEnd, child: OrderLiveBadge()),
+              ),
+              _SegmentedTabs(labels: [l10n.filterAll, l10n.filterActive, l10n.filterCompleted, l10n.filterCancelled]),
+              Expanded(
+                child: TabBarView(children: [for (final f in OrderFilter.values) _OrdersList(filter: f)]),
+              ),
+            ],
+          ),
         ),
       ),
     );

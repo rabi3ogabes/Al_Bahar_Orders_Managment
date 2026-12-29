@@ -5,6 +5,7 @@ import 'package:albahar_customer/core/realtime/pusher_client.dart';
 import 'package:albahar_customer/features/auctions/presentation/state/auction_providers.dart';
 import 'package:albahar_customer/features/orders/domain/order_models.dart';
 import 'package:albahar_customer/features/orders/presentation/state/order_providers.dart';
+import 'package:albahar_customer/features/orders/presentation/state/order_refresh.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -102,21 +103,18 @@ class OrderLive extends Notifier<OrderLiveState> {
     _sync.eventArrived();
   }
 
+  /// Through the app's one [OrderScreensRefresh]: the live order hears the same messages, and the screens are read once for both.
   void _reload(LiveResync reason) {
-    ref.invalidate(activeOrdersProvider);
-    ref.invalidate(orderDetailProvider);
-    ref.invalidate(orderTimelineProvider);
-    ref.invalidate(orderTrackingProvider);
-    for (final f in OrderFilter.values) {
-      ref.invalidate(ordersProvider(f));
-    }
+    final refresh = ref.read(orderScreensRefreshProvider);
+    reason == LiveResync.resume ? refresh.shown() : refresh.changed();
   }
 }
 
 final orderLiveProvider = NotifierProvider.autoDispose<OrderLive, OrderLiveState>(OrderLive.new);
 
-/// The order as the screens show it: the last read with the newest real-time message laid over it (when it is not older than the read).
-Order liveOrder(Order order, OrderPatch? p) => p == null || p.seq < order.seq
+/// The order as the screens show it: the last read with the newest real-time message laid over it, only when the message is newer
+/// than the read. A read of the same version wins: it was made after the message and also carries what changed without a new version.
+Order liveOrder(Order order, OrderPatch? p) => p == null || p.seq <= order.seq
     ? order
     : order.withLive(
         seq: p.seq,
@@ -126,7 +124,7 @@ Order liveOrder(Order order, OrderPatch? p) => p == null || p.seq < order.seq
         parts: p.parts,
       );
 
-OrderSummary liveSummary(OrderSummary o, OrderPatch? p) => p == null || p.seq < o.seq
+OrderSummary liveSummary(OrderSummary o, OrderPatch? p) => p == null || p.seq <= o.seq
     ? o
     : o.withLive(status: p.status, statusLabel: p.statusLabel, paymentStatus: p.paymentStatus, seq: p.seq);
 
