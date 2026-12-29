@@ -93,6 +93,7 @@ return [
     'on_account' => 'على الحساب (شركة)',
     'fawran_reported' => 'تم الإبلاغ عن التحويل، بانتظار التحقق',
     'fawran_rejected' => 'لم يتم تأكيد التحويل',
+    'fawran_recorded' => 'وُجد التحويل في كشف الحساب البنكي وسجّله فريق المالية',
     'success' => 'ناجح',
     'partially_collected' => 'استُلم جزئياً',
     'blocked' => 'محظور',

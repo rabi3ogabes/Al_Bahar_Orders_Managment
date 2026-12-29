@@ -39,6 +39,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $staff_alerted_at
  * @property CarbonImmutable|null $admin_alerted_at
  * @property int $lock_version
+ * @property string $source
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
@@ -54,12 +55,17 @@ class FawranTransfer extends Model
 
     public const STATUSES = [self::SUBMITTED, self::VERIFIED, self::REJECTED];
 
+    /** Who wrote the report: the customer (app or web store), or finance from the bank statement (docs/api/FAWRAN.md, "Bank statement matching"). */
+    public const SOURCE_CUSTOMER = 'customer';
+
+    public const SOURCE_STATEMENT = 'statement';
+
     /** Why staff could not confirm a transfer: the customer sees the reason (in their language) and may report again. */
     public const REJECT_REASONS = ['not_received', 'wrong_amount', 'wrong_reference', 'unreadable_receipt', 'other'];
 
     protected $guarded = ['id'];
 
-    protected $attributes = ['status' => self::SUBMITTED, 'lock_version' => 0];
+    protected $attributes = ['status' => self::SUBMITTED, 'lock_version' => 0, 'source' => self::SOURCE_CUSTOMER];
 
     /** The receipt's place on the private disk is never sent anywhere (API, Livewire state, logs). */
     protected $hidden = ['receipt_disk', 'receipt_path'];

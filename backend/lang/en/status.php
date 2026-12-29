@@ -93,6 +93,7 @@ return [
     'on_account' => 'On account (company)',
     'fawran_reported' => 'Transfer reported, awaiting verification',
     'fawran_rejected' => 'Transfer not confirmed',
+    'fawran_recorded' => 'Transfer found in the bank statement and recorded by finance',
     'success' => 'Success',
     'partially_collected' => 'Partially collected',
     'blocked' => 'Blocked',

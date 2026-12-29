@@ -1,5 +1,11 @@
 <div @if ($tab === 'waiting' && $mayVerify) wire:poll.30s @endif>
-    <x-admin.page-header :title="__('fawran.title')" :eyebrow="__('nav.finance')" :description="__('fawran.hint')" />
+    <x-admin.page-header :title="__('fawran.title')" :eyebrow="__('nav.finance')" :description="__('fawran.hint')">
+        @if ($mayVerify)
+            <x-slot:actions>
+                <a href="{{ route('admin.fawran.statements') }}" wire:navigate class="btn-secondary"><x-icon name="file-text" class="size-4" />{{ __('bank_statement.open_matching') }}</a>
+            </x-slot:actions>
+        @endif
+    </x-admin.page-header>
 
     @if ($mayVerify)
         <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3 [&>*]:min-w-0">

@@ -25,6 +25,7 @@ use App\Support\DomainException;
 use App\Support\InvalidMoney;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -289,16 +290,21 @@ final class FawranService
     /**
      * Confirms the transfer after the person checked the bank account. $received is what arrived; less than the order's amount is refused.
      *
+     * $within runs inside the same transaction, after the decision and with every lock held (the bank statement matching marks its line used there,
+     * so the line and the payment are saved together or not at all). It may throw to undo the whole decision.
+     *
+     * @param  (Closure(FawranTransfer): void)|null  $within
+     *
      * @throws DomainException fawran_amount_short (422), fawran_already_decided | fawran_order_closed (409), branch_forbidden (403)
      */
-    public function verify(FawranTransfer $transfer, User $staff, string $received, ?string $note = null): FawranTransfer
+    public function verify(FawranTransfer $transfer, User $staff, string $received, ?string $note = null, ?Closure $within = null): FawranTransfer
     {
         $this->authorize($staff, $transfer);
         $got = $this->money($received, 'received_amount');
         $note = $this->plain($note, 500);
         $raise = [];
 
-        $result = DB::transaction(function () use ($transfer, $staff, $got, $note, &$raise) {
+        $result = DB::transaction(function () use ($transfer, $staff, $got, $note, $within, &$raise) {
             $order = Order::whereKey($transfer->order_id)->lockForUpdate()->firstOrFail();
             $payment = Payment::whereKey($transfer->payment_id)->lockForUpdate()->firstOrFail();
             $t = FawranTransfer::whereKey($transfer->id)->lockForUpdate()->firstOrFail();
@@ -312,36 +318,10 @@ final class FawranService
             if ($payment->status !== PS::Processing || $order->status !== OrderStatus::PendingPayment || $order->payment_status->isSettled()) {
                 throw DomainException::make('fawran_order_closed', 409);
             }
-            $over = $got->minus($expected);
-
-            $t->forceFill(['status' => FawranTransfer::VERIFIED, 'received_amount' => $got->toDecimal(), 'reviewed_by' => $staff->id, 'reviewed_at' => now(),
-                'review_note' => $note, 'lock_version' => $t->lock_version + 1])->save();
-            $facts = ['transfer_id' => $t->id, 'bank_reference' => $t->bank_reference, 'received' => $got->toDecimal(), 'verified_by' => $staff->id, 'at' => now()->toIso8601String()];
-            $payment->forceFill(['metadata' => array_merge($payment->metadata ?? [], ['fawran' => $facts]
-                + ($over->isPositive() ? ['fawran_overpaid' => ['expected' => $expected->toDecimal(), 'received' => $got->toDecimal(), 'difference' => $over->toDecimal()]] : []))]);
-            $this->ledger($payment, 'capture', 'paid', $t, $got->toDecimal(), ['expected' => $expected->toDecimal(), 'note' => $note]);
-            // The payment captures what the order costs, never more: the books show the order paid in full, and an overpayment is the customer's money.
-            $this->payments->markPaid($payment, null, $expected);
-            $this->audit->log('payment.fawran_verified', $t, ['status' => FawranTransfer::SUBMITTED], [
-                'status' => FawranTransfer::VERIFIED, 'received_amount' => $got->toDecimal(), 'expected_amount' => $expected->toDecimal(),
-            ], ['order' => $order->number, 'note' => $note, 'overpaid' => $over->isPositive() ? $over->toDecimal() : null, 'bank_reference' => $t->bank_reference],
-                branchId: $t->branch_id, actor: $staff);
-            if ($over->isPositive()) {
-                $details = ['order' => $order->number, 'expected' => $expected->toDecimal(), 'received' => $got->toDecimal(), 'difference' => $over->toDecimal(), 'transfer_id' => $t->id];
-                // With the wallet switched on, the difference goes straight to the customer's wallet (docs/api/WALLET.md) and finance gets a note for
-                // the record; without it, a critical alert asks finance to send the difference back by bank transfer.
-                $customer = $order->user_id !== null ? User::find($order->user_id) : null;
-                $wallet = app(WalletService::class);
-                if ($customer !== null && $wallet->enabled()) {
-                    $entry = $wallet->credit($customer, $over, 'fawran_overpayment', 'Fawran transfer was more than order '.$order->number, 'fawran-overpaid:'.$t->id, $staff,
-                        ['order_id' => $order->id, 'reference_type' => 'fawran_transfer', 'reference_id' => $t->id]);
-                    $payment->forceFill(['metadata' => array_merge($payment->metadata ?? [], ['fawran_overpaid' => ($payment->metadata['fawran_overpaid'] ?? []) + ['wallet_entry_id' => $entry->id]])])->save();
-                    $raise[] = ['fawran_overpaid_to_wallet', $t->id, $payment, $t->bank_reference, $over->toDecimal(), $details + ['wallet_entry_id' => $entry->id]];
-                } else {
-                    $raise[] = ['fawran_overpaid', $t->id, $payment, $t->bank_reference, $over->toDecimal(), $details];
-                }
+            $raise = $this->settle($order, $payment, $t, $staff, $got, $note);
+            if ($within !== null) {
+                $within($t);
             }
-            $this->tell($order, 'order.fawran_verified');
 
             return $t;
         });
@@ -353,6 +333,131 @@ final class FawranService
         $this->announce($result);
 
         return $result;
+    }
+
+    /**
+     * Finance found the money in the bank statement for an order whose customer never reported the transfer (docs/api/FAWRAN.md, "Bank statement
+     * matching"): records the report on the customer's behalf (`source` statement, the sender as the statement shows it, no receipt) and confirms it,
+     * in ONE transaction with the same locks (order, then payment) and the same rules as {@see self::verify()}: less than the order's amount is refused,
+     * more is confirmed for the order's amount and the difference handled as an overpayment, an order that no longer waits for its Fawran payment is
+     * refused. An order whose customer already reported a transfer is refused too: that report is the one to confirm. The time to report does not
+     * apply: the money is in the bank.
+     *
+     * @param  array{sender_name?: ?string, sender_account_hint?: ?string, sender_bank?: ?string, bank_reference?: ?string, sent_at?: ?CarbonImmutable}  $data
+     * @param  (Closure(FawranTransfer): void)|null  $within  as for verify()
+     *
+     * @throws DomainException fawran_amount_short (422), fawran_order_closed | fawran_report_not_allowed (409), branch_forbidden (403)
+     */
+    public function recordFromStatement(Order $order, User $staff, array $data, string $received, ?string $note = null, ?Closure $within = null): FawranTransfer
+    {
+        $got = $this->money($received, 'received_amount');
+        $note = $this->plain($note, 500);
+        $raise = [];
+
+        $result = DB::transaction(function () use ($order, $staff, $data, $got, $note, $within, &$raise) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $branchId = $order->fulfillments()->orderBy('number')->value('branch_id');
+            if (! $this->scope($staff)->contains($branchId)) {
+                throw DomainException::make('branch_forbidden', 403);
+            }
+            if ($order->payment_method !== self::METHOD || $order->status !== OrderStatus::PendingPayment || $order->payment_status->isSettled()) {
+                throw DomainException::make('fawran_order_closed', 409);
+            }
+            $payment = Payment::where('order_id', $order->id)->orderByDesc('attempt')->lockForUpdate()->first();
+            if ($payment === null || $payment->method !== self::METHOD) {
+                throw DomainException::make('fawran_order_closed', 409);
+            }
+            if (FawranTransfer::where('order_id', $order->id)->where('status', FawranTransfer::SUBMITTED)->exists()) {
+                throw DomainException::make('fawran_report_not_allowed', 409);
+            }
+            if ($payment->status === PS::Failed) {
+                // The customer's last report was turned down: this one is a new attempt, as when the customer reports again.
+                $payment = $this->payments->createForOrder($order, 'fawran:'.$order->id.':'.($payment->attempt + 1));
+            } elseif ($payment->status !== PS::Pending || FawranTransfer::where('payment_id', $payment->id)->exists()) {
+                throw DomainException::make('fawran_report_not_allowed', 409);
+            }
+            $expected = Money::of($payment->amount);
+            if ($got->lessThan($expected)) {
+                throw DomainException::make('fawran_amount_short', 422, ['expected' => $expected->format()]);
+            }
+
+            $sender = $this->plain(isset($data['sender_name']) ? (string) $data['sender_name'] : null, 120) ?? $this->plain((string) $order->customer_name, 120) ?? '-';
+            $hint = preg_replace('/\D+/', '', FawranSettings::westernDigits((string) ($data['sender_account_hint'] ?? ''))) ?? '';
+            $ref = $this->plain(isset($data['bank_reference']) ? (string) $data['bank_reference'] : null, 64);
+            $t = FawranTransfer::create([
+                'payment_id' => $payment->id, 'order_id' => $order->id, 'user_id' => $order->user_id, 'branch_id' => $branchId,
+                'expected_amount' => $expected->toDecimal(), 'reported_amount' => $got->toDecimal(),
+                'sender_name' => $sender, 'sender_account_hint' => substr($hint, -4), 'sender_bank' => $this->plain(isset($data['sender_bank']) ? (string) $data['sender_bank'] : null, 60),
+                'bank_reference' => $ref !== null ? strtoupper($ref) : null, 'sent_at' => $data['sent_at'] ?? null,
+                'status' => FawranTransfer::SUBMITTED, 'source' => FawranTransfer::SOURCE_STATEMENT,
+            ]);
+            // Staff steps: the customer's timeline shows the payment itself, not how finance found it.
+            $this->payments->setStatus($payment, PS::Processing, 'fawran_recorded', visible: false);
+            app(OrderService::class)->history($order, null, 'fawran', null, 'fawran_recorded', $staff, null, ['transfer_id' => $t->id, 'source' => FawranTransfer::SOURCE_STATEMENT], visible: false);
+            $this->audit->log('payment.fawran_recorded', $t, [], [
+                'source' => FawranTransfer::SOURCE_STATEMENT, 'order' => $order->number, 'received_amount' => $got->toDecimal(), 'expected_amount' => $expected->toDecimal(),
+                'attempt' => $payment->attempt, 'bank_reference' => $t->bank_reference,
+            ], ['note' => $note], branchId: $branchId, actor: $staff);
+            $raise = $this->settle($order, $payment, $t, $staff, $got, $note);
+            if ($within !== null) {
+                $within($t);
+            }
+
+            return $t;
+        });
+
+        foreach ($raise as [$code, $dedupe, $payment, $ref, $amount, $details]) {
+            $this->alerts->raise($code, $dedupe, $payment, $ref, $amount, $details);
+        }
+        $this->announce($result);
+
+        return $result;
+    }
+
+    /**
+     * The confirmation itself, inside the caller's transaction with the order, the payment and the transfer locked: the transfer is verified, the payment
+     * captures exactly what the order costs, the customer is told, and an overpayment goes to the customer's wallet or to finance. Answers the payment
+     * alerts to raise once the transaction is committed.
+     *
+     * @return list<array{0: string, 1: string, 2: Payment, 3: ?string, 4: string, 5: array<string, mixed>}>
+     */
+    private function settle(Order $order, Payment $payment, FawranTransfer $t, User $staff, Money $got, ?string $note): array
+    {
+        $raise = [];
+        $expected = $t->expected();
+        $over = $got->minus($expected);
+
+        $t->forceFill(['status' => FawranTransfer::VERIFIED, 'received_amount' => $got->toDecimal(), 'reviewed_by' => $staff->id, 'reviewed_at' => now(),
+            'review_note' => $note, 'lock_version' => $t->lock_version + 1])->save();
+        $facts = ['transfer_id' => $t->id, 'bank_reference' => $t->bank_reference, 'received' => $got->toDecimal(), 'verified_by' => $staff->id, 'at' => now()->toIso8601String()]
+            + ($t->source === FawranTransfer::SOURCE_STATEMENT ? ['source' => FawranTransfer::SOURCE_STATEMENT] : []);
+        $payment->forceFill(['metadata' => array_merge($payment->metadata ?? [], ['fawran' => $facts]
+            + ($over->isPositive() ? ['fawran_overpaid' => ['expected' => $expected->toDecimal(), 'received' => $got->toDecimal(), 'difference' => $over->toDecimal()]] : []))]);
+        $this->ledger($payment, 'capture', 'paid', $t, $got->toDecimal(), ['expected' => $expected->toDecimal(), 'note' => $note]);
+        // The payment captures what the order costs, never more: the books show the order paid in full, and an overpayment is the customer's money.
+        $this->payments->markPaid($payment, null, $expected);
+        $this->audit->log('payment.fawran_verified', $t, ['status' => FawranTransfer::SUBMITTED], [
+            'status' => FawranTransfer::VERIFIED, 'received_amount' => $got->toDecimal(), 'expected_amount' => $expected->toDecimal(),
+        ], ['order' => $order->number, 'note' => $note, 'overpaid' => $over->isPositive() ? $over->toDecimal() : null, 'bank_reference' => $t->bank_reference, 'source' => $t->source],
+            branchId: $t->branch_id, actor: $staff);
+        if ($over->isPositive()) {
+            $details = ['order' => $order->number, 'expected' => $expected->toDecimal(), 'received' => $got->toDecimal(), 'difference' => $over->toDecimal(), 'transfer_id' => $t->id];
+            // With the wallet switched on, the difference goes straight to the customer's wallet (docs/api/WALLET.md) and finance gets a note for
+            // the record; without it, a critical alert asks finance to send the difference back by bank transfer.
+            $customer = $order->user_id !== null ? User::find($order->user_id) : null;
+            $wallet = app(WalletService::class);
+            if ($customer !== null && $wallet->enabled()) {
+                $entry = $wallet->credit($customer, $over, 'fawran_overpayment', 'Fawran transfer was more than order '.$order->number, 'fawran-overpaid:'.$t->id, $staff,
+                    ['order_id' => $order->id, 'reference_type' => 'fawran_transfer', 'reference_id' => $t->id]);
+                $payment->forceFill(['metadata' => array_merge($payment->metadata ?? [], ['fawran_overpaid' => ($payment->metadata['fawran_overpaid'] ?? []) + ['wallet_entry_id' => $entry->id]])])->save();
+                $raise[] = ['fawran_overpaid_to_wallet', $t->id, $payment, $t->bank_reference, $over->toDecimal(), $details + ['wallet_entry_id' => $entry->id]];
+            } else {
+                $raise[] = ['fawran_overpaid', $t->id, $payment, $t->bank_reference, $over->toDecimal(), $details];
+            }
+        }
+        $this->tell($order, 'order.fawran_verified');
+
+        return $raise;
     }
 
     /**
