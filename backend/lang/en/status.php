@@ -17,6 +17,8 @@ return [
     'partially_fulfilled' => 'Partially fulfilled',
     'ready_for_pickup' => 'Ready for pickup',
     'out_for_delivery' => 'Out for delivery',
+    // The driver tapped "I have arrived" at the customer's door (a step of the customer's order timeline, not a stored status).
+    'driver_arrived' => 'Driver arrived',
     'completed' => 'Completed',
     'cancellation_requested' => 'Cancellation requested',
     'cancelled' => 'Cancelled',

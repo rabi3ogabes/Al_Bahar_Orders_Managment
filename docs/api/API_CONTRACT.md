@@ -345,7 +345,7 @@ slots from `fulfillments[].earliest_date`); **422 `assembly_not_offered`** as ab
 | GET | `/orders?status=` | OrderSummary[] |
 | GET | `/orders/active-progress` | The live order card (`OrderProgress`) of each of my orders in progress or finished < 30 min ago, newest first, max 10: `{data: [OrderProgress]}`. Same object as the `order_progress` push; see [LIVE_ORDER_NOTIFICATION.md](../guides/LIVE_ORDER_NOTIFICATION.md) |
 | GET | `/orders/{id}` | Order |
-| GET | `/orders/{id}/timeline` | `[{kind: order\|fulfillment\|payment\|delivery, status, label, at, fulfillment_id?}]` |
+| GET | `/orders/{id}/timeline` | `[{kind: order\|fulfillment\|payment\|delivery, status, label, at, fulfillment_id?}]`: consecutive steps with the same label are shown once (first time); the driver's arrival is a `delivery` step with status `driver_arrived` |
 | GET | `/orders/{id}/tracking` | Live driver, destination, branch and arrival estimate for the customer's own order (see [MAPS.md](../guides/MAPS.md)) |
 | POST | `/orders/{id}/cancel` | `{reason_code, reason?}` → `{status: approved\|requested}` |
 | POST | `/orders/{id}/reorder` | Adds still-available items to cart → Cart + `skipped:[…]` |
