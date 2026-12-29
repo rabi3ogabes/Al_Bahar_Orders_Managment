@@ -86,6 +86,12 @@ class InvoiceService
                 'branches' => $order->fulfillments->map(fn ($f) => ['number' => $f->number, 'name_en' => $f->branch->name_en, 'name_ar' => $f->branch->name_ar])->all(),
                 'discounts' => $order->coupons->map->only(['label_en', 'label_ar', 'code', 'discount_amount'])->all(),
                 'company' => ['name_en' => config('platform.brand.name_en'), 'name_ar' => config('platform.brand.name_ar')],
+                // An order placed for a company account (docs/api/COMPANY_ACCOUNTS.md): billed to the company, with its CR number and the PO number.
+                // Written only into invoices issued from now on; an invoice already issued is never rewritten.
+                'buyer_company' => $order->company_id ? [
+                    'name_en' => $order->company_snapshot['name_en'] ?? null, 'name_ar' => $order->company_snapshot['name_ar'] ?? null,
+                    'cr_number' => $order->company_snapshot['cr_number'] ?? null, 'po_number' => $order->po_number,
+                ] : null,
                 // What the customer answered about a replacement (accepted, declined, or no answer in time), so the revised invoice records it.
                 'answers' => SubstitutionRequest::where('order_id', $order->id)->whereIn('status', ['accepted', 'declined', 'expired_removed', 'expired_kept'])
                     ->with(['original', 'replacement'])->orderBy('answered_at')->get()->map(fn (SubstitutionRequest $a) => [

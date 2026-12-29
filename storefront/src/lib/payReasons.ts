@@ -6,7 +6,7 @@ import type { Money } from './types';
  * older `exceeds_cod_limit`; a reason from a newer server falls back to "Not available for this order." and never shows its code.
  */
 export interface PayOption {
-  code: 'sadad' | 'cod' | 'pay_at_pickup' | 'fawran'
+  code: 'sadad' | 'cod' | 'pay_at_pickup' | 'fawran' | 'on_account'
   available: boolean
   reason: string | null
   /** When the reason is a limit: the strictest lowest / highest basket total the method accepts (cash on delivery: Money; Fawran: Money or a bare amount). */
@@ -61,6 +61,8 @@ const FAWRAN_BY_STATUS: Record<string, string> = { pending: 'payment.fawran_pend
 export const paymentStatusKey = (o: { payment_status: string; payment_method?: string | null; fawran?: unknown }): string => {
   if (o.payment_status === 'pending' && o.payment_method === 'cod') return 'payment.cod_pending';
   if (o.payment_status === 'pending' && o.payment_method === 'pay_at_pickup') return 'payment.pickup_pending';
+  // A company order on account is settled from the company's monthly statement: never "Awaiting payment" (nothing is late or missed).
+  if (o.payment_status === 'pending' && o.payment_method === 'on_account') return 'payment.on_account_pending';
   // Paid, refunded, cancelled...: the same words as any order. Only the waiting and the refused transfer have Fawran's own.
   if (o.payment_method === 'fawran' && ['pending', 'processing', 'failed'].includes(o.payment_status)) {
     const state = o.fawran && typeof o.fawran === 'object' ? (o.fawran as { state?: unknown }).state : undefined;

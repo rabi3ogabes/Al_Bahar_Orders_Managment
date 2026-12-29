@@ -23,7 +23,7 @@
             </select>
             <select wire:model.live="filterMethod" class="input sm:w-44" aria-label="{{ __('finance_admin.method') }}">
                 <option value="">{{ __('finance_admin.all_methods') }}</option>
-                @foreach (['sadad', 'fawran', 'cod', 'pay_at_pickup'] as $m)<option value="{{ $m }}">{{ __('status.'.$m) }}</option>@endforeach
+                @foreach (['sadad', 'fawran', 'cod', 'pay_at_pickup', 'on_account'] as $m)<option value="{{ $m }}">{{ __('status.'.$m) }}</option>@endforeach
             </select>
             <select wire:model.live="filterFlag" class="input sm:w-48" aria-label="{{ __('finance_admin.flags') }}">
                 <option value="">{{ __('finance_admin.no_flag_filter') }}</option>

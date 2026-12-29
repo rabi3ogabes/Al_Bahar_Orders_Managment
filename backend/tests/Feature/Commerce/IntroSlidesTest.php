@@ -51,7 +51,7 @@ it('serves three slides of null texts until the admin writes something, next to 
         expect($slide)->toBe(['title' => ['en' => null, 'ar' => null], 'body' => ['en' => null, 'ar' => null]]);
     }
     // The key order of the answer: the old keys keep their place, the new one is added.
-    expect(array_keys($r->json('data')))->toBe(['designed_by', 'intro', 'returns_enabled', 'alternate_phone_enabled', 'ops']);
+    expect(array_keys($r->json('data')))->toBe(['designed_by', 'intro', 'returns_enabled', 'alternate_phone_enabled', 'company_accounts_enabled', 'ops']);
 });
 
 it('serves the admin text of one language and leaves the rest null, trimmed and as plain text', function () {

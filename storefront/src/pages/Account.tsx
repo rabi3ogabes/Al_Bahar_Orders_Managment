@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, BellRing, Gift, Heart, LogOut, MapPin, MessageCircle, Package, Pencil, Plus, Trash2, User as UserIcon, Star, Copy, Gavel } from 'lucide-react';
+import { Bell, BellRing, Building2, Gift, Heart, LogOut, MapPin, MessageCircle, Package, Pencil, Plus, Trash2, User as UserIcon, Star, Copy, Gavel } from 'lucide-react';
 import { ApiError, del, get, post } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
@@ -23,11 +23,13 @@ import { PasswordForm, ProfileForm } from '../components/ProfileForms';
 import { AddressWindow, AlertsWindow, ProfileWindow, SupportWindow } from '../components/windows';
 import { PaymentBadge, statusTone } from '../components/OrderParts';
 import { useUrlOverlay } from '../lib/useUrlOverlay';
+import { useCompanyAccountsEnabled } from '../lib/appConfig';
 
 const NAV = [
   { to: '/account', end: true, icon: UserIcon, key: 'account.overview' }, { to: '/account/orders', icon: Package, key: 'account.orders' },
   { to: '/account/addresses', icon: MapPin, key: 'account.addresses' }, { to: '/account/wishlist', icon: Heart, key: 'wishlist.title' },
   { to: '/account/auctions', icon: Gavel, key: 'account.auctions' }, { to: '/account/loyalty', icon: Gift, key: 'account.loyalty' },
+  { to: '/account/company', icon: Building2, key: 'account.company' },
   { to: '/account/notifications', icon: Bell, key: 'account.notifications' }, { to: '/account/alerts', icon: BellRing, key: 'alerts.open' },
   { to: '/account/support', icon: MessageCircle, key: 'account.support' }, { to: '/account/profile', icon: Pencil, key: 'account.profile' },
 ] as const;
@@ -40,6 +42,8 @@ export function AccountLayout() {
   const loc = useLocation();
   const [editing, setEditing] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
+  // Company accounts appear only while the owner has them switched on (Settings → Company accounts).
+  const companyOn = useCompanyAccountsEnabled();
   // The browser tab names the section ("Orders · Al Bahar …"), not only "My account".
   const section = NAV.find((n) => n.to !== '/account' && loc.pathname.startsWith(n.to));
   useDocTitle(section ? t(section.key) : t('account.title'));
@@ -53,7 +57,7 @@ export function AccountLayout() {
       </div>
       <div className="grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)]">
         <nav aria-label={t('account.title')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
-          {NAV.map(({ to, icon: I, key, ...r }) => to === '/account/profile' || to === '/account/alerts' ? (
+          {NAV.filter((n) => n.to !== '/account/company' || companyOn).map(({ to, icon: I, key, ...r }) => to === '/account/profile' || to === '/account/alerts' ? (
             // Editing the profile and reading "My alerts" open a side window; the profile page itself still answers at /account/profile.
             <button key={to} type="button" onClick={() => (to === '/account/alerts' ? setAlertsOpen(true) : setEditing(true))} className={cx('flex min-h-11 shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-colors', loc.pathname === to ? 'bg-primary text-bg' : 'text-ink-soft hover:bg-sand')}><I size={17} />{t(key)}</button>
           ) : (

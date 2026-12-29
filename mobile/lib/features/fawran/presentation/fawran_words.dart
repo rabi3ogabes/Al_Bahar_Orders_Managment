@@ -33,6 +33,8 @@ String paymentStatusLabel(AppLocalizations l10n, String? status, {String? method
       _ => l10n.paymentStatusFawranWaiting,
     };
   }
+  // A company order on account is settled from the monthly statement: it never reads "Awaiting payment".
+  if (method == 'on_account' && (s == 'pending' || s == 'unpaid')) return l10n.paymentStatusOnAccount;
   return switch (s) {
     'paid' || 'authorized' => l10n.paymentStatusPaid,
     'failed' || 'expired' || 'cancelled' => l10n.paymentStatusFailed,

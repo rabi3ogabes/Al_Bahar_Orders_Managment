@@ -16,6 +16,7 @@
 ///   albahar://deals/{id}               …/app/deals/{id}
 ///   albahar://my-auctions              …/app/my-auctions
 ///   albahar://scan                     …/app/scan
+///   albahar://company                  …/app/company              (company account: application, colleagues, statements)
 library;
 
 abstract final class DeepLinks {
@@ -41,6 +42,7 @@ abstract final class DeepLinks {
     RegExp(r'^/support$'),
     RegExp(r'^/invite$'),
     RegExp(r'^/loyalty$'),
+    RegExp(r'^/company$'),
     RegExp(r'^/my-auctions$'),
     RegExp(r'^/notifications$'),
     RegExp(r'^/wishlist$'),

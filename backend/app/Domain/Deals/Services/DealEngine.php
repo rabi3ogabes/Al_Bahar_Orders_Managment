@@ -55,8 +55,9 @@ class DealEngine
                     continue;
                 }
                 $normal = $line->price->final();
-                $price = DealPricing::unitPrice($deal, $row, $normal);
-                if ($price !== null) {
+                // A company price and a deal never stack: the deal is worked out on the normal price and only used when it is lower than the company's.
+                $price = DealPricing::unitPrice($deal, $row, $line->price->isCompany() ? $line->price->regular : $normal);
+                if ($price !== null && $price->lessThan($normal)) {
                     $candidates[] = ['line' => $line, 'saving' => $normal->minus($price)];
                 }
             }

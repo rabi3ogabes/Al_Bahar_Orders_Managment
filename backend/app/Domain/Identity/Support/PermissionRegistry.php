@@ -9,7 +9,7 @@ namespace App\Domain\Identity\Support;
  */
 final class PermissionRegistry
 {
-    public const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'export', 'assign', 'refund', 'override', 'verify_transfer'];
+    public const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'export', 'assign', 'refund', 'override', 'verify_transfer', 'manage', 'credit'];
 
     /** module => [actions, name_en, name_ar] */
     public const MODULES = [
@@ -38,6 +38,9 @@ final class PermissionRegistry
         'reconciliation' => [['view', 'create', 'approve', 'export'], 'Reconciliation', 'التسويات'],
         'auctions' => [['view', 'create', 'edit', 'delete', 'approve', 'override'], 'Auctions', 'المزادات'],
         'customers' => [['view', 'edit', 'export'], 'Customers', 'العملاء'],
+        // Company accounts (docs/api/COMPANY_ACCOUNTS.md): view them; manage = review applications, prices, members, credit terms;
+        // credit = record what a company paid and adjust its account.
+        'companies' => [['view', 'manage', 'credit'], 'Company accounts', 'حسابات الشركات'],
         'reviews' => [['view', 'approve', 'delete'], 'Reviews & Q&A', 'التقييمات والأسئلة'],
         'support' => [['view', 'create', 'edit', 'assign'], 'Support', 'الدعم'],
         'marketing' => [['view', 'create', 'edit', 'delete', 'approve'], 'Marketing', 'التسويق'],
@@ -96,7 +99,7 @@ final class PermissionRegistry
         ]],
         'accountant' => ['global', 'Accountant', 'المحاسب', [
             'dashboard.view', 'payments.*', 'refunds.*', 'reconciliation.*', 'orders.view', 'customers.view', 'reports.view', 'reports.export',
-            'purchasing.view', 'suppliers.view', 'inventory.view',
+            'purchasing.view', 'suppliers.view', 'inventory.view', 'companies.view', 'companies.credit',
         ]],
         'customer_support' => ['global', 'Customer Support', 'خدمة العملاء', [
             'dashboard.view', 'customers.view', 'customers.edit', 'orders.view', 'orders.create', 'orders.edit', 'support.*', 'reviews.*', 'refunds.view',
@@ -203,7 +206,7 @@ final class PermissionRegistry
      * Modules that configure the whole company (or the public site) and therefore never appear in a branch employee's checklist,
      * plus the employees.* actions that would let a branch employee create or change other accounts.
      */
-    public const ADMIN_ONLY_MODULES = ['roles', 'settings', 'notifications', 'cms', 'marketing', 'audit', 'branches', 'zones', 'auctions', 'loyalty', 'reviews'];
+    public const ADMIN_ONLY_MODULES = ['roles', 'settings', 'notifications', 'cms', 'marketing', 'audit', 'branches', 'zones', 'auctions', 'loyalty', 'reviews', 'companies'];
 
     /**
      * catalog.create/edit/delete/approve change the SHARED product catalog (every branch and the website): the dashboard needs them company-wide and the staff
@@ -217,10 +220,11 @@ final class PermissionRegistry
         $actionNames = [
             'view' => ['View', 'عرض'], 'create' => ['Create', 'إنشاء'], 'edit' => ['Edit', 'تعديل'], 'delete' => ['Delete', 'حذف'],
             'approve' => ['Approve', 'اعتماد'], 'export' => ['Export', 'تصدير'], 'assign' => ['Assign', 'تعيين'],
-            'refund' => ['Refund', 'استرداد'], 'override' => ['Override', 'تجاوز'],
+            'refund' => ['Refund', 'استرداد'], 'override' => ['Override', 'تجاوز'], 'manage' => ['Manage', 'إدارة'], 'credit' => ['Credit', 'ائتمان'],
         ];
         // A key whose name reads better whole than as "{action} {module}".
-        $keyNames = ['payments.verify_transfer' => ['Verify Fawran transfers', 'التحقق من تحويلات فوران']];
+        $keyNames = ['payments.verify_transfer' => ['Verify Fawran transfers', 'التحقق من تحويلات فوران'],
+            'companies.credit' => ['Record company payments and adjustments', 'تسجيل مدفوعات الشركات والتسويات']];
         $out = [];
         foreach (self::MODULES as $module => [$actions, $en, $ar]) {
             foreach ($actions as $action) {

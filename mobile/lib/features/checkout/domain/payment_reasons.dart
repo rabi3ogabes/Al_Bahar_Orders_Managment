@@ -27,6 +27,15 @@ enum PaymentReasonKind {
   pickupOnly,
   notOfferedInArea,
   notOfferedAtBranch,
+
+  /// Paying on account: this order is more than the credit left on the company's account.
+  creditLimit,
+
+  /// Paying on account: the company has an overdue amount; once settled, orders on account open again.
+  accountOverdue,
+
+  /// Paying on account is not set up for the company.
+  notForCompany,
   unavailable,
 }
 
@@ -78,6 +87,12 @@ PaymentReason paymentReasonOf(PaymentOption option, {Money? total}) {
       return const PaymentReason(PaymentReasonKind.notOfferedInArea);
     case 'not_offered_at_branch':
       return const PaymentReason(PaymentReasonKind.notOfferedAtBranch);
+    case 'credit_limit_reached':
+      return const PaymentReason(PaymentReasonKind.creditLimit);
+    case 'account_overdue':
+      return const PaymentReason(PaymentReasonKind.accountOverdue);
+    case 'not_enabled_for_company':
+      return const PaymentReason(PaymentReasonKind.notForCompany);
     default:
       return const PaymentReason(PaymentReasonKind.unavailable);
   }

@@ -2,6 +2,7 @@ import 'package:albahar_customer/core/map/map_geo.dart';
 import 'package:albahar_customer/core/models/money.dart';
 import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/features/checkout/domain/checkout_models.dart';
+import 'package:albahar_customer/features/company/domain/company_models.dart';
 import 'package:albahar_customer/features/deals/domain/deal_lines.dart';
 import 'package:albahar_customer/features/fawran/domain/fawran_models.dart';
 import 'package:albahar_customer/features/orders/domain/claim_models.dart';
@@ -596,6 +597,7 @@ class Order {
     this.offlineSwitch,
     this.canSharePaymentLink = false,
     this.fawran,
+    this.company,
   });
 
   factory Order.fromJson(JsonMap json) {
@@ -633,6 +635,7 @@ class Order {
     offlineSwitch: OfflinePaymentOption.maybe(json['offline_switch']),
     canSharePaymentLink: asBool(json['can_share_payment_link']),
     fawran: FawranInfo.maybe(json['fawran']),
+    company: OrderCompany.maybe(json['company'], json['po_number']),
   );
 
   final String id;
@@ -692,6 +695,9 @@ class Order {
   /// The Fawran bank transfer of this order: where to send the money, by when, and where it stands (null for any other way of paying,
   /// and from an older server).
   final FawranInfo? fawran;
+
+  /// The company this order was placed for, with its PO number (null for a personal order, and from an older server).
+  final OrderCompany? company;
 
   /// Paid (or to be paid) by a Fawran bank transfer.
   bool get isFawran => paymentMethod == 'fawran' || fawran != null;
@@ -754,6 +760,7 @@ class Order {
       offlineSwitch: status == 'pending_payment' ? offlineSwitch : null,
       canSharePaymentLink: canSharePaymentLink && status == 'pending_payment',
       fawran: fawran?.withLive(orderStatus: status, paymentStatus: paymentStatus ?? this.paymentStatus),
+      company: company,
     );
   }
 

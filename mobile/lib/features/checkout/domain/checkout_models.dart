@@ -1,6 +1,8 @@
 import 'package:albahar_customer/core/models/money.dart';
 import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/features/checkout/domain/delivery_promise.dart';
+import 'package:albahar_customer/features/company/domain/company_models.dart';
+import 'package:albahar_customer/features/company/domain/company_rules.dart';
 import 'package:albahar_customer/features/deals/domain/deal_lines.dart';
 import 'package:flutter/foundation.dart';
 
@@ -21,7 +23,11 @@ enum PaymentMethod {
 
   /// Fawran instant bank transfer (QCB): the customer sends the money from their bank app and reports it; a person at the branch
   /// confirms it arrived (docs/api/FAWRAN.md). Offered only when the quote lists it.
-  fawran('fawran');
+  fawran('fawran'),
+
+  /// A company order put on the company's account and settled from its monthly statement (docs/api/COMPANY_ACCOUNTS.md). Offered only
+  /// when the quote lists it, for a company order.
+  onAccount('on_account');
 
   const PaymentMethod(this.api);
   final String api;
@@ -45,6 +51,8 @@ class CheckoutOptions {
     this.loyaltyPoints = 0,
     this.allowSplit = true,
     this.express = false,
+    this.forCompany = false,
+    this.poNumber,
   });
 
   final FulfillmentType fulfillmentType;
@@ -60,6 +68,10 @@ class CheckoutOptions {
   final bool allowSplit;
   final bool express;
 
+  /// The order is for the customer's company (company prices, the company on the invoice); [poNumber] is printed on it.
+  final bool forCompany;
+  final String? poNumber;
+
   CheckoutOptions copyWith({
     FulfillmentType? fulfillmentType,
     String? Function()? addressId,
@@ -72,6 +84,8 @@ class CheckoutOptions {
     String? Function()? couponCode,
     int? loyaltyPoints,
     bool? allowSplit,
+    bool? forCompany,
+    String? Function()? poNumber,
   }) => CheckoutOptions(
     fulfillmentType: fulfillmentType ?? this.fulfillmentType,
     addressId: addressId != null ? addressId() : this.addressId,
@@ -85,6 +99,8 @@ class CheckoutOptions {
     loyaltyPoints: loyaltyPoints ?? this.loyaltyPoints,
     allowSplit: allowSplit ?? this.allowSplit,
     express: express,
+    forCompany: forCompany ?? this.forCompany,
+    poNumber: poNumber != null ? poNumber() : this.poNumber,
   );
 
   JsonMap toJson() => {
@@ -106,6 +122,7 @@ class CheckoutOptions {
     'loyalty_points': loyaltyPoints,
     'allow_split': allowSplit,
     'express': express,
+    ...CompanyRules.checkoutFields(forCompany: forCompany, poNumber: poNumber),
   };
 
   @override
@@ -357,7 +374,14 @@ class QuoteDiscount {
 
 @immutable
 class PaymentOption {
-  const PaymentOption({required this.code, required this.available, this.reason, this.limitMin, this.limitMax});
+  const PaymentOption({
+    required this.code,
+    required this.available,
+    this.reason,
+    this.limitMin,
+    this.limitMax,
+    this.credit,
+  });
   factory PaymentOption.fromJson(JsonMap json) {
     final limits = asMapOrNull(json['limits']);
     return PaymentOption(
@@ -366,6 +390,7 @@ class PaymentOption {
       reason: asStringOrNull(json['reason']),
       limitMin: Money.lenient(limits?['min']),
       limitMax: Money.lenient(limits?['max']),
+      credit: OnAccountCredit.maybe(json['credit']),
     );
   }
   final String code;
@@ -378,6 +403,9 @@ class PaymentOption {
   /// there is no such limit).
   final Money? limitMin;
   final Money? limitMax;
+
+  /// Paying on account: the company's credit limit, what is left of it and its payment terms (null for every other method).
+  final OnAccountCredit? credit;
 
   PaymentMethod? get method => PaymentMethod.parse(code);
 }
@@ -427,6 +455,7 @@ class Quote {
     this.splitChoice = false,
     this.deliveryExtras = const [],
     this.promise,
+    this.company,
   });
 
   factory Quote.fromJson(JsonMap json) => Quote(
@@ -446,7 +475,11 @@ class Quote {
     expiresAt: asDate(json['expires_at']),
     deliveryExtras: DeliveryExtra.listFrom(json['delivery_extras']),
     promise: BasketPromise.maybe(json['promise']),
+    company: QuoteCompany.maybe(json['company']),
   );
+
+  /// A company order: who it is for, its PO number and what the company prices save (null for a personal order).
+  final QuoteCompany? company;
 
   /// The dates promised for this basket (informational; null when the dashboard switch is off or from an older server).
   final BasketPromise? promise;

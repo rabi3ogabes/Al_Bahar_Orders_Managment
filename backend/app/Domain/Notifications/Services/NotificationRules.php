@@ -57,6 +57,7 @@ class NotificationRules
         'referrals' => ['referral.rewarded', 'referral.friend_rewarded'],
         'campaigns' => ['campaign', 'cart.abandoned'],
         'account' => ['otp'],
+        'company' => ['company.application_approved', 'company.application_changes_requested', 'company.application_declined', 'company.invited', 'company.member_joined'],
         'staff' => self::STAFF_EVENTS,
     ];
 

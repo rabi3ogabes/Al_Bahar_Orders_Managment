@@ -32,6 +32,7 @@ import 'package:albahar_customer/features/checkout/presentation/payment_reason_t
 import 'package:albahar_customer/features/checkout/presentation/promise_note.dart';
 import 'package:albahar_customer/features/checkout/presentation/state/checkout_controller.dart';
 import 'package:albahar_customer/features/checkout/presentation/total_action_bar.dart';
+import 'package:albahar_customer/features/company/presentation/company_checkout.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_line_text.dart';
 import 'package:albahar_customer/features/profile/domain/profile_models.dart';
 import 'package:albahar_customer/features/profile/presentation/addresses_screen.dart';
@@ -241,6 +242,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   children: [
                     CheckoutSteps(current: 1, labels: [l10n.cartTitle, l10n.delivery, l10n.paymentMethod]),
                     const Gap(AppSpace.md),
+                    // Personal or for the customer's company (shows nothing outside an active company).
+                    const CompanyCheckoutSection(),
                     _FulfillmentToggle(
                       selected: o.fulfillmentType,
                       onChanged: (t) {
@@ -766,15 +769,21 @@ class _PaymentMethods extends StatelessWidget {
       PaymentMethod.cod => l10n.payCod,
       PaymentMethod.payAtPickup => l10n.payAtPickup,
       PaymentMethod.fawran => l10n.payFawran,
+      PaymentMethod.onAccount => l10n.payOnAccount,
     };
     IconData icon(PaymentMethod m) => switch (m) {
       PaymentMethod.sadad => Icons.credit_card_rounded,
       PaymentMethod.cod => Icons.payments_outlined,
       PaymentMethod.payAtPickup => Icons.point_of_sale_outlined,
       PaymentMethod.fawran => Icons.account_balance_outlined,
+      PaymentMethod.onAccount => Icons.business_outlined,
     };
-    // What happens next with a bank transfer is not obvious: one line says it while the option can be chosen.
-    String? hint(PaymentMethod m) => m == PaymentMethod.fawran ? l10n.payFawranHint : null;
+    // What happens next with a bank transfer or on account is not obvious: one line says it while the option can be chosen.
+    String? hint(PaymentMethod m) => switch (m) {
+      PaymentMethod.fawran => l10n.payFawranHint,
+      PaymentMethod.onAccount => onAccountHint(l10n, quote!.option(m)),
+      _ => null,
+    };
     String reason(PaymentOption opt) => paymentReasonText(l10n, paymentReasonOf(opt, total: quote!.totals.grandTotal));
 
     return RadioGroup<PaymentMethod>(
@@ -937,6 +946,7 @@ class _QuoteSummary extends StatelessWidget {
                           ),
                           // "Deal price on 2 of 3 · limit 2 per order": the quote's own words for what the deal did to this line.
                           if (line.deal != null) DealLineNote(name: line.deal!.name, units: line.deal!.units),
+                          CompanyLinePrice(line: line),
                           if (line.assemblyAmount != null && !line.assemblyAmount!.isZero)
                             Text(
                               l10n.orderAssemblyLine(line.assemblyAmount!.formatted),

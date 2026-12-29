@@ -53,6 +53,12 @@ final class NotificationCatalog
         'referral.rewarded' => ['transactional', ['push', 'in_app']],
         'referral.friend_rewarded' => ['transactional', ['push', 'in_app']],
         'campaign' => ['marketing', ['push', 'in_app']],
+        // Company accounts (docs/api/COMPANY_ACCOUNTS.md): the answer to an application, an invitation to join a company, and a colleague who joined.
+        'company.application_approved' => ['transactional', ['push', 'in_app']],
+        'company.application_changes_requested' => ['transactional', ['push', 'in_app']],
+        'company.application_declined' => ['transactional', ['push', 'in_app']],
+        'company.invited' => ['transactional', ['push', 'in_app']],
+        'company.member_joined' => ['transactional', ['in_app']],
     ];
 
     public const CHANNELS = ['push', 'sms', 'whatsapp', 'email', 'in_app'];

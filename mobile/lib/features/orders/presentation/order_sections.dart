@@ -7,6 +7,7 @@ import 'package:albahar_customer/core/widgets/app_button.dart';
 import 'package:albahar_customer/core/widgets/common.dart';
 import 'package:albahar_customer/core/widgets/skeleton.dart';
 import 'package:albahar_customer/core/widgets/state_views.dart';
+import 'package:albahar_customer/features/company/presentation/company_checkout.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_line_text.dart';
 import 'package:albahar_customer/features/fawran/presentation/fawran_words.dart';
 import 'package:albahar_customer/features/orders/domain/order_models.dart';
@@ -147,6 +148,7 @@ class _Header extends StatelessWidget {
               ),
           ],
         ),
+        if (order.company != null) ...[const Gap(AppSpace.xs), CompanyOrderNote(company: order.company)],
         const Gap(AppSpace.xs),
         Text(l10n.placedOn(QatarTime.dateTime(order.placedAt, context.localeCode)), style: context.text.bodySmall),
       ],

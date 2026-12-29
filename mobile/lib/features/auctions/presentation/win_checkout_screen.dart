@@ -156,6 +156,7 @@ class _WinCheckoutScreenState extends ConsumerState<WinCheckoutScreen> {
                             PaymentMethod.cod => l10n.payCod,
                             PaymentMethod.payAtPickup => l10n.payAtPickup,
                             PaymentMethod.fawran => l10n.payFawran,
+                            PaymentMethod.onAccount => l10n.payOnAccount,
                           }),
                         ),
                     ],

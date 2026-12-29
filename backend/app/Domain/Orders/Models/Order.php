@@ -2,6 +2,7 @@
 
 namespace App\Domain\Orders\Models;
 
+use App\Domain\Companies\Models\Company;
 use App\Domain\Identity\Models\User;
 use App\Domain\Marketing\Models\OrderCoupon;
 use App\Domain\Payments\Models\Payment;
@@ -33,7 +34,7 @@ class Order extends Model
     /** The customer's second number is for the delivery driver and the order's branch staff only: it never appears in a raw model dump or a customer payload. */
     protected $hidden = ['alternate_phone'];
 
-    protected $casts = ['address_snapshot' => 'array', 'fee_breakdown' => 'array', 'tax_snapshot' => 'array', 'placed_at' => 'immutable_datetime', 'confirmed_at' => 'immutable_datetime', 'completed_at' => 'immutable_datetime', 'cancelled_at' => 'immutable_datetime', 'payment_due_at' => 'immutable_datetime', 'status' => 'App\Domain\Orders\Enums\OrderStatus', 'payment_status' => 'App\Domain\Payments\Enums\PaymentStatus', 'loyalty_points_redeemed' => 'integer', 'adjustment_count' => 'integer'];
+    protected $casts = ['address_snapshot' => 'array', 'company_snapshot' => 'array', 'fee_breakdown' => 'array', 'tax_snapshot' => 'array', 'placed_at' => 'immutable_datetime', 'confirmed_at' => 'immutable_datetime', 'completed_at' => 'immutable_datetime', 'cancelled_at' => 'immutable_datetime', 'payment_due_at' => 'immutable_datetime', 'status' => 'App\Domain\Orders\Enums\OrderStatus', 'payment_status' => 'App\Domain\Payments\Enums\PaymentStatus', 'loyalty_points_redeemed' => 'integer', 'adjustment_count' => 'integer'];
 
     /**
      * What the order's products added to its delivery fee (docs/api/CHECKOUT_FEES_V2.md section 3), as stored when it was placed (and shrunk by an
@@ -58,6 +59,12 @@ class Order extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** The company the order was placed for (docs/api/COMPANY_ACCOUNTS.md); null for a personal order. @return BelongsTo<Company, $this> */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
     }
 
     /** @return BelongsTo<User, $this> */

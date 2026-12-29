@@ -18,6 +18,7 @@ import 'package:albahar_customer/features/catalog/presentation/product_list_scre
 import 'package:albahar_customer/features/catalog/presentation/search_screen.dart';
 import 'package:albahar_customer/features/checkout/presentation/checkout_screen.dart';
 import 'package:albahar_customer/features/checkout/presentation/payment_status_screen.dart';
+import 'package:albahar_customer/features/company/presentation/company_screen.dart';
 import 'package:albahar_customer/features/deals/presentation/deal_detail_screen.dart';
 import 'package:albahar_customer/features/deals/presentation/deals_screen.dart';
 import 'package:albahar_customer/features/fawran/presentation/fawran_payment_screen.dart';
@@ -75,6 +76,7 @@ const protectedPrefixes = <String>[
   '/preferences',
   '/loyalty',
   '/invite',
+  '/company',
   '/support',
   '/my-auctions',
   '/payments',
@@ -330,6 +332,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/preferences/notifications', builder: (_, _) => const NotificationPrefsScreen()),
       GoRoute(path: '/loyalty', builder: (_, _) => const LoyaltyScreen()),
       GoRoute(path: '/invite', builder: (_, _) => const InviteFriendsScreen()),
+      GoRoute(path: '/company', builder: (_, _) => const CompanyScreen()),
       GoRoute(
         path: '/support',
         builder: (_, _) => const SupportScreen(),

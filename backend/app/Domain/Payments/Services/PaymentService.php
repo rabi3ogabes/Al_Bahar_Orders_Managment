@@ -49,7 +49,8 @@ class PaymentService
         return match ($method) {
             'sadad' => app(SadadGateway::class),
             // Fawran: no provider to talk to either (a person verifies the transfer, FawranService); its money goes back by bank transfer.
-            'cod', 'pay_at_pickup', 'fawran' => app(OfflineGateway::class),
+            // On account (a company pays later, docs/api/COMPANY_ACCOUNTS.md): nothing to talk to; finance records what the company pays.
+            'cod', 'pay_at_pickup', 'fawran', 'on_account' => app(OfflineGateway::class),
             default => throw DomainException::make('payment_method_unavailable'),
         };
     }
@@ -62,7 +63,7 @@ class PaymentService
 
         return Payment::create([
             'payable_type' => 'order', 'payable_id' => $order->id, 'order_id' => $order->id, 'user_id' => $order->user_id,
-            'method' => $order->payment_method, 'provider' => $prepaid ? $order->payment_method : 'offline', 'status' => PS::Pending,
+            'method' => $order->payment_method, 'provider' => $prepaid || $order->payment_method === 'on_account' ? $order->payment_method : 'offline', 'status' => PS::Pending,
             'amount' => $order->grand_total, 'currency' => $order->currency, 'attempt' => $attempt,
             'idempotency_key' => $idempotencyKey ?? 'order:'.$order->id.':'.$attempt,
             'expires_at' => $prepaid ? $order->payment_due_at : null,
@@ -745,7 +746,8 @@ class PaymentService
         foreach (Payment::where('order_id', $order->id)->lockForUpdate()->get() as $p) {
             if (in_array($p->status, [PS::Pending, PS::Processing, PS::Authorized], true)) {
                 $this->setStatus($p, PS::Cancelled, 'order_cancelled');
-            } elseif ($p->status->isSettled() && $p->refundableNow()->isPositive()) {
+            } elseif ($p->status->isSettled() && $p->refundableNow()->isPositive() && $p->method !== 'on_account') {
+                // (On account: the company's payments covered it, and the cancellation is credited back to its account instead, CompanyLedger.)
                 // Refunds already asked for (an item adjustment's, say) are not asked twice: only what is left of the captured amount.
                 app(RefundService::class)->request($p, $p->refundableNow(), 'order_cancelled', $reason, $actor, 'cancel:'.$order->id.':'.$p->id, system: true);
             }
@@ -783,7 +785,7 @@ class PaymentService
 
             return;
         }
-        if (! in_array($payment->method, ['cod', 'pay_at_pickup'], true) || ! in_array($payment->status, [PS::Pending, PS::Processing], true)) {
+        if (! in_array($payment->method, ['cod', 'pay_at_pickup', 'on_account'], true) || ! in_array($payment->status, [PS::Pending, PS::Processing], true)) {
             return;
         }
         $due = Money::of($payment->amount)->minus(Money::of($payment->captured_amount));

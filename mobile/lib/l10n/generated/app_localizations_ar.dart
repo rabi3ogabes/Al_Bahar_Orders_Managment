@@ -4418,4 +4418,576 @@ class AppLocalizationsAr extends AppLocalizations {
   String fawranTooManyTriesIn(int minutes) {
     return 'لقد حاولت عدة مرات. يُرجى المحاولة مرة أخرى بعد $minutes د.';
   }
+
+  @override
+  String get accountCompany => 'حساب الشركة';
+
+  @override
+  String get companyOffTitle => 'حسابات الشركات غير متاحة بعد';
+
+  @override
+  String get companyOffText => 'تشترون لنشاط تجاري؟ ستظهر هذه الخدمة هنا فور إطلاقها.';
+
+  @override
+  String get companyEyebrow => 'حساب الشركة';
+
+  @override
+  String get companyIntroTitle => 'اشتروا لشركتكم بطريقة أذكى';
+
+  @override
+  String get companyIntroText =>
+      'افتحوا حساب شركة لمكتبكم أو فندقكم أو عيادتكم أو فريقكم. يطلب زملاؤكم تحت حساب واحد، وتحمل كل فاتورة بيانات شركتكم، وتُحدَّد أسعاركم لكم.';
+
+  @override
+  String get companyPerkPrices => 'أسعار الشركة';
+
+  @override
+  String get companyPerkPricesText => 'تظهر أسعاركم المتفق عليها في المتجر وعند الدفع.';
+
+  @override
+  String get companyPerkTeam => 'فريقكم بالكامل';
+
+  @override
+  String get companyPerkTeamText => 'ادعوا زملاءكم برقم الهاتف واختاروا من يدير الحساب.';
+
+  @override
+  String get companyPerkInvoices => 'فواتير رسمية';
+
+  @override
+  String get companyPerkInvoicesText => 'اسم شركتكم ورقم السجل التجاري ورقم أمر الشراء على كل فاتورة.';
+
+  @override
+  String get companyPerkAccount => 'الدفع على الحساب';
+
+  @override
+  String get companyPerkAccountText => 'يمكن للشركات المعتمدة الطلب الآن والسداد من كشف حساب شهري.';
+
+  @override
+  String get companyOptional => 'اختياري';
+
+  @override
+  String get companyApplyTitle => 'قدّموا طلب حساب شركة';
+
+  @override
+  String get companyApplyTitleChanges => 'حدّثوا طلبكم';
+
+  @override
+  String get companyApplyText => 'يستغرق دقيقتين. يراجع فريقنا كل طلب بعناية.';
+
+  @override
+  String get companyApplyReviewNote => 'سنبلغكم بالنتيجة عبر إشعار.';
+
+  @override
+  String get companyApplySend => 'إرسال الطلب';
+
+  @override
+  String get companyApplyResend => 'إرسال التحديث';
+
+  @override
+  String get companyApplySent => 'شكرًا لكم. طلبكم الآن لدى فريقنا.';
+
+  @override
+  String get companyApplyResent => 'شكرًا لكم. طلبكم المحدَّث الآن لدى فريقنا.';
+
+  @override
+  String get companyApplyAgain => 'التقديم مرة أخرى';
+
+  @override
+  String get companyFieldNameEn => 'اسم الشركة (بالإنجليزية)';
+
+  @override
+  String get companyFieldNameAr => 'اسم الشركة (بالعربية)';
+
+  @override
+  String get companyFieldCr => 'رقم السجل التجاري';
+
+  @override
+  String get companyFieldCrHint => 'السجل التجاري كما هو مطبوع على شهادتكم.';
+
+  @override
+  String get companyFieldContact => 'الشخص المسؤول';
+
+  @override
+  String get companyFieldPhone => 'هاتف التواصل';
+
+  @override
+  String get companyFieldEmail => 'البريد الإلكتروني للتواصل';
+
+  @override
+  String get companyFieldAddress => 'عنوان التوصيل';
+
+  @override
+  String get companyFieldSpend => 'الإنفاق الشهري المتوقع';
+
+  @override
+  String get companyFieldDocument => 'مستند السجل التجاري';
+
+  @override
+  String get companyFieldDocumentHint => 'صورة أو ملف PDF للسجل التجاري يساعدنا على اعتمادكم أسرع (حتى 5 ميجابايت).';
+
+  @override
+  String get companyDocChoose => 'اختيار ملف';
+
+  @override
+  String get companyDocChange => 'تغيير الملف';
+
+  @override
+  String get companyDocRemove => 'إزالة الملف';
+
+  @override
+  String get companyDocKept => 'المستند الذي أرسلتموه سابقًا محفوظ.';
+
+  @override
+  String get companyDocPrivate => 'لا يطّلع على هذا المستند إلا فريق الحسابات لدينا.';
+
+  @override
+  String get companySpendUnder5k => 'أقل من 5,000 ر.ق شهريًا';
+
+  @override
+  String get companySpend5k20k => 'من 5,000 إلى 20,000 ر.ق شهريًا';
+
+  @override
+  String get companySpend20k50k => 'من 20,000 إلى 50,000 ر.ق شهريًا';
+
+  @override
+  String get companySpendOver50k => 'أكثر من 50,000 ر.ق شهريًا';
+
+  @override
+  String get companyErrName => 'يرجى إدخال اسم الشركة بالإنجليزية.';
+
+  @override
+  String get companyErrCr => 'يرجى إدخال رقم السجل التجاري (حروف وأرقام و- أو /).';
+
+  @override
+  String get companyErrContact => 'يرجى إدخال اسم الشخص المسؤول.';
+
+  @override
+  String get companyErrPhone => 'يرجى إدخال رقم جوال قطري من 8 أرقام.';
+
+  @override
+  String get companyErrEmail => 'يرجى إدخال بريد إلكتروني صحيح.';
+
+  @override
+  String get companyErrAddress => 'يرجى اختيار عنوان التوصيل.';
+
+  @override
+  String get companyErrSpend => 'يرجى اختيار الإنفاق الشهري المتوقع.';
+
+  @override
+  String get companyErrDocType => 'يرجى اختيار صورة (JPG أو PNG أو WebP) أو ملف PDF.';
+
+  @override
+  String get companyErrDocSize => 'حجم الملف أكبر من 5 ميجابايت. يرجى اختيار ملف أصغر.';
+
+  @override
+  String get companyErrOff => 'حسابات الشركات غير متاحة حاليًا.';
+
+  @override
+  String get companyErrBusy => 'طلبات كثيرة في وقت قصير. يرجى المحاولة بعد قليل.';
+
+  @override
+  String get companyStatusTitle => 'طلبكم';
+
+  @override
+  String get companyStatusReviewText => 'شكرًا لكم. يراجع فريقنا طلبكم وسيبلغكم عبر إشعار.';
+
+  @override
+  String get companyStatusChangesText =>
+      'يحتاج فريقنا إلى تعديل بسيط قبل الاعتماد. يرجى تحديث البيانات أدناه وإرسالها مجددًا.';
+
+  @override
+  String get companyStatusDeclinedText => 'تعذّر اعتماد هذا الطلب. يسعدنا أن تقدّموا مرة أخرى ببيانات محدَّثة.';
+
+  @override
+  String get companyStatusReason => 'ملاحظة من فريقنا';
+
+  @override
+  String get companyStatusSent => 'أُرسل في';
+
+  @override
+  String get companyInviteWaiting => 'الدعوات';
+
+  @override
+  String companyInviteTitle(String name) {
+    return 'دعتكم $name للانضمام إلى حساب شركتها';
+  }
+
+  @override
+  String companyInviteAs(String role) {
+    return 'ستنضمون بصفة $role.';
+  }
+
+  @override
+  String get companyInviteAccept => 'انضمام';
+
+  @override
+  String get companyInviteDecline => 'ليس الآن';
+
+  @override
+  String get companyInviteJoined => 'أهلًا بكم. يمكنكم الآن الطلب لشركتكم.';
+
+  @override
+  String get companyInviteDeclined => 'تم رفض الدعوة.';
+
+  @override
+  String get companyRoleAdmin => 'مسؤول';
+
+  @override
+  String get companyRoleBuyer => 'مشترٍ';
+
+  @override
+  String get companyRoleAdminText => 'يطلب المسؤولون للشركة ويديرون الزملاء ويطّلعون على الحساب والكشوف.';
+
+  @override
+  String get companyRoleBuyerText => 'يطلب المشترون للشركة بأسعارها.';
+
+  @override
+  String get companyOwner => 'المالك';
+
+  @override
+  String get companySuspended => 'موقوف مؤقتًا';
+
+  @override
+  String get companySuspendedText =>
+      'حساب الشركة موقوف مؤقتًا، لذا تُحتسب الطلبات بالأسعار المعتادة. تواصلوا معنا وسنساعدكم فورًا.';
+
+  @override
+  String get companyContactUs => 'تواصلوا معنا';
+
+  @override
+  String get companyTabMembers => 'الزملاء';
+
+  @override
+  String get companyTabAccount => 'الحساب';
+
+  @override
+  String get companyTabStatement => 'الكشوف';
+
+  @override
+  String get companyFactPrices => 'أسعاركم';
+
+  @override
+  String companyFactPricesValue(String n) {
+    return 'خصم $n% على المتجر';
+  }
+
+  @override
+  String get companyFactPricesSpecial => 'أسعار متفق عليها لمنتجات مختارة';
+
+  @override
+  String get companyFactInvoices => 'الفواتير';
+
+  @override
+  String get companyFactInvoicesValue => 'اسم الشركة والسجل التجاري ورقم أمر الشراء';
+
+  @override
+  String get companyFactOnAccount => 'الدفع على الحساب';
+
+  @override
+  String companyFactOnAccountValue(String days) {
+    return 'متاح، بمهلة $days يومًا';
+  }
+
+  @override
+  String get companyFactOnAccountOff => 'غير مفعّل';
+
+  @override
+  String get companyHowToOrder => 'عند الدفع، اختاروا شركتكم لتحصلوا على هذه الأسعار ويُصدَر الطلب على فاتورة الشركة.';
+
+  @override
+  String get companyMembersTitle => 'الزملاء';
+
+  @override
+  String companyMembersCount(String n, String max) {
+    return '$n من $max';
+  }
+
+  @override
+  String get companyMembersNoName => 'زميل';
+
+  @override
+  String get companyMembersYou => 'أنتم';
+
+  @override
+  String companyMembersSince(String d) {
+    return 'منذ $d';
+  }
+
+  @override
+  String get companyMembersRole => 'الدور';
+
+  @override
+  String get companyMembersRemove => 'إزالة';
+
+  @override
+  String companyMembersRemoveLabel(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
+  String companyMembersRemoveTitle(String name) {
+    return 'إزالة $name؟';
+  }
+
+  @override
+  String get companyMembersRemoveText => 'لن يتمكن من الطلب للشركة بعد الآن. تبقى طلباته السابقة على الحساب.';
+
+  @override
+  String get companyMembersRemoved => 'تمت إزالة الزميل.';
+
+  @override
+  String get companyMembersRoleChanged => 'تم تحديث الدور.';
+
+  @override
+  String get companyMembersInviteTitle => 'دعوة زميل';
+
+  @override
+  String get companyMembersInviteText => 'تصله الدعوة في حسابه عند تسجيل الدخول بهذا الرقم.';
+
+  @override
+  String get companyMembersInvite => 'دعوة';
+
+  @override
+  String get companyMembersInvited => 'تم إرسال الدعوة.';
+
+  @override
+  String get companyMembersFull => 'بلغت الشركة الحد الأقصى للزملاء. أزيلوا أحدهم أو ألغوا دعوة لإضافة آخر.';
+
+  @override
+  String get companyMembersPending => 'بانتظار الانضمام';
+
+  @override
+  String companyMembersExpires(String d) {
+    return 'حتى $d';
+  }
+
+  @override
+  String get companyMembersRevoke => 'إلغاء الدعوة';
+
+  @override
+  String get companyMembersRevoked => 'تم إلغاء الدعوة.';
+
+  @override
+  String get companyMembersLeave => 'مغادرة الشركة';
+
+  @override
+  String companyMembersLeaveTitle(String name) {
+    return 'مغادرة $name؟';
+  }
+
+  @override
+  String get companyMembersLeaveText => 'ستطلبون بأسعاركم الشخصية مجددًا. تبقى طلبات الشركة لدى الشركة.';
+
+  @override
+  String get companyMembersLeft => 'غادرتم حساب الشركة.';
+
+  @override
+  String get companyAccountBalance => 'الرصيد المستحق';
+
+  @override
+  String get companyAccountCredit => 'رصيد لصالحكم';
+
+  @override
+  String get companyAccountOverdue => 'متأخر السداد';
+
+  @override
+  String companyAccountOverdueTitle(String amount) {
+    return 'تجاوز مبلغ $amount تاريخ استحقاقه';
+  }
+
+  @override
+  String get companyAccountOverdueText => 'تتوقف الطلبات الجديدة على الحساب حتى يُسدَّد. السداد سريع: التفاصيل أدناه.';
+
+  @override
+  String get companyAccountAvailable => 'الرصيد المتاح';
+
+  @override
+  String companyAccountLimit(String amount) {
+    return 'الحد $amount';
+  }
+
+  @override
+  String get companyAccountTerms => 'مهلة السداد';
+
+  @override
+  String companyAccountTermsValue(String days) {
+    return '$days يومًا';
+  }
+
+  @override
+  String companyAccountOldestDue(String d) {
+    return 'أقدم استحقاق $d';
+  }
+
+  @override
+  String get companyAccountOnAccountOff => 'الدفع على الحساب غير مفعّل لشركتكم. تُدفع الطلبات عند تقديمها كالمعتاد.';
+
+  @override
+  String get companyAccountOpenOrders => 'الطلبات المفتوحة';
+
+  @override
+  String companyAccountDue(String d) {
+    return 'يستحق في $d';
+  }
+
+  @override
+  String companyAccountWasDue(String d) {
+    return 'كان مستحقًا في $d';
+  }
+
+  @override
+  String get companyAccountAllSettled => 'كل شيء مسدَّد. شكرًا لكم.';
+
+  @override
+  String get companyAccountHowToPay => 'طريقة السداد';
+
+  @override
+  String get companyAccountHowToPayText =>
+      'أرسلوا تحويلًا بنكيًا أو دفعة فوران إلى البيانات أدناه، ويسجّلها فريقنا على حسابكم.';
+
+  @override
+  String get companyAccountNoDetails => 'سيشارككم فريق الحسابات بيانات السداد. يرجى التواصل معنا.';
+
+  @override
+  String get companyAccountReference => 'مرجع الدفع';
+
+  @override
+  String get companyStatementTitle => 'كشف الحساب الشهري';
+
+  @override
+  String get companyStatementText => 'الطلبات والدفعات والتسويات على حسابكم، شهرًا بشهر.';
+
+  @override
+  String get companyStatementMonth => 'الشهر';
+
+  @override
+  String get companyStatementPdf => 'تنزيل PDF';
+
+  @override
+  String get companyStatementPdfEn => 'PDF بالإنجليزية';
+
+  @override
+  String get companyStatementPdfAr => 'PDF بالعربية';
+
+  @override
+  String get companyStatementOpening => 'الرصيد الافتتاحي';
+
+  @override
+  String get companyStatementDebits => 'المبالغ المستحقة';
+
+  @override
+  String get companyStatementCredits => 'الدفعات والأرصدة';
+
+  @override
+  String get companyStatementClosing => 'الرصيد الختامي';
+
+  @override
+  String get companyStatementDate => 'التاريخ';
+
+  @override
+  String get companyStatementItem => 'التفاصيل';
+
+  @override
+  String get companyStatementDebit => 'مدين';
+
+  @override
+  String get companyStatementCredit => 'دائن';
+
+  @override
+  String get companyStatementBalance => 'الرصيد';
+
+  @override
+  String get companyStatementEmpty => 'لا توجد حركات على الحساب هذا الشهر.';
+
+  @override
+  String get companyCheckoutTitle => 'لمن هذا الطلب؟';
+
+  @override
+  String get companyCheckoutPersonal => 'شخصي';
+
+  @override
+  String get companyCheckoutPersonalSub => 'أسعاركم وفاتورتكم الشخصية';
+
+  @override
+  String get companyCheckoutCompanySub => 'أسعار الشركة وفاتورتها';
+
+  @override
+  String get companyCheckoutPo => 'رقم أمر الشراء';
+
+  @override
+  String get companyCheckoutPoHint => 'اختياري. يُطبع على الفاتورة.';
+
+  @override
+  String companyCheckoutSavings(String amount) {
+    return 'توفّر لكم أسعار الشركة $amount في هذا الطلب.';
+  }
+
+  @override
+  String get companyPriceYours => 'سعر شركتكم';
+
+  @override
+  String companyOrderFor(String name) {
+    return 'لصالح $name';
+  }
+
+  @override
+  String companyOrderPo(String po) {
+    return 'أمر الشراء $po';
+  }
+
+  @override
+  String get payOnAccount => 'الدفع على حساب الشركة';
+
+  @override
+  String payOnAccountHint(String days, String available) {
+    return 'يُضاف إلى حساب شركتكم ويُسدَّد خلال $days يومًا. الرصيد المتاح: $available.';
+  }
+
+  @override
+  String get payOnAccountHintPlain => 'يُضاف إلى حساب شركتكم ويُسدَّد من كشف الحساب الشهري.';
+
+  @override
+  String get paymentReasonCreditLimit => 'قيمة هذا الطلب أكبر من الرصيد المتبقي في حساب شركتكم.';
+
+  @override
+  String get paymentReasonAccountOverdue =>
+      'على حساب شركتكم مبلغ متأخر السداد. بعد سداده يمكنكم الطلب على الحساب مجددًا.';
+
+  @override
+  String get paymentReasonNotForCompany => 'الدفع على الحساب غير مفعّل لشركتكم.';
+
+  @override
+  String get paymentStatusOnAccount => 'على حساب الشركة';
+
+  @override
+  String get companyDocTakePhoto => 'التقاط صورة';
+
+  @override
+  String get companyDocPickPhoto => 'اختيار صورة';
+
+  @override
+  String get companyDocHintApp => 'صورة السجل التجاري تساعدنا على اعتمادكم أسرع (حتى 5 ميجابايت).';
+
+  @override
+  String get companyErrDocTypeApp => 'يرجى اختيار صورة (JPG أو PNG أو WebP).';
+
+  @override
+  String get companyStatementSaved => 'تم حفظ كشف الحساب.';
+
+  @override
+  String get companyStatementFailed => 'تعذّر تجهيز كشف الحساب. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String companyPriceUsual(String price) {
+    return 'السعر المعتاد $price';
+  }
+
+  @override
+  String get companyMembersPhone => 'رقم جوال الزميل';
+
+  @override
+  String get companyAccountMenuHint => 'الأسعار والزملاء والكشوف';
+
+  @override
+  String get companyApplyMenuHint => 'تشترون لنشاط تجاري؟ قدّموا هنا';
 }

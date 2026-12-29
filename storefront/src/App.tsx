@@ -33,6 +33,7 @@ const AuctionPage = lazy(() => import('./pages/Auctions').then((m) => ({ default
 const LotPage = lazy(() => import('./pages/Auctions').then((m) => ({ default: m.LotPage })));
 const DealsPage = lazy(() => import('./pages/Deals').then((m) => ({ default: m.DealsPage })));
 const DealPage = lazy(() => import('./pages/Deals').then((m) => ({ default: m.DealPage })));
+const CompanyArea = lazy(() => import('./pages/Company').then((m) => ({ default: m.CompanyArea })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -89,6 +90,7 @@ export default function App() {
                                 <Route path="wishlist" element={<Wishlist />} />
                                 <Route path="auctions" element={<MyAuctions />} />
                                 <Route path="loyalty" element={<Loyalty />} />
+                                <Route path="company" element={<CompanyArea />} />
                                 <Route path="notifications" element={<Notifications />} />
                                 <Route path="support" element={<Support />} />
                                 <Route path="profile" element={<Profile />} />

@@ -15,7 +15,10 @@
     // A label in both languages: English on the left, Arabic (shaped) muted beside it.
     $lab = fn (string $en, string $arText) => e($en).' <span class="arl">'.e($ar($arText)).'</span>';
     $when = fn ($t) => \App\Support\BusinessTime::local($t)?->format('d M Y · H:i');
-    $methods = ['cod' => ['Cash on delivery', 'الدفع عند الاستلام'], 'sadad' => ['SADAD online payment', 'الدفع الإلكتروني سداد'], 'fawran' => ['Fawran bank transfer', 'تحويل فوران'], 'pay_at_pickup' => ['Pay at pickup', 'الدفع عند الاستلام من الفرع']];
+    $methods = ['cod' => ['Cash on delivery', 'الدفع عند الاستلام'], 'sadad' => ['SADAD online payment', 'الدفع الإلكتروني سداد'], 'fawran' => ['Fawran bank transfer', 'تحويل فوران'], 'pay_at_pickup' => ['Pay at pickup', 'الدفع عند الاستلام من الفرع'],
+        'on_account' => ['On account (company credit)', 'على الحساب (رصيد الشركة)']];
+    // A company order: the company is the buyer (its name, CR number and the customer's PO number); the person who ordered is shown under it.
+    $buyer = $s['buyer_company'] ?? null;
     $statuses = ['paid' => ['PAID', 'مدفوعة'], 'pending' => ['PAYMENT DUE', 'بانتظار الدفع'], 'processing' => ['PAYMENT PROCESSING', 'جارٍ الدفع'], 'authorized' => ['PAYMENT AUTHORISED', 'تم تفويض الدفع'],
         'partially_refunded' => ['PARTLY REFUNDED', 'مستردة جزئياً'], 'refunded' => ['REFUNDED', 'مستردة'], 'failed' => ['PAYMENT FAILED', 'فشل الدفع']];
     $method = $methods[$o['payment_method'] ?? ''] ?? [ucwords(str_replace('_', ' ', (string) ($o['payment_method'] ?? '—'))), ''];
@@ -84,7 +87,15 @@
             @if ($revised)<div class="rev">{{ 'REVISION '.$revision }} &nbsp;{{ $ar('التعديل '.$revision) }}</div>@endif
         </td>
         <td>
-            <div class="tag">{!! $lab('Billed to', 'فاتورة إلى') !!}</div><div class="v">{{ $ar($o['customer_name']) ?: $o['customer_name'] }}</div>
+            <div class="tag">{!! $lab('Billed to', 'فاتورة إلى') !!}</div>
+            @if ($buyer)
+                <div class="v">{{ $leadAr && ! empty($buyer['name_ar']) ? $ar($buyer['name_ar']) : $buyer['name_en'] }}</div>
+                @if (! empty($buyer['cr_number']))<div>{!! $lab('CR no.', 'السجل التجاري') !!} {{ $buyer['cr_number'] }}</div>@endif
+                @if (! empty($buyer['po_number']))<div>{!! $lab('PO no.', 'رقم أمر الشراء') !!} {{ $buyer['po_number'] }}</div>@endif
+                <div class="muted" style="margin-top:3px">{!! $lab('Ordered by', 'بواسطة') !!} {{ $ar($o['customer_name']) ?: $o['customer_name'] }}</div>
+            @else
+                <div class="v">{{ $ar($o['customer_name']) ?: $o['customer_name'] }}</div>
+            @endif
         </td>
     </tr><tr>
         <td>

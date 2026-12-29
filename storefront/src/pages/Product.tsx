@@ -29,6 +29,7 @@ import { PromiseNote } from '../components/PromiseNote';
 import { AssemblyChoice } from '../components/AssemblyChoice';
 import { StockAlertButtons } from '../components/StockAlertButtons';
 import { ReviewWindow } from '../components/windows';
+import { CompanyPriceNote } from '../components/CompanyCheckout';
 
 function Accordion({ title, children, open: o = false }: { title: string; children: React.ReactNode; open?: boolean }) {
   const [open, setOpen] = useState(o);
@@ -205,6 +206,7 @@ export default function Product() {
           <h1 className="mt-2 text-[clamp(34px,4.5vw,56px)] leading-[1.02]">{p.name}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-4">{p.rating.count > 0 && <Rating value={p.rating.average} count={p.rating.count} />}<span className="text-xs text-muted">{t('product.sku')} <bdi>{variant?.sku ?? p.sku}</bdi></span></div>
           <div className="mt-5"><ProductPrice p={p} variant={variant} price={price} qty={qty} /></div>
+          <CompanyPriceNote variantId={variant?.id} branchId={branchId} className="mt-3" />
           <ExtraDeliveryNote p={p} className="mt-3" />
           {p.short_description && <p className="mt-5 text-[16px] leading-relaxed text-ink-soft">{p.short_description}</p>}
 

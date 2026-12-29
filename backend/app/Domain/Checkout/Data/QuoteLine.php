@@ -44,9 +44,13 @@ final class QuoteLine
         return $this->deal?->savings() ?? Money::zero();
     }
 
-    /** Units a promotion may still discount: the ones that did not get a deal price. */
+    /** Units a promotion may still discount: the ones that did not get a deal price. A company price is never discounted again (no stacking). */
     public function promotionQuantity(): int
     {
+        if ($this->price->isCompany()) {
+            return 0;
+        }
+
         return $this->quantity - ($this->deal?->units ?? 0);
     }
 

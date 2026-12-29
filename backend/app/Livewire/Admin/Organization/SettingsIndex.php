@@ -142,6 +142,13 @@ class SettingsIndex extends Component
             ],
             'stock' => self::stockSchema(),
             'cash' => self::cashSchema(),
+            // Company accounts (docs/api/COMPANY_ACCOUNTS.md): both switches start off; on account also needs a credit limit per company.
+            'b2b' => [
+                'b2b.enabled' => ['type' => 'bool', 'rules' => ['boolean']],
+                'b2b.pay_on_account.enabled' => ['type' => 'bool', 'rules' => ['boolean']],
+                'b2b.default_terms_days' => ['type' => 'int', 'rules' => ['required', 'integer', 'in:7,15,30'], 'suffix' => 'days'],
+                'b2b.max_members' => ['type' => 'int', 'rules' => $int(2, 200)],
+            ],
             'notifications' => [
                 'notifications.abandoned_cart_min_interval_hours' => ['type' => 'int', 'rules' => $int(1, 720), 'suffix' => 'hours'],
                 'notifications.max_attempts' => ['type' => 'int', 'rules' => $int(1, 20)],

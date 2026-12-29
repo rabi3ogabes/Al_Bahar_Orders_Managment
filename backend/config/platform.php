@@ -229,6 +229,16 @@ return [
         ],
     ],
 
+    // Company accounts (B2B), docs/api/COMPANY_ACCOUNTS.md. Off until the owner switches it on in Settings > Company accounts.
+    'b2b' => [
+        'enabled' => false,
+        'pay_on_account' => [
+            'enabled' => false,          // approved companies may use "pay on account" for company orders (each company also needs a credit limit)
+        ],
+        'default_terms_days' => 30,      // 7 | 15 | 30: the payment terms a newly approved company starts with
+        'max_members' => 20,             // people in one company account, the owner included
+    ],
+
     'auctions' => [
         'cod_allowed_default' => false,
         'default_winner_payment_hours' => 48,

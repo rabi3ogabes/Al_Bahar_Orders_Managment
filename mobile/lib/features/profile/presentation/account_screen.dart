@@ -12,6 +12,7 @@ import 'package:albahar_customer/features/alerts/presentation/alerts_screen.dart
 import 'package:albahar_customer/features/auth/presentation/state/session_controller.dart';
 import 'package:albahar_customer/features/branches/presentation/branches_screen.dart';
 import 'package:albahar_customer/features/branches/presentation/state/branch_providers.dart';
+import 'package:albahar_customer/features/company/presentation/state/company_providers.dart';
 import 'package:albahar_customer/features/notifications/presentation/notifications_screen.dart';
 import 'package:albahar_customer/features/notifications/presentation/state/notifications_controller.dart';
 import 'package:albahar_customer/features/profile/presentation/edit_profile_screen.dart';
@@ -85,6 +86,8 @@ class AccountScreen extends ConsumerWidget {
         ),
         if (ref.watch(referralEnabledProvider).value ?? false)
           row(Icons.card_giftcard_rounded, l10n.inviteOpen, '/invite'),
+        // Company accounts, once the dashboard opens them (docs/api/COMPANY_ACCOUNTS.md).
+        if (ref.watch(companyAccountsEnabledProvider)) row(Icons.business_outlined, l10n.accountCompany, '/company'),
         row(Icons.support_agent_outlined, l10n.support, '/support'),
       ],
       row(

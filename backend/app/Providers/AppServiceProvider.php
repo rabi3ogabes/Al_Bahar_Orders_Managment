@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domain\Auctions\Models\AuctionDeposit;
+use App\Domain\Companies\Services\CompanyLedgerSync;
 use App\Domain\Fulfillment\Models\Delivery;
 use App\Domain\Fulfillment\Services\DriverJobAccess;
 use App\Domain\Identity\Models\User;
@@ -46,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->guardProductionSafety();
+
+        // Company accounts: an order on account keeps its company's ledger in step whenever it changes (docs/api/COMPANY_ACCOUNTS.md).
+        CompanyLedgerSync::register();
 
         // Livewire update requests only re-run its own short list of persistent middleware (auth). Without this, a staff member whose
         // permission was revoked, or whose account was suspended, after a page loaded could keep calling that page's actions.
@@ -145,6 +149,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('checkout', fn (Request $r) => Limit::perMinute(10)->by('checkout:'.($r->user()?->id ?: $r->ip())));
         // Fawran transfer reports (docs/api/FAWRAN.md): 10 an hour per customer, whatever the order.
         RateLimiter::for('fawran-report', fn (Request $r) => Limit::perHour(10)->by('fawran-report:'.($r->user()?->id ?: $r->ip())));
+        // Company accounts (docs/api/COMPANY_ACCOUNTS.md): an application (with its document) 5 an hour, and 30 invitations an hour, per customer.
+        RateLimiter::for('company-apply', fn (Request $r) => Limit::perHour(5)->by('company-apply:'.($r->user()?->id ?: $r->ip())));
+        RateLimiter::for('company-invite', fn (Request $r) => Limit::perHour(30)->by('company-invite:'.($r->user()?->id ?: $r->ip())));
         RateLimiter::for('bids', fn (Request $r) => Limit::perMinute((int) config('platform.auctions.bid_rate_limit_per_minute'))->by('bid:'.($r->user()?->id ?: $r->ip())));
         // A public endpoint, so three buckets: the address (generous: a mobile carrier puts many phones behind one address), the install (a phone reports a handful of times a day) and the whole server.
         RateLimiter::for('push-diagnostics', fn (Request $r) => [

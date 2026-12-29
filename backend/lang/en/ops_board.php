@@ -61,6 +61,7 @@ return [
         'pay_at_pickup_amount' => 'Pay at pickup :amount',
         'sadad' => 'Paid online',
         'fawran' => 'Paid by Fawran transfer',
+        'on_account' => 'On company account: nothing to collect',
     ],
     'open' => 'Open',
     'open_order' => 'Open order :number',

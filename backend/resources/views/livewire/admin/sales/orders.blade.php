@@ -58,7 +58,7 @@
                     </select>
                     <select wire:model.live="filterMethod" class="input" aria-label="{{ __('sales_admin.payment_method') }}">
                         <option value="">{{ __('sales_admin.any_payment_method') }}</option>
-                        @foreach (['sadad', 'fawran', 'cod', 'pay_at_pickup'] as $m)<option value="{{ $m }}">{{ __('status.'.$m) }}</option>@endforeach
+                        @foreach (['sadad', 'fawran', 'cod', 'pay_at_pickup', 'on_account'] as $m)<option value="{{ $m }}">{{ __('status.'.$m) }}</option>@endforeach
                     </select>
                     <select wire:model.live="filterType" class="input" aria-label="{{ __('sales_admin.fulfillment_type') }}">
                         <option value="">{{ __('sales_admin.any_fulfillment') }}</option>

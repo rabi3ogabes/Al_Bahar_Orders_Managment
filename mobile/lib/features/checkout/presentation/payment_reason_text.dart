@@ -15,5 +15,8 @@ String paymentReasonText(AppLocalizations l10n, PaymentReason r) => switch (r.ki
   PaymentReasonKind.pickupOnly => l10n.paymentReasonPickupOnly,
   PaymentReasonKind.notOfferedInArea => l10n.paymentReasonNotInArea,
   PaymentReasonKind.notOfferedAtBranch => l10n.paymentReasonNotAtBranch,
+  PaymentReasonKind.creditLimit => l10n.paymentReasonCreditLimit,
+  PaymentReasonKind.accountOverdue => l10n.paymentReasonAccountOverdue,
+  PaymentReasonKind.notForCompany => l10n.paymentReasonNotForCompany,
   PaymentReasonKind.unavailable => l10n.paymentUnavailable,
 };
