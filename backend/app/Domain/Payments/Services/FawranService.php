@@ -471,6 +471,46 @@ final class FawranService
     }
 
     /**
+     * "Send your Fawran transfer": one reminder to a customer who chose Fawran and has not reported a transfer yet, a few minutes before the order
+     * is released (a third of the report window, between 3 and 10 minutes before; never in the first two minutes after placing it). Claimed on
+     * the order first (fawran_reminded_at), so two scheduler runs send it once. Sent through the notification pipeline (push, inbox, and WhatsApp
+     * for a customer who said yes to WhatsApp updates: docs/api/WHATSAPP_UPDATES.md).
+     *
+     * @return int reminders sent
+     */
+    public function remindUnreported(): int
+    {
+        $lead = max(3, min(10, intdiv($this->settings()->reportWindowMinutes(), 3)));
+        $n = 0;
+        Order::query()->where('status', OrderStatus::PendingPayment->value)->where('payment_method', self::METHOD)->whereNull('fawran_reminded_at')
+            ->whereNotNull('user_id')->where('payment_due_at', '>', now())->where('payment_due_at', '<=', now()->addMinutes($lead))
+            ->where('created_at', '<=', now()->subMinutes(2))
+            ->whereNotExists(fn ($q) => $q->from('fawran_transfers')->whereColumn('fawran_transfers.order_id', 'orders.id'))
+            ->orderBy('payment_due_at')->limit(200)->pluck('id')
+            ->each(function (string $id) use (&$n) {
+                $claimed = Order::query()->whereKey($id)->whereNull('fawran_reminded_at')->update(['fawran_reminded_at' => now()]);
+                if ($claimed === 0) {
+                    return;
+                }
+                rescue(function () use ($id, &$n) {
+                    $o = Order::with('user')->find($id);
+                    if ($o?->user === null || $o->payment_status->isSettled() || $o->payment_due_at === null) {
+                        return;
+                    }
+                    $locale = $o->user->preferredLocale();
+                    app(NotificationService::class)->notify($o->user, 'payment.fawran_reminder', [
+                        'order_number' => $o->number, 'total' => Money::of($o->grand_total)->format($locale), 'name' => Str::before((string) $o->customer_name, ' '),
+                        'minutes_left' => (string) max(1, (int) ceil(now()->diffInSeconds($o->payment_due_at) / 60)),
+                        'deep_link' => 'albahar://orders/'.$o->id, 'reference' => $o->id,
+                    ]);
+                    $n++;
+                }, report: true);
+            });
+
+        return $n;
+    }
+
+    /**
      * Reports still waiting for a person: once after staff_alert_minutes, the branch's verifiers get a push and an inbox entry ({@see self::STAFF_EVENT});
      * once after admin_alert_minutes, a `fawran_unverified` payment alert for the admins. Each is claimed on the row first, so two scheduler runs send it once.
      *

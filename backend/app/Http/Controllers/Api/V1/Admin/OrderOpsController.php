@@ -28,6 +28,7 @@ use App\Domain\Payments\Services\RefundService;
 use App\Domain\Wallet\Services\WalletRefunds;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Support\AlternatePhone;
+use App\Support\BluePlate;
 use App\Support\BoundedPage;
 use App\Support\BusinessTime;
 use App\Support\Money;
@@ -217,6 +218,8 @@ class OrderOpsController extends ApiController
             if (! $enabled) {
                 $order?->setAttribute('alternate_phone', null);
             }
+            // The blue plate as one line for the driver (in memory only, nothing is saved): docs/api/BLUE_PLATE.md.
+            $order?->setAttribute('address_snapshot', BluePlate::withPlate($order->address_snapshot));
         });
 
         return response()->json(['data' => $rows]);

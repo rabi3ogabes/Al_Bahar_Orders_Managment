@@ -23,6 +23,7 @@ import { DeliveryFeeRow, ExtraDeliveryRow } from '../components/DeliveryFeeRow';
 import { DealLineNote } from '../components/DealBits';
 import { PromiseNote } from '../components/PromiseNote';
 import { NoPaymentPanel } from '../components/NoPayment';
+import { WhatsAppCheckoutOffer } from '../components/WhatsAppUpdates';
 import { nothingToPayWith, payReason } from '../lib/payReasons';
 import { walletAtCheckout } from '../lib/wallet';
 import { WalletRows, WalletToggle } from '../components/WalletBits';
@@ -473,6 +474,7 @@ export default function Checkout() {
             </dl>
             {q && q.loyalty.points_to_earn ? <p className="mt-3 flex items-center gap-2 text-[13px] text-brass-deep"><Gift size={14} />{t('checkout.earn', { n: q.loyalty.points_to_earn })}</p> : null}
             {err && <div className="mt-4"><Alert tone="danger">{err}</Alert></div>}
+            <WhatsAppCheckoutOffer className="mt-5" />
             {holdReason && <p className="mt-5 text-center text-sm font-medium text-warning" role="status" data-testid="place-hold-reason">{holdReason}</p>}
             <Button size="lg" block className="mt-6" disabled={!canPlace} loading={place.isPending || place.isSuccess} onClick={() => { if (placing.current) return; placing.current = true; setErr(''); setDealChanged(false); place.mutate(); }}>
               <Lock size={16} />{method === 'sadad' && !wallet.coversAll ? t('checkout.pay_now') : t('checkout.place')}{(wallet.applied ? wallet.due?.formatted : grand) && <span className="max-[360px]:hidden">{` · ${wallet.applied ? wallet.due?.formatted : grand}`}</span>}

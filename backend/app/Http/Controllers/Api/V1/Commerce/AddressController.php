@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Commerce;
 use App\Domain\Orders\Models\UserAddress;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Rules\PhoneNumber;
+use App\Support\BluePlate;
 use App\Support\Geo;
 use App\Support\Phone;
 use Illuminate\Http\JsonResponse;
@@ -84,6 +85,9 @@ class AddressController extends ApiController
         if ($request->has('recipient_phone')) {
             $request->merge(['recipient_phone' => Phone::normalize($request->input('recipient_phone')) ?? $request->input('recipient_phone')]);
         }
+        // The blue plate: Arabic digits become 0-9 and leading zeros go, before the ranges are checked (docs/api/BLUE_PLATE.md).
+        $request->merge(BluePlate::clean($request->only(['zone_number', 'street_number', 'building_number', 'unit_number'])));
+        $plate = BluePlate::rules();
         $req = $partial ? 'sometimes' : 'required';
         // A partial update (PATCH) may touch one field only (label, default flag…): the "needs a zone or coordinates" rules apply
         // only when the request actually carries location data.
@@ -91,14 +95,16 @@ class AddressController extends ApiController
 
         return $request->validate([
             'label' => 'nullable|string|max:48', 'recipient_name' => "$req|string|max:120", 'recipient_phone' => [$req, 'string', new PhoneNumber],
-            'delivery_zone_id' => 'nullable|uuid|exists:delivery_zones,id', 'zone_number' => $loc.'nullable|string|max:8|required_without_all:latitude,delivery_zone_id',
-            'street_number' => $loc.'nullable|string|max:16|required_with:zone_number', 'building_number' => $loc.'nullable|string|max:16|required_with:zone_number',
-            'unit_number' => 'nullable|string|max:16', 'area' => 'nullable|string|max:120', 'city' => 'nullable|string|max:120', 'landmark' => 'nullable|string|max:255',
+            'delivery_zone_id' => 'nullable|uuid|exists:delivery_zones,id',
+            'zone_number' => [...explode('|', $loc.'nullable|required_without_all:latitude,delivery_zone_id'), ...$plate['zone_number']],
+            'street_number' => [...explode('|', $loc.'nullable|required_with:zone_number'), ...$plate['street_number']],
+            'building_number' => [...explode('|', $loc.'nullable|required_with:zone_number'), ...$plate['building_number']],
+            'unit_number' => ['nullable', ...$plate['unit_number']], 'area' => 'nullable|string|max:120', 'city' => 'nullable|string|max:120', 'landmark' => 'nullable|string|max:255',
             'instructions' => 'nullable|string|max:500',
             // The map pin: a pair inside Qatar's bounding box (see Geo::QATAR_BOUNDS).
             'latitude' => 'nullable|numeric|between:'.Geo::QATAR_BOUNDS[0].','.Geo::QATAR_BOUNDS[1].'|required_with:longitude',
             'longitude' => 'nullable|numeric|between:'.Geo::QATAR_BOUNDS[2].','.Geo::QATAR_BOUNDS[3].'|required_with:latitude', 'is_default' => 'sometimes|boolean',
-        ]);
+        ], BluePlate::messages());
     }
 
     private function present(UserAddress $a): array
@@ -107,6 +113,7 @@ class AddressController extends ApiController
             'delivery_zone' => $a->zone ? ['id' => $a->zone->id, 'name' => $a->zone->localized('name')] : null,
             'zone_number' => $a->zone_number, 'street_number' => $a->street_number, 'building_number' => $a->building_number, 'unit_number' => $a->unit_number,
             'area' => $a->area, 'city' => $a->city, 'landmark' => $a->landmark, 'instructions' => $a->instructions,
-            'latitude' => $a->latitude, 'longitude' => $a->longitude, 'is_default' => $a->is_default, 'summary' => $a->oneLine()];
+            'latitude' => $a->latitude, 'longitude' => $a->longitude, 'is_default' => $a->is_default, 'summary' => $a->oneLine(),
+            'blue_plate' => BluePlate::of($a)];
     }
 }

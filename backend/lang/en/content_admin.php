@@ -183,6 +183,7 @@ return [
     'ev_payment_failed' => 'Payment failed',
     'ev_order_fawran_verified' => 'Fawran transfer confirmed',
     'ev_order_fawran_rejected' => 'Fawran transfer not confirmed',
+    'ev_payment_fawran_reminder' => 'Fawran transfer reminder',
     'ev_refund_processed' => 'Refund processed',
     'ev_wallet_credited' => 'Money added to the wallet',
     'ev_wallet_debited' => 'Money taken from the wallet',

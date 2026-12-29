@@ -60,6 +60,7 @@ return [
     'pages' => 'Pages',
     'notification_templates' => 'Notification templates',
     'notification_rules' => 'Notification controls',
+    'whatsapp_updates' => 'WhatsApp order updates',
     'insights' => 'Insights',
     'reports' => 'Reports',
     'exports' => 'Exports',

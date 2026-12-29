@@ -54,6 +54,40 @@ class OpsRepository {
     return OpsLogin.fromJson(asMap(data));
   }
 
+  /// "Forgot password?" step 1 (`POST /admin/auth/password/forgot`): a mobile number gets a 6-digit code, an e-mail address a link.
+  /// The answer is the same whether or not a staff account uses it. Signed out, so the call carries no token.
+  Future<OpsResetRequest> forgotPassword(String identifier) async => OpsResetRequest.fromJson(
+    asMap(
+      await _api.post(
+        '/admin/auth/password/forgot',
+        data: {'identifier': identifier},
+        options: Options(extra: {RequestFlags.skipAuth: true}),
+      ),
+    ),
+  );
+
+  /// Step 2 (`POST /admin/auth/password/verify`): the code for [phone] gives a one-time ticket for the new password. A wrong, used
+  /// or expired code is `422 reset_code_invalid` (also for a number no account uses: the same answer).
+  Future<String> verifyResetCode({required String phone, required String code}) async => asString(
+    asMap(
+      await _api.post(
+        '/admin/auth/password/verify',
+        data: {'phone': phone, 'code': code},
+        options: Options(extra: {RequestFlags.skipAuth: true}),
+      ),
+    )['reset_token'],
+  );
+
+  /// Step 3 (`POST /admin/auth/password/reset`): the new password. Every session of the account ends; the person signs in again.
+  /// A ticket that is too old is `422 reset_ticket_invalid`.
+  Future<void> resetPassword({required String ticket, required String password, required String confirmation}) async {
+    await _api.post(
+      '/admin/auth/password/reset',
+      data: {'reset_token': ticket, 'password': password, 'password_confirmation': confirmation},
+      options: Options(extra: {RequestFlags.skipAuth: true}),
+    );
+  }
+
   /// Revokes this device's token on the server.
   Future<void> logout() async {
     await _api.post('/auth/logout');

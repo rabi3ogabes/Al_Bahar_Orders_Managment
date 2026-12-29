@@ -57,6 +57,50 @@ class MessagingGateway
         return $res + ['provider' => $preset->key()];
     }
 
+    /**
+     * A WhatsApp order update (docs/api/WHATSAPP_UPDATES.md): the approved template on Meta and Twilio, the ready text on a free-text gateway. The
+     * provider set up in the dashboard wins; without one, the server's own Meta keys (services.whatsapp) are used. The variables and the text are
+     * only in the request, never in a log or a row.
+     *
+     * @param  array{name: string, language: string, params: list<string>}  $template
+     * @return array{ok: bool, status: string, id: string|null, code: string|null, error: string|null, http: int|null, provider: string}|null null when nothing can send it
+     */
+    public function sendTemplate(string $toE164, array $template, string $text): ?array
+    {
+        $active = $this->whatsappForUpdates();
+        if ($active === null) {
+            return null;
+        }
+        [$preset, $cfg] = $active;
+        $req = $preset->templateRequest($cfg, $toE164, $template, $text);
+        if ($req === null) {
+            return null;
+        }
+        $res = $this->call($preset, $req, fn (int $h, array $j) => $preset->parse($h, $j, $cfg));
+
+        return $res + ['provider' => $preset->key()];
+    }
+
+    /**
+     * The WhatsApp provider order updates go through: the one set up in the dashboard, else the server's own Meta keys.
+     *
+     * @return array{0: ProviderPreset, 1: array<string, string>}|null
+     */
+    public function whatsappForUpdates(): ?array
+    {
+        $active = $this->providers->active('whatsapp');
+        if ($active !== null) {
+            return $active;
+        }
+        $id = (string) config('services.whatsapp.phone_number_id', '');
+        $token = (string) config('services.whatsapp.access_token', '');
+        if ($id === '' || $token === '') {
+            return null;
+        }
+
+        return [new MetaPreset, ['phone_number_id' => $id, 'access_token' => $token, 'api_version' => (string) config('services.whatsapp.api_version', '')]];
+    }
+
     /** Asks the provider how a sent message is doing now; null when the provider has no such call or did not answer. */
     public function status(MessageProviderEvent $event): ?string
     {

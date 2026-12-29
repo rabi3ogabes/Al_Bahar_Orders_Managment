@@ -9,6 +9,7 @@
     <x-admin.page-header :title="__('notification_rules_admin.title')" :eyebrow="__('nav.content')" :description="__('notification_rules_admin.hint')">
         <x-slot:actions>
             <a href="{{ route('admin.notification-templates.index') }}" class="btn-secondary" wire:navigate><x-icon name="edit" class="size-4" />{{ __('notification_rules_admin.message_texts') }}</a>
+            <a href="{{ route('admin.whatsapp-updates') }}" class="btn-secondary" wire:navigate><x-icon name="whatsapp" class="size-4" />{{ __('nav.whatsapp_updates') }}</a>
             @if ($canEdit && $anyCustomized)
                 <button type="button" class="btn-secondary" @click="$dispatch('open-modal', 'reset-all-rules')"><x-icon name="refresh" class="size-4" />{{ __('notification_rules_admin.reset_all') }}</button>
             @endif

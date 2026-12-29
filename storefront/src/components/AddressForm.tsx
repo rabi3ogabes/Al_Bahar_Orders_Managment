@@ -5,6 +5,8 @@ import { useI18n } from '../lib/i18n';
 import type { Address } from '../lib/types';
 import { latinDigits } from '../lib/format';
 import { normalizePhone } from './AuthModal';
+import { BluePlateFields } from './BluePlate';
+import { plateNumber, type PlateField } from '../lib/bluePlate';
 import { Alert, Button, Checkbox, Input, Textarea } from './ui';
 
 /** `pinned`: the Save button row sticks to the bottom of the side window that holds the form. `onDirty` reports unsaved input. */
@@ -21,13 +23,14 @@ export function AddressForm({ initial, onSaved, onCancel, pinned, onDirty }: { i
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<ApiError | null>(null);
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value });
-  const setNum = (k: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [k]: latinDigits(e.target.value).replace(/\D/g, '') });
+  const setPlate = (k: PlateField, value: string) => setV({ ...v, [k]: value });
 
   const submit = async (e: FormEvent) => {
     e.preventDefault(); if (busy) return; setBusy(true); setErr(null);
     try {
       const tr = (x: string) => x.trim() || null;
-      const body = { ...v, recipient_name: v.recipient_name.trim(), recipient_phone: normalizePhone(v.recipient_phone), label: tr(v.label), unit_number: tr(v.unit_number), area: tr(v.area), landmark: tr(v.landmark), instructions: tr(v.instructions) };
+      // The plate numbers go without leading zeros ("045" → "45"), the way the server saves them; the unit keeps what was typed, in 0-9.
+      const body = { ...v, zone_number: plateNumber(v.zone_number), street_number: plateNumber(v.street_number), building_number: plateNumber(v.building_number), recipient_name: v.recipient_name.trim(), recipient_phone: normalizePhone(v.recipient_phone), label: tr(v.label), unit_number: tr(latinDigits(v.unit_number)), area: tr(v.area), landmark: tr(v.landmark), instructions: tr(v.instructions) };
       const res = initial ? await patch<{ data: Address }>(`/me/addresses/${initial.id}`, body) : await post<{ data: Address }>('/me/addresses', body);
       onSaved(res.data);
     } catch (e2) { setErr(e2 instanceof ApiError ? e2 : null); } finally { setBusy(false); }
@@ -41,16 +44,11 @@ export function AddressForm({ initial, onSaved, onCancel, pinned, onDirty }: { i
         <Input label={t('address.recipient')} required maxLength={120} value={v.recipient_name} onChange={set('recipient_name')} autoComplete="name" error={f('recipient_name')} />
         <Input label={t('address.phone')} required type="tel" maxLength={20} value={v.recipient_phone} onChange={set('recipient_phone')} inputMode="tel" autoComplete="tel" error={f('recipient_phone')} />
       </div>
-      <div className="rounded-3xl border border-line bg-paper p-4">
-        <p className="mb-3 text-[13px] text-muted">{t('address.national_hint')}</p>
-        <div className="grid grid-cols-3 gap-3">
-          <Input label={t('address.zone')} required inputMode="numeric" maxLength={8} autoComplete="off" value={v.zone_number} onChange={setNum('zone_number')} error={f('zone_number')} />
-          <Input label={t('address.street')} required inputMode="numeric" maxLength={16} autoComplete="off" value={v.street_number} onChange={setNum('street_number')} error={f('street_number')} />
-          <Input label={t('address.building')} required inputMode="numeric" maxLength={16} autoComplete="off" value={v.building_number} onChange={setNum('building_number')} error={f('building_number')} />
-        </div>
-      </div>
+      {/* The web form has no map pin, so the plate is how the driver finds the door: it stays required here (the app's pin makes it optional there). */}
+      <BluePlateFields required value={{ zone_number: v.zone_number, street_number: v.street_number, building_number: v.building_number }} onChange={setPlate}
+        errors={{ zone_number: f('zone_number'), street_number: f('street_number'), building_number: f('building_number') }} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input label={t('address.unit')} maxLength={16} autoComplete="off" value={v.unit_number} onChange={set('unit_number')} error={f('unit_number')} />
+        <Input label={t('address.unit')} maxLength={16} autoComplete="off" value={v.unit_number} onChange={set('unit_number')} placeholder={t('address.unit_ph')} error={f('unit_number')} />
         <Input label={t('address.area')} maxLength={120} autoComplete="address-level2" value={v.area} onChange={set('area')} error={f('area')} />
       </div>
       <Input label={t('address.landmark')} maxLength={255} autoComplete="off" value={v.landmark} onChange={set('landmark')} error={f('landmark')} />

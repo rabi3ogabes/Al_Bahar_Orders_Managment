@@ -23,8 +23,12 @@
     $paid = (string) $o['payment_status'] === 'paid';
     $type = ($o['fulfillment_type'] ?? '') === 'pickup' ? ['Pickup', 'استلام من الفرع'] : ['Delivery', 'توصيل'];
     $a = $o['address_snapshot'] ?? [];
-    $address = collect([$a['unit_number'] ?? null ? 'Unit '.$a['unit_number'] : null, $a['building_number'] ?? null ? 'Bldg '.$a['building_number'] : null,
-        $a['street_number'] ?? null ? 'St '.$a['street_number'] : null, isset($a['zone_number']) ? 'Zone '.$a['zone_number'] : null, $a['area'] ?? null])->filter()->implode(', ');
+    // The blue plate (zone, street, building) is frozen in the invoice from the day blue plates were added: an invoice issued before keeps its old address line.
+    $plate = $s['blue_plate'] ?? null;
+    $address = $plate ? collect([$a['area'] ?? null, $a['landmark'] ?? null])->filter()->implode(', ')
+        : collect([$a['unit_number'] ?? null ? 'Unit '.$a['unit_number'] : null, $a['building_number'] ?? null ? 'Bldg '.$a['building_number'] : null,
+            $a['street_number'] ?? null ? 'St '.$a['street_number'] : null, isset($a['zone_number']) ? 'Zone '.$a['zone_number'] : null, $a['area'] ?? null])->filter()->implode(', ');
+    $plateParts = $plate ? array_filter(['Zone' => $plate['zone'] ?? null, 'Street' => $plate['street'] ?? null, 'Building' => $plate['building'] ?? null, 'Unit' => $plate['unit'] ?? null], fn ($v) => $v !== null && $v !== '') : [];
     $phone = trim((string) app(\App\Domain\Settings\Services\Settings::class)->get('contact.support_phone', ''));
     $email = trim((string) app(\App\Domain\Settings\Services\Settings::class)->get('contact.support_email', ''));
 @endphp
@@ -49,6 +53,9 @@
     .meta .v { font-size: 12px; font-weight: bold; }
     .stamp { display: inline-block; border: 1.5px solid #b08d57; color: #8a6a2f; padding: 3px 10px; font-size: 10px; font-weight: bold; letter-spacing: 1px; }
     .stamp.ok { border-color: #2f7d4f; color: #2f7d4f; }
+    .plate { display: inline-block; margin-top: 6px; background: #1f4e9c; color: #ffffff; border: 1.5px solid #ffffff; outline: 1px solid #1f4e9c; padding: 4px 9px; font-size: 9px; }
+    .plate .arl { color: #dce6f7; }
+    .plate-n { font-weight: bold; font-size: 10.5px; margin-right: 8px; }
     .items { margin-top: 6px; }
     .items th { text-align: left; font-size: 8.5px; letter-spacing: .8px; text-transform: uppercase; color: #5f6575; border-bottom: 1.5px solid #14161c; padding: 7px 6px; vertical-align: bottom; }
     .items th .arl { text-transform: none; letter-spacing: 0; display: block; }
@@ -96,7 +103,10 @@
         <td>
             @if ($o['customer_phone'])<div>{{ $o['customer_phone'] }}</div>@endif
             @if ($o['customer_email'])<div>{{ $o['customer_email'] }}</div>@endif
-            @if ($address !== '')<div style="margin-top:4px">{{ $a['recipient_name'] ?? '' }}@if (! empty($a['recipient_name']))<br>@endif{{ $address }}</div>@endif
+            @if ($address !== '' || $plateParts !== [])<div style="margin-top:4px">{{ $a['recipient_name'] ?? '' }}@if (! empty($a['recipient_name']) && $address !== '')<br>@endif{{ $address }}</div>@endif
+            @if ($plateParts !== [])
+                <div class="plate">{!! $lab('Blue plate', 'اللوحة الزرقاء') !!}<br>@foreach ($plateParts as $word => $n)<span class="plate-n">{{ $word }} {{ $n }}</span>@endforeach</div>
+            @endif
             <div class="tag" style="margin-top:9px">{!! $lab('Payment', 'الدفع') !!}</div>
             <div>{{ $method[0] }} @if ($method[1])<span class="arl">{{ $ar($method[1]) }}</span>@endif</div>
             <div style="margin-top:5px"><span class="stamp {{ $paid ? 'ok' : '' }}">{{ $status[0] }}@if ($status[1]) &nbsp;<span class="arl" style="color:inherit;font-size:10px">{{ $ar($status[1]) }}</span>@endif</span></div>

@@ -769,7 +769,7 @@ void main() {
       expect(find.text(en.newAddress), findsWidgets);
       expect(path(h), '/addresses');
       // Typing makes it dirty: closing asks first.
-      await t.enterText(find.widgetWithText(TextFormField, en.zoneNumber), '66');
+      await t.enterText(find.byKey(const ValueKey('blue-plate-zone')), '66');
       await t.pump();
       await t.tap(find.byTooltip(en.close));
       await settle(t);
@@ -777,8 +777,8 @@ void main() {
       await tapText(t, en.keepEditing);
       expect(find.byType(BottomSheet), findsOneWidget);
 
-      await t.enterText(find.widgetWithText(TextFormField, en.streetNumber), '850');
-      await t.enterText(find.widgetWithText(TextFormField, en.buildingNumber), '12');
+      await t.enterText(find.byKey(const ValueKey('blue-plate-street')), '850');
+      await t.enterText(find.byKey(const ValueKey('blue-plate-building')), '12');
       await t.pump();
       await t.tap(find.widgetWithText(FilledButton, en.saveAddress));
       await settle(t);

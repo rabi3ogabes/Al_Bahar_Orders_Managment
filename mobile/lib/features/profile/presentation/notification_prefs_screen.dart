@@ -7,6 +7,7 @@ import 'package:albahar_customer/core/widgets/skeleton.dart';
 import 'package:albahar_customer/core/widgets/state_views.dart';
 import 'package:albahar_customer/features/profile/domain/profile_models.dart';
 import 'package:albahar_customer/features/profile/presentation/state/profile_providers.dart';
+import 'package:albahar_customer/features/profile/presentation/whatsapp_updates_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -53,6 +54,8 @@ class NotificationPrefsScreen extends ConsumerWidget {
           children: [
             // Shown only while this phone will not show alerts (notifications off or never asked); the button fixes it.
             const ContentWidth(child: NotificationStatusCard()),
+            // Order updates on WhatsApp (docs/api/WHATSAPP_UPDATES.md): nothing while the feature is off.
+            const ContentWidth(child: WhatsAppUpdatesCard()),
             for (final cat in categories)
               ContentWidth(
                 child: Padding(

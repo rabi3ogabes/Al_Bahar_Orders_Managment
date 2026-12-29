@@ -66,6 +66,31 @@ final class MetaPreset extends ProviderPreset
         ]]);
     }
 
+    public function usesTemplates(): bool
+    {
+        return true;
+    }
+
+    public function templateNameFits(string $name): bool
+    {
+        return preg_match('/^[a-z0-9_]{1,512}$/', $name) === 1;
+    }
+
+    /** An order update: the approved Utility template, its body variables {{1}}, {{2}}… in the order the dashboard set. */
+    public function templateRequest(array $c, string $to, array $template, string $text): ?array
+    {
+        if (! $this->templateNameFits($template['name'])) {
+            return null;
+        }
+        $params = array_map(fn (string $v) => ['type' => 'text', 'text' => $v], $template['params']);
+
+        return $this->post($c, ['messaging_product' => 'whatsapp', 'to' => $this->digits($to), 'type' => 'template', 'template' => array_filter([
+            'name' => $template['name'],
+            'language' => ['code' => $template['language']],
+            'components' => $params === [] ? null : [['type' => 'body', 'parameters' => $params]],
+        ])]);
+    }
+
     public function parse(int $http, array $json, array $c): array
     {
         $id = data_get($json, 'messages.0.id');

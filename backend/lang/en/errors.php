@@ -216,4 +216,7 @@ return [
     'claim_reply_required' => 'Please write a short reply for the customer.',
     'claim_method_invalid' => 'Choose how the item comes back.',
     'claim_stock_choice_invalid' => 'Choose whether the item goes back into stock or is written off.',
+    // WhatsApp order updates (docs/api/WHATSAPP_UPDATES.md).
+    'whatsapp_updates_unavailable' => 'Order updates on WhatsApp are not available right now. You will still get them in the app and by notification.',
+    'whatsapp_updates_no_phone' => 'Add your mobile number to your account first, so we know where to send your order updates.',
 ];

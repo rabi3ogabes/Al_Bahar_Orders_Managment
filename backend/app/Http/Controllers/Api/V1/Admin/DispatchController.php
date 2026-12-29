@@ -18,6 +18,7 @@ use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Services\SubstitutionService;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Support\AlternatePhone;
+use App\Support\BluePlate;
 use App\Support\BusinessTime;
 use App\Support\DomainException;
 use App\Support\Geo;
@@ -217,7 +218,7 @@ class DispatchController extends ApiController
             return [
                 'fulfillment_id' => $f->id, 'order_id' => $f->order_id, 'type' => $f->type, 'seq' => (int) $f->order->progress_seq, 'status' => $f->status->value, 'number' => $f->order->number, 'placed_at' => BusinessTime::iso($f->order->placed_at),
                 'customer_name' => $f->order->customer_name, 'customer_phone' => $f->order->customer_phone, 'alternate_phone' => AlternatePhone::visible($f->order->alternate_phone),
-                'address' => $f->order->address_snapshot,
+                'address' => BluePlate::withPlate($f->order->address_snapshot),
                 // Only what is still to be prepared and delivered (lines the branch removed or swapped out are not listed); the counters tell the app the order was changed.
                 'items_count' => (int) $f->items->sum(fn ($i) => max(0, (int) $i->quantity - (int) $i->quantity_cancelled)), 'items' => $this->itemRows($f->items),
                 'was_adjusted' => $f->order->wasAdjusted(), 'adjustment_count' => (int) $f->order->adjustment_count, 'can_adjust' => in_array($f->status, [FS::Accepted, FS::Preparing], true),

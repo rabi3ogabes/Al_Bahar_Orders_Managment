@@ -6,9 +6,11 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Models\UserDevice;
 use App\Domain\Notifications\Contracts\SmsSender;
 use App\Domain\Notifications\Models\NotificationLog;
+use App\Domain\Notifications\Models\WhatsAppUpdateSend;
 use App\Domain\Notifications\Services\FcmClient;
 use App\Domain\Notifications\Services\NotificationRules;
 use App\Domain\Notifications\Services\WhatsAppClient;
+use App\Domain\Notifications\Services\WhatsAppUpdates;
 use App\Support\Phone;
 use App\Support\Redactor;
 use Illuminate\Bus\Queueable;
@@ -29,8 +31,10 @@ class SendNotificationJob implements ShouldQueue
     /**
      * @param  array<string, array{subject: string, body: string}>|null  $texts  the same message in the other languages (push only), so each phone
      *                                                                           gets the language of its own app, not only the account's
+     * @param  array<string, mixed>|null  $update  a WhatsApp order update (docs/api/WHATSAPP_UPDATES.md): the send row, the language, the
+     *                                             template's variables in order and the SMS fallback text; null for every other message
      */
-    public function __construct(public readonly string $logId, public readonly string $subject, public readonly string $body, public readonly ?string $deepLink = null, public readonly ?string $notificationId = null, public readonly ?array $texts = null)
+    public function __construct(public readonly string $logId, public readonly string $subject, public readonly string $body, public readonly ?string $deepLink = null, public readonly ?string $notificationId = null, public readonly ?array $texts = null, public readonly ?array $update = null)
     {
         $this->onQueue('notifications');
     }
@@ -49,6 +53,9 @@ class SendNotificationJob implements ShouldQueue
         // The admin may have switched this notification (or this channel of it) off while the job waited in the queue or for a retry.
         if (! app(NotificationRules::class)->allows($log->event, $log->channel)) {
             $log->update(['status' => 'skipped', 'response' => ['reason' => 'switched_off']]);
+            if ($this->update !== null) {
+                WhatsAppUpdateSend::query()->whereKey($this->update['send_id'] ?? null)->update(['status' => 'skipped', 'reason' => 'rules_off']);
+            }
 
             return;
         }
@@ -57,7 +64,9 @@ class SendNotificationJob implements ShouldQueue
         try {
             [$status, $recipient, $providerId, $response, $provider] = match ($log->channel) {
                 'sms' => $this->sms($sms, $user),
-                'whatsapp' => $this->whatsapp($whatsapp, $user),
+                'whatsapp' => $this->update !== null
+                    ? app(WhatsAppUpdates::class)->deliver($log, $user, $this->update, $this->body, $this->attempts() >= $this->tries)
+                    : $this->whatsapp($whatsapp, $user),
                 'email' => $this->email($user),
                 'push' => $this->push($fcm, $user, $log),
                 default => ['skipped', null, null, [], 'none'],
@@ -65,7 +74,8 @@ class SendNotificationJob implements ShouldQueue
             $log->update(['status' => $status, 'recipient' => $recipient, 'provider' => $provider, 'provider_message_id' => $providerId,
                 'response' => Redactor::redact($response), 'sent_at' => in_array($status, ['sent', 'delivered'], true) ? now() : null,
                 // A push that reached nobody says why (FCM's own words), so the dashboard's "Last problem" is more than "failed".
-                'error' => $log->channel === 'push' && $status === 'failed' && is_string($response['error'] ?? null) ? substr($response['error'], 0, 490) : null]);
+                'error' => in_array($log->channel, ['push', 'whatsapp'], true) && $status === 'failed' && is_string($response['error'] ?? $response['code'] ?? null)
+                    ? substr((string) ($response['error'] ?? $response['code']), 0, 490) : null]);
         } catch (Throwable $e) {
             $log->update(['status' => $this->attempts() >= $this->tries ? 'failed' : 'queued', 'error' => substr($e->getMessage(), 0, 490)]);
             throw $e; // let the queue retry with backoff

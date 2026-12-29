@@ -4,11 +4,13 @@ import 'package:albahar_customer/core/l10n/l10n.dart';
 import 'package:albahar_customer/core/map/map_geo.dart';
 import 'package:albahar_customer/core/network/api_exception.dart';
 import 'package:albahar_customer/core/theme/tokens.dart';
+import 'package:albahar_customer/core/utils/blue_plate.dart';
 import 'package:albahar_customer/core/utils/haptics.dart';
 import 'package:albahar_customer/core/utils/phone.dart';
 import 'package:albahar_customer/core/utils/validators.dart';
 import 'package:albahar_customer/core/widgets/app_button.dart';
 import 'package:albahar_customer/core/widgets/app_text_field.dart';
+import 'package:albahar_customer/core/widgets/blue_plate_fields.dart';
 import 'package:albahar_customer/core/widgets/common.dart';
 import 'package:albahar_customer/core/widgets/dirty_form_guard.dart';
 import 'package:albahar_customer/core/widgets/side_panel.dart';
@@ -167,9 +169,10 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       recipientName: _name.text,
       recipientPhone: phone,
       deliveryZoneId: _zoneId,
-      zoneNumber: _zone.text,
-      streetNumber: _street.text,
-      buildingNumber: _building.text,
+      // As the server saves them: 0-9, no leading zeros ("045" is zone 45).
+      zoneNumber: BluePlateRules.clean(_zone.text),
+      streetNumber: BluePlateRules.clean(_street.text),
+      buildingNumber: BluePlateRules.clean(_building.text),
       unitNumber: _unit.text,
       area: _area.text,
       landmark: _landmark.text,
@@ -219,11 +222,6 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final zones = ref.watch(deliveryZonesProvider);
-    final digits = [
-      const AsciiDigitsFormatter(),
-      FilteringTextInputFormatter.digitsOnly,
-      LengthLimitingTextInputFormatter(8),
-    ];
     String? err(String f) => _error?.fieldError(f);
     // Server errors for fields this form does not show (e.g. map pin outside Qatar).
     const shown = {
@@ -267,7 +265,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       controllers: _all,
       enabled: !_busy && !_done,
       isDirty: () => _snapshot() != _initial,
-      child: _buildForm(context, l10n, zones, digits, err, generalError),
+      child: _buildForm(context, l10n, zones, err, generalError),
     );
   }
 
@@ -275,7 +273,6 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     BuildContext context,
     AppLocalizations l10n,
     AsyncValue<List<DeliveryZone>> zones,
-    List<TextInputFormatter> digits,
     String? Function(String) err,
     String? generalError,
   ) {
@@ -326,47 +323,15 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                 validator: (v) => QatarPhone.isValid(v ?? '') ? null : l10n.phoneInvalid,
               ),
               const Gap(AppSpace.lg),
-              Text(l10n.qatarAddressHint, style: context.text.bodySmall),
-              const Gap(AppSpace.xs),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: AppTextField(
-                      controller: _zone,
-                      label: l10n.zoneNumber,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: digits,
-                      forceLtr: true,
-                      textInputAction: TextInputAction.next,
-                      errorText: err('zone_number'),
-                    ),
-                  ),
-                  const Gap(AppSpace.xs),
-                  Expanded(
-                    child: AppTextField(
-                      controller: _street,
-                      label: l10n.streetNumber,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: digits,
-                      forceLtr: true,
-                      textInputAction: TextInputAction.next,
-                      errorText: err('street_number'),
-                    ),
-                  ),
-                  const Gap(AppSpace.xs),
-                  Expanded(
-                    child: AppTextField(
-                      controller: _building,
-                      label: l10n.buildingNumber,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: digits,
-                      forceLtr: true,
-                      textInputAction: TextInputAction.next,
-                      errorText: err('building_number'),
-                    ),
-                  ),
-                ],
+              BluePlateFields(
+                zone: _zone,
+                street: _street,
+                building: _building,
+                serverErrors: {
+                  'zone_number': err('zone_number'),
+                  'street_number': err('street_number'),
+                  'building_number': err('building_number'),
+                },
               ),
               const Gap(AppSpace.md),
               Row(
@@ -376,7 +341,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                       controller: _unit,
                       label: '${l10n.unitNumber} (${l10n.optional})',
                       textInputAction: TextInputAction.next,
-                      inputFormatters: [LengthLimitingTextInputFormatter(16)],
+                      inputFormatters: [const AsciiDigitsFormatter(), LengthLimitingTextInputFormatter(16)],
                       errorText: err('unit_number'),
                     ),
                   ),

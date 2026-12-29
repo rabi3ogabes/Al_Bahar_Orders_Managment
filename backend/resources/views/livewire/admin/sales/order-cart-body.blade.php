@@ -218,7 +218,7 @@
                             <form wire:submit="saveAddress" class="grid gap-3 rounded-2xl border border-sand-200 p-3 dark:border-ink-700 sm:grid-cols-2">
                                 @foreach ([['recipient_name', 'text', 'recipient_name'], ['recipient_phone', 'tel', 'recipient_phone'], ['zone_number', 'text', 'zone_number'], ['street_number', 'text', 'street_number'], ['building_number', 'text', 'building_number'], ['unit_number', 'text', 'unit_number']] as [$f, $type, $lbl])
                                     <label class="block"><span class="field-label">{{ __('neworder_admin.f_'.$lbl) }}</span>
-                                        <input type="{{ $type }}" wire:model="address.{{ $f }}" class="input @error('address.'.$f) input-error @enderror" @if ($type === 'tel') dir="ltr" inputmode="tel" @endif @if ($f === 'zone_number') inputmode="numeric" @endif>
+                                        <input type="{{ $type }}" wire:model="address.{{ $f }}" class="input @error('address.'.$f) input-error @enderror" @if ($type === 'tel') dir="ltr" inputmode="tel" @endif @if (in_array($f, ['zone_number', 'street_number', 'building_number'], true)) inputmode="numeric" dir="ltr" @endif>
                                         @error($f)<span class="mt-1 block text-xs text-ruby-soft">{{ $message }}</span>@enderror
                                     </label>
                                 @endforeach

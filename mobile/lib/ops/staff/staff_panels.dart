@@ -395,14 +395,23 @@ class _OrderDetails extends ConsumerWidget {
           PanelSection(
             title: t.deliveryAddress,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.place_outlined, size: 20, color: p.muted),
-                  const Gap(AppSpace.xs),
-                  Expanded(child: Text(address, style: context.text.bodyLarge)),
-                ],
-              ),
+              // The blue plate first, big, as it is on the wall; then the area.
+              if (o.address.hasPlate) ...[
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: BluePlateBanner(address: o.address),
+                ),
+                const Gap(AppSpace.xs),
+              ],
+              if (t.addressBesidesPlate(o.address).isNotEmpty)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.place_outlined, size: 20, color: p.muted),
+                    const Gap(AppSpace.xs),
+                    Expanded(child: Text(t.addressBesidesPlate(o.address), style: context.text.bodyLarge)),
+                  ],
+                ),
               if (o.address.notes != null)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(top: AppSpace.xs, start: 28),

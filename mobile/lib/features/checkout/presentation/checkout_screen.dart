@@ -36,6 +36,7 @@ import 'package:albahar_customer/features/deals/presentation/widgets/deal_line_t
 import 'package:albahar_customer/features/profile/domain/profile_models.dart';
 import 'package:albahar_customer/features/profile/presentation/addresses_screen.dart';
 import 'package:albahar_customer/features/profile/presentation/state/profile_providers.dart';
+import 'package:albahar_customer/features/profile/presentation/whatsapp_updates_widgets.dart';
 import 'package:albahar_customer/features/wallet/presentation/wallet_checkout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -354,6 +355,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       minLines: 1,
                       maxLength: 500,
                     ),
+                    // A one-tap "yes" to order updates on WhatsApp; shown only while offered, never in the way of placing.
+                    const WhatsAppCheckoutOffer(),
                   ],
                 ),
               ),

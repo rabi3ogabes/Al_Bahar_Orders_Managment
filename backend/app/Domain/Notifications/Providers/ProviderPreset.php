@@ -62,6 +62,34 @@ abstract class ProviderPreset
     }
 
     /**
+     * Does this provider need an approved WhatsApp template for a message sent outside the customer's 24-hour window (an order update)? The
+     * official APIs do (Meta, Twilio); a free-text gateway does not and sends the ready text instead.
+     */
+    public function usesTemplates(): bool
+    {
+        return false;
+    }
+
+    /** Is this a template name this provider can use? (Meta: a template name; Twilio: a Content SID.) */
+    public function templateNameFits(string $name): bool
+    {
+        return true;
+    }
+
+    /**
+     * The request for a WhatsApp order update (docs/api/WHATSAPP_UPDATES.md): the approved template with its variables in order where the
+     * provider needs one, else the ready text. Like any request, it is never logged.
+     *
+     * @param  array<string, string>  $c
+     * @param  array{name: string, language: string, params: list<string>}  $template
+     * @return array{method: string, url: string, headers: array<string, string>, auth: array{0: string, 1: string}|null, type: string, body: array<string, mixed>}|null
+     */
+    public function templateRequest(array $c, string $to, array $template, string $text): ?array
+    {
+        return $text === '' ? null : $this->request($c, $to, $text, 'whatsapp');
+    }
+
+    /**
      * @param  array<string, string>  $c
      * @return array{method: string, url: string, headers: array<string, string>, auth: array{0: string, 1: string}|null, type: string, body: array<string, mixed>}|null
      */

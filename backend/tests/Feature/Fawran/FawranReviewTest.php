@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Audit\Models\AuditLog;
+use App\Domain\Identity\Models\User;
 use App\Domain\Inventory\Models\StockReservation;
 use App\Domain\Notifications\Models\Notification;
 use App\Domain\Orders\Enums\OrderStatus;
@@ -11,6 +12,8 @@ use App\Domain\Payments\Models\FawranTransfer;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\PaymentAlert;
 use App\Domain\Payments\Services\FawranService;
+use App\Domain\Settings\Services\Settings;
+use App\Domain\Wallet\Services\WalletService;
 use App\Support\BusinessTime;
 use App\Support\DomainException;
 use App\Support\Money;
@@ -101,16 +104,16 @@ it('confirms more than the order cost for the order amount and asks finance to s
 });
 
 it('adds the overpayment to the customer wallet when the wallet is on, with a note for finance instead of a critical alert', function () {
-    app(\App\Domain\Settings\Services\Settings::class)->set('wallet.enabled', true);
+    app(Settings::class)->set('wallet.enabled', true);
     actingAsStaff($this->mgrA);
     $received = Money::of($this->expected)->plus(Money::of('25.50'))->toDecimal();
     decide($this->t->id, 'verify', ['received_amount' => $received, 'confirm_checked_bank' => true])->assertOk();
     // Deciding again cannot credit twice (the credit is keyed to the transfer).
     decide($this->t->id, 'verify', ['received_amount' => $received, 'confirm_checked_bank' => true])->assertStatus(409);
     $p = Payment::find($this->t->payment_id);
-    $customer = \App\Domain\Identity\Models\User::find($this->order->user_id);
+    $customer = User::find($this->order->user_id);
     expect((string) $p->captured_amount)->toBe($this->expected)
-        ->and(app(\App\Domain\Wallet\Services\WalletService::class)->balance($customer)->toDecimal())->toBe('25.50')
+        ->and(app(WalletService::class)->balance($customer)->toDecimal())->toBe('25.50')
         ->and($p->metadata['fawran_overpaid']['wallet_entry_id'])->not->toBeNull()
         ->and(PaymentAlert::where('code', 'fawran_overpaid')->count())->toBe(0);
     $alert = PaymentAlert::where('code', 'fawran_overpaid_to_wallet')->sole();

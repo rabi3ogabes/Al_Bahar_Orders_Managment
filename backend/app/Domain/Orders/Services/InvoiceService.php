@@ -7,6 +7,7 @@ use App\Domain\Orders\Models\OrderInvoice;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\OrderRevision;
 use App\Domain\Orders\Models\SubstitutionRequest;
+use App\Support\BluePlate;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -75,6 +76,9 @@ class InvoiceService
                 'order' => $order->only(['number', 'placed_at', 'payment_method', 'payment_status', 'fulfillment_type', 'currency', 'subtotal', 'discount_total',
                     'delivery_fee_total', 'service_fee_total', 'assembly_fee_total', 'tax_total', 'loyalty_discount', 'grand_total', 'paid_total', 'refunded_total', 'customer_name',
                     'customer_phone', 'customer_email', 'address_snapshot', 'tax_snapshot']),
+                // The blue plate of the delivery address (docs/api/BLUE_PLATE.md); null for pickup or an address without one. Invoices issued before
+                // this key existed have none and keep their old address line.
+                'blue_plate' => BluePlate::of($order->address_snapshot, 'en'),
                 // The part of the delivery fee that comes from bulky products (the invoice shows it as a sub-line under Delivery); "0.00" when none.
                 'extra_delivery_fee' => $order->extraDeliveryFee()->toDecimal(),
                 // Only what the customer receives: lines the branch removed or swapped out are listed under "Order changes" instead.

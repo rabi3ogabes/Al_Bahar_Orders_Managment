@@ -27,6 +27,8 @@ return [
     'order.fawran_verified.body' => 'We received your Fawran transfer of {{total}} for your Al Bahar order {{order_number}}. Your order is confirmed and being prepared. Thank you!',
     'order.fawran_rejected.title' => 'Transfer not confirmed',
     'order.fawran_rejected.body' => 'We couldn\'t confirm your Fawran transfer for order {{order_number}}: {{reason}}. Please report it again or choose another way to pay before {{until}}.',
+    'payment.fawran_reminder.title' => 'Send your Fawran transfer',
+    'payment.fawran_reminder.body' => 'Hello {{name}}, your Al Bahar order {{order_number}} is waiting for your Fawran transfer of {{total}}. Please send it and report it in the next {{minutes_left}} minutes, or the order will be released.',
     'refund.processed.title' => 'Refund processed',
     'refund.processed.body' => '{{amount}} has been refunded for order {{order_number}}.',
     'wallet.credited.title' => 'Added to your Al Bahar wallet',

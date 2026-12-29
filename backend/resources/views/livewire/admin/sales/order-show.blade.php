@@ -385,8 +385,17 @@
                     @if ($o->alternate_phone && \App\Support\AlternatePhone::enabled())<a href="tel:{{ $o->alternate_phone }}" class="flex items-center gap-2 hover:text-brass-600"><x-icon name="phone" class="size-4 text-ink-400" /><span dir="ltr">{{ $o->alternate_phone }}</span><span class="text-xs text-ink-500">· {{ __('sales_admin.alt_phone') }}</span></a>@endif
                     @if ($o->customer_email)<p class="flex items-center gap-2"><x-icon name="mail" class="size-4 shrink-0 text-ink-400" /><span class="truncate">{{ $o->customer_email }}</span></p>@endif
                     @if ($addr)
-                        <p class="flex items-start gap-2"><x-icon name="map-pin" class="mt-0.5 size-4 shrink-0 text-ink-400" />
-                            <span>{{ collect([__('sales_admin.zone_n', ['n' => $addr['zone_number'] ?? '—']), __('sales_admin.street_n', ['n' => $addr['street_number'] ?? '—']), __('sales_admin.building_n', ['n' => $addr['building_number'] ?? '—']), $addr['unit_number'] ?? null, $addr['area'] ?? null])->filter()->implode(', ') }}@if (! empty($addr['landmark']))<span class="block text-xs text-ink-500">{{ $addr['landmark'] }}</span>@endif</span></p>
+                        <div class="flex items-start gap-2"><x-icon name="map-pin" class="mt-0.5 size-4 shrink-0 text-ink-400" />
+                            <span class="min-w-0">
+                                {{-- The blue plate as a plate, then the rest of the address; an address saved without a plate keeps the old line. --}}
+                                @if (\App\Support\BluePlate::of($addr))
+                                    <x-admin.blue-plate :address="$addr" class="mb-1" />
+                                    @if (! empty($addr['unit_number']) || ! empty($addr['area']))<span class="block">{{ collect([! empty($addr['unit_number']) ? __('blue_plate.unit').' '.$addr['unit_number'] : null, $addr['area'] ?? null])->filter()->implode(', ') }}</span>@endif
+                                @else
+                                    {{ collect([__('sales_admin.zone_n', ['n' => $addr['zone_number'] ?? '—']), __('sales_admin.street_n', ['n' => $addr['street_number'] ?? '—']), __('sales_admin.building_n', ['n' => $addr['building_number'] ?? '—']), $addr['unit_number'] ?? null, $addr['area'] ?? null])->filter()->implode(', ') }}
+                                @endif
+                                @if (! empty($addr['landmark']))<span class="block text-xs text-ink-500">{{ $addr['landmark'] }}</span>@endif
+                            </span></div>
                     @endif
                 </div>
                 @if ($o->customer_notes)<p class="mt-4 rounded-xl bg-brass-50 p-3 text-sm text-brass-700 dark:bg-brass-500/10 dark:text-brass-300"><x-icon name="message" class="me-1 inline size-3.5" />{{ $o->customer_notes }}</p>@endif

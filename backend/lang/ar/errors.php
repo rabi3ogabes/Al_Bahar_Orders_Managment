@@ -216,4 +216,7 @@ return [
     'claim_reply_required' => 'يرجى كتابة رد قصير للعميل.',
     'claim_method_invalid' => 'اختر طريقة إعادة القطعة.',
     'claim_stock_choice_invalid' => 'اختر هل تعود القطعة إلى المخزون أم تُشطب.',
+    // تحديثات الطلب عبر واتساب (docs/api/WHATSAPP_UPDATES.md).
+    'whatsapp_updates_unavailable' => 'تحديثات الطلب عبر واتساب غير متاحة حالياً. ستصلكم التحديثات في التطبيق وعبر الإشعارات.',
+    'whatsapp_updates_no_phone' => 'أضيفوا رقم جوالكم إلى الحساب أولاً لنعرف إلى أين نرسل تحديثات طلباتكم.',
 ];

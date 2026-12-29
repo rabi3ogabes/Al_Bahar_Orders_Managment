@@ -130,6 +130,8 @@ Route::get('appearance/background', Admin\Content\BackdropIndex::class)->middlew
 Route::get('pages', Admin\Content\PageIndex::class)->middleware('permission:cms.view')->name('pages.index');
 Route::get('notification-templates', Admin\Content\NotificationTemplateIndex::class)->middleware('permission:notifications.view')->name('notification-templates.index');
 Route::get('notification-rules', Admin\Content\NotificationRulesIndex::class)->middleware('permission:notifications.view')->name('notification-rules');
+// WhatsApp order updates: the switch, the templates per event, their status and a test send (docs/api/WHATSAPP_UPDATES.md).
+Route::get('whatsapp-updates', Admin\Content\WhatsAppUpdatesPage::class)->middleware('permission:notifications.view')->name('whatsapp-updates');
 
 // ── Insights ──────────────────────────────────────────────────────────────────
 Route::get('app-updates', Admin\Organization\AppUpdatesPage::class)->middleware('permission:settings.view')->name('app-updates.index');

@@ -613,3 +613,38 @@ class _PanelKit extends StatelessWidget {
     );
   }
 }
+
+/// Qatar's blue building plate as one big line: "Zone 45 · Street 820 · Building 12" on the plate's own blue, so the driver
+/// matches it with the plate on the wall at a glance (docs/api/BLUE_PLATE.md). Nothing when the address has no plate.
+class BluePlateBanner extends StatelessWidget {
+  const BluePlateBanner({super.key, required this.address});
+  final OpsAddress address;
+
+  static const color = Color(0xFF1F4E9C);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = OpsStrings.of(context);
+    final line = t.plateLine(address);
+    if (line == null) return const SizedBox.shrink();
+    final style = context.text.titleMedium?.copyWith(
+      color: Colors.white,
+      fontWeight: FontWeight.w700,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Semantics(
+      label: '${t.bluePlate}: $line',
+      excludeSemantics: true,
+      child: Container(
+        key: const ValueKey('ops-blue-plate'),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 2),
+        ),
+        child: Text(line, style: style),
+      ),
+    );
+  }
+}

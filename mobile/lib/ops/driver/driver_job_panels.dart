@@ -125,16 +125,28 @@ class _JobDetails extends ConsumerWidget {
                 ),
               ),
             const Gap(AppSpace.sm),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.place_outlined, size: 22, color: p.muted),
-                const Gap(AppSpace.xs),
-                Expanded(
-                  child: Text(address, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                ),
-              ],
-            ),
+            // The blue plate first, big, the way it reads on the wall: "Zone 45 · Street 820 · Building 12".
+            if (job.address.hasPlate) ...[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: BluePlateBanner(address: job.address),
+              ),
+              const Gap(AppSpace.xs),
+            ],
+            if (t.addressBesidesPlate(job.address).isNotEmpty)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.place_outlined, size: 22, color: p.muted),
+                  const Gap(AppSpace.xs),
+                  Expanded(
+                    child: Text(
+                      t.addressBesidesPlate(job.address),
+                      style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
             if (c.landmark != null)
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: AppSpace.xxs, start: 30),

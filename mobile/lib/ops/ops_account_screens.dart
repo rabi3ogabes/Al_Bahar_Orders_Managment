@@ -182,7 +182,7 @@ class _OpsPasswordScreenState extends ConsumerState<OpsPasswordScreen> {
                       const Gap(AppSpace.xs),
                       Text(l10n.staffPwIntro, textAlign: TextAlign.center, style: context.text.bodyMedium),
                       const Gap(AppSpace.md),
-                      _PasswordField(
+                      OpsPasswordField(
                         controller: _current,
                         focusNode: _currentFocus,
                         label: l10n.staffPwCurrent,
@@ -196,7 +196,7 @@ class _OpsPasswordScreenState extends ConsumerState<OpsPasswordScreen> {
                         onChanged: (_) => setState(() => _currentError = null),
                       ),
                       const Gap(AppSpace.sm),
-                      _PasswordField(
+                      OpsPasswordField(
                         controller: _password,
                         focusNode: _passwordFocus,
                         label: l10n.staffPwNew,
@@ -210,9 +210,9 @@ class _OpsPasswordScreenState extends ConsumerState<OpsPasswordScreen> {
                         onChanged: (_) => setState(() => _passwordError = null),
                       ),
                       const Gap(AppSpace.sm),
-                      _RulesCard(rules: rules),
+                      OpsPasswordRulesCard(rules: rules),
                       const Gap(AppSpace.sm),
-                      _PasswordField(
+                      OpsPasswordField(
                         controller: _repeat,
                         focusNode: _repeatFocus,
                         label: l10n.staffPwRepeat,
@@ -226,11 +226,11 @@ class _OpsPasswordScreenState extends ConsumerState<OpsPasswordScreen> {
                         onChanged: (_) => setState(() => _repeatError = null),
                         onSubmitted: (_) => unawaited(_submit()),
                       ),
-                      if (_banner != null) ...[const Gap(AppSpace.sm), _Notice(message: _banner!)],
+                      if (_banner != null) ...[const Gap(AppSpace.sm), OpsNotice(message: _banner!)],
                       const Gap(AppSpace.md),
                       FilledButton(
                         onPressed: _canSubmit ? () => unawaited(_submit()) : null,
-                        child: _busy ? const _ButtonSpinner() : Text(l10n.staffPwSubmit),
+                        child: _busy ? const OpsButtonSpinner() : Text(l10n.staffPwSubmit),
                       ),
                     ],
                   ),
@@ -288,7 +288,7 @@ class OpsNoAccessScreen extends ConsumerWidget {
                   const Gap(AppSpace.lg),
                   FilledButton(
                     onPressed: checking ? null : onCheckAgain,
-                    child: checking ? const _ButtonSpinner() : Text(l10n.staffNoAccessCheckAgain),
+                    child: checking ? const OpsButtonSpinner() : Text(l10n.staffNoAccessCheckAgain),
                   ),
                   const Gap(AppSpace.xs),
                   Center(
@@ -355,16 +355,18 @@ class OpsLanguageButton extends ConsumerWidget {
 }
 
 /// Progress inside a button that is switched off while it works (a switched-off button is pale, so the spinner is dark).
-class _ButtonSpinner extends StatelessWidget {
-  const _ButtonSpinner();
+class OpsButtonSpinner extends StatelessWidget {
+  const OpsButtonSpinner({super.key});
 
   @override
   Widget build(BuildContext context) =>
       SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: context.palette.muted));
 }
 
-class _PasswordField extends StatelessWidget {
-  const _PasswordField({
+/// A password box with a show / hide button whose tooltip names the field.
+class OpsPasswordField extends StatelessWidget {
+  const OpsPasswordField({
+    super.key,
     required this.controller,
     required this.focusNode,
     required this.label,
@@ -425,10 +427,13 @@ class _PasswordField extends StatelessWidget {
 }
 
 /// The four rules of the new password with a tick for each one it already meets (nothing is shown in red while the person is typing).
-class _RulesCard extends StatelessWidget {
-  const _RulesCard({required this.rules});
+class OpsPasswordRulesCard extends StatelessWidget {
+  const OpsPasswordRulesCard({super.key, required this.rules, this.showDifferent = true});
 
   final PasswordRules rules;
+
+  /// "Different from the current password": not shown when the current password is not asked for (the forgotten-password reset).
+  final bool showDifferent;
 
   @override
   Widget build(BuildContext context) {
@@ -452,7 +457,7 @@ class _RulesCard extends StatelessWidget {
             _RuleRow(label: l10n.staffPwRuleLength, met: rules.longEnough),
             _RuleRow(label: l10n.staffPwRuleCase, met: rules.mixedCase),
             _RuleRow(label: l10n.staffPwRuleNumber, met: rules.hasNumber),
-            _RuleRow(label: l10n.staffPwRuleDifferent, met: rules.differs),
+            if (showDifferent) _RuleRow(label: l10n.staffPwRuleDifferent, met: rules.differs),
           ],
         ),
       ),
@@ -495,8 +500,8 @@ class _RuleRow extends StatelessWidget {
 }
 
 /// A problem that is not about one field, read out when it appears.
-class _Notice extends StatelessWidget {
-  const _Notice({required this.message});
+class OpsNotice extends StatelessWidget {
+  const OpsNotice({super.key, required this.message});
 
   final String message;
 

@@ -60,6 +60,7 @@ return [
     'pages' => 'الصفحات',
     'notification_templates' => 'قوالب الإشعارات',
     'notification_rules' => 'التحكم بالإشعارات',
+    'whatsapp_updates' => 'تحديثات الطلب عبر واتساب',
     'insights' => 'التحليلات',
     'reports' => 'التقارير',
     'exports' => 'ملفات التصدير',

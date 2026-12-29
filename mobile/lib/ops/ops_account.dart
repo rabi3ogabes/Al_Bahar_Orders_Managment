@@ -107,3 +107,40 @@ String normalizeLoginName(String raw) {
   }
   return out.toString();
 }
+
+/// What `POST /admin/auth/password/forgot` answers. The same whether or not a staff account uses the identifier (the server never
+/// says which): `method` only repeats what kind of identifier was typed.
+@immutable
+class OpsResetRequest {
+  const OpsResetRequest({required this.method, this.phone, this.expiresIn = 300, this.resendIn = 60});
+
+  factory OpsResetRequest.fromJson(JsonMap json) => OpsResetRequest(
+    method: asString(json['method'], 'phone'),
+    phone: asStringOrNull(json['phone']),
+    expiresIn: asInt(json['expires_in'], 300),
+    resendIn: asInt(json['resend_in'], 60),
+  );
+
+  /// `phone`: a 6-digit code was sent (when an account uses the number). `email`: a link was sent instead.
+  final String method;
+
+  /// The number as the server read it (E.164), to send back with the code.
+  final String? phone;
+
+  /// Seconds the code (or the link) stays valid.
+  final int expiresIn;
+
+  /// Seconds before another code may be asked for.
+  final int resendIn;
+
+  bool get byEmail => method == 'email';
+}
+
+/// Is [raw] worth sending as a reset identifier: an e-mail address, or a phone number of 8 to 15 digits (Arabic digits allowed)?
+/// The server has the last word; this only catches a slip before a request is spent.
+bool resetIdentifierLooksValid(String raw) {
+  final text = normalizeLoginName(raw);
+  if (text.contains('@')) return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text);
+  final digits = text.replaceAll(RegExp(r'[\s\-()]'), '');
+  return RegExp(r'^\+?\d{8,15}$').hasMatch(digits);
+}

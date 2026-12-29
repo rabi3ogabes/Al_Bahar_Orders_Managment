@@ -112,7 +112,8 @@ function DeniedHelp({ family }: { family: HelpFamily }) {
 
 /* ───────────── Account → Notifications ───────────── */
 
-function Switch({ on, busy, disabled, label, describedBy, onToggle }: { on: boolean; busy: boolean; disabled: boolean; label: string; describedBy: string; onToggle: () => void }) {
+/** The settings switch of Account → Notifications (also used by the WhatsApp updates card). */
+export function Switch({ on, busy, disabled, label, describedBy, onToggle }: { on: boolean; busy: boolean; disabled: boolean; label: string; describedBy: string; onToggle: () => void }) {
   const { t } = useI18n();
   return (
     <button type="button" role="switch" aria-checked={on} aria-describedby={describedBy} disabled={disabled || busy} onClick={onToggle}

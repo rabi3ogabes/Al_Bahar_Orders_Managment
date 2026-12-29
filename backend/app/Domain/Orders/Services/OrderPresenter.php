@@ -21,6 +21,7 @@ use App\Domain\Payments\Services\PaymentLinks;
 use App\Domain\Ratings\Services\RatingPresenter;
 use App\Domain\Settings\Services\Settings;
 use App\Domain\Wallet\Services\WalletCheckout;
+use App\Support\BluePlate;
 use App\Support\BusinessTime;
 use App\Support\Money;
 use App\Support\Phone;
@@ -79,7 +80,8 @@ class OrderPresenter
             'delivery_extras' => $this->deliveryExtras($o),
             'discounts' => $o->coupons->map(fn ($c) => ['source' => $c->deal_id ? 'deal' : 'promotion', 'label' => app()->getLocale() === 'ar' ? $c->label_ar : $c->label_en, 'code' => $c->code,
                 'amount' => Money::of($c->discount_amount)->jsonSerialize(), 'free_delivery' => $c->free_delivery])->values(),
-            'address' => $o->address_snapshot,
+            // The saved address as it was at checkout, with its blue plate (zone, street, building) as one line (docs/api/BLUE_PLATE.md).
+            'address' => BluePlate::withPlate($o->address_snapshot),
             'customer_notes' => $o->customer_notes,
             'items' => $this->orderedItems($o)->map(fn ($i) => [
                 'id' => $i->id, 'product_id' => $i->product_id, 'variant_id' => $i->product_variant_id, 'sku' => $i->sku,

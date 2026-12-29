@@ -588,9 +588,10 @@ void main() {
       expect(h.adapter.where('POST', '/me/addresses'), isEmpty);
 
       await t.enterText(field(en.recipientPhone), '5512 3456');
-      await t.enterText(field(en.zoneNumber), '٦٦');
-      await t.enterText(field(en.streetNumber), '850');
-      await t.enterText(field(en.buildingNumber), '12');
+      // The blue plate: Arabic digits and a leading zero are read as the number the server saves.
+      await t.enterText(find.byKey(const ValueKey('blue-plate-zone')), '٠٦٦');
+      await t.enterText(find.byKey(const ValueKey('blue-plate-street')), '850');
+      await t.enterText(find.byKey(const ValueKey('blue-plate-building')), '12');
       await t.enterText(field(en.area), '  West Bay  ');
       await t.pump();
       await t.ensureVisible(find.text(en.saveAddress));
