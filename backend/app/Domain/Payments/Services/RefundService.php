@@ -11,6 +11,7 @@ use App\Domain\Orders\Models\Order;
 use App\Domain\Payments\Enums\PaymentStatus as PS;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\Refund;
+use App\Domain\Wallet\Services\WalletRefunds;
 use App\Support\DocumentNumber;
 use App\Support\DomainException;
 use App\Support\Money;
@@ -39,7 +40,7 @@ class RefundService
             throw DomainException::make('refund_amount_invalid');
         }
 
-        return DB::transaction(function () use ($payment, $amount, $reasonCode, $reason, $actor, $idempotencyKey, $method) {
+        return DB::transaction(function () use ($payment, $amount, $reasonCode, $reason, $actor, $idempotencyKey, $method, $system) {
             if ($idempotencyKey && ($existing = Refund::where('idempotency_key', $idempotencyKey)->first())) {
                 // The key is unique across all refunds: reusing it for another payment must never return (or leak) that refund.
                 if ($existing->payment_id !== $payment->id) {
@@ -57,6 +58,8 @@ class RefundService
             if ($amount->greaterThan($remaining)) {
                 throw DomainException::make('refund_exceeds_captured', 422, ['remaining' => $remaining->format()]);
             }
+            // The wallet (docs/api/WALLET.md): money paid from the wallet always goes back to it; an automatic refund follows the destination setting.
+            $method = app(WalletRefunds::class)->destination($p, $method, $system);
             if ($method === 'original' && ! (app(PaymentService::class)->gateway($p->method)->capabilities()['refund_api'] ?? false)) {
                 // Money that came from a bank (a card, a Fawran transfer) goes back to a bank; cash goes back as cash.
                 $method = in_array($p->method, ['sadad', 'fawran'], true) ? 'manual_bank_transfer' : 'manual_cash';
@@ -67,6 +70,13 @@ class RefundService
                 'idempotency_key' => $idempotencyKey, 'requested_by' => $actor?->id,
             ]);
             $this->audit->log('refund.requested', $refund, [], ['amount' => $refund->amount, 'method' => $method, 'reason' => $reasonCode], actor: $actor);
+            // Back into the wallet it came from, or an automatic refund to the wallet: no money leaves the business, so it is credited at once.
+            if (app(WalletRefunds::class)->instant($p, $refund, $system)) {
+                $refund->update(['status' => 'approved', 'approved_at' => now()]);
+                $this->settle($refund, $actor, null);
+
+                return $refund->fresh();
+            }
 
             return $refund;
         });
@@ -112,6 +122,11 @@ class RefundService
 
             if ($r->method === 'original') {
                 return $this->processViaGateway($r, $approver);
+            }
+            if ($r->method === WalletRefunds::METHOD) {
+                $this->settle($r, $approver, null); // "to the wallet (instant)": credited as soon as it is approved
+
+                return $r->fresh();
             }
 
             return $r;
@@ -169,22 +184,30 @@ class RefundService
         return $r->fresh();
     }
 
-    private function settle(Refund $r, User $actor, ?string $reference): void
+    private function settle(Refund $r, ?User $actor, ?string $reference): void
     {
         $p = Payment::whereKey($r->payment_id)->lockForUpdate()->firstOrFail();
         $refunded = Money::of($p->refunded_amount)->plus(Money::of($r->amount));
         if ($refunded->greaterThan(Money::of($p->captured_amount))) {
             throw DomainException::make('refund_exceeds_captured', 422, ['remaining' => $p->refundable()->format()]);
         }
-        $r->update(['status' => 'processed', 'processed_by' => $actor->id, 'processed_at' => now(), 'provider_reference' => $reference]);
+        if ($r->method === WalletRefunds::METHOD) {
+            $reference = app(WalletRefunds::class)->credit($r, $p, $actor);
+        }
+        $r->update(['status' => 'processed', 'processed_by' => $actor?->id, 'processed_at' => now(), 'provider_reference' => $reference]);
         $p->forceFill(['refunded_amount' => $refunded->toDecimal()])->save();
         $full = $refunded->equals(Money::of($p->captured_amount));
         app(PaymentService::class)->setStatus($p, $full ? PS::Refunded : PS::PartiallyRefunded, 'refund '.$r->number);
 
         if ($p->order_id) {
             $order = Order::whereKey($p->order_id)->lockForUpdate()->firstOrFail();
-            $order->forceFill(['refunded_total' => Money::of($order->refunded_total)->plus(Money::of($r->amount))->toDecimal(),
-                'payment_status' => $full ? PS::Refunded : PS::PartiallyRefunded])->save();
+            // The order is fully refunded when everything paid on it came back (an order can have a wallet part and a card part). An order whose
+            // payment is still open (cash to collect) keeps its payment status: the wallet part going back does not make it "refunded".
+            $refundedTotal = Money::of($order->refunded_total)->plus(Money::of($r->amount));
+            $full = $refundedTotal->greaterThanOrEqual(Money::of($order->paid_total));
+            $order->forceFill(['refunded_total' => $refundedTotal->toDecimal()]
+                + ($order->payment_status->isSettled() ? ['payment_status' => $full ? PS::Refunded : PS::PartiallyRefunded] : []))->save();
+            $full = $full && $order->payment_status->isSettled();
             if ($full && $order->user) {
                 app(LoyaltyService::class)->reverseForOrder($order->user, $order->id, 'Order refunded');
             }

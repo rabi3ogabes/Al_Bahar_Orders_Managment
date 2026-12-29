@@ -32,7 +32,8 @@ class PaymentAlerts
     // fawran_unverified: a customer reported a Fawran transfer and nobody has checked the bank account for too long (FawranService::alert).
     public const WARNING = ['amount_unverifiable', 'order_followup_failed', 'status_api_down', 'unmatched_reference', 'fawran_unverified'];
 
-    public const INFO = ['invalid_checksum', 'cancelled_by_customer'];
+    // fawran_overpaid_to_wallet: the difference of a Fawran overpayment went to the customer's wallet (FawranService::verify), for the record.
+    public const INFO = ['invalid_checksum', 'cancelled_by_customer', 'fawran_overpaid_to_wallet'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 

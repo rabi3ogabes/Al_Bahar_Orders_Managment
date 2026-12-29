@@ -59,6 +59,14 @@ final class Quote
 
     public array $paymentMethods = [];
 
+    /** The wallet (docs/api/WALLET.md): the customer asked to use it, what it pays of the grand total, and the block the clients show. */
+    public bool $useWallet = false;
+
+    public Money $walletApplied;
+
+    /** @var array<string, mixed>|null */
+    public ?array $wallet = null;
+
     public array $errors = [];
 
     public array $warnings = [];
@@ -76,6 +84,7 @@ final class Quote
     {
         $this->loyaltyDiscount = Money::zero();
         $this->serviceFee = Money::zero();
+        $this->walletApplied = Money::zero();
     }
 
     public function error(string $code, array $context = []): void
@@ -180,6 +189,9 @@ final class Quote
             'total' => $this->grandTotal()->minor,
             'address' => $this->address?->id,
         ];
+        if ($this->walletApplied->isPositive()) {
+            $canonical['wallet'] = $this->walletApplied->minor; // only when the wallet pays: a quote without it keeps the hash it always had
+        }
 
         return hash('sha256', json_encode($canonical));
     }
@@ -244,7 +256,11 @@ final class Quote
                 'tax' => $this->taxTotal()->jsonSerialize(),
                 'loyalty_discount' => $this->loyaltyDiscount->jsonSerialize(),
                 'grand_total' => $this->grandTotal()->jsonSerialize(),
+                // Paid from the wallet ("0.00" when not used) and what is left for the chosen payment method.
+                'wallet_applied' => $this->walletApplied->jsonSerialize(),
+                'amount_due' => $this->grandTotal()->minus($this->walletApplied)->jsonSerialize(),
             ],
+            'wallet' => $this->wallet,
             'delivery_extras' => array_map(fn (DeliveryExtra $e) => $e->toArray(), $this->deliveryExtras()),
             'discounts' => array_map(fn (AppliedDiscount $d) => $d->toArray(), $this->discounts),
             'promise' => $this->promise,

@@ -2,6 +2,7 @@ import 'package:albahar_customer/core/models/money.dart';
 import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/features/checkout/domain/delivery_promise.dart';
 import 'package:albahar_customer/features/deals/domain/deal_lines.dart';
+import 'package:albahar_customer/features/wallet/domain/wallet_models.dart';
 import 'package:flutter/foundation.dart';
 
 enum FulfillmentType {
@@ -45,6 +46,7 @@ class CheckoutOptions {
     this.loyaltyPoints = 0,
     this.allowSplit = true,
     this.express = false,
+    this.useWallet = false,
   });
 
   final FulfillmentType fulfillmentType;
@@ -60,6 +62,9 @@ class CheckoutOptions {
   final bool allowSplit;
   final bool express;
 
+  /// Pay with the Al Bahar wallet balance first (docs/api/WALLET.md); the chosen method pays what is left.
+  final bool useWallet;
+
   CheckoutOptions copyWith({
     FulfillmentType? fulfillmentType,
     String? Function()? addressId,
@@ -72,6 +77,7 @@ class CheckoutOptions {
     String? Function()? couponCode,
     int? loyaltyPoints,
     bool? allowSplit,
+    bool? useWallet,
   }) => CheckoutOptions(
     fulfillmentType: fulfillmentType ?? this.fulfillmentType,
     addressId: addressId != null ? addressId() : this.addressId,
@@ -85,6 +91,7 @@ class CheckoutOptions {
     loyaltyPoints: loyaltyPoints ?? this.loyaltyPoints,
     allowSplit: allowSplit ?? this.allowSplit,
     express: express,
+    useWallet: useWallet ?? this.useWallet,
   );
 
   JsonMap toJson() => {
@@ -106,6 +113,8 @@ class CheckoutOptions {
     'loyalty_points': loyaltyPoints,
     'allow_split': allowSplit,
     'express': express,
+    // Sent only when asked for, so a request without the wallet is exactly what it always was.
+    if (useWallet) 'use_wallet': true,
   };
 
   @override
@@ -248,6 +257,7 @@ class OrderTotals {
     this.loyaltyDiscount,
     this.dealSavings,
     this.assemblyFee,
+    this.walletPaid,
   });
   factory OrderTotals.fromJson(JsonMap json) => OrderTotals(
     subtotal: Money.maybe(json['subtotal']) ?? Money.zero,
@@ -260,6 +270,7 @@ class OrderTotals {
     loyaltyDiscount: Money.maybe(json['loyalty_discount']),
     dealSavings: Money.lenient(json['deal_savings']),
     assemblyFee: Money.lenient(json['assembly_fee']),
+    walletPaid: Money.lenient(json['wallet_paid']),
     grandTotal: Money.maybe(json['grand_total']) ?? Money.zero,
   );
 
@@ -283,6 +294,9 @@ class OrderTotals {
 
   /// The part of [discount] that comes from deal prices (null or zero: none, and always null from an older server).
   final Money? dealSavings;
+
+  /// An order's part paid from the Al Bahar wallet (`totals.wallet_paid`; null or zero: none, and always null on a quote).
+  final Money? walletPaid;
   final Money grandTotal;
 }
 
@@ -427,6 +441,9 @@ class Quote {
     this.splitChoice = false,
     this.deliveryExtras = const [],
     this.promise,
+    this.wallet,
+    this.walletApplied,
+    this.amountDue,
   });
 
   factory Quote.fromJson(JsonMap json) => Quote(
@@ -446,7 +463,21 @@ class Quote {
     expiresAt: asDate(json['expires_at']),
     deliveryExtras: DeliveryExtra.listFrom(json['delivery_extras']),
     promise: BasketPromise.maybe(json['promise']),
+    wallet: QuoteWallet.maybe(json['wallet']),
+    walletApplied: Money.maybe(asMap(json['totals'])['wallet_applied']),
+    amountDue: Money.maybe(asMap(json['totals'])['amount_due']),
   );
+
+  /// The Al Bahar wallet block (null while the wallet is off, or from an older server).
+  final QuoteWallet? wallet;
+
+  /// Paid from the wallet ("0.00" when not used) and what is left for the chosen way to pay.
+  final Money? walletApplied;
+  final Money? amountDue;
+
+  /// What the checkout shows about the wallet for this quote.
+  WalletAtCheckout get walletView =>
+      WalletAtCheckout.of(wallet, applied: walletApplied, due: amountDue, grand: totals.grandTotal);
 
   /// The dates promised for this basket (informational; null when the dashboard switch is off or from an older server).
   final BasketPromise? promise;

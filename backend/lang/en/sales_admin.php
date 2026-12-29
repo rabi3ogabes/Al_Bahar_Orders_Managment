@@ -323,6 +323,7 @@ return [
     'rc_fraud_suspected' => 'Suspected fraud',
     'rc_duplicate_order' => 'Duplicate order',
     'rc_damaged' => 'Damaged goods',
+    'rc_customer_no_show' => 'Customer never collected (pickup no-show)',
     'rc_other' => 'Other',
     'reason_damaged' => 'Damaged',
     'reason_wrong_item' => 'Wrong item',

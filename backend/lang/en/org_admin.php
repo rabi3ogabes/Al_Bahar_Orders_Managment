@@ -163,6 +163,7 @@ return [
     'action_refund' => 'Refund',
     'action_override' => 'Override',
     'action_verify_transfer' => 'Verify transfer',
+    'action_adjust' => 'Adjust',
     'create_role' => 'Create role',
     'role_created' => 'Role created.',
     'role_saved' => 'Role saved · :added added, :removed removed.',

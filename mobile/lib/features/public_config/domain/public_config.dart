@@ -10,6 +10,7 @@ class PublicConfig {
     this.designedByEn = '',
     this.designedByAr = '',
     this.alternatePhoneEnabled = true,
+    this.walletEnabled = false,
     this.introSlides = const [],
     this.introWelcome,
   });
@@ -22,6 +23,8 @@ class PublicConfig {
       designedByAr: asString(designedBy['ar']).trim(),
       // On until the dashboard says otherwise: an older server, a missing key or a wrong type all mean "ask for it as before".
       alternatePhoneEnabled: asBool(json['alternate_phone_enabled'], true),
+      // The Al Bahar wallet (docs/api/WALLET.md): off unless the dashboard says it is on (an older server has no such key).
+      walletEnabled: json['wallet_enabled'] == true,
       // An older server has no `intro`; a missing or wrongly typed value is "no custom words": the app's own text.
       introSlides: asList(intro['slides']).take(introSlideCount).map(IntroSlideText.fromJson).toList(),
       introWelcome: IntroWelcome.fromJson(intro['welcome']),
@@ -36,6 +39,9 @@ class PublicConfig {
 
   /// Dashboard switch "Alternative phone number" (`alternate_phone_enabled`). Off: the apps neither show nor send the number.
   final bool alternatePhoneEnabled;
+
+  /// Dashboard switch "Customer wallet" (`wallet_enabled`). Off: no wallet page, no checkout choice.
+  final bool walletEnabled;
 
   /// The dashboard's words for the intro slides (Settings → General & brand → Intro screens), in slide order. Shorter than
   /// [introSlideCount] (an older server, nothing cached) means "the app's own words" for the missing slides: use [introSlide].
@@ -58,6 +64,8 @@ class PublicConfig {
   JsonMap toJson() => {
     'designed_by': {'en': designedByEn, 'ar': designedByAr},
     'alternate_phone_enabled': alternatePhoneEnabled,
+    // Kept only when on: an absent key reads as off, so the cached answer of a shop without the wallet is unchanged.
+    if (walletEnabled) 'wallet_enabled': true,
     'intro': {
       'slides': [for (final slide in introSlides) slide.toJson()],
       if (introWelcome case final welcome?) 'welcome': welcome.toJson(),
@@ -70,10 +78,17 @@ class PublicConfig {
       other.designedByEn == designedByEn &&
       other.designedByAr == designedByAr &&
       other.alternatePhoneEnabled == alternatePhoneEnabled &&
+      other.walletEnabled == walletEnabled &&
       other.introWelcome == introWelcome &&
       listEquals(other.introSlides, introSlides);
 
   @override
-  int get hashCode =>
-      Object.hash(designedByEn, designedByAr, alternatePhoneEnabled, introWelcome, Object.hashAll(introSlides));
+  int get hashCode => Object.hash(
+    designedByEn,
+    designedByAr,
+    alternatePhoneEnabled,
+    walletEnabled,
+    introWelcome,
+    Object.hashAll(introSlides),
+  );
 }

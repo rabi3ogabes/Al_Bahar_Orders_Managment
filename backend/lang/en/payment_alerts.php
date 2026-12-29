@@ -41,6 +41,7 @@ return [
         'invalid_checksum' => 'Notice with an invalid signature ignored',
         'cancelled_by_customer' => 'Customer cancelled on SADAD',
         'fawran_overpaid' => 'Fawran transfer was more than the order',
+        'fawran_overpaid_to_wallet' => 'Fawran overpayment added to the customer\'s wallet',
         'fawran_unverified' => 'Fawran transfer waiting too long for a check',
     ],
     'action' => [
@@ -59,6 +60,7 @@ return [
         'invalid_checksum' => 'Usually a wrong key or a forged call. Check the SADAD keys if it repeats.',
         'cancelled_by_customer' => 'No action needed.',
         'fawran_overpaid' => 'The order was marked paid for its own amount. Send the difference back to the customer by bank transfer, then resolve with the transfer reference.',
+        'fawran_overpaid_to_wallet' => 'The order was marked paid for its own amount and the difference was added to the customer\'s wallet. No action needed unless the customer asks for it by bank transfer.',
         'fawran_unverified' => 'A customer reported a Fawran transfer and nobody has confirmed it yet. Check the bank account and verify or reject it on the Fawran transfers page.',
     ],
     // What to do for an alert whose details say which case it is (details.action); falls back to `action` above.

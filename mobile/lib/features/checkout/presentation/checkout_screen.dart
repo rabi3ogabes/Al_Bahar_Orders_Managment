@@ -36,6 +36,7 @@ import 'package:albahar_customer/features/deals/presentation/widgets/deal_line_t
 import 'package:albahar_customer/features/profile/domain/profile_models.dart';
 import 'package:albahar_customer/features/profile/presentation/addresses_screen.dart';
 import 'package:albahar_customer/features/profile/presentation/state/profile_providers.dart';
+import 'package:albahar_customer/features/wallet/presentation/wallet_checkout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -300,6 +301,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     ],
                     const Gap(AppSpace.lg),
                     _StepTitle(l10n.paymentMethod),
+                    // The Al Bahar wallet pays first (docs/api/WALLET.md); shown only while it is on and holds money.
+                    if (quote != null)
+                      WalletCheckoutToggle(
+                        view: quote.walletView,
+                        on: o.useWallet,
+                        onChanged: (v) => controller.update((x) => x.copyWith(useWallet: v)),
+                      ),
                     _PaymentMethods(
                       quote: quote,
                       selected: o.paymentMethod,
@@ -1003,6 +1011,7 @@ class _QuoteSummary extends StatelessWidget {
             ?fee(l10n.loyaltyDiscount, t.loyaltyDiscount, negative: true),
             Divider(color: context.palette.line, height: AppSpace.lg),
             SummaryRow(label: l10n.grandTotal, value: t.grandTotal.formatted, emphasize: true),
+            WalletSummaryRows(view: quote.walletView),
             for (final w in quote.warnings)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.xs),
@@ -1125,7 +1134,10 @@ class _PlaceOrderBar extends StatelessWidget {
                     child: state.quoting
                         ? Text(l10n.calculating, key: const ValueKey('calc'), style: context.text.titleMedium)
                         : Text(
-                            state.quote?.totals.grandTotal.formatted ?? '—',
+                            // What is left to pay once the wallet has paid its part.
+                            (state.quote?.walletView.applied != null ? state.quote?.walletView.due : null)?.formatted ??
+                                state.quote?.totals.grandTotal.formatted ??
+                                '—',
                             key: ValueKey(state.quote?.quoteHash),
                             style: context.text.titleLarge,
                           ),

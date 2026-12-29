@@ -184,6 +184,8 @@ return [
     'ev_order_fawran_verified' => 'تأكيد تحويل فوران',
     'ev_order_fawran_rejected' => 'لم يتم تأكيد تحويل فوران',
     'ev_refund_processed' => 'تمت معالجة الاسترداد',
+    'ev_wallet_credited' => 'إضافة رصيد إلى المحفظة',
+    'ev_wallet_debited' => 'خصم من رصيد المحفظة',
     'ev_auction_starting' => 'المزاد على وشك البدء',
     'ev_auction_outbid' => 'تم تجاوز مزايدتك',
     'ev_auction_won' => 'فزت بالمزاد',

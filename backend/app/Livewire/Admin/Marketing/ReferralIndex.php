@@ -9,6 +9,7 @@ use App\Domain\Marketing\Models\Referral;
 use App\Domain\Marketing\Services\LoyaltyService;
 use App\Domain\Marketing\Services\ReferralService;
 use App\Domain\Settings\Services\Settings;
+use App\Domain\Wallet\Services\WalletService;
 use App\Livewire\Admin\Concerns\WithAdminTable;
 use App\Support\Money;
 use Livewire\Attributes\Locked;
@@ -25,6 +26,11 @@ class ReferralIndex extends Component
 
     private const SHARE = ['share_link', 'share_message_en', 'share_message_ar'];
 
+    /** Timing and protection (docs/api/REFERRALS.md): the return window before a reward, the monthly cap, and the anti-abuse switches. */
+    private const RULES = ['return_window_days', 'monthly_cap', 'new_phone_only', 'review_flagged', 'friend_coupon_at_signup'];
+
+    private const RULE_FLAGS = ['new_phone_only', 'review_flagged', 'friend_coupon_at_signup'];
+
     #[Url(except: 'program')]
     public string $tab = 'program';
 
@@ -40,6 +46,11 @@ class ReferralIndex extends Component
 
     #[Locked]
     public array $baseShare = [];
+
+    public array $rules = [];
+
+    #[Locked]
+    public array $baseRules = [];
 
     public bool $showReject = false;
 
@@ -60,6 +71,34 @@ class ReferralIndex extends Component
         $this->share = collect(self::SHARE)->mapWithKeys(fn ($k) => [$k => (string) ($svc->setting($k) ?? '')])->all();
         $this->baseCfg = $this->cfg;
         $this->baseShare = $this->share;
+        $this->rules = collect(self::RULES)->mapWithKeys(function ($k) use ($svc) {
+            $v = $svc->setting($k) ?? config('platform.referrals.'.$k);
+
+            return [$k => in_array($k, self::RULE_FLAGS, true) ? (bool) $v : (string) (int) $v];
+        })->all();
+        $this->baseRules = $this->rules;
+    }
+
+    public function saveRules(Settings $settings, AuditLogger $audit, ReferralService $svc): void
+    {
+        abort_unless($this->can('marketing.edit'), 403);
+        $d = $this->validate([
+            'rules.return_window_days' => 'required|integer|min:0|max:60', 'rules.monthly_cap' => 'required|integer|min:0|max:1000',
+            'rules.new_phone_only' => 'boolean', 'rules.review_flagged' => 'boolean', 'rules.friend_coupon_at_signup' => 'boolean',
+        ], [], collect(self::RULES)->mapWithKeys(fn ($k) => ['rules.'.$k => __('referrals.admin.f_'.$k)])->all())['rules'];
+        foreach (self::RULES as $k) {
+            $settings->set('referrals.'.$k, in_array($k, self::RULE_FLAGS, true) ? (bool) ($d[$k] ?? false) : (int) $d[$k]);
+        }
+        $audit->log('marketing.referrals_rules_updated', 'referrals', $this->baseRules, $d);
+        $this->load($svc);
+        $this->toast(__('admin.saved'));
+    }
+
+    /** A flagged referral (review queue): pay the rewards after all. Re-checks that the friend's order is still delivered and paid. */
+    public function approve(string $id, ReferralService $svc): void
+    {
+        abort_unless($this->can('marketing.edit'), 403);
+        $this->attempt(fn () => $svc->approve(Referral::where('status', 'review')->findOrFail($id), auth()->user()), __('referrals.admin.approved_ok'));
     }
 
     public function toggle(Settings $settings, AuditLogger $audit): void
@@ -123,7 +162,7 @@ class ReferralIndex extends Component
     public function askReject(string $id): void
     {
         abort_unless($this->can('marketing.edit'), 403);
-        $this->rejectId = Referral::where('status', 'pending')->findOrFail($id)->id;
+        $this->rejectId = Referral::whereIn('status', ['pending', 'qualified', 'review'])->findOrFail($id)->id;
         $this->rejectReason = '';
         $this->resetValidation();
         $this->showReject = true;
@@ -143,7 +182,8 @@ class ReferralIndex extends Component
     {
         $s = trim($this->search);
         $q = Referral::query()->with(['referrer:id,name', 'referee:id,name', 'qualifyingOrder:id,number'])
-            ->when($this->filterStatus, fn ($q, $st) => $q->where('status', $st))
+            ->when($this->tab === 'review', fn ($q) => $q->where('status', 'review'))
+            ->when($this->tab !== 'review' && $this->filterStatus, fn ($q, $st) => $q->where('status', $this->filterStatus))
             ->when($s, fn ($q) => $q->where(fn ($w) => $w->where('code', 'ilike', "%{$s}%")
                 ->orWhereIn('referrer_id', User::where('name', 'ilike', "%{$s}%")->select('id'))->orWhereIn('referee_id', User::where('name', 'ilike', "%{$s}%")->select('id'))));
         $counts = Referral::selectRaw('status, count(*) n')->groupBy('status')->pluck('n', 'status');
@@ -155,10 +195,13 @@ class ReferralIndex extends Component
             'canEdit' => $this->can('marketing.edit'),
             'rewardsDirty' => $this->cfg !== $this->baseCfg,
             'shareDirty' => $this->share !== $this->baseShare,
-            'rows' => $this->tab === 'referrals' ? $q->orderByDesc('created_at')->paginate($this->perPage) : null,
+            'rulesDirty' => $this->rules !== $this->baseRules,
+            'rows' => in_array($this->tab, ['referrals', 'review'], true) ? $q->orderByDesc('created_at')->paginate($this->perPage) : null,
             'promotions' => Promotion::where('requires_coupon', true)->where('is_active', true)->orderBy('name_en')->get(['id', 'name_en', 'name_ar']),
             'stats' => ['referrers' => Referral::distinct('referrer_id')->count('referrer_id'), 'signed_up' => (int) $counts->sum(), 'pending' => (int) ($counts['pending'] ?? 0),
-                'rewarded' => (int) ($counts['rewarded'] ?? 0), 'rejected' => (int) ($counts['rejected'] ?? 0), 'value' => $value],
+                'rewarded' => (int) ($counts['rewarded'] ?? 0), 'rejected' => (int) ($counts['rejected'] ?? 0), 'value' => $value,
+                'qualified' => (int) ($counts['qualified'] ?? 0), 'review' => (int) ($counts['review'] ?? 0)],
+            'walletOn' => app(WalletService::class)->enabled(),
             'loyaltyOff' => ! app(LoyaltyService::class)->enabled(),
             'perPoint' => $perPoint,
             'example' => $this->example(),

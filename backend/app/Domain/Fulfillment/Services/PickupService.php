@@ -265,7 +265,7 @@ class PickupService
 
             if ($order->payment_method === 'pay_at_pickup' && ! $order->payment_status->isSettled()) {
                 if (! $collection) {
-                    throw DomainException::make('pickup_payment_required', 409, ['amount' => Money::of($order->grand_total)->format()]);
+                    throw DomainException::make('pickup_payment_required', 409, ['amount' => Money::of($order->grand_total)->minus(Money::of($order->paid_total))->format()]);
                 }
                 $payment = Payment::where('order_id', $order->id)->latest('attempt')->firstOrFail();
                 app(PaymentService::class)->recordCollection($payment, $f, $staff, $collection['tender'], $collection['amount'], $collection['receipt_reference'] ?? null);

@@ -19,6 +19,7 @@ use App\Domain\Payments\Models\FawranTransfer;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\PaymentAlert;
 use App\Domain\Payments\Models\PaymentTransaction;
+use App\Domain\Wallet\Services\WalletService;
 use App\Support\BusinessTime;
 use App\Support\DomainException;
 use App\Support\InvalidMoney;
@@ -326,8 +327,19 @@ final class FawranService
             ], ['order' => $order->number, 'note' => $note, 'overpaid' => $over->isPositive() ? $over->toDecimal() : null, 'bank_reference' => $t->bank_reference],
                 branchId: $t->branch_id, actor: $staff);
             if ($over->isPositive()) {
-                $raise[] = ['fawran_overpaid', $t->id, $payment, $t->bank_reference, $over->toDecimal(),
-                    ['order' => $order->number, 'expected' => $expected->toDecimal(), 'received' => $got->toDecimal(), 'difference' => $over->toDecimal(), 'transfer_id' => $t->id]];
+                $details = ['order' => $order->number, 'expected' => $expected->toDecimal(), 'received' => $got->toDecimal(), 'difference' => $over->toDecimal(), 'transfer_id' => $t->id];
+                // With the wallet switched on, the difference goes straight to the customer's wallet (docs/api/WALLET.md) and finance gets a note for
+                // the record; without it, a critical alert asks finance to send the difference back by bank transfer.
+                $customer = $order->user_id !== null ? User::find($order->user_id) : null;
+                $wallet = app(WalletService::class);
+                if ($customer !== null && $wallet->enabled()) {
+                    $entry = $wallet->credit($customer, $over, 'fawran_overpayment', 'Fawran transfer was more than order '.$order->number, 'fawran-overpaid:'.$t->id, $staff,
+                        ['order_id' => $order->id, 'reference_type' => 'fawran_transfer', 'reference_id' => $t->id]);
+                    $payment->forceFill(['metadata' => array_merge($payment->metadata ?? [], ['fawran_overpaid' => ($payment->metadata['fawran_overpaid'] ?? []) + ['wallet_entry_id' => $entry->id]])])->save();
+                    $raise[] = ['fawran_overpaid_to_wallet', $t->id, $payment, $t->bank_reference, $over->toDecimal(), $details + ['wallet_entry_id' => $entry->id]];
+                } else {
+                    $raise[] = ['fawran_overpaid', $t->id, $payment, $t->bank_reference, $over->toDecimal(), $details];
+                }
             }
             $this->tell($order, 'order.fawran_verified');
 

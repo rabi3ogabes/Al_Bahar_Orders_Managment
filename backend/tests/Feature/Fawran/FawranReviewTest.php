@@ -100,6 +100,23 @@ it('confirms more than the order cost for the order amount and asks finance to s
     expect((string) $alert->amount)->toBe('25.50')->and($alert->payment_id)->toBe($p->id)->and($alert->resolved_at)->toBeNull();
 });
 
+it('adds the overpayment to the customer wallet when the wallet is on, with a note for finance instead of a critical alert', function () {
+    app(\App\Domain\Settings\Services\Settings::class)->set('wallet.enabled', true);
+    actingAsStaff($this->mgrA);
+    $received = Money::of($this->expected)->plus(Money::of('25.50'))->toDecimal();
+    decide($this->t->id, 'verify', ['received_amount' => $received, 'confirm_checked_bank' => true])->assertOk();
+    // Deciding again cannot credit twice (the credit is keyed to the transfer).
+    decide($this->t->id, 'verify', ['received_amount' => $received, 'confirm_checked_bank' => true])->assertStatus(409);
+    $p = Payment::find($this->t->payment_id);
+    $customer = \App\Domain\Identity\Models\User::find($this->order->user_id);
+    expect((string) $p->captured_amount)->toBe($this->expected)
+        ->and(app(\App\Domain\Wallet\Services\WalletService::class)->balance($customer)->toDecimal())->toBe('25.50')
+        ->and($p->metadata['fawran_overpaid']['wallet_entry_id'])->not->toBeNull()
+        ->and(PaymentAlert::where('code', 'fawran_overpaid')->count())->toBe(0);
+    $alert = PaymentAlert::where('code', 'fawran_overpaid_to_wallet')->sole();
+    expect($alert->severity)->toBe('info')->and((string) $alert->amount)->toBe('25.50');
+});
+
 it('decides once: a second decision is refused', function () {
     actingAsStaff($this->mgrA);
     decide($this->t->id, 'verify', ['received_amount' => $this->expected, 'confirm_checked_bank' => true])->assertOk();

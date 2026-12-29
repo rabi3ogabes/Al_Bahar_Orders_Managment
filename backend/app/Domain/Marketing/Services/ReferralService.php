@@ -9,22 +9,31 @@ use App\Domain\Marketing\Models\Promotion;
 use App\Domain\Marketing\Models\Referral;
 use App\Domain\Notifications\Services\NotificationService;
 use App\Domain\Orders\Models\Order;
+use App\Domain\Orders\Models\UserAddress;
 use App\Domain\Settings\Services\Settings;
+use App\Domain\Wallet\Services\WalletService;
 use App\Support\BusinessTime;
 use App\Support\DomainException;
 use App\Support\Money;
+use App\Support\Phone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Referral programme (switched on by an admin in Marketing → Referrals; off by default).
  *
- * Fraud controls: no self-referral, one referrer per friend, no auto-reward when the two accounts share a device,
- * and a reward only after the friend's FIRST order is completed and still paid for (never on sign-up alone, never
- * for a cancelled or refunded order). Same phone / same address are shown to staff as flags.
+ * Fraud controls: no self-referral, one referrer per friend, the friend must be a NEW phone number (setting `new_phone_only`),
+ * and a reward only after the friend's FIRST order is completed (delivered or collected), still paid for, AND the return window
+ * (`return_window_days`, default 7) has passed without a cancellation or refund. Never on sign-up alone.
+ * Same phone / device / address as the referrer, or a referrer past the monthly cap (`monthly_cap`, default 10), send the referral to
+ * the dashboard review queue (status `review`), where staff approve or reject it (audited).
  *
- * Rewards per side are either a balance (loyalty points worth the QAR amount, since points are the customer's
- * wallet) or a personal single-use coupon of a promotion. A referral is rewarded at most once.
+ * Statuses: pending (signed up) → qualified (first order done, waiting for eligible_at) → rewarded | review | rejected.
+ *
+ * Rewards per side are either a balance (credited to the Al Bahar wallet while it is switched on, otherwise loyalty points
+ * worth the QAR amount) or a personal single-use coupon of a promotion. The invited friend's coupon is given at sign-up
+ * (`friend_coupon_at_signup`) so it is a welcome discount on the first order. A referral is rewarded at most once.
+ * docs/api/REFERRALS.md
  */
 class ReferralService
 {
@@ -36,6 +45,7 @@ class ReferralService
         private readonly NotificationService $notify,
         private readonly PersonalCouponIssuer $coupons,
         private readonly AuditLogger $audit,
+        private readonly WalletService $wallet,
     ) {}
 
     public function enabled(): bool
@@ -77,14 +87,55 @@ class ReferralService
         if (! $referrer || $referrer->id === $referee->id || Referral::where('referee_id', $referee->id)->exists()) {
             return null;
         }
-        $sharedDevice = $deviceId && UserDevice::where('user_id', $referrer->id)->where('device_id', $deviceId)->exists();
+        // A friend signing up on the referrer's own phone is flagged: the referral waits for staff review instead of paying out on its own.
+        $flags = $deviceId && UserDevice::where('user_id', $referrer->id)->where('device_id', $deviceId)->exists() ? ['shared_device'] : [];
+        $base = ['referrer_id' => $referrer->id, 'referee_id' => $referee->id, 'code' => $referrer->referral_code];
+        if ($this->rule('new_phone_only', true) && ! $this->phoneIsNew($referee)) {
+            return Referral::create($base + ['status' => 'rejected', 'rejection_reason' => 'phone_not_new', 'rejected_at' => now(), 'fraud_flags' => [...$flags, 'phone_not_new']]);
+        }
+        $ref = Referral::create($base + ['status' => 'pending', 'fraud_flags' => $flags]);
+        $this->welcomeCoupon($ref, $referee);
 
-        return Referral::create(['referrer_id' => $referrer->id, 'referee_id' => $referee->id, 'code' => $referrer->referral_code,
-            'status' => $sharedDevice ? 'rejected' : 'pending', 'rejection_reason' => $sharedDevice ? 'shared_device' : null,
-            'rejected_at' => $sharedDevice ? now() : null, 'fraud_flags' => $sharedDevice ? ['shared_device'] : []]);
+        return $ref;
     }
 
-    /** Called when an order completes: rewards the referral of its customer if every rule holds. */
+    /** The invited friend's welcome discount: their coupon is issued at sign-up so it is used on the first order (not for a flagged sign-up). */
+    private function welcomeCoupon(Referral $ref, User $referee): void
+    {
+        if (($ref->fraud_flags ?? []) !== [] || ! $this->rule('friend_coupon_at_signup', true) || $this->reward('friend')['type'] !== 'coupon') {
+            return;
+        }
+        try {
+            $r = $this->grant('friend', $referee, $ref);
+            $ref->update(['referee_reward_type' => $r['type'], 'referee_coupon_code' => $r['code']]);
+            $this->audit->log('marketing.referral_welcome_coupon', $ref, [], ['referee' => $referee->id, 'coupon' => $r['code']]);
+        } catch (DomainException) {
+            // The promotion is off or missing: the friend gets the coupon when the referral is rewarded instead (as before).
+        }
+    }
+
+    /** True when the friend's phone was never on another account's order or address (a new customer, not a returning one under a new name). */
+    private function phoneIsNew(User $u): bool
+    {
+        $phone = Phone::normalize($u->phone);
+        if ($phone === null) {
+            return true;
+        }
+        $otherOrders = Order::where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', '!=', $u->id))
+            ->where(fn ($q) => $q->where('customer_phone', $phone)->orWhere('alternate_phone', $phone));
+
+        return ! $otherOrders->exists() && ! UserAddress::where('user_id', '!=', $u->id)->where('recipient_phone', $phone)->exists();
+    }
+
+    private function rule(string $key, mixed $default = null): mixed
+    {
+        return $this->settings->get('referrals.'.$key, $default ?? config('platform.referrals.'.$key));
+    }
+
+    /**
+     * Called when an order completes: the friend's first order QUALIFIES the referral (every rule checked here), and the reward waits for the
+     * return window (eligible_at). With a window of 0 days it is settled at once.
+     */
     public function qualify(Order $order): void
     {
         if (! $order->user_id || ! $this->enabled()) {
@@ -96,40 +147,26 @@ class ReferralService
             if (! $ref || ! in_array($order->status->value, ['completed', 'partially_cancelled'], true)) {
                 return null;
             }
-            $paid = Money::of($order->paid_total);
-            $net = ($paid->isPositive() ? $paid : Money::of($order->grand_total))->minus(Money::of($order->refunded_total))->minus(Money::of($order->delivery_fee_total));
-            if (! $net->isPositive() || in_array($order->payment_status->value, ['refunded', 'failed', 'cancelled', 'expired'], true)) {
+            if (! $this->stillPaid($order)) {
                 return null; // refunded or unpaid: nothing to reward (a later order may still qualify)
             }
             if (Order::where('user_id', $order->user_id)->whereKeyNot($order->id)->whereIn('status', ['completed', 'partially_cancelled'])->exists()) {
                 return $this->close($ref, 'not_first_order');
             }
-            if ($net->lessThan($this->minOrder())) {
+            if ($this->net($order)->lessThan($this->minOrder())) {
                 return $this->close($ref, 'below_minimum');
             }
             if (($order->placed_at ?? $order->created_at)->gt($ref->created_at->copy()->addDays(max(1, (int) $this->setting('validity_days'))))) {
                 return $this->close($ref, 'expired');
             }
-            $referrer = User::whereKey($ref->referrer_id)->lockForUpdate()->first(); // serialises the per-referrer cap
+            $referrer = User::whereKey($ref->referrer_id)->lockForUpdate()->first(); // serialises the per-referrer caps
             $referee = User::find($ref->referee_id);
-            $cap = (int) $this->setting('max_rewards_per_referrer');
-            if ($cap > 0 && Referral::where('referrer_id', $ref->referrer_id)->where('status', 'rewarded')->count() >= $cap) {
-                return $this->close($ref, 'referrer_cap_reached');
-            }
+            $days = max(0, (int) $this->rule('return_window_days', 7));
+            $ref->update(['status' => 'qualified', 'qualifying_order_id' => $order->id, 'eligible_at' => now()->addDays($days),
+                'fraud_flags' => array_values(array_unique(array_merge($ref->fraud_flags ?? [], $this->fraudFlags($referrer, $referee))))]);
+            $this->audit->log('marketing.referral_qualified', $ref, ['status' => 'pending'], ['status' => 'qualified', 'order' => $order->id, 'eligible_at' => $ref->eligible_at?->toIso8601String()]);
 
-            $update = ['status' => 'rewarded', 'qualifying_order_id' => $order->id, 'rewarded_at' => now(),
-                'fraud_flags' => array_values(array_unique(array_merge($ref->fraud_flags ?? [], $this->fraudFlags($referrer, $referee))))];
-            $given = [];
-            foreach (self::SIDES as $side) {
-                $col = $side === 'friend' ? 'referee' : 'referrer';
-                $r = $this->grant($side, $side === 'friend' ? $referee : $referrer, $ref);
-                $given[$side] = $r;
-                $update += [$col.'_reward_type' => $r['type'], $col.'_reward_points' => $r['points'], $col.'_reward_value' => $r['value'], $col.'_coupon_code' => $r['code']];
-            }
-            $ref->update($update);
-            $this->audit->log('marketing.referral_rewarded', $ref, [], ['referrer' => $ref->referrer_id, 'referee' => $ref->referee_id, 'order' => $order->id], ['referrer_reward' => $given['referrer']['type'], 'friend_reward' => $given['friend']['type']]);
-
-            return ['ref' => $ref, 'given' => $given, 'referrer' => $referrer, 'referee' => $referee];
+            return $days === 0 ? $this->settle($ref, $order, $referrer, $referee) : null;
         });
 
         if ($granted) {
@@ -137,16 +174,128 @@ class ReferralService
         }
     }
 
-    /** Staff decision: stop a pending referral from ever being rewarded. */
+    /**
+     * Scheduled (referrals:release): settles every qualified referral whose return window has passed. The order must still be completed and paid
+     * for (a cancellation or refund in the window closes it); a flagged one, or a referrer past the monthly cap, goes to the review queue.
+     */
+    public function releaseDue(int $limit = 200): int
+    {
+        $done = 0;
+        foreach (Referral::where('status', 'qualified')->where('eligible_at', '<=', now())->orderBy('eligible_at')->limit($limit)->pluck('id') as $id) {
+            $granted = DB::transaction(function () use ($id): ?array {
+                $ref = Referral::whereKey($id)->where('status', 'qualified')->lockForUpdate()->first();
+                if (! $ref) {
+                    return null;
+                }
+                $referrer = User::whereKey($ref->referrer_id)->lockForUpdate()->first();
+                $order = Order::find($ref->qualifying_order_id);
+
+                return $this->settle($ref, $order, $referrer, User::find($ref->referee_id));
+            });
+            if ($granted) {
+                $this->announce($granted['ref'], $granted['given'], $granted['referrer'], $granted['referee']);
+            }
+            $done++;
+        }
+
+        return $done;
+    }
+
+    /** Staff decision on a referral in the review queue: pay it out (the order is checked again). */
+    public function approve(Referral $ref, User $staff, ?string $note = null): void
+    {
+        $granted = DB::transaction(function () use ($ref, $staff, $note): array {
+            $locked = Referral::whereKey($ref->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== 'review') {
+                throw new DomainException('referral_not_in_review', __('referrals.errors.not_in_review'), 409);
+            }
+            $order = Order::find($locked->qualifying_order_id);
+            if ($order === null || ! in_array($order->status->value, ['completed', 'partially_cancelled'], true) || ! $this->stillPaid($order)) {
+                throw new DomainException('referral_order_not_valid', __('referrals.errors.order_not_valid'), 409);
+            }
+            $locked->update(['reviewed_by' => $staff->id, 'reviewed_at' => now(), 'review_note' => $note !== null ? Str::limit(trim($note), 250, '') : null]);
+            $this->audit->log('marketing.referral_approved', $locked, ['status' => 'review'], ['status' => 'rewarded', 'note' => $locked->review_note], actor: $staff);
+
+            return $this->payOut($locked, $order, User::whereKey($locked->referrer_id)->lockForUpdate()->firstOrFail(), User::findOrFail($locked->referee_id), $staff);
+        });
+        $this->announce($granted['ref'], $granted['given'], $granted['referrer'], $granted['referee']);
+    }
+
+    /** Settles a qualified referral (in its transaction, the referral and the referrer locked): closes, sends to review, or pays out. */
+    private function settle(Referral $ref, ?Order $order, User $referrer, ?User $referee): ?array
+    {
+        if ($order === null || $referee === null || ! in_array($order->status->value, ['completed', 'partially_cancelled'], true)) {
+            return $this->close($ref, 'order_cancelled');
+        }
+        if (! $this->stillPaid($order)) {
+            return $this->close($ref, 'order_refunded');
+        }
+        $cap = (int) $this->setting('max_rewards_per_referrer');
+        if ($cap > 0 && Referral::where('referrer_id', $ref->referrer_id)->where('status', 'rewarded')->count() >= $cap) {
+            return $this->close($ref, 'referrer_cap_reached');
+        }
+        $flags = $ref->fraud_flags ?? [];
+        $monthly = (int) $this->rule('monthly_cap', 10);
+        if ($monthly > 0 && Referral::where('referrer_id', $ref->referrer_id)->where('status', 'rewarded')->where('rewarded_at', '>=', BusinessTime::toUtc(BusinessTime::now()->startOfMonth()))->count() >= $monthly) {
+            $flags[] = 'monthly_cap';
+        }
+        if (in_array('monthly_cap', $flags, true) || ($flags !== [] && $this->rule('review_flagged', true))) {
+            $ref->update(['status' => 'review', 'fraud_flags' => array_values(array_unique($flags))]);
+            $this->audit->log('marketing.referral_flagged', $ref, ['status' => 'qualified'], ['status' => 'review', 'flags' => $ref->fraud_flags]);
+
+            return null;
+        }
+
+        return $this->payOut($ref, $order, $referrer, $referee);
+    }
+
+    /** Gives both sides their reward (the friend's coupon only when not already given at sign-up) and marks the referral rewarded. */
+    private function payOut(Referral $ref, Order $order, User $referrer, User $referee, ?User $staff = null): array
+    {
+        $update = ['status' => 'rewarded', 'qualifying_order_id' => $order->id, 'rewarded_at' => now()];
+        $given = [];
+        foreach (self::SIDES as $side) {
+            $col = $side === 'friend' ? 'referee' : 'referrer';
+            if ($side === 'friend' && $ref->referee_reward_type !== null) {
+                $given[$side] = ['type' => null, 'points' => null, 'value' => null, 'code' => null, 'expires' => null]; // the welcome coupon, given at sign-up
+
+                continue;
+            }
+            $r = $this->grant($side, $side === 'friend' ? $referee : $referrer, $ref);
+            $given[$side] = $r;
+            $update += [$col.'_reward_type' => $r['type'], $col.'_reward_points' => $r['points'], $col.'_reward_value' => $r['value'], $col.'_coupon_code' => $r['code']];
+        }
+        $ref->update($update);
+        $this->audit->log('marketing.referral_rewarded', $ref, [], ['referrer' => $ref->referrer_id, 'referee' => $ref->referee_id, 'order' => $order->id], ['referrer_reward' => $given['referrer']['type'], 'friend_reward' => $given['friend']['type']], actor: $staff);
+
+        return ['ref' => $ref, 'given' => $given, 'referrer' => $referrer, 'referee' => $referee];
+    }
+
+    /** What the friend paid for the order, less refunds and delivery. */
+    private function net(Order $order): Money
+    {
+        $paid = Money::of($order->paid_total);
+
+        return ($paid->isPositive() ? $paid : Money::of($order->grand_total))->minus(Money::of($order->refunded_total))->minus(Money::of($order->delivery_fee_total));
+    }
+
+    private function stillPaid(Order $order): bool
+    {
+        return $this->net($order)->isPositive() && ! in_array($order->payment_status->value, ['refunded', 'failed', 'cancelled', 'expired'], true);
+    }
+
+    /** Staff decision: stop a referral that is not rewarded yet (signed up, waiting for the window, or in review) from ever being rewarded. */
     public function reject(Referral $ref, User $staff, string $reason): void
     {
         DB::transaction(function () use ($ref, $staff, $reason) {
             $locked = Referral::whereKey($ref->id)->lockForUpdate()->firstOrFail();
-            if ($locked->status !== 'pending') {
+            if (! in_array($locked->status, ['pending', 'qualified', 'review'], true)) {
                 throw DomainException::make('referral_not_pending');
             }
-            $locked->update(['status' => 'rejected', 'rejection_reason' => Str::limit(trim($reason), 250, ''), 'rejected_by' => $staff->id, 'rejected_at' => now()]);
-            $this->audit->log('marketing.referral_rejected', $locked, ['status' => 'pending'], ['status' => 'rejected', 'reason' => $locked->rejection_reason], actor: $staff);
+            $from = $locked->status;
+            $locked->update(['status' => 'rejected', 'rejection_reason' => Str::limit(trim($reason), 250, ''), 'rejected_by' => $staff->id, 'rejected_at' => now()]
+                + ($from === 'review' ? ['reviewed_by' => $staff->id, 'reviewed_at' => now()] : []));
+            $this->audit->log('marketing.referral_rejected', $locked, ['status' => $from], ['status' => 'rejected', 'reason' => $locked->rejection_reason], actor: $staff);
         });
     }
 
@@ -173,6 +322,13 @@ class ReferralService
     {
         $r = $this->reward($side);
         $none = ['type' => null, 'points' => null, 'value' => null, 'code' => null, 'expires' => null];
+        if ($r['type'] === 'balance' && $this->wallet->enabled()) {
+            // The Al Bahar wallet is on: the reward is money in the wallet (once per referral and side), not loyalty points.
+            $this->wallet->credit($to, $r['amount'], 'referral_reward', $side === 'referrer' ? 'Referral reward: friend\'s first order' : 'Welcome reward: invited by a friend',
+                'referral:'.$ref->id.':'.$side, null, ['reference_type' => 'referral', 'reference_id' => $ref->id], notify: false);
+
+            return ['type' => 'wallet', 'points' => null, 'value' => $r['amount']->toDecimal(), 'code' => null, 'expires' => null];
+        }
         if ($r['type'] === 'balance') {
             $perPoint = $this->loyalty->pointValue()->minor;
             $points = $perPoint > 0 ? (int) round($r['amount']->minor / $perPoint) : 0;
@@ -214,7 +370,7 @@ class ReferralService
             $locale = $user->preferredLocale();
             $reward = $g['type'] === 'coupon'
                 ? __('referrals.value_coupon', ['code' => $g['code'], 'date' => $g['expires']], $locale)
-                : __('referrals.value_balance', ['amount' => Money::of($g['value'])->format($locale)], $locale);
+                : __($g['type'] === 'wallet' ? 'referrals.value_wallet' : 'referrals.value_balance', ['amount' => Money::of($g['value'])->format($locale)], $locale);
             $this->notify->notify($user, $event, ['friend' => Str::before(trim($referee->name), ' '), 'reward' => $reward, 'deep_link' => 'albahar://referral']);
         }
     }
@@ -229,7 +385,8 @@ class ReferralService
             return null;
         }
         $name = $r['type'] === 'coupon' ? (Promotion::find($r['promotion_id'])?->localized('name', $locale) ?? '') : '';
-        $text = __("referrals.{$side}_{$r['type']}", ['amount' => $r['amount']->format($locale), 'name' => $name], $locale);
+        $key = $r['type'] === 'balance' && $this->wallet->enabled() ? "referrals.{$side}_wallet" : "referrals.{$side}_{$r['type']}";
+        $text = __($key, ['amount' => $r['amount']->format($locale), 'name' => $name], $locale);
         $min = $this->minOrder();
 
         return $min->isPositive() ? $text.' '.__('referrals.min_order', ['amount' => $min->format($locale)], $locale) : $text;
@@ -261,7 +418,8 @@ class ReferralService
     /** Counts for the staff customer page; independent of whether the programme is on. */
     public function staffSummary(User $user): array
     {
-        return ['code' => $user->referral_code, 'referred_count' => Referral::where('referrer_id', $user->id)->count(), 'rewarded_count' => Referral::where('referrer_id', $user->id)->where('status', 'rewarded')->count()];
+        return ['code' => $user->referral_code, 'referred_count' => Referral::where('referrer_id', $user->id)->count(), 'rewarded_count' => Referral::where('referrer_id', $user->id)->where('status', 'rewarded')->count(),
+            'review_count' => Referral::where('referrer_id', $user->id)->where('status', 'review')->count()];
     }
 
     /** Customer API payload. Hidden entirely while the programme is off. */
@@ -271,13 +429,15 @@ class ReferralService
             return ['enabled' => false];
         }
         $locale = $user->preferredLocale();
-        $rows = Referral::where('referrer_id', $user->id)->orderByDesc('created_at')->limit(50)->get(['id', 'referee_id', 'status', 'created_at', 'rewarded_at', 'referrer_reward_type', 'referrer_reward_value', 'referrer_coupon_code']);
+        $rows = Referral::where('referrer_id', $user->id)->orderByDesc('created_at')->limit(50)->get(['id', 'referee_id', 'status', 'created_at', 'rewarded_at', 'eligible_at', 'referrer_reward_type', 'referrer_reward_value', 'referrer_coupon_code']);
         $names = User::whereIn('id', $rows->pluck('referee_id'))->pluck('name', 'id');
         $counts = Referral::where('referrer_id', $user->id)->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
         $reward = $this->reward('referrer');
         $earned = Money::of((string) Referral::where('referrer_id', $user->id)->where('status', 'rewarded')->sum('referrer_reward_value'));
         $pending = (int) ($counts['pending'] ?? 0);
+        $ordered = (int) ($counts['qualified'] ?? 0) + (int) ($counts['review'] ?? 0); // first order done, reward on its way
         $cap = (int) $this->setting('max_rewards_per_referrer');
+        $welcome = Referral::where('referee_id', $user->id)->whereNotNull('referee_coupon_code')->whereIn('status', ['pending', 'qualified', 'review'])->value('referee_coupon_code');
 
         return [
             'enabled' => true,
@@ -291,17 +451,23 @@ class ReferralService
             'max_rewards' => $cap > 0 ? $cap : null,
             'referred_count' => (int) $counts->sum(),
             'pending_count' => $pending,
+            'ordered_count' => $ordered,
             'rewarded_count' => (int) ($counts['rewarded'] ?? 0),
             'earned_total' => $earned->jsonSerialize(),
-            'pending_total' => $reward['type'] === 'balance' ? Money::ofMinor($reward['amount']->minor * $pending)->jsonSerialize() : null,
+            'pending_total' => $reward['type'] === 'balance' ? Money::ofMinor($reward['amount']->minor * ($pending + $ordered))->jsonSerialize() : null,
+            'return_window_days' => max(0, (int) $this->rule('return_window_days', 7)),
+            'reward_to' => $reward['type'] === 'balance' ? ($this->wallet->enabled() ? 'wallet' : 'points') : $reward['type'],
+            // The friend's own welcome coupon for their first order, when they joined with a code (null otherwise).
+            'welcome_coupon' => $welcome,
             'friends' => $rows->map(fn (Referral $r) => [
                 'name' => Str::before(trim((string) ($names[$r->referee_id] ?? '')), ' ') ?: '—',
                 'status' => match ($r->status) {
-                    'rewarded' => 'rewarded', 'pending' => 'pending', default => 'closed'
+                    'rewarded' => 'rewarded', 'pending' => 'pending', 'qualified', 'review' => 'ordered', default => 'closed'
                 },
                 'joined_at' => BusinessTime::iso($r->created_at),
                 'rewarded_at' => BusinessTime::iso($r->rewarded_at),
-                'reward' => $r->status === 'rewarded' ? ($r->referrer_reward_type === 'coupon' ? ['type' => 'coupon', 'code' => $r->referrer_coupon_code] : ($r->referrer_reward_type === 'balance' ? ['type' => 'balance', 'amount' => Money::of($r->referrer_reward_value)->jsonSerialize()] : null)) : null,
+                'reward_expected_at' => $r->status === 'qualified' ? BusinessTime::iso($r->eligible_at) : null,
+                'reward' => $r->status === 'rewarded' ? ($r->referrer_reward_type === 'coupon' ? ['type' => 'coupon', 'code' => $r->referrer_coupon_code] : (in_array($r->referrer_reward_type, ['balance', 'wallet'], true) ? ['type' => 'balance', 'amount' => Money::of($r->referrer_reward_value)->jsonSerialize(), 'to' => $r->referrer_reward_type === 'wallet' ? 'wallet' : 'points'] : null)) : null,
             ])->values()->all(),
         ];
     }

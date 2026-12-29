@@ -49,6 +49,10 @@ final class SchedulerHeartbeat
         'substitutions:expire' => 1,
         'orders:remind-unaccepted' => 1,
         'dispatch:watchdog' => 1,
+        // Customer wallet and refer-a-friend (docs/api/WALLET.md, docs/api/REFERRALS.md).
+        'wallet:expire' => 1440,
+        'wallet:verify' => 1440,
+        'referrals:release' => 60,
     ];
 
     /** Tasks that run every few seconds write at most once per this many seconds (a heartbeat a minute is plenty to see them alive). */

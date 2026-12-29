@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { get } from './api';
-import { altPhoneEnabled, parseCachedConfig, type AppConfig } from './appConfigCore';
+import { altPhoneEnabled, parseCachedConfig, referralsEnabled, walletEnabled, type AppConfig } from './appConfigCore';
 
 const KEY = 'albahar.app-config';
 
@@ -17,7 +17,7 @@ export function useAppConfig(): AppConfig {
     queryKey: ['app-config'],
     queryFn: async () => {
       const data = (await get<{ data: AppConfig }>('/app-config')).data;
-      try { localStorage.setItem(KEY, JSON.stringify({ alternate_phone_enabled: data.alternate_phone_enabled })); } catch { /* private mode: the live value still works */ }
+      try { localStorage.setItem(KEY, JSON.stringify({ alternate_phone_enabled: data.alternate_phone_enabled, wallet_enabled: data.wallet_enabled, referrals_enabled: data.referrals_enabled })); } catch { /* private mode: the live value still works */ }
       return data;
     },
     placeholderData: cached,
@@ -29,3 +29,8 @@ export function useAppConfig(): AppConfig {
 
 /** Does the dashboard switch "Ask for an alternative phone number" allow the field in the profile and at checkout? */
 export const useAltPhoneEnabled = (): boolean => altPhoneEnabled(useAppConfig());
+
+/** Is the Al Bahar wallet switched on in the dashboard (Settings → Wallet)? */
+export const useWalletEnabled = (): boolean => walletEnabled(useAppConfig());
+/** Is refer-a-friend switched on (Marketing → Refer a friend)? */
+export const useReferralsEnabled = (): boolean => referralsEnabled(useAppConfig());

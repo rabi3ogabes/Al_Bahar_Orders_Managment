@@ -42,6 +42,7 @@ import 'package:albahar_customer/features/settings/presentation/delete_account_s
 import 'package:albahar_customer/features/settings/presentation/settings_screen.dart';
 import 'package:albahar_customer/features/support/presentation/cms_page_screen.dart';
 import 'package:albahar_customer/features/support/presentation/support_screens.dart';
+import 'package:albahar_customer/features/wallet/presentation/wallet_screen.dart';
 import 'package:albahar_customer/features/wishlist/presentation/wishlist_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,6 +76,7 @@ const protectedPrefixes = <String>[
   '/preferences',
   '/loyalty',
   '/invite',
+  '/wallet',
   '/support',
   '/my-auctions',
   '/payments',
@@ -330,6 +332,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/preferences/notifications', builder: (_, _) => const NotificationPrefsScreen()),
       GoRoute(path: '/loyalty', builder: (_, _) => const LoyaltyScreen()),
       GoRoute(path: '/invite', builder: (_, _) => const InviteFriendsScreen()),
+      GoRoute(path: '/wallet', builder: (_, _) => const WalletScreen()),
       GoRoute(
         path: '/support',
         builder: (_, _) => const SupportScreen(),

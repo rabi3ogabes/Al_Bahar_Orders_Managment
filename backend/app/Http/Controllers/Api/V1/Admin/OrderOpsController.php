@@ -25,6 +25,7 @@ use App\Domain\Payments\Models\Refund;
 use App\Domain\Payments\Services\CodSplit;
 use App\Domain\Payments\Services\PaymentService;
 use App\Domain\Payments\Services\RefundService;
+use App\Domain\Wallet\Services\WalletRefunds;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Support\AlternatePhone;
 use App\Support\BoundedPage;
@@ -235,7 +236,7 @@ class OrderOpsController extends ApiController
     public function requestRefund(Request $request, Payment $payment, RefundService $refunds): JsonResponse
     {
         $data = $request->validate(['amount' => 'required|numeric|min:0.01', 'reason_code' => 'required|string|max:48', 'reason' => 'nullable|string|max:1000',
-            'method' => 'nullable|in:original,manual_cash,manual_bank_transfer']);
+            'method' => 'nullable|in:'.implode(',', WalletRefunds::staffMethods())]); // `wallet`: to the customer's wallet, instant once approved
         $key = $this->idempotencyKey($request, required: false);
 
         return response()->json(['data' => $refunds->request($payment, Money::of((string) $data['amount']), $data['reason_code'], $data['reason'] ?? null, $this->user(), $key, $data['method'] ?? 'original')], 201);

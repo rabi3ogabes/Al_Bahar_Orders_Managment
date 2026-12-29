@@ -12,11 +12,14 @@ use App\Domain\Fulfillment\Services\SlotOffers;
 use App\Domain\Inventory\Services\ReservationService;
 use App\Domain\Marketing\Services\CampaignService;
 use App\Domain\Marketing\Services\LoyaltyService;
+use App\Domain\Marketing\Services\ReferralService;
 use App\Domain\Orders\Services\SubstitutionService;
 use App\Domain\Payments\Services\FawranService;
 use App\Domain\Payments\Services\PaymentService;
 use App\Domain\Reports\Services\SchedulerHeartbeat;
+use App\Domain\Wallet\Services\WalletService;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -115,5 +118,29 @@ Schedule::command('customers:refresh-value')->everyThirtyMinutes()->withoutOverl
 // App access tokens live an hour and a renewal deletes the old one, but a phone that stops renewing (the app removed, the session ended) leaves its
 // last token behind for good: the dead ones are cleared once a day, a day after they ran out.
 Schedule::command('sanctum:prune-expired', ['--hours' => 24])->dailyAt('04:20')->timezone('Asia/Qatar')->onOneServer();
+
+// Customer wallet (docs/api/WALLET.md): credit past its end date (only when Settings > Wallet sets an expiry), and the nightly ledger check (a wallet
+// whose balance differs from its ledger fails the task, which the System health card shows).
+Artisan::command('wallet:expire', fn (WalletService $w) => $this->info('Expired: '.$w->expireDue()))
+    ->purpose('Expire wallet credit past its end date (only when an expiry is set)');
+Schedule::command('wallet:expire')->dailyAt('02:25')->timezone('Asia/Qatar')->onOneServer();
+Artisan::command('wallet:verify', function (WalletService $w) {
+    $bad = $w->drifted();
+    if ($bad !== []) {
+        Log::critical('wallet.ledger_drift', ['accounts' => array_slice($bad, 0, 50), 'count' => count($bad)]);
+        $this->error('Wallets that differ from their ledger: '.count($bad));
+
+        return 1;
+    }
+    $this->info('Every wallet balance equals its ledger');
+
+    return 0;
+})->purpose('Check that every wallet balance equals the sum of its ledger');
+Schedule::command('wallet:verify')->dailyAt('02:35')->timezone('Asia/Qatar')->onOneServer();
+
+// Refer a friend (docs/api/REFERRALS.md): rewards are paid once the friend's first order has passed its return window.
+Artisan::command('referrals:release', fn (ReferralService $r) => $this->info('Settled: '.$r->releaseDue()))
+    ->purpose('Pay refer-a-friend rewards whose return window has passed (or send them for review)');
+Schedule::command('referrals:release')->hourly()->withoutOverlapping(10)->onOneServer();
 
 SchedulerHeartbeat::attach(Schedule::getFacadeRoot());

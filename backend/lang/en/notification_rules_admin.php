@@ -133,6 +133,8 @@ return [
         'order_fawran_verified' => ['name' => 'Fawran transfer confirmed', 'when' => 'When the team has checked the bank account and confirmed the customer\'s Fawran transfer. The order is paid and goes to the branch.'],
         'order_fawran_rejected' => ['name' => 'Fawran transfer not confirmed', 'when' => 'When the team could not confirm the customer\'s Fawran transfer, with the reason. The customer can report it again or choose another way to pay.'],
         'refund_processed' => ['name' => 'Refund processed', 'when' => 'When money is refunded to the customer.'],
+        'wallet_credited' => ['name' => 'Money added to the wallet', 'when' => 'When a refund, a reward or a goodwill credit lands in the customer\'s Al Bahar wallet.'],
+        'wallet_debited' => ['name' => 'Money taken from the wallet', 'when' => 'When staff correct the wallet or wallet credit expires (never for the customer\'s own order payment).'],
         'auction_starting' => ['name' => 'Auction starting', 'when' => 'Shortly before a lot the customer follows opens for bids.'],
         'auction_outbid' => ['name' => 'Outbid', 'when' => 'When someone bids higher than the customer.'],
         'auction_won' => ['name' => 'Auction won', 'when' => 'When the customer wins a lot, with the payment deadline.'],

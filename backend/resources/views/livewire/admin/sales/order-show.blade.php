@@ -470,7 +470,7 @@
             @elseif ($dialog)
                 <x-admin.field :label="__('sales_admin.reason_code')" for="form.reason_code" required>
                     <select id="form.reason_code" wire:model="form.reason_code" class="input">
-                        @foreach (['customer_request', 'out_of_stock', 'payment_issue', 'fraud_suspected', 'duplicate_order', 'damaged', 'other'] as $rc)<option value="{{ $rc }}">{{ __('sales_admin.rc_'.$rc) }}</option>@endforeach
+                        @foreach (['customer_request', 'out_of_stock', 'payment_issue', 'fraud_suspected', 'duplicate_order', 'damaged', 'customer_no_show', 'other'] as $rc)<option value="{{ $rc }}">{{ __('sales_admin.rc_'.$rc) }}</option>@endforeach
                     </select>
                 </x-admin.field>
                 <x-admin.field :label="__('admin.reason')" for="form.reason" required><textarea id="form.reason" wire:model="form.reason" rows="3" class="input" placeholder="{{ __('sales_admin.reason_ph') }}" autofocus></textarea></x-admin.field>

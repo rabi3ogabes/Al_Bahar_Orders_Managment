@@ -9,7 +9,7 @@ namespace App\Domain\Identity\Support;
  */
 final class PermissionRegistry
 {
-    public const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'export', 'assign', 'refund', 'override', 'verify_transfer'];
+    public const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'export', 'assign', 'refund', 'override', 'verify_transfer', 'adjust'];
 
     /** module => [actions, name_en, name_ar] */
     public const MODULES = [
@@ -37,11 +37,14 @@ final class PermissionRegistry
         'refunds' => [['view', 'create', 'approve', 'refund'], 'Refunds', 'المبالغ المستردة'],
         'reconciliation' => [['view', 'create', 'approve', 'export'], 'Reconciliation', 'التسويات'],
         'auctions' => [['view', 'create', 'edit', 'delete', 'approve', 'override'], 'Auctions', 'المزادات'],
-        'customers' => [['view', 'edit', 'export'], 'Customers', 'العملاء'],
+        // override = the per-customer COD trust decision (always allow / always block cash on delivery): docs/api/COD_TRUST.md.
+        'customers' => [['view', 'edit', 'export', 'override'], 'Customers', 'العملاء'],
         'reviews' => [['view', 'approve', 'delete'], 'Reviews & Q&A', 'التقييمات والأسئلة'],
         'support' => [['view', 'create', 'edit', 'assign'], 'Support', 'الدعم'],
         'marketing' => [['view', 'create', 'edit', 'delete', 'approve'], 'Marketing', 'التسويق'],
         'loyalty' => [['view', 'edit', 'override'], 'Loyalty & referrals', 'الولاء والإحالات'],
+        // The customer wallet (docs/api/WALLET.md): adjust = a manual credit or debit; approve = the second admin above the approval amount.
+        'wallet' => [['view', 'adjust', 'approve'], 'Customer wallet', 'محفظة العملاء'],
         'cms' => [['view', 'create', 'edit', 'delete', 'approve'], 'Content', 'المحتوى'],
         'notifications' => [['view', 'create', 'edit'], 'Notifications', 'الإشعارات'],
         'reports' => [['view', 'export'], 'Reports', 'التقارير'],
@@ -95,12 +98,12 @@ final class PermissionRegistry
             'reviews.*', 'reports.view',
         ]],
         'accountant' => ['global', 'Accountant', 'المحاسب', [
-            'dashboard.view', 'payments.*', 'refunds.*', 'reconciliation.*', 'orders.view', 'customers.view', 'reports.view', 'reports.export',
+            'dashboard.view', 'payments.*', 'refunds.*', 'reconciliation.*', 'orders.view', 'customers.view', 'reports.view', 'reports.export', 'wallet.view',
             'purchasing.view', 'suppliers.view', 'inventory.view',
         ]],
         'customer_support' => ['global', 'Customer Support', 'خدمة العملاء', [
             'dashboard.view', 'customers.view', 'customers.edit', 'orders.view', 'orders.create', 'orders.edit', 'support.*', 'reviews.*', 'refunds.view',
-            'refunds.create', 'deliveries.view', 'pickup.view', 'payments.view', 'catalog.view', 'loyalty.view',
+            'refunds.create', 'deliveries.view', 'pickup.view', 'payments.view', 'catalog.view', 'loyalty.view', 'wallet.view',
         ]],
         'auditor' => ['global', 'Auditor (read-only)', 'مدقق (قراءة فقط)', ['*.view', 'audit.export', 'reports.export']],
     ];
@@ -203,7 +206,7 @@ final class PermissionRegistry
      * Modules that configure the whole company (or the public site) and therefore never appear in a branch employee's checklist,
      * plus the employees.* actions that would let a branch employee create or change other accounts.
      */
-    public const ADMIN_ONLY_MODULES = ['roles', 'settings', 'notifications', 'cms', 'marketing', 'audit', 'branches', 'zones', 'auctions', 'loyalty', 'reviews'];
+    public const ADMIN_ONLY_MODULES = ['roles', 'settings', 'notifications', 'cms', 'marketing', 'audit', 'branches', 'zones', 'auctions', 'loyalty', 'reviews', 'wallet'];
 
     /**
      * catalog.create/edit/delete/approve change the SHARED product catalog (every branch and the website): the dashboard needs them company-wide and the staff
@@ -217,7 +220,7 @@ final class PermissionRegistry
         $actionNames = [
             'view' => ['View', 'عرض'], 'create' => ['Create', 'إنشاء'], 'edit' => ['Edit', 'تعديل'], 'delete' => ['Delete', 'حذف'],
             'approve' => ['Approve', 'اعتماد'], 'export' => ['Export', 'تصدير'], 'assign' => ['Assign', 'تعيين'],
-            'refund' => ['Refund', 'استرداد'], 'override' => ['Override', 'تجاوز'],
+            'refund' => ['Refund', 'استرداد'], 'override' => ['Override', 'تجاوز'], 'adjust' => ['Adjust', 'تعديل رصيد'],
         ];
         // A key whose name reads better whole than as "{action} {module}".
         $keyNames = ['payments.verify_transfer' => ['Verify Fawran transfers', 'التحقق من تحويلات فوران']];

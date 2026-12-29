@@ -262,6 +262,32 @@ return [
         'share_link' => null, // null = the site URL
         'share_message_en' => 'Shop on the Al Bahar app with my code {{code}}. {{reward}} {{link}}',
         'share_message_ar' => 'تسوّق من تطبيق البحار باستخدام رمزي {{code}}. {{reward}} {{link}}',
+        // Refer a friend, smarter rules (docs/api/REFERRALS.md): the reward waits until the friend's first order is delivered AND the return window
+        // has passed; a referrer earns at most `monthly_cap` rewards a calendar month (0 = no cap, more wait for review); the friend must be a new
+        // phone number; flagged referrals (same phone, device or address as the referrer) wait in the review queue.
+        'return_window_days' => 7,
+        'monthly_cap' => 10,
+        'new_phone_only' => true,
+        'review_flagged' => true,
+        'friend_coupon_at_signup' => true,
+    ],
+
+    // The customer wallet, "Al Bahar wallet" (docs/api/WALLET.md). Off until an admin turns it on.
+    'wallet' => [
+        'enabled' => false,
+        'refund_destination' => 'original', // original | wallet: where an automatic refund (cancellation, adjustment) goes
+        'approval_above' => '500.00',       // a manual credit or debit above this needs a second admin (0 = every one does)
+        'expiry_days' => 0,                 // 0 = wallet credit never expires
+    ],
+
+    // COD trust rules (docs/api/COD_TRUST.md): cash on delivery is paused for customers who keep refusing it. Off until an admin turns it on.
+    'cod_trust' => [
+        'enabled' => false,
+        'refusals' => 2,           // refused cash deliveries within the window that pause cash on delivery
+        'window_days' => 90,
+        'count_unreachable' => false, // also count "customer unreachable / not at home"
+        'count_no_shows' => false,    // also count pickup orders the customer never collected
+        'first_order_max' => '0.00',  // the most a first order may leave to cash on delivery (0 = no limit)
     ],
 
     // Messages staff send to customers by hand from the customers pages (Settings → Messaging; these are the fallbacks).

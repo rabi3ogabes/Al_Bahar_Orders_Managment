@@ -26,6 +26,7 @@ use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\OrderNote;
 use App\Domain\Orders\Models\OrderStatusHistory;
 use App\Domain\Payments\Services\PaymentService;
+use App\Domain\Trust\Services\CodTrust;
 use App\Support\DomainException;
 use App\Support\Money;
 use App\Support\StepTime;
@@ -168,6 +169,9 @@ class OrderService
             $this->refreshOrderStatus($order, $actor);
             if ($to === FS::Cancelled && ! $moneySettled) {
                 $this->settleCancelledParcel($f, $order, $actor, $reason ?? 'cancelled');
+            }
+            if ($to === FS::Cancelled && $reason === CodTrust::NO_SHOW) {
+                app(CodTrust::class)->noShow($f, $actor); // a pickup never collected, for the COD trust rules
             }
             if ($to === FS::Returned && $from === FS::Failed) {
                 // The customer never got it: the money follows as for a cancelled part. (A return after the delivery has its own refund flow.)

@@ -18,6 +18,7 @@ use App\Domain\Payments\Services\FawranService;
 use App\Domain\Payments\Services\OfflinePaymentSwitch;
 use App\Domain\Payments\Services\PaymentLinks;
 use App\Domain\Settings\Services\Settings;
+use App\Domain\Wallet\Services\WalletCheckout;
 use App\Support\BusinessTime;
 use App\Support\Money;
 use App\Support\Phone;
@@ -68,6 +69,8 @@ class OrderPresenter
                 'assembly_fee' => $m('assembly_fee_total'),
                 'service_fee' => $m('service_fee_total'), 'tax' => $m('tax_total'), 'loyalty_discount' => $m('loyalty_discount'),
                 'grand_total' => $m('grand_total'), 'paid' => $m('paid_total'), 'refunded' => $m('refunded_total'),
+                // Paid from the customer's wallet ("0.00" when none), part of `paid` (docs/api/WALLET.md).
+                'wallet_paid' => WalletCheckout::paidFor($o)->jsonSerialize(),
                 // The part of `discount` that came from deal prices ("0.00" when none).
                 'deal_savings' => $o->coupons->whereNotNull('deal_id')->reduce(fn (Money $c, $d) => $c->plus(Money::of($d->discount_amount)), Money::zero())->jsonSerialize(),
             ],

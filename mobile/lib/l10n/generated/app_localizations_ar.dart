@@ -4418,4 +4418,189 @@ class AppLocalizationsAr extends AppLocalizations {
   String fawranTooManyTriesIn(int minutes) {
     return 'لقد حاولت عدة مرات. يُرجى المحاولة مرة أخرى بعد $minutes د.';
   }
+
+  @override
+  String get walletTitle => 'محفظة البحار';
+
+  @override
+  String get walletLead =>
+      'تصلك المبالغ المستردة والمكافآت هنا فوراً. استخدم رصيدك عند إتمام الطلب: يُخصم منه أولاً، والباقي بطريقة الدفع التي تفضّلها.';
+
+  @override
+  String walletExpiry(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'يبقى الرصيد صالحاً $days يوم من تاريخ إضافته.',
+      many: 'يبقى الرصيد صالحاً $days يوماً من تاريخ إضافته.',
+      few: 'يبقى الرصيد صالحاً $days أيام من تاريخ إضافته.',
+      two: 'يبقى الرصيد صالحاً يومين من تاريخ إضافته.',
+      one: 'يبقى الرصيد صالحاً يوماً واحداً من تاريخ إضافته.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walletExpiryNext(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'يبقى الرصيد صالحاً $days يوم، وأقرب مبلغ ينتهي في $date.',
+      many: 'يبقى الرصيد صالحاً $days يوماً، وأقرب مبلغ ينتهي في $date.',
+      few: 'يبقى الرصيد صالحاً $days أيام، وأقرب مبلغ ينتهي في $date.',
+      two: 'يبقى الرصيد صالحاً يومين، وأقرب مبلغ ينتهي في $date.',
+      one: 'يبقى الرصيد صالحاً يوماً واحداً، وأقرب مبلغ ينتهي في $date.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walletUsableUntil(String date) {
+    return 'صالح حتى $date';
+  }
+
+  @override
+  String get walletHowRefunds => 'استرداد أسرع';
+
+  @override
+  String get walletHowRefundsBody =>
+      'المبالغ المستردة عن طلب ملغى أو منتج مُرجع قد تصل إلى محفظتك مباشرة، دون انتظار البنك.';
+
+  @override
+  String get walletHowPay => 'ادفع جزءاً أو كل المبلغ';
+
+  @override
+  String get walletHowPayBody =>
+      'فعّل «استخدام رصيد المحفظة» عند إتمام الطلب. إن غطّى الرصيد الطلب فقد انتهيت، وإلا ادفع الباقي كما تحب.';
+
+  @override
+  String get walletHowRewards => 'مكافآت';
+
+  @override
+  String get walletHowRewardsBody => 'تُضاف هنا أيضاً أرصدة الشكر ومكافآت دعوة الأصدقاء.';
+
+  @override
+  String get walletHistory => 'حركة المحفظة';
+
+  @override
+  String get walletNoHistory => 'لا توجد حركة بعد. ستظهر هنا المبالغ المستردة والمكافآت.';
+
+  @override
+  String walletBalanceAfter(String balance) {
+    return 'الرصيد $balance';
+  }
+
+  @override
+  String get walletOffTitle => 'المحفظة غير متاحة حالياً';
+
+  @override
+  String get walletOffBody => 'رصيدك في أمان معنا، وسيظهر هنا من جديد فور عودة المحفظة.';
+
+  @override
+  String get walletSourceRefund => 'مبلغ مسترد';
+
+  @override
+  String get walletSourceOrderPayment => 'دفعة لطلب';
+
+  @override
+  String get walletSourceOrderReversal => 'مبلغ أُعيد من طلب';
+
+  @override
+  String get walletSourceReferral => 'مكافأة دعوة صديق';
+
+  @override
+  String get walletSourceGoodwill => 'هدية شكر من البحار';
+
+  @override
+  String get walletSourceCorrection => 'تصحيح الرصيد';
+
+  @override
+  String get walletSourceExpiry => 'انتهاء صلاحية الرصيد';
+
+  @override
+  String get walletSourceFawranOverpayment => 'مبلغ زائد من تحويل فوران';
+
+  @override
+  String walletCheckoutUse(String balance) {
+    return 'استخدام رصيد المحفظة ($balance)';
+  }
+
+  @override
+  String walletCheckoutHint(String balance) {
+    return 'لديك $balance في محفظة البحار.';
+  }
+
+  @override
+  String get walletCheckoutCoversAll => 'رصيد محفظتك يغطي الطلب بالكامل، ولا يتبقى عليك شيء.';
+
+  @override
+  String walletCheckoutPartial(String applied, String due) {
+    return '$applied من محفظتك، ويتبقى $due تدفعه بالطريقة أدناه.';
+  }
+
+  @override
+  String get walletPaidFrom => 'من محفظتك';
+
+  @override
+  String get walletLeftToPay => 'المتبقي للدفع';
+
+  @override
+  String get paymentReasonCodRestricted =>
+      'الدفع عند الاستلام متوقف على حسابك حالياً. يسعدنا أن تدفع بالبطاقة أو بتحويل فوران، أو تستلم طلبك من الفرع.';
+
+  @override
+  String paymentReasonCodFirstOrderMax(String max) {
+    return 'الدفع عند الاستلام متاح حتى $max للطلب الأول. ويسعدنا الدفع بالبطاقة أو بتحويل فوران أو الاستلام من الفرع.';
+  }
+
+  @override
+  String get paymentReasonCodFirstOrderLimit =>
+      'لطلبك الأول بهذا المبلغ، نرجو الدفع بالبطاقة أو بتحويل فوران، أو الاستلام من الفرع.';
+
+  @override
+  String inviteStep3Window(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بعد توصيل الطلب ومرور $days يوم، تصلك مكافأتك.',
+      many: 'بعد توصيل الطلب ومرور $days يوماً، تصلك مكافأتك.',
+      few: 'بعد توصيل الطلب ومرور $days أيام، تصلك مكافأتك.',
+      two: 'بعد توصيل الطلب ومرور يومين، تصلك مكافأتك.',
+      one: 'بعد توصيل الطلب ومرور يوم واحد، تصلك مكافأتك.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteRewardToWallet => 'المكافآت المالية تُضاف مباشرة إلى محفظة البحار.';
+
+  @override
+  String get inviteRewardToPoints => 'تُضاف المكافآت إلى نقاط مكافآتك.';
+
+  @override
+  String get inviteRewardToCoupon => 'تصلك المكافآت ككوبون خاص بك.';
+
+  @override
+  String get inviteFairPlay =>
+      'الدعوات للعملاء الجدد برقم هاتف خاص بهم. ولا تُصرف مكافأة عن طلب أُلغي أو استُرد مبلغه.';
+
+  @override
+  String get inviteWelcomeTitle => 'هدية الترحيب';
+
+  @override
+  String get inviteWelcomeBody => 'استخدم هذا الكوبون في طلبك الأول.';
+
+  @override
+  String inviteRewardExpected(String date) {
+    return 'المكافأة متوقعة في $date';
+  }
+
+  @override
+  String get inviteStatusOrdered => 'طلب';
+
+  @override
+  String get inviteOrdered => 'طلبوا';
+
+  @override
+  String get inviteSms => 'رسالة نصية';
 }

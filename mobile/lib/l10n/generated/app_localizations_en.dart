@@ -4351,4 +4351,180 @@ class AppLocalizationsEn extends AppLocalizations {
   String fawranTooManyTriesIn(int minutes) {
     return 'You’ve tried a few times. Please try again in $minutes min.';
   }
+
+  @override
+  String get walletTitle => 'Al Bahar wallet';
+
+  @override
+  String get walletLead =>
+      'Refunds and rewards land here instantly. Use your balance at checkout: it pays first, and the rest goes on your usual way to pay.';
+
+  @override
+  String walletExpiry(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Credit stays usable for $days days from the day it’s added.',
+      one: 'Credit stays usable for one day from the day it’s added.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walletExpiryNext(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Credit stays usable for $days days. The next amount ends on $date.',
+      one: 'Credit stays usable for one day. The next amount ends on $date.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walletUsableUntil(String date) {
+    return 'usable until $date';
+  }
+
+  @override
+  String get walletHowRefunds => 'Faster refunds';
+
+  @override
+  String get walletHowRefundsBody =>
+      'Money back on a cancelled or returned item can come straight to your wallet, with no waiting for the bank.';
+
+  @override
+  String get walletHowPay => 'Pay part or all';
+
+  @override
+  String get walletHowPayBody =>
+      'Turn on “Use my wallet balance” at checkout. If it covers the order, you’re done; if not, pay the rest as you like.';
+
+  @override
+  String get walletHowRewards => 'Rewards';
+
+  @override
+  String get walletHowRewardsBody => 'Thank-you credits and rewards for inviting friends are added here too.';
+
+  @override
+  String get walletHistory => 'Wallet activity';
+
+  @override
+  String get walletNoHistory => 'No activity yet. Refunds and rewards will appear here.';
+
+  @override
+  String walletBalanceAfter(String balance) {
+    return 'Balance $balance';
+  }
+
+  @override
+  String get walletOffTitle => 'The wallet isn’t available right now';
+
+  @override
+  String get walletOffBody => 'Your balance is safe with us. You’ll see it here again as soon as the wallet is back.';
+
+  @override
+  String get walletSourceRefund => 'Refund';
+
+  @override
+  String get walletSourceOrderPayment => 'Paid towards an order';
+
+  @override
+  String get walletSourceOrderReversal => 'Returned from an order';
+
+  @override
+  String get walletSourceReferral => 'Reward for inviting a friend';
+
+  @override
+  String get walletSourceGoodwill => 'A thank-you from Al Bahar';
+
+  @override
+  String get walletSourceCorrection => 'Balance correction';
+
+  @override
+  String get walletSourceExpiry => 'Credit expired';
+
+  @override
+  String get walletSourceFawranOverpayment => 'Extra amount from a Fawran transfer';
+
+  @override
+  String walletCheckoutUse(String balance) {
+    return 'Use my wallet balance ($balance)';
+  }
+
+  @override
+  String walletCheckoutHint(String balance) {
+    return 'You have $balance in your Al Bahar wallet.';
+  }
+
+  @override
+  String get walletCheckoutCoversAll => 'Your wallet covers this order in full. Nothing more to pay.';
+
+  @override
+  String walletCheckoutPartial(String applied, String due) {
+    return '$applied from your wallet. $due left to pay with the option below.';
+  }
+
+  @override
+  String get walletPaidFrom => 'From your wallet';
+
+  @override
+  String get walletLeftToPay => 'Left to pay';
+
+  @override
+  String get paymentReasonCodRestricted =>
+      'Cash on delivery is paused on your account for now. You can pay by card or Fawran transfer, or collect from a branch.';
+
+  @override
+  String paymentReasonCodFirstOrderMax(String max) {
+    return 'Cash on delivery is available up to $max on a first order. Card, Fawran transfer and branch pickup are all welcome.';
+  }
+
+  @override
+  String get paymentReasonCodFirstOrderLimit =>
+      'For a first order of this size, please pay by card or Fawran transfer, or collect from a branch.';
+
+  @override
+  String inviteStep3Window(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Once the order is delivered and $days days have passed, your reward is on its way.',
+      one: 'Once the order is delivered and a day has passed, your reward is on its way.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteRewardToWallet => 'Money rewards go straight to your Al Bahar wallet.';
+
+  @override
+  String get inviteRewardToPoints => 'Rewards are added to your reward points.';
+
+  @override
+  String get inviteRewardToCoupon => 'Rewards come as a personal coupon.';
+
+  @override
+  String get inviteFairPlay =>
+      'Invitations are for new customers with their own phone number. Rewards for cancelled or refunded orders are not paid.';
+
+  @override
+  String get inviteWelcomeTitle => 'Your welcome gift';
+
+  @override
+  String get inviteWelcomeBody => 'Use this coupon on your first order.';
+
+  @override
+  String inviteRewardExpected(String date) {
+    return 'Reward expected $date';
+  }
+
+  @override
+  String get inviteStatusOrdered => 'Ordered';
+
+  @override
+  String get inviteOrdered => 'Ordered';
+
+  @override
+  String get inviteSms => 'Text message';
 }

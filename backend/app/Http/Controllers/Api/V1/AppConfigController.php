@@ -40,6 +40,8 @@ class AppConfigController extends Controller
             'intro' => IntroSlides::forApi($settings) + ['welcome' => $welcome->forApi()],
             'returns_enabled' => (bool) $settings->get('returns.enabled', true),
             'alternate_phone_enabled' => (bool) $settings->get(AlternatePhone::SETTING, true),
+            'wallet_enabled' => (bool) $settings->get('wallet.enabled', false), // docs/api/WALLET.md
+            'referrals_enabled' => (bool) $settings->get('referrals.enabled', false), // docs/api/REFERRALS.md
             'ops' => ['status_style' => self::statusStyle($settings)],
         ]])->header('Cache-Control', 'public, max-age=60');
     }

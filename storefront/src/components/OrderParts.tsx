@@ -245,6 +245,8 @@ export function TotalsCard({ o, compact }: { o: OrderDetail; compact?: boolean }
         })}
         <div className="flex items-baseline justify-between border-t border-line pt-3"><dt className="font-semibold">{t('checkout.total')}</dt><dd className="font-display text-3xl tabular-nums">{o.totals.grand_total.formatted}</dd></div>
         {o.totals.paid && parseFloat(o.totals.paid.amount) > 0 && <div className="flex justify-between text-success"><dt>{t('order.paid')}</dt><dd className="tabular-nums">{o.totals.paid.formatted}</dd></div>}
+        {/* The part of `paid` that came from the Al Bahar wallet (docs/api/WALLET.md). */}
+        {o.totals.wallet_paid && parseFloat(o.totals.wallet_paid.amount) > 0 && <div className="flex justify-between text-sm" data-testid="order-wallet-paid"><dt className="text-muted">{t('wallet.checkout.paid_from')}</dt><dd className="tabular-nums">{o.totals.wallet_paid.formatted}</dd></div>}
         {o.totals.refunded && parseFloat(o.totals.refunded.amount) > 0 && <div className="flex justify-between"><dt className="text-muted">{t('order.refunded')}</dt><dd className="tabular-nums">{o.totals.refunded.formatted}</dd></div>}
       </dl>
       {saved && <p className="mt-4 flex items-start gap-2 rounded-2xl bg-brass-tint/70 px-3 py-2 text-[13px] font-medium text-brass-deep" data-testid="order-deal-saved"><Flame size={15} aria-hidden="true" className="mt-0.5 shrink-0" />{t('deal.order_saved', { v: saved.formatted })}</p>}

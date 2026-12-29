@@ -14,6 +14,15 @@ enum PaymentReasonKind {
   /// Cash on delivery does not take a basket of this size (the server did not say the limit).
   codOutside,
 
+  /// Cash on delivery is paused on this customer's account after refused deliveries (docs/api/COD_TRUST.md: `cod_restricted`).
+  codRestricted,
+
+  /// Cash on delivery on a first order is available up to [PaymentReason.limit] (`cod_first_order_limit` with `limits.max`).
+  codFirstOrderMax,
+
+  /// Cash on delivery is not offered for a first order of this size (`cod_first_order_limit`, no amount said).
+  codFirstOrderLimit,
+
   /// Fawran bank transfer: the basket is above the highest amount it takes. [PaymentReason.limit] is that amount.
   fawranMax,
 
@@ -68,6 +77,13 @@ PaymentReason paymentReasonOf(PaymentOption option, {Money? total}) {
         return PaymentReason(PaymentReasonKind.fawranMin, limit: min, total: total);
       }
       return const PaymentReason(PaymentReasonKind.fawranOutside);
+    case 'cod_restricted':
+      return const PaymentReason(PaymentReasonKind.codRestricted);
+    case 'cod_first_order_limit':
+      final max = option.limitMax;
+      return max != null
+          ? PaymentReason(PaymentReasonKind.codFirstOrderMax, limit: max, total: total)
+          : const PaymentReason(PaymentReasonKind.codFirstOrderLimit);
     case 'temporarily_unavailable':
       return const PaymentReason(PaymentReasonKind.onlineDown);
     case 'delivery_only':

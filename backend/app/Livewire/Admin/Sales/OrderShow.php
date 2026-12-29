@@ -187,7 +187,7 @@ class OrderShow extends Component
     private function reasonRules(): array
     {
         return $this->validate([
-            'form.reason_code' => 'required|in:customer_request,out_of_stock,payment_issue,fraud_suspected,duplicate_order,damaged,other',
+            'form.reason_code' => 'required|in:customer_request,out_of_stock,payment_issue,fraud_suspected,duplicate_order,damaged,customer_no_show,other',
             'form.reason' => 'required|string|min:3|max:500',
         ], [], ['form.reason' => __('admin.reason'), 'form.reason_code' => __('admin.reason')])['form'];
     }

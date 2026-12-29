@@ -7723,6 +7723,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You’ve tried a few times. Please try again in {minutes} min.'**
   String fawranTooManyTriesIn(int minutes);
+
+  /// No description provided for @walletTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Al Bahar wallet'**
+  String get walletTitle;
+
+  /// No description provided for @walletLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds and rewards land here instantly. Use your balance at checkout: it pays first, and the rest goes on your usual way to pay.'**
+  String get walletLead;
+
+  /// No description provided for @walletExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Credit stays usable for one day from the day it’s added.} other{Credit stays usable for {days} days from the day it’s added.}}'**
+  String walletExpiry(int days);
+
+  /// No description provided for @walletExpiryNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Credit stays usable for one day. The next amount ends on {date}.} other{Credit stays usable for {days} days. The next amount ends on {date}.}}'**
+  String walletExpiryNext(int days, String date);
+
+  /// No description provided for @walletUsableUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'usable until {date}'**
+  String walletUsableUntil(String date);
+
+  /// No description provided for @walletHowRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster refunds'**
+  String get walletHowRefunds;
+
+  /// No description provided for @walletHowRefundsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Money back on a cancelled or returned item can come straight to your wallet, with no waiting for the bank.'**
+  String get walletHowRefundsBody;
+
+  /// No description provided for @walletHowPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay part or all'**
+  String get walletHowPay;
+
+  /// No description provided for @walletHowPayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on “Use my wallet balance” at checkout. If it covers the order, you’re done; if not, pay the rest as you like.'**
+  String get walletHowPayBody;
+
+  /// No description provided for @walletHowRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get walletHowRewards;
+
+  /// No description provided for @walletHowRewardsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank-you credits and rewards for inviting friends are added here too.'**
+  String get walletHowRewardsBody;
+
+  /// No description provided for @walletHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet activity'**
+  String get walletHistory;
+
+  /// No description provided for @walletNoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet. Refunds and rewards will appear here.'**
+  String get walletNoHistory;
+
+  /// No description provided for @walletBalanceAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {balance}'**
+  String walletBalanceAfter(String balance);
+
+  /// No description provided for @walletOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The wallet isn’t available right now'**
+  String get walletOffTitle;
+
+  /// No description provided for @walletOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance is safe with us. You’ll see it here again as soon as the wallet is back.'**
+  String get walletOffBody;
+
+  /// No description provided for @walletSourceRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get walletSourceRefund;
+
+  /// No description provided for @walletSourceOrderPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid towards an order'**
+  String get walletSourceOrderPayment;
+
+  /// No description provided for @walletSourceOrderReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned from an order'**
+  String get walletSourceOrderReversal;
+
+  /// No description provided for @walletSourceReferral.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward for inviting a friend'**
+  String get walletSourceReferral;
+
+  /// No description provided for @walletSourceGoodwill.
+  ///
+  /// In en, this message translates to:
+  /// **'A thank-you from Al Bahar'**
+  String get walletSourceGoodwill;
+
+  /// No description provided for @walletSourceCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance correction'**
+  String get walletSourceCorrection;
+
+  /// No description provided for @walletSourceExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit expired'**
+  String get walletSourceExpiry;
+
+  /// No description provided for @walletSourceFawranOverpayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra amount from a Fawran transfer'**
+  String get walletSourceFawranOverpayment;
+
+  /// No description provided for @walletCheckoutUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my wallet balance ({balance})'**
+  String walletCheckoutUse(String balance);
+
+  /// No description provided for @walletCheckoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {balance} in your Al Bahar wallet.'**
+  String walletCheckoutHint(String balance);
+
+  /// No description provided for @walletCheckoutCoversAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet covers this order in full. Nothing more to pay.'**
+  String get walletCheckoutCoversAll;
+
+  /// No description provided for @walletCheckoutPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{applied} from your wallet. {due} left to pay with the option below.'**
+  String walletCheckoutPartial(String applied, String due);
+
+  /// No description provided for @walletPaidFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From your wallet'**
+  String get walletPaidFrom;
+
+  /// No description provided for @walletLeftToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to pay'**
+  String get walletLeftToPay;
+
+  /// No description provided for @paymentReasonCodRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on delivery is paused on your account for now. You can pay by card or Fawran transfer, or collect from a branch.'**
+  String get paymentReasonCodRestricted;
+
+  /// No description provided for @paymentReasonCodFirstOrderMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on delivery is available up to {max} on a first order. Card, Fawran transfer and branch pickup are all welcome.'**
+  String paymentReasonCodFirstOrderMax(String max);
+
+  /// No description provided for @paymentReasonCodFirstOrderLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'For a first order of this size, please pay by card or Fawran transfer, or collect from a branch.'**
+  String get paymentReasonCodFirstOrderLimit;
+
+  /// No description provided for @inviteStep3Window.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Once the order is delivered and a day has passed, your reward is on its way.} other{Once the order is delivered and {days} days have passed, your reward is on its way.}}'**
+  String inviteStep3Window(int days);
+
+  /// No description provided for @inviteRewardToWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Money rewards go straight to your Al Bahar wallet.'**
+  String get inviteRewardToWallet;
+
+  /// No description provided for @inviteRewardToPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards are added to your reward points.'**
+  String get inviteRewardToPoints;
+
+  /// No description provided for @inviteRewardToCoupon.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards come as a personal coupon.'**
+  String get inviteRewardToCoupon;
+
+  /// No description provided for @inviteFairPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations are for new customers with their own phone number. Rewards for cancelled or refunded orders are not paid.'**
+  String get inviteFairPlay;
+
+  /// No description provided for @inviteWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your welcome gift'**
+  String get inviteWelcomeTitle;
+
+  /// No description provided for @inviteWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this coupon on your first order.'**
+  String get inviteWelcomeBody;
+
+  /// No description provided for @inviteRewardExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward expected {date}'**
+  String inviteRewardExpected(String date);
+
+  /// No description provided for @inviteStatusOrdered.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered'**
+  String get inviteStatusOrdered;
+
+  /// No description provided for @inviteOrdered.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered'**
+  String get inviteOrdered;
+
+  /// No description provided for @inviteSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Text message'**
+  String get inviteSms;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -96,6 +96,7 @@ Route::get('refunds', Admin\Finance\RefundIndex::class)->middleware('permission:
 // Fawran bank transfers to verify (docs/api/FAWRAN.md), and the page's settings tab; the receipt only through a short-lived signed link.
 Route::get('fawran-transfers', Admin\Finance\FawranTransferIndex::class)->middleware('permission:payments.verify_transfer,settings.view')->name('fawran.index');
 Route::get('fawran-transfers/{transfer}/receipt', [FawranReceiptController::class, 'show'])->middleware('signed')->name('fawran.receipt');
+Route::get('wallet', Admin\Wallet\WalletIndex::class)->middleware('permission:wallet.view')->name('wallet.index'); // customer wallets: docs/api/WALLET.md
 Route::get('payment-alerts', Admin\Finance\PaymentAlertIndex::class)->middleware('permission:payments.view')->name('payment-alerts.index');
 Route::get('reconciliation', Admin\Finance\ReconciliationIndex::class)->middleware('permission:reconciliation.view')->name('reconciliation.index');
 

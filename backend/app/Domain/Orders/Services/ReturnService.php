@@ -15,6 +15,7 @@ use App\Domain\Orders\Models\ReturnRequestEvent;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\Refund;
 use App\Domain\Payments\Services\RefundService;
+use App\Domain\Wallet\Services\WalletReturns;
 use App\Support\DomainException;
 use App\Support\Money;
 use Closure;
@@ -147,7 +148,8 @@ class ReturnService
             ?? throw DomainException::make('refund_payment_not_captured', 409);
 
         return DB::transaction(function () use ($rr, $staff, $amount, $method, $payment) {
-            $refund = app(RefundService::class)->request($payment, $amount, 'return', 'Return '.$rr->number, $staff, 'return:'.$rr->id, $method);
+            // An order partly paid from the wallet gets the wallet part back first (WalletReturns; unchanged for any other order).
+            $refund = app(WalletReturns::class)->request($payment, $amount, 'return', 'Return '.$rr->number, $staff, 'return:'.$rr->id, $method);
             $rr->update(['refund_id' => $refund->id, 'status' => 'refunded']);
             $this->log($rr, 'refund_requested', $staff, null, ['refund' => $refund->number, 'amount' => $refund->amount]);
             $this->audit->log('return.refund_requested', $rr, [], ['refund' => $refund->number, 'amount' => $refund->amount], branchId: $rr->branch_id, actor: $staff);

@@ -795,6 +795,7 @@ class _Totals extends StatelessWidget {
           ?row(l10n.loyaltyDiscount, t.loyaltyDiscount, negative: true),
           Divider(color: context.palette.line),
           SummaryRow(label: l10n.grandTotal, value: t.grandTotal.formatted, emphasize: true),
+          ?row(l10n.walletPaidFrom, t.walletPaid),
         ],
       ),
     );

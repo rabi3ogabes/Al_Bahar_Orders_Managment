@@ -39,6 +39,7 @@ use App\Domain\Payments\Services\PaymentService;
 use App\Domain\Payments\Services\RefundService;
 use App\Domain\Pricing\Data\EffectivePrice;
 use App\Domain\Pricing\Services\PriceResolver;
+use App\Domain\Wallet\Services\WalletReturns;
 use App\Support\DomainException;
 use App\Support\Money;
 use Illuminate\Support\Collection;
@@ -253,6 +254,8 @@ class OrderAdjustmentService
             if ($plan['loyalty_returned'] > 0 && $order->user) {
                 $this->loyalty->returnRedeemed($order->user, $plan['loyalty_returned'], $order->id, 'Order items changed: unused points returned');
             }
+            app(WalletReturns::class)->giveBack($plan['wallet_refund'] ?? null, 'order_adjustment', 'Order '.$order->number.' items changed (revision '.$number.')', $actor,
+                'adjust:'.$order->id.':'.$number.':wallet');
             $this->syncPayment($order, $after['grand_total']);
             if ($plan['refund'] !== null) {
                 $refund = $this->refunds->request($plan['payment'], $plan['refund']['amount'], 'order_adjustment', 'Order '.$order->number.' items changed (revision '.$number.')', $actor,
@@ -511,6 +514,11 @@ class OrderAdjustmentService
             $due = $orderCancelled ? $payment->refundableNow() : $payment->refundableNow()->minus($grandAfter);
             $refund = $due->isPositive() ? ['amount' => $due, 'needs_approval' => true] : null;
         }
+        // An order partly paid from the wallet: what comes back goes to the wallet first (docs/api/WALLET.md).
+        $walletBack = null;
+        if ($w = app(WalletReturns::class)->adjustment($order, $grandBefore, $grandAfter, $orderCancelled, $lock)) {
+            [$payment, $refund, $walletBack] = [$w['payment'], $w['refund'], $w['wallet']];
+        }
 
         return [
             'fulfillment' => $f, 'order' => $order, 'number' => $number, 'changes' => $resolved, 'reason_code' => $reasonCode,
@@ -518,7 +526,7 @@ class OrderAdjustmentService
             'after' => ['item_discount' => $afterParts['item_discount'], 'delivery_discount' => $afterParts['delivery_discount'], 'delivery_fee' => $afterParts['delivery_fee'],
                 'grand_total' => $grandAfter, 'subtotal' => $afterParts['subtotal'], 'tax' => $afterParts['tax'], 'loyalty' => $afterParts['loyalty'], 'assembly' => $afterParts['assembly']],
             'loyalty_points' => $fit['points'], 'loyalty_returned' => $fit['returned'], 'extra' => $extra,
-            'fulfillment_empty' => $fulfillmentEmpty, 'order_cancelled' => $orderCancelled, 'payment' => $payment, 'refund' => $refund,
+            'fulfillment_empty' => $fulfillmentEmpty, 'order_cancelled' => $orderCancelled, 'payment' => $payment, 'refund' => $refund, 'wallet_refund' => $walletBack,
             'parcel' => $parcel, 'rest' => $rest,
         ];
     }
@@ -777,7 +785,8 @@ class OrderAdjustmentService
         $open = Payment::where('order_id', $order->id)->whereIn('status', ['pending', 'processing'])->lockForUpdate()->get();
         foreach ($open as $p) {
             // A part that was cancelled before this change already came off the amount due (PaymentService::parcelCancelled): it stays off.
-            $p->forceFill(['amount' => $grand->minus(app(PaymentService::class)->cancelledParcelsTotal($p))->max(Money::of($p->captured_amount))->toDecimal()])->save();
+            // The wallet part of the order is not collected again (WalletReturns::walletNet is zero for an order without one).
+            $p->forceFill(['amount' => $grand->minus(app(PaymentService::class)->cancelledParcelsTotal($p))->minus(WalletReturns::walletNet($order))->max(Money::of($p->captured_amount))->toDecimal()])->save();
         }
         if ($order->payment_method === 'cod') {
             // Each open delivery collects its own part's share of what is still due (a split order has one per branch).
