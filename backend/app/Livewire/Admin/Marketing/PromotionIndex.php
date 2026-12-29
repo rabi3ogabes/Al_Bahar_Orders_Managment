@@ -422,7 +422,9 @@ class PromotionIndex extends Component
             'excludeMatches' => $this->showPromo ? $this->productMatches($this->excludeSearch, $this->validIds($this->excludedProductIds)) : collect(),
             'pickedExcluded' => $this->showPromo ? $this->pickedProducts($this->validIds($this->excludedProductIds)) : collect(),
             'brands' => $this->showPromo ? Brand::orderBy('name_en')->get(['id', 'name_en', 'name_ar']) : collect(),
-            'branches' => $this->showPromo ? Branch::orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar']) : collect(),
+            // Active branches; a disabled one the promotion already targets stays (marked disabled), so saving never drops it unseen.
+            'branches' => $this->showPromo ? Branch::listed($this->editingId ? DB::table('promotion_branches')->where('promotion_id', $this->editingId)->pluck('branch_id') : [])
+                ->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar', 'status']) : collect(),
             'groups' => $this->showPromo ? CustomerGroup::orderBy('name_en')->get() : collect(),
             'canCreate' => $this->can('marketing.create'),
             'canEdit' => $this->can('marketing.edit'),

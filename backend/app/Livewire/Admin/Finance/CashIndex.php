@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Finance;
 
+use App\Domain\Branches\Models\Branch;
 use App\Domain\Identity\Models\User;
 use App\Domain\Payments\Models\CashCollection;
 use App\Domain\Payments\Models\CashHandover;
@@ -213,7 +214,8 @@ class CashIndex extends Component
             ? (clone $held)->groupBy('branch_id', 'collected_by')->selectRaw('branch_id, collected_by, count(*) as n, sum(amount_collected) as total, min(collected_at) as oldest')->orderBy('oldest')->get()
             : collect();
         $collectors = User::whereIn('id', $outstanding->pluck('collected_by'))->pluck('name', 'id');
-        $branchCodes = $this->scopedBranches('payments.view')->pluck('code', 'id');
+        // The branch code of each row: a lookup, so a row of a disabled branch keeps its code.
+        $branchCodes = Branch::query()->whereIn('id', $outstanding->pluck('branch_id')->unique()->values())->pluck('code', 'id');
 
         $handoverRows = $this->tab === 'handovers'
             ? $handovers()->with(['branch:id,code', 'collector:id,name', 'receiver:id,name'])
@@ -235,7 +237,7 @@ class CashIndex extends Component
         return view('livewire.admin.finance.cash', $shiftData + ['payoutDialog' => $this->payoutDialogData($shifts, $payouts, $shiftSettings)] + [
             'rows' => $this->tab === 'collections' ? $base()->with(['payment.order:id,number,customer_name', 'collector:id,name', 'branch:id,code'])->latest('collected_at')->paginate($this->perPage) : null,
             'totals' => $totals,
-            'branches' => $this->scopedBranches('payments.view'),
+            'branches' => $this->cashBranches('payments.view'),
             'drawer' => $drawer,
             'openVariances' => $openVariances,
             'outstanding' => $outstanding,

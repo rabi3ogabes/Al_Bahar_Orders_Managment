@@ -36,7 +36,7 @@
             <span class="mx-1 hidden h-6 w-px bg-sand-300 sm:block dark:bg-ink-600" aria-hidden="true"></span>
             @foreach ($list->branches as $b)
                 <button type="button" wire:click="setBranch('{{ $b['id'] }}')" wire:key="chip-{{ $b['id'] }}" aria-pressed="{{ $branch === $b['id'] ? 'true' : 'false' }}" title="{{ $b['name'] }}" class="{{ $pill($branch === $b['id']) }}">
-                    <x-icon name="store" class="size-4" /><span dir="ltr" class="font-mono">{{ $b['code'] }}</span>
+                    <x-icon name="store" class="size-4" /><span dir="ltr" class="font-mono">{{ $b['code'] }}</span><x-admin.branch-disabled :disabled="! empty($b['disabled'])" />
                 </button>
             @endforeach
         @endif

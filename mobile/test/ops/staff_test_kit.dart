@@ -94,7 +94,7 @@ StaffOverview staffOverview({
   int pickupNew = 0,
   int pickupPreparing = 0,
   int pickupReady = 0,
-  List<Map<String, String>> branches = const [],
+  List<Map<String, Object>> branches = const [],
   Map<String, bool>? can,
 }) => StaffOverview.fromJson({
   'branch': {'id': id, 'name': name, 'dispatch_mode': 'manual'},

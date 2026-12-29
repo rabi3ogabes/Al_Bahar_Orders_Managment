@@ -152,7 +152,7 @@ class CatalogAdminController extends ApiController
         $variants = $product->variants()->get()->each(fn ($v) => $v->setRelation('product', $product));
         $scope = $this->scope('pricing.view');
 
-        return Branch::query()->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->get()
+        return Branch::query()->listed()->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->get()
             ->map(function ($b) use ($resolver, $variants) {
                 $resolver->prime($variants, $b->id);
 

@@ -135,7 +135,7 @@ class AbandonedCartsIndex extends Component
             'next' => $page['next'],
             'total' => $svc->filtered($user, $filters)->count(),
             'stats' => $svc->stats($user, $this->branch),
-            'branches' => Branch::query()->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar']),
+            'branches' => Branch::query()->listed([$this->branch])->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar', 'status']),
             'window' => $this->windowData(),
             'canChange' => $svc->canChange($user),
             'filtered' => $this->idle !== '30m' || $this->search !== '' || $this->withCoupon || $this->branch !== '',

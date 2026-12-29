@@ -102,6 +102,7 @@ final class AttentionFeed
             ->concat($this->cashShiftItems($user, $branches))
             ->concat($this->paymentAlertItems($user))
             ->concat($this->systemItems($user));
+        $withItems = $items->pluck('branchId')->filter()->flip(); // before the filters, so a chip does not vanish when another one is picked
 
         if ($branchId !== null && $branchId !== '' && $branches->has($branchId)) {
             $items = $items->filter(fn (AttentionItem $i) => $i->branchId === $branchId);
@@ -117,7 +118,9 @@ final class AttentionFeed
             return $group->sort(self::worstFirst(...))->take(self::CAP);
         })->sort(self::worstFirst(...))->values();
 
-        $chips = $branches->map(fn (Branch $b) => ['id' => $b->id, 'code' => $b->code, 'name' => (string) $b->localized('name')])->values()->all();
+        // The chips: the active branches, and a disabled one only while something of it is in the list (the codes on the rows still name every branch).
+        $chips = $branches->filter(fn (Branch $b) => ! $b->isDisabled() || $withItems->has($b->id))
+            ->map(fn (Branch $b) => ['id' => $b->id, 'code' => $b->code, 'name' => (string) $b->localized('name')] + ($b->isDisabled() ? ['disabled' => true] : []))->values()->all();
 
         return new AttentionList($capped, $truncated, $chips);
     }
@@ -711,6 +714,6 @@ final class AttentionFeed
             return new Collection;
         }
 
-        return Branch::query()->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar'])->keyBy('id');
+        return Branch::query()->when(! $scope->all, fn ($q) => $q->whereIn('id', $scope->branchIds))->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar', 'status'])->keyBy('id');
     }
 }

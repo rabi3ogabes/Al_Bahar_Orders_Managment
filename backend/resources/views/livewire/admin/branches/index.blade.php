@@ -10,11 +10,13 @@
     <div class="card">
         <div class="flex flex-col gap-3 border-b border-sand-100 p-4 sm:flex-row sm:items-center dark:border-ink-800">
             <x-admin.search :placeholder="__('branches.search')" />
-            <select wire:model.live="filterStatus" class="input sm:w-44" aria-label="{{ __('admin.status') }}">
-                <option value="">{{ __('admin.all_statuses') }}</option>
-                <option value="active">{{ __('status.active') }}</option>
-                <option value="inactive">{{ __('status.inactive') }}</option>
-            </select>
+            @if ($disabledCount > 0 || $showDisabled)
+                {{-- Disabled branches are hidden everywhere; here they can be shown again, to open one and switch it back on. --}}
+                <button type="button" wire:click="$toggle('showDisabled')" aria-pressed="{{ $showDisabled ? 'true' : 'false' }}" data-toggle-disabled
+                    class="btn-secondary min-h-11 shrink-0 {{ $showDisabled ? 'ring-2 ring-brass-400' : '' }}">
+                    <x-icon name="store" class="size-4" />{{ $showDisabled ? __('branches.hide_disabled') : __('branches.show_disabled', ['count' => $disabledCount]) }}
+                </button>
+            @endif
             <div class="ms-auto text-sm text-ink-500" wire:loading.remove>{{ trans_choice('branches.count', $branches->total(), ['count' => $branches->total()]) }}</div>
             <div class="ms-auto" wire:loading><x-icon name="refresh" class="size-4 animate-spin text-brass-500" /></div>
         </div>

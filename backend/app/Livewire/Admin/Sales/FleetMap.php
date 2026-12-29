@@ -25,7 +25,7 @@ class FleetMap extends Component
         $scope = $this->branchScope('deliveries.view');
         $orders = $this->branchScope('orders.view');
         $fleet = $dispatch->fleet($scope->all ? null : $scope->branchIds);
-        $branches = Branch::whereIn('id', $this->scopedBranches('deliveries.view')->pluck('id'))->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar', 'latitude', 'longitude']);
+        $branches = Branch::whereIn('id', $this->orderBranches('deliveries.view')->pluck('id'))->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar', 'latitude', 'longitude', 'status']);
 
         $live = [
             'drivers' => $fleet->values()->all(),

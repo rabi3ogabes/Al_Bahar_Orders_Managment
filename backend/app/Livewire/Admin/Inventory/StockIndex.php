@@ -88,7 +88,8 @@ class StockIndex extends Component
                 sum(case when '.StockLevels::outSql('branch_inventory').' then 1 else 0 end) as out_count,
                 sum(case when '.$lowSql.' then 1 else 0 end) as low_count', $lowBindings)
             ->get()->keyBy('branch_id');
-        $branches = Branch::whereIn('id', $summary->keys())->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar']);
+        // One row per ACTIVE branch (or the one the filter is set to); the totals below still count every branch's stock.
+        $branches = Branch::listed([$this->branch])->whereIn('id', $summary->keys())->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar', 'status']);
         $money = fn ($v) => Money::of((string) ($v ?? '0'));
 
         return view('livewire.admin.inventory.stock', [

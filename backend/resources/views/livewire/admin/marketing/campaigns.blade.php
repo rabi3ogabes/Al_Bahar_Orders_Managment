@@ -80,7 +80,7 @@
                     <legend class="px-2 text-sm font-semibold">{{ __('marketing_admin.audience') }}</legend>
                     <div class="space-y-4">
                         <div><span class="field-label">{{ __('marketing_admin.bought_from') }}</span>
-                            <div class="flex flex-wrap gap-2">@foreach ($branches as $b)<label class="inline-flex items-center gap-1.5 rounded-full border border-sand-200 px-3 py-1 text-sm dark:border-ink-700"><input type="checkbox" wire:model.live="form.branch_ids" value="{{ $b->id }}" class="checkbox">{{ $b->localized('name') }}</label>@endforeach</div></div>
+                            <div class="flex flex-wrap gap-2">@foreach ($branches as $b)<label class="inline-flex items-center gap-1.5 rounded-full border border-sand-200 px-3 py-1 text-sm dark:border-ink-700"><input type="checkbox" wire:model.live="form.branch_ids" value="{{ $b->id }}" class="checkbox">{{ $b->localized('name') }}{{ $b->disabledTag() }}</label>@endforeach</div></div>
                         @if ($groups->isNotEmpty())
                             <div><span class="field-label">{{ __('marketing_admin.customer_groups') }}</span>
                                 <div class="flex flex-wrap gap-2">@foreach ($groups as $g)<label class="inline-flex items-center gap-1.5 rounded-full border border-sand-200 px-3 py-1 text-sm dark:border-ink-700"><input type="checkbox" wire:model.live="form.customer_group_ids" value="{{ $g->id }}" class="checkbox">{{ app()->getLocale() === 'ar' ? $g->name_ar : $g->name_en }}</label>@endforeach</div></div>

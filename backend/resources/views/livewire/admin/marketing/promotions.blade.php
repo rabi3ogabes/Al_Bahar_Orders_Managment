@@ -188,7 +188,7 @@
             </div>
             <div>
                 <span class="field-label">{{ __('marketing_admin.branches') }}</span>
-                <div class="flex flex-wrap gap-2">@foreach ($branches as $b)<label class="inline-flex items-center gap-1.5 rounded-full border border-sand-200 px-3 py-1.5 text-sm dark:border-ink-700"><input type="checkbox" wire:model="branchIds" value="{{ $b->id }}" class="checkbox">{{ $b->localized('name') }}</label>@endforeach</div>
+                <div class="flex flex-wrap gap-2">@foreach ($branches as $b)<label class="inline-flex items-center gap-1.5 rounded-full border border-sand-200 px-3 py-1.5 text-sm dark:border-ink-700"><input type="checkbox" wire:model="branchIds" value="{{ $b->id }}" class="checkbox">{{ $b->localized('name') }}{{ $b->disabledTag() }}</label>@endforeach</div>
                 <p class="field-hint">{{ __('marketing_admin.branches_hint') }}</p>
             </div>
             <div class="flex flex-col-reverse gap-2 border-t border-sand-100 pt-5 sm:flex-row sm:justify-end dark:border-ink-800">

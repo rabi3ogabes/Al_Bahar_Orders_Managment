@@ -16,6 +16,7 @@
     $multi = count($board->branches) > 1 && $branch === '';
     $names = collect($board->branches)->mapWithKeys(fn ($b) => [$b['id'] => $b['name']]);
     $codes = collect($board->branches)->mapWithKeys(fn ($b) => [$b['id'] => $b['code']]);
+    $disabledBranch = collect($board->branches)->mapWithKeys(fn ($b) => [$b['id'] => ! empty($b['disabled'])]);
     $one = collect($board->branches)->firstWhere('id', $branch);
     $wallUrl = fn (bool $on) => route('admin.operations.board', array_filter(['branch' => $branch, 'wall' => $on ? 1 : null]));
     $boot = [
@@ -77,14 +78,14 @@
             <label class="mb-3 block sm:hidden"><span class="sr-only">{{ __('ops_board.branch') }}</span>
                 <select wire:model.live="branch" class="input min-h-11">
                     <option value="">{{ __('ops_board.branch_all') }}</option>
-                    @foreach ($board->branches as $b)<option value="{{ $b['id'] }}" dir="auto">{{ $b['code'] }} · {{ $b['name'] }}</option>@endforeach
+                    @foreach ($board->branches as $b)<option value="{{ $b['id'] }}" dir="auto">{{ $b['code'] }} · {{ $b['name'] }}@if (! empty($b['disabled'])) ({{ __('branches.disabled_tag') }})@endif</option>@endforeach
                 </select>
             </label>
             <div class="mb-4 flex flex-wrap items-center gap-2 max-sm:hidden" role="group" aria-label="{{ __('ops_board.branch') }}">
                 <button type="button" wire:click="setBranch('')" aria-pressed="{{ $branch === '' ? 'true' : 'false' }}" class="{{ $pill($branch === '') }}">{{ __('ops_board.branch_all') }}</button>
                 @foreach ($board->branches as $b)
                     <button type="button" wire:click="setBranch('{{ $b['id'] }}')" wire:key="bchip-{{ $b['id'] }}" aria-pressed="{{ $branch === $b['id'] ? 'true' : 'false' }}" title="{{ $b['name'] }}" class="{{ $pill($branch === $b['id']) }}">
-                        <x-icon name="store" class="size-4" /><span dir="ltr" class="font-mono">{{ $b['code'] }}</span>
+                        <x-icon name="store" class="size-4" /><span dir="ltr" class="font-mono">{{ $b['code'] }}</span><x-admin.branch-disabled :disabled="! empty($b['disabled'])" />
                     </button>
                 @endforeach
             </div>
@@ -131,7 +132,7 @@
                 <div class="space-y-2.5 {{ $wall ? 'min-h-0 flex-1 overflow-y-auto pe-1' : '' }}">
                     @forelse ($lane['cards']->groupBy('branchId') as $branchId => $group)
                         @if ($multi)
-                            <h3 class="flex items-center gap-2 px-1.5 pt-1 text-xs font-semibold uppercase tracking-wider text-ink-500 dark:text-ink-400 {{ $wall ? 'text-sm' : '' }}"><x-icon name="store" class="size-3.5" /><span class="font-mono" dir="ltr">{{ $codes[$branchId] ?? '' }}</span><span class="truncate normal-case tracking-normal" dir="auto">{{ $names[$branchId] ?? '' }}</span><span class="ms-auto tabular-nums">{{ $group->count() }}</span></h3>
+                            <h3 class="flex items-center gap-2 px-1.5 pt-1 text-xs font-semibold uppercase tracking-wider text-ink-500 dark:text-ink-400 {{ $wall ? 'text-sm' : '' }}"><x-icon name="store" class="size-3.5" /><span class="font-mono" dir="ltr">{{ $codes[$branchId] ?? '' }}</span><span class="truncate normal-case tracking-normal" dir="auto">{{ $names[$branchId] ?? '' }}</span><x-admin.branch-disabled :disabled="$disabledBranch[$branchId] ?? false" class="normal-case tracking-normal" /><span class="ms-auto tabular-nums">{{ $group->count() }}</span></h3>
                         @endif
                         @foreach ($group as $card)
                             <x-admin.ops.board-card :card="$card" :wall="$wall" />

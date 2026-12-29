@@ -18,7 +18,7 @@ const _two = [
   {'id': 'b2', 'name': 'Wakra'},
 ];
 
-FakeOps _repo({List<Map<String, String>> branches = _two}) {
+FakeOps _repo({List<Map<String, Object>> branches = _two}) {
   final repo = FakeOps()
     ..overviewData = staffOverview(
       name: 'Markhiya',
@@ -85,6 +85,36 @@ void main() {
         find.descendant(of: find.byKey(const ValueKey('branch-b2')), matching: find.byIcon(Icons.check_rounded)),
         findsNothing,
       );
+    });
+
+    testWidgets('a disabled branch the server still lists (open orders to finish) is marked', (tester) async {
+      const withDisabled = [
+        {'id': 'b1', 'name': 'Markhiya'},
+        {'id': 'b2', 'name': 'Wakra', 'disabled': true},
+      ];
+      await _pump(tester, _repo(branches: withDisabled));
+      await tester.tap(_picker);
+      await settle(tester);
+      expect(find.byKey(const ValueKey('branch-disabled-b2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('branch-disabled-b1')), findsNothing);
+      expect(find.text('Disabled branch'), findsOneWidget);
+    });
+
+    testWidgets('the disabled mark reads in Arabic for an Arabic phone', (tester) async {
+      const arPhone = Variant('390x1400 ar', Size(390, 1400), kAr);
+      useVariant(tester, arPhone);
+      final repo = _repo(
+        branches: const [
+          {'id': 'b1', 'name': 'Markhiya'},
+          {'id': 'b2', 'name': 'Wakra', 'disabled': true},
+        ],
+      );
+      await tester.pumpWidget(opsHost(const StaffHome(), repo, variant: arPhone, role: OpsRole.staff));
+      await settle(tester);
+      await tester.tap(_picker);
+      await settle(tester);
+      expect(find.byKey(const ValueKey('branch-disabled-b2')), findsOneWidget);
+      expect(find.text('فرع معطّل'), findsOneWidget);
     });
 
     testWidgets('the chip says its meaning to a screen reader', (tester) async {

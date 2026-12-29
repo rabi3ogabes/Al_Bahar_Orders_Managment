@@ -51,7 +51,7 @@ class TransferIndex extends Component
     {
         abort_unless($this->can('transfers.create'), 403);
         $this->resetValidation();
-        $sources = $this->scopedBranches('transfers.create');
+        $sources = $this->pickableBranches('transfers.create');
         $this->form = ['source_branch_id' => $sources->count() === 1 ? $sources->first()->id : '', 'destination_branch_id' => '', 'notes' => '', 'submit' => true];
         $this->lines = [];
         $this->showEditor = true;
@@ -123,7 +123,7 @@ class TransferIndex extends Component
 
         return view('livewire.admin.inventory.transfers', [
             'transfers' => $q->paginate($this->perPage),
-            'sources' => $this->scopedBranches('transfers.create'),
+            'sources' => $this->pickableBranches('transfers.create'),
             'destinations' => Branch::active()->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar']),
             'lineVariants' => $this->variantsFor(array_column($this->lines, 'variant_id')),
             'available' => $available,

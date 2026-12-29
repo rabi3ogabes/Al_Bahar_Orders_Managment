@@ -144,14 +144,23 @@ Branch? pickBestBranch(List<Branch> branches) {
 }
 
 /// Picks the branch automatically once per app session: a single branch is used outright; with several, the nearest
-/// open delivering one (when location is allowed) or the first open one. A branch the customer chose is kept.
+/// open delivering one (when location is allowed) or the first open one. A branch the customer chose is kept while the
+/// shop still lists it; one that was switched off (no longer listed) is replaced as if it had been picked automatically.
 /// Location is only asked for when there is more than one branch to choose from.
 final autoBranchSelectionProvider = FutureProvider<void>((ref) async {
   final prefs = ref.read(appPreferencesProvider);
   final controller = ref.read(preferredBranchProvider.notifier);
-  if (ref.read(preferredBranchProvider) != null && !prefs.preferredBranchIsAuto) return;
+  final stored = ref.read(preferredBranchProvider);
+  final customerPick = stored != null && !prefs.preferredBranchIsAuto;
 
-  final all = (await ref.read(branchRepositoryProvider).list()).items;
+  final List<Branch> all;
+  try {
+    all = (await ref.read(branchRepositoryProvider).list()).items;
+  } catch (_) {
+    if (customerPick) return; // offline: keep the customer's choice
+    rethrow;
+  }
+  if (customerPick && (all.isEmpty || all.any((b) => b.id == stored.id))) return;
   Branch? chosen;
   if (all.length == 1) {
     chosen = all.first;

@@ -131,7 +131,7 @@ class EmployeeEditor extends Component
         $acl = app(AccessControl::class);
         $actor = auth()->user();
 
-        return Branch::query()->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar'])
+        return Branch::query()->listed($this->employee ? BranchEmployee::where('user_id', $this->employee->id)->pluck('branch_id') : [])->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")->orderBy('sort_order')->get(['id', 'code', 'name_en', 'name_ar', 'status'])
             ->filter(fn (Branch $b) => $acl->allows($actor, 'employees.assign', $b->id))->values();
     }
 

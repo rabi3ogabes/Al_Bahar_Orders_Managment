@@ -181,7 +181,9 @@ class PartnerAccessPage extends Component
             'canEdit' => $this->canGlobally('settings.edit'),
             'partners' => $partners,
             'links' => $links,
-            'branches' => Branch::active()->orderBy('sort_order')->orderBy('id')->get(['id', 'name_en', 'name_ar']),
+            // Active branches; a disabled one the partner being edited already sees stays (marked disabled), so saving never drops it unseen.
+            'branches' => Branch::listed($this->editing ? $partners->firstWhere('id', $this->editing)?->branches->pluck('id') ?? [] : [])
+                ->orderBy('sort_order')->orderBy('id')->get(['id', 'name_en', 'name_ar', 'status']),
         ])->title(__('partner_admin.title'));
     }
 }

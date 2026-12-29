@@ -141,11 +141,11 @@
                             @if ($canEditFeatures && $accessBranches->count() > 1)
                                 <x-admin.field :label="__('admin.branch')" for="branchId" class="w-full sm:w-56">
                                     <select id="branchId" wire:model.live="branchId" class="input pe-10 rtl:[background-position:left_0.5rem_center]">
-                                        @foreach ($accessBranches as $b)<option value="{{ $b->id }}">{{ $b->code }} · {{ $b->localized('name') }}</option>@endforeach
+                                        @foreach ($accessBranches as $b)<option value="{{ $b->id }}">{{ $b->code }} · {{ $b->localized('name') }}{{ $b->disabledTag() }}</option>@endforeach
                                     </select>
                                 </x-admin.field>
                             @elseif ($canEditFeatures)
-                                <span class="badge-neutral"><span class="font-mono" dir="ltr">{{ $accessBranches->first()->code }}</span> · {{ $accessBranches->first()->localized('name') }}</span>
+                                <span class="badge-neutral"><span class="font-mono" dir="ltr">{{ $accessBranches->first()->code }}</span> · {{ $accessBranches->first()->localized('name') }}</span><x-admin.branch-disabled :branch="$accessBranches->first()" />
                             @endif
                         </div>
 
@@ -191,6 +191,7 @@
                                         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-sand-100 font-mono text-xs font-semibold text-ink-700 dark:bg-ink-800 dark:text-sand-200">{{ $a->branch->code }}</span>
                                         <div class="min-w-0 flex-1">
                                             <div class="flex flex-wrap items-center gap-2 font-medium">{{ $a->branch->localized('name') }}
+                                                <x-admin.branch-disabled :branch="$assignableBranches->firstWhere('id', $a->branch_id)" />
                                                 @if (! $a->is_active)<span class="badge-neutral">{{ __('status.inactive') }}</span>@endif
                                                 @if ($a->is_delivery_driver)<span class="badge-info"><x-icon name="truck" class="size-3" />{{ __('org_admin.driver') }}</span>@endif
                                             </div>
@@ -238,7 +239,8 @@
                         <x-admin.field :label="__('admin.branch')" for="assign.branch_id" required>
                             <select id="assign.branch_id" wire:model="assign.branch_id" class="input pe-10 rtl:[background-position:left_0.5rem_center]">
                                 <option value="">—</option>
-                                @foreach ($assignableBranches as $b)<option value="{{ $b->id }}">{{ $b->code }} · {{ $b->localized('name') }}</option>@endforeach
+                                {{-- A disabled branch is not offered for a new assignment; one the person already works at is listed while it is the one being edited. --}}
+                                @foreach ($assignableBranches as $b)@if (! $b->isDisabled() || ($assign['branch_id'] ?? '') === $b->id)<option value="{{ $b->id }}">{{ $b->code }} · {{ $b->localized('name') }}{{ $b->disabledTag() }}</option>@endif @endforeach
                             </select>
                         </x-admin.field>
                         <x-admin.field :label="__('admin.roles')" error="assign.roles">

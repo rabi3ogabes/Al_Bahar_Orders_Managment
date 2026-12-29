@@ -33,7 +33,8 @@ class Dashboard extends Component
         $scopes = array_map(fn (string $p) => $acl->scope($user, $p), self::BRANCH_PERMISSIONS);
         $allBranches = collect($scopes)->contains(fn ($s) => $s->all);
         $ids = collect($scopes)->flatMap(fn ($s) => $s->branchIds)->unique()->values()->all();
-        $branches = Branch::query()->when(! $allBranches, fn ($q) => $q->whereIn('id', $ids))->orderBy('sort_order')->get();
+        // The branch switcher offers the active branches (and keeps the one an old link picked, marked disabled); the figures still count every branch.
+        $branches = Branch::query()->listed([$branchId])->when(! $allBranches, fn ($q) => $q->whereIn('id', $ids))->orderBy('sort_order')->get();
 
         $m = $metrics->for($user, $branchId);
         $hasNumbers = collect($m['can'])->contains(true) || $m['live_auctions'] !== null || $m['open_tickets'] !== null || $m['pending_refunds'] !== null;
