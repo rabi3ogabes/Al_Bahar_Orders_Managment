@@ -26,8 +26,9 @@ export const statusTone = (s: string): 'success' | 'danger' | 'warning' | 'brass
   return 'brass';
 };
 
-/** The payment badge beside the order status: "Paid", "Payment failed", or for a cash or pay-at-pickup order still to be paid, how it will be paid. */
-export function PaymentBadge({ o }: { o: Pick<OrderDetail, 'payment_status' | 'payment_method'> }) {
+/** The payment badge beside the order status: "Paid", "Payment failed", for a cash or pay-at-pickup order still to be paid, how it will be paid,
+ * and for a Fawran bank transfer, where the transfer stands ("Waiting for your transfer", "Awaiting verification", "Transfer not confirmed"). */
+export function PaymentBadge({ o }: { o: Pick<OrderDetail, 'payment_status' | 'payment_method' | 'fawran'> }) {
   const { t } = useI18n();
   const key = paymentStatusKey(o);
   return <Badge tone={key.endsWith('_pending') ? 'brass' : statusTone(o.payment_status)}>{t(key)}</Badge>;

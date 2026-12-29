@@ -122,7 +122,7 @@ export interface Quote {
   delivery_extras?: DeliveryExtra[] | null
   /** `free_delivery`: this discount is a free-delivery coupon (it waives the delivery fee; its amount counts that fee). */
   discounts: { code?: string; label?: string; amount?: Money; free_delivery?: boolean; /** `deal` for a countdown offer. */ source?: string }[]
-  payment_methods: { code: 'sadad' | 'cod' | 'pay_at_pickup'; available: boolean; reason: string | null; /** Cash on delivery, when `reason` is `outside_cod_limits`: the lowest / highest basket total it takes (absent from an older server). */ limits?: { min?: Money | null; max?: Money | null } | null }[]
+  payment_methods: { code: 'sadad' | 'cod' | 'pay_at_pickup' | 'fawran'; available: boolean; reason: string | null; /** Cash on delivery (`outside_cod_limits`) and Fawran (`outside_limits`): the lowest / highest basket total it takes (absent from an older server). */ limits?: { min?: Money | string | number | null; max?: Money | string | number | null } | null }[]
   loyalty: { balance: number; max_redeemable_points: number; points_applied: number; points_to_earn?: number }
   warnings?: { code?: string; message?: string }[]
 }
@@ -151,12 +151,15 @@ export interface OrderDetail extends OrderSummary {
   offline_switch?: { method: 'cod' | 'pay_at_pickup' | null; reason: string | null }
   /** Whether a link to pay this order from another device (or by someone else) can be made now. */
   can_share_payment_link?: boolean
+  /** A Fawran bank transfer order: where the transfer stands, where to send it and what can be done (docs/api/FAWRAN.md). Read with `readFawran`. */
+  fawran?: import('./fawran').FawranInfo | null
   [k: string]: unknown
 }
 export interface TimelineEvent { kind: string; status: string; label: string; fulfillment_id: string | null; at: string }
 /** `POST orders/{id}/payment-method`: `paid` means SADAD had taken the card payment after all (nothing was switched). */
 export interface PaymentSwitchResult { outcome: 'switched' | 'already_switched' | 'paid'; payment_method: string; order: OrderDetail }
-export interface PaymentAction { payment_id: string; method: string; status: string; action: 'none' | 'redirect'; redirect_url: string | null; expires_at: string | null }
+/** `fawran_transfer`: nothing to open; the order page shows where to send the transfer (the `fawran` block may come with it). */
+export interface PaymentAction { payment_id: string; method: string; status: string; action: 'none' | 'redirect' | 'fawran_transfer'; redirect_url: string | null; expires_at: string | null; fawran?: import('./fawran').FawranInfo | null }
 
 export interface Review { id: string; rating: number; title: string | null; body: string | null; author: string; verified_purchase: boolean; created_at: string; photos: string[] }
 

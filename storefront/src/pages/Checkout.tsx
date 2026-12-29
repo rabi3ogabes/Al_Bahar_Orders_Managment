@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, Banknote, Check, CalendarX2, CreditCard, Gift, Lock, MapPin, Plus, RefreshCw, Sparkles, Store, Tag, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Banknote, Check, CalendarX2, CreditCard, Gift, Landmark, Lock, MapPin, Plus, RefreshCw, Sparkles, Store, Tag, Truck } from 'lucide-react';
 import { ApiError, get, post, uuid } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useBranch } from '../lib/branch';
@@ -15,6 +15,7 @@ import { altPhoneAsked, altPhoneReady, altPhoneRequest, altPhoneStatus, national
 import { useAltPhoneEnabled } from '../lib/appConfig';
 import { decideSlot, hasFreePlace, isSlotBookable, slotRangeFrom, slotUnavailableReason } from '../lib/slotPick';
 import type { Address, Branch, OrderDetail, PaymentAction, Quote, SlotDay } from '../lib/types';
+import type { FawranInfo } from '../lib/fawran';
 import { useAuthModal } from '../components/AuthModal';
 import { Alert, Button, Checkbox, EmptyState, Input, Pic, Segmented, Skeleton, Spinner, Textarea } from '../components/ui';
 import { AddressWindow } from '../components/windows';
@@ -25,7 +26,10 @@ import { NoPaymentPanel } from '../components/NoPayment';
 import { nothingToPayWith, payReason } from '../lib/payReasons';
 import { dealSavingsSplit, isDealChanged, minusDeal, quoteFromDealChanged, quoteLineText, readQuoteDeal } from '../lib/deals';
 
-type Method = 'sadad' | 'cod' | 'pay_at_pickup';
+type Method = 'sadad' | 'cod' | 'pay_at_pickup' | 'fawran';
+/** The ways to pay this page can draw. A code from a newer server is left out rather than shown without words. */
+const METHODS: readonly string[] = ['sadad', 'cod', 'pay_at_pickup', 'fawran'];
+const knownMethod = (m: { code: string }) => METHODS.includes(m.code);
 
 function Step({ n, title, done, children }: { n: number; title: string; done?: boolean; children: React.ReactNode }) {
   return (
@@ -226,7 +230,7 @@ export default function Checkout() {
   // Pick the first available payment method.
   useEffect(() => {
     if (!q) return;
-    const avail = q.payment_methods.filter((m) => m.available).map((m) => m.code);
+    const avail = q.payment_methods.filter((m) => m.available && knownMethod(m)).map((m) => m.code);
     if (!method || !avail.includes(method)) setMethod((avail[0] as Method) ?? null);
   }, [q, method]);
 
@@ -239,13 +243,19 @@ export default function Checkout() {
   const showSlots = ready && !!slotBranch;
 
   const place = useMutation({
-    mutationFn: async () => (await post<{ data: { order: OrderDetail; payment: PaymentAction } }>('/checkout/orders', { ...options, ...altPhoneRequest(altAsked, alt.text, alt.none, user?.phone), quote_hash: q!.quote_hash, customer_notes: notes.trim() || undefined, payment_method: method }, { 'Idempotency-Key': idem.current })).data,
+    mutationFn: async () => (await post<{ data: { order: OrderDetail; payment: PaymentAction; fawran?: FawranInfo | null } }>('/checkout/orders', { ...options, ...altPhoneRequest(altAsked, alt.text, alt.none, user?.phone), quote_hash: q!.quote_hash, customer_notes: notes.trim() || undefined, payment_method: method }, { 'Idempotency-Key': idem.current })).data,
     onSuccess: async (r) => {
       await qc.invalidateQueries({ queryKey: ['cart'] });
       if (r.payment.action === 'redirect' && r.payment.redirect_url) {
         try { localStorage.setItem('albahar.web_checkout', '1'); } catch { /* ignore */ }
         window.location.assign(r.payment.redirect_url);
         return;
+      }
+      // Fawran bank transfer: no page to go to; the order page shows where to send the money. The order that came back is shown at once
+      // (with its `fawran` block, wherever the server put it) so the details are there without waiting for a second request.
+      if (r.payment?.action === 'fawran_transfer' || r.order?.payment_method === 'fawran') {
+        const fawran = r.order.fawran ?? r.payment?.fawran ?? r.fawran ?? null;
+        if (Array.isArray(r.order.items) && Array.isArray(r.order.fulfillments) && r.order.totals) qc.setQueryData(['order', r.order.id], { ...r.order, fawran });
       }
       nav(`/orders/${r.order.id}?placed=1`, { replace: true });
     },
@@ -277,10 +287,12 @@ export default function Checkout() {
     sadad: { icon: <CreditCard size={22} />, title: t('pay.sadad'), text: t('pay.sadad_text') },
     cod: { icon: <Banknote size={22} />, title: t('pay.cod'), text: t('pay.cod_text') },
     pay_at_pickup: { icon: <Store size={22} />, title: t('pay.pickup'), text: t('pay.pickup_text') },
+    fawran: { icon: <Landmark size={22} />, title: t('pay.fawran'), text: t('pay.fawran_text') },
   };
   const grand = q?.totals.grand_total.formatted;
   // Why a way to pay is missing, in a kind sentence with the numbers (for example cash on delivery's limit next to this basket's total).
-  const payText = (m: Quote['payment_methods'][number]) => { const r = payReason(m, q?.totals.grand_total, (v) => v.formatted); return t(r.key, r.vars); };
+  // A limit sent as a bare amount (Fawran's `limits` may be) has no `formatted`: it is written in the store's money format.
+  const payText = (m: Quote['payment_methods'][number]) => { const r = payReason(m, q?.totals.grand_total, (v) => v.formatted || money(parseFloat(v.amount), v.currency, locale)); return t(r.key, r.vars); };
   // No way to pay at all: never a dead end. A showroom where the customer can collect and pay there, that showroom's phone, or the basket sent to the family.
   const noPay = nothingToPayWith(q?.payment_methods);
   const payPickup = branches.find((b) => b.pickup_enabled && b.pay_at_pickup_enabled && !(ful === 'pickup' && b.id === pickBranch));
@@ -362,7 +374,7 @@ export default function Checkout() {
           <Step n={showSlots ? 3 : 2} title={t('checkout.pay')} done={!!method}>
             {!q ? <p className="text-sm text-muted">{t('checkout.pay_after')}</p> : (
               <div role="radiogroup" aria-label={t('checkout.pay')} className="space-y-3">
-                {q.payment_methods.map((m) => {
+                {q.payment_methods.filter(knownMethod).map((m) => {
                   const meta = methodMeta[m.code]; const on = method === m.code;
                   return (
                     <button key={m.code} role="radio" aria-checked={on} disabled={!m.available} onClick={() => setMethod(m.code)} className={cx('flex w-full items-start gap-4 rounded-2xl border p-4 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-50', on ? 'border-primary bg-bg ring-1 ring-ink' : 'border-line bg-bg hover:border-brass')}>
@@ -446,6 +458,7 @@ export default function Checkout() {
             <Button size="lg" block className="mt-6" disabled={!canPlace} loading={place.isPending || place.isSuccess} onClick={() => { if (placing.current) return; placing.current = true; setErr(''); setDealChanged(false); place.mutate(); }}>
               <Lock size={16} />{method === 'sadad' ? t('checkout.pay_now') : t('checkout.place')}{grand && <span className="max-[360px]:hidden">{` · ${grand}`}</span>}
             </Button>
+            {method === 'fawran' && <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-[13px] text-ink-soft" data-testid="fawran-next"><Landmark size={14} aria-hidden className="mt-0.5 shrink-0 text-brass" />{t('checkout.fawran_next')}</p>}
             <p className="mt-3 text-center text-xs text-muted">{t('checkout.agree')} <Link to="/pages/terms" className="underline">{t('footer.terms')}</Link></p>
           </div>
           <div className="flex items-center gap-3 rounded-2xl bg-sand/70 px-5 py-4 text-sm text-ink-soft"><Truck size={20} className="shrink-0 text-brass" />{t('checkout.assure')}</div>
