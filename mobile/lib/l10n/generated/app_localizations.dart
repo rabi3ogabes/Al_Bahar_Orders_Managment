@@ -1844,6 +1844,18 @@ abstract class AppLocalizations {
   /// **'Full'**
   String get slotFull;
 
+  /// No description provided for @slotPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Time passed'**
+  String get slotPast;
+
+  /// No description provided for @slotClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get slotClosed;
+
   /// No description provided for @slotRemaining.
   ///
   /// In en, this message translates to:
@@ -2443,6 +2455,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Carrier'**
   String get deliveryProvider;
+
+  /// No description provided for @carrierAlBahar.
+  ///
+  /// In en, this message translates to:
+  /// **'Al Bahar delivery'**
+  String get carrierAlBahar;
+
+  /// No description provided for @carrierCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery company'**
+  String get carrierCompany;
 
   /// No description provided for @eta.
   ///

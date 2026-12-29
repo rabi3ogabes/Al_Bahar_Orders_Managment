@@ -1009,6 +1009,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get slotFull => 'Full';
 
   @override
+  String get slotPast => 'Time passed';
+
+  @override
+  String get slotClosed => 'Closed';
+
+  @override
   String slotRemaining(int count) {
     return '$count left';
   }
@@ -1354,6 +1360,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deliveryProvider => 'Carrier';
+
+  @override
+  String get carrierAlBahar => 'Al Bahar delivery';
+
+  @override
+  String get carrierCompany => 'Delivery company';
 
   @override
   String get eta => 'Estimated arrival';

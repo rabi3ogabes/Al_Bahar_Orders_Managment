@@ -9,6 +9,7 @@ import 'package:albahar_customer/core/widgets/skeleton.dart';
 import 'package:albahar_customer/core/widgets/state_views.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_line_text.dart';
 import 'package:albahar_customer/features/orders/domain/order_models.dart';
+import 'package:albahar_customer/features/orders/presentation/carrier_label.dart';
 import 'package:albahar_customer/features/orders/presentation/state/order_providers.dart';
 import 'package:albahar_customer/features/orders/presentation/widgets/follow_up_cards.dart';
 import 'package:albahar_customer/features/orders/presentation/widgets/return_status_card.dart';
@@ -251,6 +252,7 @@ class _DeliveryTracking extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = context.localeCode;
+    final carrier = carrierLabel(l10n, info);
     return Container(
       margin: const EdgeInsets.only(top: AppSpace.sm),
       padding: const EdgeInsets.all(AppSpace.sm),
@@ -260,7 +262,7 @@ class _DeliveryTracking extends StatelessWidget {
         children: [
           Text(l10n.trackDelivery, style: context.text.titleSmall),
           if (info.eta != null) SummaryRow(label: l10n.eta, value: QatarTime.dateTime(info.eta, locale)),
-          if (info.provider != null) SummaryRow(label: l10n.deliveryProvider, value: info.provider!),
+          if (carrier != null) SummaryRow(label: l10n.deliveryProvider, value: carrier),
           if (info.trackingNumber != null) SummaryRow(label: l10n.trackingNumber, value: info.trackingNumber!),
           if (info.driverName != null)
             Row(

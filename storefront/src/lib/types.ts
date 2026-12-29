@@ -56,7 +56,8 @@ export interface Branch {
   opening: { is_open: boolean; reason: string; closes_at: string | null; next_open_at: string | null }
 }
 export interface BranchHours { timezone: string; weekly: { day_of_week: number; is_closed: boolean; opens_at: string | null; closes_at: string | null; break_starts_at: string | null; break_ends_at: string | null }[]; holidays: { date: string; name?: string }[] }
-export interface Slot { id: string; date: string; starts_at: string; ends_at: string; capacity: number; available: number; is_full: boolean; /** Last moment this time can be booked (its start minus the cutoff); absent from an older server. */ bookable_until?: string | null }
+export interface Slot { id: string; date: string; starts_at: string; ends_at: string; capacity: number; available: number; is_full: boolean; /** Last moment this time can be booked (its start minus the cutoff); absent from an older server. */ bookable_until?: string | null; /** Why it cannot be chosen: its cutoff has gone by, the branch is closed then, or every place is booked; null while it can be booked, absent from an older server. */ unavailable_reason?: SlotUnavailableReason | null }
+export type SlotUnavailableReason = 'past' | 'closed' | 'full'
 export interface SlotDay { date: string; available: number; slots: Slot[] }
 
 export interface HomeSection { id: string; type: string; layout: string; title: string | null; subtitle: string | null; items: any[]; slider?: Partial<import('./sliderCore').SliderSettings>; [k: string]: unknown }
@@ -140,7 +141,7 @@ export interface OrderItem { id: string; product_id: string; variant_id: string;
 export interface ItemAdjustment { kind: 'reduced' | 'removed' | 'replaced' | 'replacement'; original_quantity: number; original_name?: string | null; reason_code?: string | null; reason_label?: string | null; replaces_name?: string | null; replaced_by_name?: string | null }
 export interface OrderRevision { number: number; at: string; reason_label?: string | null; note?: string | null; branch?: string | null; lines?: { text?: string | null }[]; total_before?: Money | null; total_after?: Money | null; order_cancelled?: boolean }
 /** `fulfillments[].delivery`: who is bringing it. `driver_phone` is sent only while the driver has the order (never after delivery, never for pickup). */
-export interface OrderDelivery { tracking_number?: string | null; status?: string; status_label?: string; provider?: string | null; driver_name?: string | null; driver_phone?: string | null; eta?: string | null }
+export interface OrderDelivery { tracking_number?: string | null; status?: string; status_label?: string; /** The delivery mode code (`internal` or `provider`): never shown as is. */ provider?: string | null; /** Who brings it, in the customer's language: "Al Bahar delivery" or the courier company's name. */ provider_label?: string | null; driver_name?: string | null; driver_phone?: string | null; eta?: string | null }
 export interface OrderDetail extends OrderSummary {
   totals: Record<string, Money>; discounts: unknown[]; address: Record<string, string | null> | null; customer_notes: string | null
   items: OrderItem[]

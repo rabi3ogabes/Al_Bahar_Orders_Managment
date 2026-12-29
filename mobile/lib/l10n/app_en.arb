@@ -854,6 +854,10 @@
   "@noSlots": {},
   "slotFull": "Full",
   "@slotFull": {},
+  "slotPast": "Time passed",
+  "@slotPast": {},
+  "slotClosed": "Closed",
+  "@slotClosed": {},
   "slotRemaining": "{count} left",
   "@slotRemaining": {
     "placeholders": {
@@ -1170,6 +1174,10 @@
   "@trackingNumber": {},
   "deliveryProvider": "Carrier",
   "@deliveryProvider": {},
+  "carrierAlBahar": "Al Bahar delivery",
+  "@carrierAlBahar": {},
+  "carrierCompany": "Delivery company",
+  "@carrierCompany": {},
   "eta": "Estimated arrival",
   "@eta": {},
   "shipment": "Shipment {number}",

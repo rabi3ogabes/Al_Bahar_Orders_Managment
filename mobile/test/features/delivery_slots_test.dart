@@ -10,6 +10,7 @@ import 'package:albahar_customer/features/branches/domain/branch_models.dart';
 import 'package:albahar_customer/features/branches/presentation/state/branch_providers.dart';
 import 'package:albahar_customer/features/cart/presentation/state/cart_controller.dart';
 import 'package:albahar_customer/features/checkout/domain/checkout_models.dart';
+import 'package:albahar_customer/features/checkout/domain/slot_selection.dart';
 import 'package:albahar_customer/features/checkout/presentation/checkout_screen.dart';
 import 'package:albahar_customer/features/checkout/presentation/delivery_slot_section.dart';
 import 'package:albahar_customer/features/checkout/presentation/state/checkout_controller.dart';
@@ -677,6 +678,90 @@ void main() {
 
       await t.tap(find.byType(SlotTile).first);
       expect(taps, ['open']);
+    });
+
+    // A time that has gone by is not "full": it says so ("Time passed"), and so does a closed branch; "Full" only when every place
+    // is booked.
+    group('why a time cannot be chosen', () {
+      // 16:00 Qatar on 8 Nov = 13:00 UTC; booking closes an hour before.
+      final cutoff = DateTime.utc(2026, 11, 8, 12);
+      BranchSlot slot(String id, String from, String to, {int available = 3, String? reason, DateTime? until}) =>
+          BranchSlot.fromJson({
+            'id': id,
+            'date': '2026-11-08',
+            'starts_at': from,
+            'ends_at': to,
+            'capacity': 3,
+            'available': available,
+            'is_full': available == 0,
+            'bookable_until': ?until?.toIso8601String(),
+            'unavailable_reason': ?reason,
+          });
+
+      test('the server\'s reason is read; an unknown word is ignored', () {
+        expect(slot('a', '10:00', '12:00', available: 0, reason: 'past').unavailableReason, SlotUnavailableReason.past);
+        expect(slot('b', '07:00', '09:00', available: 0, reason: 'closed').unavailableReason, SlotUnavailableReason.closed);
+        expect(slot('c', '20:00', '22:00', available: 0, reason: 'full').unavailableReason, SlotUnavailableReason.full);
+        expect(slot('d', '18:00', '20:00').unavailableReason, isNull);
+        expect(slot('e', '18:00', '20:00', available: 0, reason: 'holiday').unavailableReason, isNull);
+      });
+
+      test('past once the cutoff has gone by, whatever the list said; full only with no place left', () {
+        final s = slot('s', '16:00', '18:00', until: cutoff);
+        expect(slotUnavailableReason(s, '2026-11-08', cutoff), isNull, reason: 'exactly at the cutoff it is still open');
+        expect(slotUnavailableReason(s, '2026-11-08', cutoff.add(const Duration(minutes: 1))), SlotUnavailableReason.past);
+        // An older server: no reason, every unbookable time "full", but the time has gone: past.
+        final old = slot('o', '16:00', '18:00', available: 0, until: cutoff);
+        expect(slotUnavailableReason(old, '2026-11-08', cutoff.add(const Duration(hours: 2))), SlotUnavailableReason.past);
+        expect(slotUnavailableReason(old, '2026-11-08', cutoff.subtract(const Duration(hours: 2))), SlotUnavailableReason.full);
+        // No cutoff known: gone once it has started.
+        final noCutoff = slot('n', '16:00', '18:00');
+        expect(slotUnavailableReason(noCutoff, '2026-11-08', DateTime.utc(2026, 11, 8, 13)), SlotUnavailableReason.past);
+        expect(slotUnavailableReason(noCutoff, '2026-11-08', DateTime.utc(2026, 11, 8, 12, 59)), isNull);
+        // The server's word otherwise.
+        final closed = slot('c', '07:00', '09:00', available: 0, reason: 'closed', until: DateTime.utc(2026, 11, 9, 3));
+        expect(slotUnavailableReason(closed, '2026-11-08', cutoff), SlotUnavailableReason.closed);
+      });
+
+      Widget tilesAt(DateTime now) {
+        final past = slot('p', '10:00', '12:00', available: 0, reason: 'past', until: DateTime.utc(2026, 11, 8, 6));
+        final passedSinceRead = slot('r', '16:00', '18:00', until: cutoff); // the list still shows a place
+        final closed = slot('c', '07:00', '09:00', available: 0, reason: 'closed', until: DateTime.utc(2026, 11, 9, 3));
+        final booked = slot('f', '20:00', '22:00', available: 0, reason: 'full', until: DateTime.utc(2026, 11, 8, 16));
+        return Column(
+          children: [
+            for (final s in [past, passedSinceRead, closed, booked])
+              SlotTile(
+                slot: s,
+                selected: false,
+                bookable: isSlotBookable(s, '2026-11-08', now),
+                unavailableReason: slotUnavailableReason(s, '2026-11-08', now),
+              ),
+          ],
+        );
+      }
+
+      testWidgets('English: "Time passed" for times gone by, "Closed", and "Full" only for the full one', (t) async {
+        await t.pumpWidget(wrapApp(tilesAt(cutoff.add(const Duration(minutes: 5)))));
+        expect(find.text('Time passed'), findsNWidgets(2));
+        expect(find.text('Closed'), findsOneWidget);
+        expect(find.text('Full'), findsOneWidget);
+      });
+
+      testWidgets('Arabic: "انتهى الوقت", "مغلق" and "مكتمل", right to left', (t) async {
+        await t.pumpWidget(wrapApp(tilesAt(cutoff.add(const Duration(minutes: 5))), locale: const Locale('ar')));
+        expect(find.text('انتهى الوقت'), findsNWidgets(2));
+        expect(find.text('مغلق'), findsOneWidget);
+        expect(find.text('مكتمل'), findsOneWidget);
+        expect(Directionality.of(t.element(find.byType(SlotTile).first)), TextDirection.rtl);
+      });
+
+      testWidgets('a tile with no reason given still never calls a time gone by "Full"', (t) async {
+        final passed = slot('r', '16:00', '18:00', until: cutoff);
+        await t.pumpWidget(wrapApp(SlotTile(slot: passed, selected: false, bookable: false)));
+        expect(find.text('Time passed'), findsOneWidget);
+        expect(find.text('Full'), findsNothing);
+      });
     });
   });
 }

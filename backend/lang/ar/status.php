@@ -17,6 +17,8 @@ return [
     'partially_fulfilled' => 'منفذ جزئياً',
     'ready_for_pickup' => 'جاهز للاستلام',
     'out_for_delivery' => 'خرج للتوصيل',
+    // The driver tapped "I have arrived" at the customer's door (a step of the customer's order timeline, not a stored status).
+    'driver_arrived' => 'وصل السائق',
     'completed' => 'مكتمل',
     'cancellation_requested' => 'طلب إلغاء',
     'cancelled' => 'ملغي',

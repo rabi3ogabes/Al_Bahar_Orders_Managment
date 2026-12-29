@@ -21,10 +21,18 @@ const int kSlotLowStock = 5;
 /// How many dates the strip shows; "More dates" opens a calendar for the rest of the month.
 const int kSlotStripDays = 7;
 
-/// One selectable time window: "4:00 PM – 6:00 PM", "2 left" / "Full".
-/// Full or exhausted slots are disabled. At least 48dp high.
+/// One selectable time window: "4:00 PM – 6:00 PM", "2 left", or why it cannot be chosen: "Time passed", "Closed", "Full".
+/// Times that cannot be chosen are disabled. At least 48dp high.
 class SlotTile extends StatelessWidget {
-  const SlotTile({super.key, required this.slot, required this.selected, this.onTap, this.badge, this.bookable = true});
+  const SlotTile({
+    super.key,
+    required this.slot,
+    required this.selected,
+    this.onTap,
+    this.badge,
+    this.bookable = true,
+    this.unavailableReason,
+  });
 
   final DeliverySlot slot;
   final bool selected;
@@ -36,6 +44,9 @@ class SlotTile extends StatelessWidget {
   /// False once the time's cutoff has passed on the phone's clock, even if the list still shows a place.
   final bool bookable;
 
+  /// Why the time cannot be chosen ([slotUnavailableReason]); when not given it is worked out from [slot] and [bookable].
+  final SlotUnavailableReason? unavailableReason;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -43,9 +54,17 @@ class SlotTile extends StatelessWidget {
     final locale = context.localeCode;
     final enabled = slot.selectable && bookable;
     final range = QatarTime.slotRange(slot.startsAt, slot.endsAt, locale);
-    final note = !enabled
-        ? l10n.slotFull
-        : (slot.available <= kSlotLowStock ? l10n.slotRemaining(slot.available) : null);
+    // "Full" only for a time that is really full: a time that has gone by says so, and so does a closed branch.
+    final why = enabled
+        ? null
+        : unavailableReason ??
+              (slot.selectable ? SlotUnavailableReason.past : slot.unavailableReason ?? SlotUnavailableReason.full);
+    final note = switch (why) {
+      SlotUnavailableReason.past => l10n.slotPast,
+      SlotUnavailableReason.closed => l10n.slotClosed,
+      SlotUnavailableReason.full => l10n.slotFull,
+      null => slot.available <= kSlotLowStock ? l10n.slotRemaining(slot.available) : null,
+    };
     final fg = !enabled ? palette.muted : (selected ? palette.brass : context.colors.onSurface);
     final label = [range, if (selected && badge != null) badge!, ?note].join(', ');
 
@@ -659,6 +678,7 @@ class _SlotGrid extends ConsumerWidget {
                       selected: s.id == selectedSlotId && (selectedDate == null || selectedDate == date),
                       badge: auto ? l10n.slotEarliestBadge : null,
                       bookable: isSlotBookable(s, date, now),
+                      unavailableReason: slotUnavailableReason(s, date, now),
                       onTap: () => onSelect(s),
                     ),
                   ),

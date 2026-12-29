@@ -250,7 +250,7 @@ cart, so clients show the "allow split shipments" switch only then. `alternate_p
 them) carry the customer's second number for the driver: send one of the two once the customer answered; omit both for older clients (the
 number saved on the profile is then used). Errors `alternate_phone_required|invalid|same` come back as quote errors. `PATCH /me` accepts
 `alternate_phone` (null or empty clears it) and `GET /me` returns it to its owner only. While the dashboard switch `alternate_phone_enabled` (`/app-config`) is off all of this is ignored and `alternate_phone` is returned as `null` everywhere (stored numbers are kept). Slot rows carry `bookable_until` (ISO-8601, +03:00): the
-last moment the time can be booked.
+last moment the time can be booked, and `unavailable_reason`: `null` while the time can be booked, else `past` (the booking cutoff has gone by), `closed` (the branch is closed then) or `full` (every place is booked); the checkout says "Time passed" for `past` and "Fully booked" only for `full`.
 **Delivery slots.** When a single-branch delivery order is quoted and that branch publishes delivery slots, a slot is
 required: the fulfillment carries `slot_required: true` and, until `delivery_slot_id` + `delivery_date` are sent, the
 quote has error `slot_required` (`can_place_order: false`). Pick the slot from
@@ -345,7 +345,7 @@ slots from `fulfillments[].earliest_date`); **422 `assembly_not_offered`** as ab
 | GET | `/orders?status=` | OrderSummary[] |
 | GET | `/orders/active-progress` | The live order card (`OrderProgress`) of each of my orders in progress or finished < 30 min ago, newest first, max 10: `{data: [OrderProgress]}`. Same object as the `order_progress` push; see [LIVE_ORDER_NOTIFICATION.md](../guides/LIVE_ORDER_NOTIFICATION.md) |
 | GET | `/orders/{id}` | Order |
-| GET | `/orders/{id}/timeline` | `[{kind: order\|fulfillment\|payment\|delivery, status, label, at, fulfillment_id?}]` |
+| GET | `/orders/{id}/timeline` | `[{kind: order\|fulfillment\|payment\|delivery, status, label, at, fulfillment_id?}]`: consecutive steps with the same label are shown once (first time); the driver's arrival is a `delivery` step with status `driver_arrived` |
 | GET | `/orders/{id}/tracking` | Live driver, destination, branch and arrival estimate for the customer's own order (see [MAPS.md](../guides/MAPS.md)) |
 | POST | `/orders/{id}/cancel` | `{reason_code, reason?}` → `{status: approved\|requested}` |
 | POST | `/orders/{id}/reorder` | Adds still-available items to cart → Cart + `skipped:[…]` |
@@ -367,7 +367,7 @@ Order:
   "placed_at":"…","totals":{…same keys as quote…},"delivery_extras":[{"product_id","name","mode","quantity","fee_each":Money,"amount":Money}],"address":{…snapshot…},
   "items":[{"id","product_id","variant_id","sku","name","variant_name","image_url","quantity","unit_price":Money,"line_total":Money,"branch_id","fulfillment_id"}],
   "fulfillments":[{"id","number":"AB100123-1","branch":{"id","name","phone","latitude","longitude"},"type":"pickup","status":"pickup_ready","status_label":"Ready for pickup",
-                   "slot":{"date","starts_at","ends_at"}|null,"delivery":{"tracking_number","status","provider","driver_name","driver_phone","eta"}|null,
+                   "slot":{"date","starts_at","ends_at"}|null,"delivery":{"tracking_number","status","provider":"internal|provider","provider_label":"Al Bahar delivery|<courier name>","driver_name","driver_phone","eta"}|null,
                    "pickup":{"status","token_expires_at"}|null}],
   "can_cancel": false, "can_pay": false, "can_return": true, "can_review": true,
   "return_request": {"id","number","status","status_label","requested_at","decided_at":"…"|null,"decision_note":"…"|null}|null,

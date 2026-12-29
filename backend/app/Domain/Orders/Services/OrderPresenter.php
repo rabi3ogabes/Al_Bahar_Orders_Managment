@@ -4,12 +4,15 @@ namespace App\Domain\Orders\Services;
 
 use App\Domain\Checkout\Support\Assembly;
 use App\Domain\Fulfillment\Enums\DeliveryStatus as DS;
+use App\Domain\Fulfillment\Models\Delivery;
+use App\Domain\Fulfillment\Models\DeliveryStatusHistory;
 use App\Domain\Fulfillment\Services\DeliveryFollowUps;
 use App\Domain\Orders\Enums\FulfillmentStatus as FS;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderFulfillment;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\OrderRevision;
+use App\Domain\Orders\Models\OrderStatusHistory;
 use App\Domain\Orders\Models\ReturnRequest;
 use App\Domain\Payments\Services\OfflinePaymentSwitch;
 use App\Domain\Payments\Services\PaymentLinks;
@@ -17,6 +20,7 @@ use App\Domain\Settings\Services\Settings;
 use App\Support\BusinessTime;
 use App\Support\Money;
 use App\Support\Phone;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -40,7 +44,7 @@ class OrderPresenter
 
     public function detail(Order $o): array
     {
-        $o->loadMissing(['items', 'fulfillments.branch', 'fulfillments.pickup', 'fulfillments.deliveries.driver', 'fulfillments.slot', 'coupons']);
+        $o->loadMissing(['items', 'fulfillments.branch', 'fulfillments.pickup', 'fulfillments.deliveries.driver', 'fulfillments.deliveries.provider:id,name', 'fulfillments.slot', 'coupons']);
         if ($o->wasAdjusted()) {
             $o->loadMissing(['revisions.lines', 'revisions.branch']);
         }
@@ -223,12 +227,72 @@ class OrderPresenter
         return ['days' => $days, 'until' => $until !== null ? BusinessTime::iso($until->addDays($days)) : null];
     }
 
+    /**
+     * The order's steps as the customer reads them (the web store's and the app's "Order progress"), built from the stored history, which is never
+     * changed:
+     *  - The order and its branch part often say the same words one after the other: the part is dispatched and the order goes "out for delivery", then
+     *    the driver taps "On the way" and the part goes "out for delivery" too; the part is "ready for pickup" and so is the order. Consecutive steps
+     *    with the same words are shown once, at the time of the first.
+     *  - The driver's "I have arrived" is written to the delivery's own history (DeliveryService::arrived), not the order's: it is added as its own
+     *    step, "Driver arrived", at the moment he tapped it.
+     *
+     * @return list<array{kind: string, status: string, label: string, fulfillment_id: ?string, at: ?string}>
+     */
     public function timeline(Order $o): array
     {
-        return $o->history()->where('is_customer_visible', true)->get()->map(fn ($h) => [
+        $steps = $o->history()->where('is_customer_visible', true)->get()->map(fn (OrderStatusHistory $h) => [
             'kind' => $h->kind, 'status' => $h->to_status, 'label' => __('status.'.$h->to_status),
-            'fulfillment_id' => $h->order_fulfillment_id, 'at' => BusinessTime::iso($h->created_at),
-        ])->values()->all();
+            'fulfillment_id' => $h->order_fulfillment_id, 'at' => $h->created_at,
+        ])->all();
+        // The history is in the order it was written; a driver's step sent late from his phone carries the time he pressed. An arrival goes before the
+        // first step that happened after it, so the written order is kept.
+        foreach ($this->arrivals($o) as $arrival) {
+            $before = collect($steps)->search(fn (array $s) => $s['at'] !== null && $s['at']->greaterThan($arrival['at']));
+            array_splice($steps, $before === false ? count($steps) : $before, 0, [$arrival]);
+        }
+        $shown = [];
+        foreach ($steps as $step) {
+            $last = $shown === [] ? null : $shown[array_key_last($shown)];
+            if ($last !== null && $last['label'] === $step['label']) {
+                continue;
+            }
+            $shown[] = $step;
+        }
+
+        return array_map(fn (array $s) => ['at' => BusinessTime::iso($s['at'])] + $s, $shown);
+    }
+
+    /**
+     * Each time a driver of this order said "I have arrived": the delivery history row that goes from out_for_delivery to out_for_delivery, which only
+     * DeliveryService::arrived writes.
+     *
+     * @return list<array{kind: string, status: string, label: string, fulfillment_id: ?string, at: CarbonImmutable}>
+     */
+    private function arrivals(Order $o): array
+    {
+        $deliveries = Delivery::query()->whereIn('order_fulfillment_id', OrderFulfillment::query()->select('id')->where('order_id', $o->id))
+            ->with(['history' => fn ($q) => $q->where('from_status', DS::OutForDelivery->value)->where('to_status', DS::OutForDelivery->value)])
+            ->get(['id', 'order_fulfillment_id']);
+
+        return $deliveries->flatMap(fn (Delivery $d) => $d->history->filter(fn (DeliveryStatusHistory $h) => $h->created_at !== null)->map(fn (DeliveryStatusHistory $h) => [
+            'kind' => 'delivery', 'status' => 'driver_arrived', 'label' => __('status.driver_arrived'),
+            'fulfillment_id' => $d->order_fulfillment_id, 'at' => $h->created_at,
+        ]))->sortBy(fn (array $a) => $a['at']->getTimestampMs())->values()->all();
+    }
+
+    /** Who brings the parcel, as the customer reads it: the store's own drivers ("Al Bahar delivery"), or the courier company by its name. */
+    public static function carrierLabel(Delivery $d): ?string
+    {
+        if ($d->mode === 'internal') {
+            return __('order_view.carrier_internal');
+        }
+        if ($d->mode === 'provider') {
+            $name = trim((string) $d->provider?->name);
+
+            return $name !== '' ? $name : __('order_view.carrier_courier');
+        }
+
+        return null;
     }
 
     private function fulfillment(OrderFulfillment $f): array
@@ -242,7 +306,8 @@ class OrderPresenter
             'subtotal' => Money::of($f->subtotal)->jsonSerialize(), 'delivery_fee' => Money::of($f->delivery_fee)->jsonSerialize(),
             'slot' => $f->slot ? ['date' => $f->slot_date?->toDateString(), 'starts_at' => substr($f->slot->starts_at, 0, 5), 'ends_at' => substr($f->slot->ends_at, 0, 5)] : null,
             'delivery' => $d ? ['tracking_number' => $d->tracking_number, 'status' => $d->status->value, 'status_label' => __('status.'.$d->status->value),
-                'provider' => $d->mode, 'driver_name' => $d->driver ? Str::before($d->driver->name, ' ') : null,
+                // `provider` is the delivery mode code (internal | provider); `provider_label` is what the customer reads as the carrier.
+                'provider' => $d->mode, 'provider_label' => self::carrierLabel($d), 'driver_name' => $d->driver ? Str::before($d->driver->name, ' ') : null,
                 // The driver's number only while the driver has the order (the same moments as the live order card), never after it is delivered or failed.
                 'driver_phone' => in_array($d->status, self::DRIVER_CALLABLE, true) ? Phone::normalize($d->driver?->phone) : null,
                 'eta' => BusinessTime::iso($d->scheduled_for)] : null,

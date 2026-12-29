@@ -15271,6 +15271,19 @@
                                                                                 "null"
                                                                             ],
                                                                             "description": "The last moment this slot can still be booked (its start minus the cutoff), so a screen left open can tell by itself when a time has gone."
+                                                                        },
+                                                                        "unavailable_reason": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ],
+                                                                            "enum": [
+                                                                                "past",
+                                                                                "closed",
+                                                                                "full",
+                                                                                null
+                                                                            ],
+                                                                            "description": "Why the time cannot be chosen: \"past\" (the booking cutoff has gone by, closed day or not), \"closed\" (the branch is closed then), \"full\" (every place is booked). Null while it can be booked."
                                                                         }
                                                                     },
                                                                     "required": [
@@ -15281,7 +15294,8 @@
                                                                         "capacity",
                                                                         "available",
                                                                         "is_full",
-                                                                        "bookable_until"
+                                                                        "bookable_until",
+                                                                        "unavailable_reason"
                                                                     ]
                                                                 }
                                                             }
@@ -15347,6 +15361,19 @@
                                                                     "null"
                                                                 ],
                                                                 "description": "The last moment this slot can still be booked (its start minus the cutoff), so a screen left open can tell by itself when a time has gone."
+                                                            },
+                                                            "unavailable_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "enum": [
+                                                                    "past",
+                                                                    "closed",
+                                                                    "full",
+                                                                    null
+                                                                ],
+                                                                "description": "Why the time cannot be chosen: \"past\" (the booking cutoff has gone by, closed day or not), \"closed\" (the branch is closed then), \"full\" (every place is booked). Null while it can be booked."
                                                             }
                                                         },
                                                         "required": [
@@ -15357,7 +15384,8 @@
                                                             "capacity",
                                                             "available",
                                                             "is_full",
-                                                            "bookable_until"
+                                                            "bookable_until",
+                                                            "unavailable_reason"
                                                         ]
                                                     }
                                                 }
@@ -15443,6 +15471,19 @@
                                                                                 "null"
                                                                             ],
                                                                             "description": "The last moment this slot can still be booked (its start minus the cutoff), so a screen left open can tell by itself when a time has gone."
+                                                                        },
+                                                                        "unavailable_reason": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ],
+                                                                            "enum": [
+                                                                                "past",
+                                                                                "closed",
+                                                                                "full",
+                                                                                null
+                                                                            ],
+                                                                            "description": "Why the time cannot be chosen: \"past\" (the booking cutoff has gone by, closed day or not), \"closed\" (the branch is closed then), \"full\" (every place is booked). Null while it can be booked."
                                                                         }
                                                                     },
                                                                     "required": [
@@ -15453,7 +15494,8 @@
                                                                         "capacity",
                                                                         "available",
                                                                         "is_full",
-                                                                        "bookable_until"
+                                                                        "bookable_until",
+                                                                        "unavailable_reason"
                                                                     ]
                                                                 }
                                                             }
@@ -15519,6 +15561,19 @@
                                                                     "null"
                                                                 ],
                                                                 "description": "The last moment this slot can still be booked (its start minus the cutoff), so a screen left open can tell by itself when a time has gone."
+                                                            },
+                                                            "unavailable_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "enum": [
+                                                                    "past",
+                                                                    "closed",
+                                                                    "full",
+                                                                    null
+                                                                ],
+                                                                "description": "Why the time cannot be chosen: \"past\" (the booking cutoff has gone by, closed day or not), \"closed\" (the branch is closed then), \"full\" (every place is booked). Null while it can be booked."
                                                             }
                                                         },
                                                         "required": [
@@ -15529,7 +15584,8 @@
                                                             "capacity",
                                                             "available",
                                                             "is_full",
-                                                            "bookable_until"
+                                                            "bookable_until",
+                                                            "unavailable_reason"
                                                         ]
                                                     }
                                                 }

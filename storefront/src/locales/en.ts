@@ -275,6 +275,8 @@ export const en: Record<string, string> = {
   "checkout.pick_day": "Pick a day",
   "checkout.pick_time": "Pick a time",
   "checkout.slot_full": "Fully booked",
+  "checkout.slot_past": "Time passed",
+  "checkout.slot_closed": "Closed",
   "checkout.slot_left": "{n} left",
   "checkout.slot_required": "Please choose a time slot to continue.",
   "checkout.no_slots": "No fixed time slots — we will confirm a time with you.",

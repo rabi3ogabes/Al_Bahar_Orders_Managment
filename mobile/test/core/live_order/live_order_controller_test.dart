@@ -740,6 +740,85 @@ void main() {
       });
     });
   });
+
+  // The order screens (list, open order, home card) read again whenever this controller learns that an order moved: it lives the
+  // whole session, so a screen that was hidden or closed when the order moved is still told (see orderScreensRefreshProvider).
+  group('tells the order screens that an order changed', () {
+    test('on every order message, the final ones too', () async {
+      final rig = await _Rig.create();
+      fakeAsync((async) {
+        var told = 0;
+        final events = StreamController<PusherEvent>();
+        final c = rig.controller
+          ..onOrdersChanged = (() => told++)
+          ..onSignedIn();
+        async.flushMicrotasks();
+        c.bindRealtime(events.stream);
+
+        for (final status in ['out_for_delivery', 'delivered', 'completed']) {
+          events.add(event({'order_id': 'o1', 'number': 'A-1', 'status': status}));
+          async.flushMicrotasks();
+        }
+        expect(told, greaterThanOrEqualTo(3));
+
+        // A pickup order collected, and a cancelled one.
+        final before = told;
+        events
+          ..add(event({'order_id': 'p1', 'status': 'picked_up'}))
+          ..add(event({'order_id': 'o2', 'status': 'cancelled'}));
+        async.flushMicrotasks();
+        expect(told, greaterThanOrEqualTo(before + 2));
+
+        // Not for other events or a message that names no order.
+        final now = told;
+        events
+          ..add(event({'order_id': 'o1', 'status': 'completed'}, name: 'auction.updated'))
+          ..add(event({'status': 'completed'}));
+        async.flushMicrotasks();
+        expect(told, now);
+        unawaited(events.close());
+      });
+    });
+
+    test('when a re-read finds an order at a new stage or finished, not when nothing moved', () async {
+      final rig = await _Rig.create();
+      fakeAsync((async) {
+        var told = 0;
+        final c = rig.controller
+          ..onOrdersChanged = (() => told++)
+          ..onSignedIn();
+        async.flushMicrotasks();
+        rig.api.active = [liveOrder('o1', seq: 3, phase: LiveOrderPhase.onTheWay)];
+        unawaited(c.resync(force: true));
+        async.flushMicrotasks();
+        expect(told, 0, reason: 'the first sight of an order is not a change: the screens read it anyway');
+
+        // The same stage again, a newer version and a new estimate: the screens have nothing new to show.
+        rig.api.active = [liveOrder('o1', seq: 4, phase: LiveOrderPhase.onTheWay, etaLabel: 'Arrives at 9:40pm')];
+        unawaited(c.resync(force: true));
+        async.flushMicrotasks();
+        expect(told, 0);
+
+        // The order was delivered while the socket was down: the server no longer lists it, the lookup says delivered.
+        rig.api
+          ..active = []
+          ..byId['o1'] = liveOrder('o1', seq: 5, phase: LiveOrderPhase.delivered, updatedAt: _t0);
+        unawaited(c.resync(force: true));
+        async.flushMicrotasks();
+        expect(told, 1);
+        expect(c.trackedIds, isEmpty);
+
+        // A ready pickup order (a new stage after preparing).
+        rig.api.active = [liveOrder('p1', seq: 1, phase: LiveOrderPhase.preparing, pickup: true)];
+        unawaited(c.resync(force: true));
+        async.flushMicrotasks();
+        rig.api.active = [liveOrder('p1', seq: 2, phase: LiveOrderPhase.ready, pickup: true)];
+        unawaited(c.resync(force: true));
+        async.flushMicrotasks();
+        expect(told, 2);
+      });
+    });
+  });
 }
 
 class _SlowApi extends FakeLiveOrderApi {
