@@ -53,7 +53,7 @@ class FawranTransferController extends ApiController
     {
         $t = $this->find($transfer);
         $earlier = FawranTransfer::query()->with(['order', 'branch', 'payment:id,attempt', 'reviewer:id,name'])->where('order_id', $t->order_id)
-            ->whereKeyNot($t->id)->orderByDesc('created_at')->get();
+            ->whereKeyNot($t->id)->orderByDesc('created_at')->orderByDesc('id')->get();
 
         // The earlier reports are for context (what was said before and how it was decided); their receipts are not offered again.
         $earlierRows = array_map(fn (array $row) => array_diff_key($row, ['receipt_url' => true]), $this->presenter->rows($earlier));

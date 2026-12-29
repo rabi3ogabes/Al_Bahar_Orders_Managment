@@ -41,5 +41,5 @@ function fawranReport(Order $order, array $fields = [], bool $receipt = true): T
 
 function fawranLatest(Order $order): FawranTransfer
 {
-    return FawranTransfer::where('order_id', $order->id)->orderByDesc('created_at')->firstOrFail();
+    return FawranTransfer::where('order_id', $order->id)->orderByDesc('created_at')->orderByDesc('id')->firstOrFail();
 }

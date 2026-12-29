@@ -419,7 +419,7 @@ final class FawranService
         if ($refs->isEmpty()) {
             return [];
         }
-        $others = FawranTransfer::query()->whereIn('bank_reference', $refs)->with('order:id,number')->orderByDesc('created_at')->get(['id', 'order_id', 'bank_reference', 'status', 'created_at']);
+        $others = FawranTransfer::query()->whereIn('bank_reference', $refs)->with('order:id,number')->orderByDesc('created_at')->orderByDesc('id')->get(['id', 'order_id', 'bank_reference', 'status', 'created_at']);
         $out = [];
         foreach ($transfers as $t) {
             if ($t->bank_reference === null) {
