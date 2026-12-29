@@ -352,7 +352,7 @@ slots from `fulfillments[].earliest_date`); **422 `assembly_not_offered`** as ab
 | GET | `/orders/{id}/invoice` | `application/pdf` |
 | POST | `/orders/{id}/payments` | Retry online payment (Idempotency-Key) → PaymentAction |
 | GET | `/payments/{id}` | `{id, order_id, status, method, amount: Money, paid_at, failure_code, failure_reason, confirming}` — `failure_code`: `bank_declined` · `cancelled_by_customer` · `cancelled` · `expired` · null; `failure_reason`: a sentence in the customer's language (with SADAD's decline reason when given); `confirming`: the browser said paid and SADAD's confirmation is on its way (show "do not pay again") |
-| GET | `/orders/{id}/fulfillments/{fid}/pickup-pass` | `{qr_payload, expires_at, branch, status}` (only when `pickup_ready`) |
+| GET | `/orders/{id}/fulfillments/{fid}/pickup-pass` | `{qr_payload, manual_code, expires_at, branch, status}` (only when `pickup_ready`). `manual_code` is the short code to show under the QR ("K7M-4QX": six characters without look-alikes, grouped 3-3, always left to right) for when the counter cannot scan; it changes and expires with the pass |
 | POST | `/orders/{id}/returns` | Send a return or damage claim: JSON or multipart `{items:[{order_item_id, quantity}], reason_code, reason?, photos[]?}` (see 8.1) → ReturnClaim (201; 200 when it repeats a claim already made) |
 | GET | `/returns/{id}` | ReturnClaim (your own; any other id answers 404) |
 | POST | `/returns/{id}/evidence` | Photos and/or a note while the claim waits for the team (8.1) |

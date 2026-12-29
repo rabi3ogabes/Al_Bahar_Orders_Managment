@@ -61,6 +61,7 @@ const sensitiveKeys = <String>{
   'debug_code',
   'push_token',
   'qr_payload',
+  'manual_code',
   'token',
   'auth',
   'signature',

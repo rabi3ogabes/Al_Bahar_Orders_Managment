@@ -16,6 +16,7 @@ What the staff and driver apps (and the dashboard) can rely on after the integri
 | 409 | `invalid_state_transition` | a driver cannot be given a job that is on the road; a `fail` with another reason than the first | |
 | 422 | `pickup_details_mismatch` | the fallback hand-over: the order number / last four digits do not match an order waiting at this branch (never says which) | |
 | 429 | `pickup_manual_locked` | five wrong tries for that order by that staff member; `context.minutes` | try again later |
+| 429 | `pickup_code_locked` | `POST pickup/verify` with the short code under the QR: five wrong codes by that staff member; `context.minutes` (after the last wrong one) | scan the QR, or type a code again later |
 | 422 | `pickup_reason_required` | the fallback hand-over without a reason | |
 
 ## Which right a step needs (`POST fulfillments/{id}/transition`)

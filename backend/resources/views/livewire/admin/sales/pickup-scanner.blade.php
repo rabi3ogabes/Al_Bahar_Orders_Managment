@@ -1,6 +1,8 @@
 @php
     $messages = [
         'invalid_token' => ['ban', __('sales_admin.scan_invalid_token')],
+        'invalid_code' => ['ban', __('sales_admin.scan_invalid_code')],
+        'ambiguous_code' => ['alert', __('sales_admin.scan_ambiguous_code')],
         'expired' => ['clock', __('sales_admin.scan_expired')],
         'already_used' => ['check', __('sales_admin.scan_already_used')],
         'wrong_branch' => ['store', __('sales_admin.scan_wrong_branch')],
@@ -72,7 +74,7 @@
                     <h2 class="font-display text-xl font-semibold">{{ __('sales_admin.manual_code') }}</h2>
                     <p class="mt-1 text-sm text-ink-500">{{ __('sales_admin.manual_code_hint') }}</p>
                     <div class="mt-4 flex gap-2">
-                        <input wire:model="code" class="input flex-1 font-mono" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ABPK1.…" aria-label="{{ __('sales_admin.manual_code') }}">
+                        <input wire:model="code" class="input flex-1 font-mono" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M-4QX" aria-label="{{ __('sales_admin.manual_code') }}">
                         <button class="btn-primary" @disabled(! $branchId) wire:loading.attr="disabled" wire:target="verify"><x-icon name="search" class="size-4" /><span class="sr-only sm:not-sr-only">{{ __('admin.verify') }}</span></button>
                     </div>
                     @error('code')<p class="field-error">{{ $message }}</p>@enderror

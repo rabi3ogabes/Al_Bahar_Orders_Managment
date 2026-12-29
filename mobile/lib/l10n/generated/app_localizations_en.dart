@@ -1331,6 +1331,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupPassInstructions => 'Show this code at the showroom counter to collect your order.';
 
   @override
+  String get pickupCodeHint => 'If it can\'t be scanned, give the staff member this code.';
+
+  @override
+  String pickupCodeLabel(String code) {
+    return 'Pickup code: $code';
+  }
+
+  @override
   String passExpires(String time) {
     return 'Valid until $time';
   }

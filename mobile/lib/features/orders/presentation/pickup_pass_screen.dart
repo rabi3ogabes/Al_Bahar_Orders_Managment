@@ -1,4 +1,5 @@
 import 'package:albahar_customer/core/l10n/l10n.dart';
+import 'package:albahar_customer/core/theme/app_theme.dart';
 import 'package:albahar_customer/core/theme/tokens.dart';
 import 'package:albahar_customer/core/utils/qatar_time.dart';
 import 'package:albahar_customer/core/widgets/common.dart';
@@ -9,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-/// QR pickup pass shown at the showroom counter (only when `pickup_ready`).
+/// QR pickup pass shown at the branch counter (only when `pickup_ready`), with the short code under the QR for when it cannot be scanned.
 class PickupPassScreen extends ConsumerWidget {
   const PickupPassScreen({super.key, required this.orderId, required this.fulfillmentId});
   final String orderId;
@@ -60,6 +61,10 @@ class PickupPassScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
+                    if (p.manualCode case final code? when code.isNotEmpty) ...[
+                      const Gap(AppSpace.md),
+                      PickupManualCode(code: code),
+                    ],
                     const Gap(AppSpace.lg),
                     Text(l10n.pickupPassInstructions, textAlign: TextAlign.center, style: context.text.bodyLarge),
                     if (p.expiresAt != null) ...[
@@ -81,6 +86,47 @@ class PickupPassScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The short code under the QR ("K7M-4QX"), for when the counter cannot scan it: large, monospaced and always left to right (in Arabic too),
+/// with the line that says what it is for. A screen reader spells it one character at a time.
+class PickupManualCode extends StatelessWidget {
+  const PickupManualCode({super.key, required this.code});
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spelled = code.replaceAll(RegExp(r'[\s-]+'), '').split('').join(' ');
+    return Column(
+      children: [
+        Semantics(
+          container: true,
+          label: l10n.pickupCodeLabel(spelled),
+          excludeSemantics: true,
+          child: Text(
+            code,
+            key: const ValueKey('pickup-manual-code'),
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.center,
+            style: context.text.headlineMedium?.copyWith(
+              fontFamily: 'monospace',
+              fontFamilyFallback: const ['Menlo', 'Courier New', 'Courier', AppFonts.body],
+              fontWeight: FontWeight.w700,
+              letterSpacing: 4,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        const Gap(AppSpace.xxs),
+        Text(
+          l10n.pickupCodeHint,
+          textAlign: TextAlign.center,
+          style: context.text.bodyMedium?.copyWith(color: context.palette.muted),
+        ),
+      ],
     );
   }
 }

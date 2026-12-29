@@ -2402,6 +2402,18 @@ abstract class AppLocalizations {
   /// **'Show this code at the showroom counter to collect your order.'**
   String get pickupPassInstructions;
 
+  /// Under the short code below the pickup QR.
+  ///
+  /// In en, this message translates to:
+  /// **'If it can\'t be scanned, give the staff member this code.'**
+  String get pickupCodeHint;
+
+  /// Screen reader label of the short code under the pickup QR; code is spelled one character at a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup code: {code}'**
+  String pickupCodeLabel(String code);
+
   /// No description provided for @passExpires.
   ///
   /// In en, this message translates to:

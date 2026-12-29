@@ -458,6 +458,8 @@ export const en: Record<string, string> = {
   "order.directions": "Directions",
   "order.pickup_pass": "Pickup pass",
   "order.pickup_pass_text": "Show this code at {branch} to collect your order.",
+  "order.pickup_code_label": "Pickup code: {code}",
+  "order.pickup_code_hint": "If it can't be scanned, give the staff member this code.",
   "order.valid_until": "Valid until {d}",
   "order.progress": "Order progress",
   "order.method": "Payment method",

@@ -359,7 +359,7 @@ class PickupCheck {
     );
   }
 
-  /// success | invalid_token | expired | already_used | wrong_branch | not_ready
+  /// success | invalid_token | expired | already_used | wrong_branch | not_ready, and for a typed short code: invalid_code | ambiguous_code
   final String result;
   final String? reservationId;
   final String orderNumber;

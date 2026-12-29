@@ -14,7 +14,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Counter scanner: camera QR (html5-qrcode) or typed code → PickupService::verify at the selected branch → handover
+ * Counter scanner: camera QR (html5-qrcode) or the short code under the QR typed by hand → PickupService::verify at the selected branch → handover
  * (all or part), with pay-at-pickup collection. The verified reservation id is locked server-side so it cannot be swapped.
  */
 class PickupScanner extends Component
@@ -26,7 +26,7 @@ class PickupScanner extends Component
 
     public string $code = '';
 
-    /** success | invalid_token | expired | already_used | wrong_branch | not_ready */
+    /** success | invalid_token | expired | already_used | wrong_branch | not_ready, and for a typed short code: invalid_code | ambiguous_code */
     public ?string $result = null;
 
     #[Locked]
