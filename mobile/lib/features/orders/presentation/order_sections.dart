@@ -8,6 +8,7 @@ import 'package:albahar_customer/core/widgets/common.dart';
 import 'package:albahar_customer/core/widgets/skeleton.dart';
 import 'package:albahar_customer/core/widgets/state_views.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_line_text.dart';
+import 'package:albahar_customer/features/fawran/presentation/fawran_words.dart';
 import 'package:albahar_customer/features/orders/domain/order_models.dart';
 import 'package:albahar_customer/features/orders/presentation/carrier_label.dart';
 import 'package:albahar_customer/features/orders/presentation/state/order_providers.dart';
@@ -133,10 +134,15 @@ class _Header extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             StatusChip(label: order.statusLabel ?? order.status, tone: toneForStatus(order.status)),
-            if (order.paymentStatus != null)
+            if (order.paymentStatus != null || order.fawran != null)
               StatusChip(
-                label: _paymentLabel(l10n, order.paymentStatus!),
-                tone: toneForStatus(order.paymentStatus),
+                key: const ValueKey('order-payment-status'),
+                label: paymentStatusLabel(l10n, order.paymentStatus, method: order.paymentMethod, fawran: order.fawran),
+                // A Fawran payment has its own steps (waiting, being checked, confirmed, not confirmed): their own tones.
+                tone: order.isFawran
+                    ? paymentStatusTone(order.paymentStatus, method: order.paymentMethod, fawran: order.fawran)
+                    : toneForStatus(order.paymentStatus),
+                icon: order.isFawran ? Icons.account_balance_outlined : null,
                 dense: true,
               ),
           ],
@@ -147,13 +153,6 @@ class _Header extends StatelessWidget {
     );
   }
 }
-
-String _paymentLabel(AppLocalizations l10n, String status) => switch (status) {
-  'paid' || 'authorized' => l10n.paymentStatusPaid,
-  'failed' || 'expired' || 'cancelled' => l10n.paymentStatusFailed,
-  'refunded' || 'partially_refunded' => l10n.paymentStatusRefunded,
-  _ => l10n.paymentStatusPending,
-};
 
 class _FulfillmentCard extends StatelessWidget {
   const _FulfillmentCard({required this.order, required this.fulfillment});

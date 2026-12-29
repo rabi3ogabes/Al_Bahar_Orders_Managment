@@ -17,7 +17,11 @@ enum FulfillmentType {
 enum PaymentMethod {
   sadad('sadad'),
   cod('cod'),
-  payAtPickup('pay_at_pickup');
+  payAtPickup('pay_at_pickup'),
+
+  /// Fawran instant bank transfer (QCB): the customer sends the money from their bank app and reports it; a person at the branch
+  /// confirms it arrived (docs/api/FAWRAN.md). Offered only when the quote lists it.
+  fawran('fawran');
 
   const PaymentMethod(this.api);
   final String api;
@@ -360,8 +364,8 @@ class PaymentOption {
       code: asString(json['code']),
       available: asBool(json['available']),
       reason: asStringOrNull(json['reason']),
-      limitMin: Money.maybe(limits?['min']),
-      limitMax: Money.maybe(limits?['max']),
+      limitMin: Money.lenient(limits?['min']),
+      limitMax: Money.lenient(limits?['max']),
     );
   }
   final String code;
@@ -547,13 +551,16 @@ class PaymentAction {
   final String method;
   final String status;
 
-  /// `redirect` | `none`.
+  /// `redirect` | `none` | `fawran_transfer`.
   final String action;
   final String? redirectUrl;
   final String? returnUrlScheme;
   final DateTime? expiresAt;
 
   bool get requiresRedirect => action == 'redirect' && redirectUrl != null;
+
+  /// The customer pays by a Fawran bank transfer from their own bank app: the app shows where to send it (no web page to open).
+  bool get isFawranTransfer => action == 'fawran_transfer' || (method == 'fawran' && action != 'redirect');
 }
 
 /// `GET /payments/{id}`.

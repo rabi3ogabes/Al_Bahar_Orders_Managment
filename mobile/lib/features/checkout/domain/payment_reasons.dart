@@ -13,6 +13,15 @@ enum PaymentReasonKind {
 
   /// Cash on delivery does not take a basket of this size (the server did not say the limit).
   codOutside,
+
+  /// Fawran bank transfer: the basket is above the highest amount it takes. [PaymentReason.limit] is that amount.
+  fawranMax,
+
+  /// Fawran bank transfer: the basket is below the lowest amount it takes. [PaymentReason.limit] is that amount.
+  fawranMin,
+
+  /// Fawran bank transfer does not take a basket of this size (the server did not say the limit).
+  fawranOutside,
   onlineDown,
   deliveryOnly,
   pickupOnly,
@@ -47,6 +56,18 @@ PaymentReason paymentReasonOf(PaymentOption option, {Money? total}) {
         return PaymentReason(PaymentReasonKind.codMin, limit: min, total: total);
       }
       return const PaymentReason(PaymentReasonKind.codOutside);
+    case 'outside_limits':
+      // Fawran's own limits (docs/api/FAWRAN.md: `reason: "outside_limits"`, `limits: {min, max}`).
+      final amount = total?.displayValue;
+      final max = option.limitMax;
+      final min = option.limitMin;
+      if (total != null && amount != null && max != null && amount > max.displayValue) {
+        return PaymentReason(PaymentReasonKind.fawranMax, limit: max, total: total);
+      }
+      if (total != null && amount != null && min != null && amount < min.displayValue) {
+        return PaymentReason(PaymentReasonKind.fawranMin, limit: min, total: total);
+      }
+      return const PaymentReason(PaymentReasonKind.fawranOutside);
     case 'temporarily_unavailable':
       return const PaymentReason(PaymentReasonKind.onlineDown);
     case 'delivery_only':

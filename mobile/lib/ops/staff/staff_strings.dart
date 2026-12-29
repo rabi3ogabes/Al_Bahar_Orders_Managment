@@ -380,6 +380,15 @@ extension StaffStrings on OpsStrings {
         'المبلغ المطلوب تحصيله هو ${due ?? 'مختلف'}.',
       ),
       'payment_already_settled' => _s('This order is already paid.', 'هذا الطلب مدفوع بالفعل.'),
+      'fawran_amount_short' => _s(
+        'The amount received is less than the order total, so the order cannot be marked paid. Reject the transfer with the reason '
+            '"Wrong amount" so the customer can send the rest, or ask a manager.',
+        'المبلغ المستلم أقل من قيمة الطلب، فلا يمكن اعتباره مدفوعاً. ارفض التحويل بسبب «مبلغ غير صحيح» ليرسل العميل الباقي، أو اسأل المدير.',
+      ),
+      'fawran_already_decided' => _s(
+        'A colleague already decided this transfer. The list was refreshed.',
+        'قرّر زميل بشأن هذا التحويل بالفعل. تم تحديث القائمة.',
+      ),
       _ when error.kind == ApiErrorKind.notFound => _s(
         'This order was not found. It may have been removed. Pull down to refresh.',
         'لم يُعثر على هذا الطلب. ربما أُزيل. اسحب للأسفل للتحديث.',

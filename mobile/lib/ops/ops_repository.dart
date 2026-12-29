@@ -11,6 +11,7 @@ import 'package:albahar_customer/ops/ops_account.dart';
 import 'package:albahar_customer/ops/ops_models.dart';
 import 'package:albahar_customer/ops/ops_read_cache.dart';
 import 'package:albahar_customer/ops/ops_staff_models.dart';
+import 'package:albahar_customer/ops/staff/fawran/fawran_transfer_models.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -496,6 +497,41 @@ class OpsRepository {
   Future<void> decideCancellation(String id, {required bool approve, String? note}) async {
     final text = note?.trim() ?? '';
     await _api.post('/admin/cancellations/$id/decide', data: {'approve': approve, if (text.isNotEmpty) 'note': text});
+  }
+
+  // Fawran bank transfers the branch checks (see docs/api/FAWRAN.md, needs payments.verify_transfer)
+
+  /// The transfer reports in one list (`submitted`: waiting for a decision, oldest first; `verified`; `rejected`), for the chosen branch or
+  /// all of this person's branches.
+  Future<List<FawranTransfer>> fawranTransfers({
+    FawranTransferStatus status = FawranTransferStatus.submitted,
+    String? branchId,
+  }) => _api.getList(
+    '/admin/fawran-transfers',
+    FawranTransfer.fromJson,
+    query: {'status': status.code, 'branch_id': ?branchId},
+  );
+
+  /// One report with the order's earlier reports and a fresh receipt link.
+  Future<FawranTransfer> fawranTransfer(String id) =>
+      _api.getObject('/admin/fawran-transfers/$id', FawranTransfer.fromJson);
+
+  /// "The money arrived": [receivedAmount] is what the bank account shows. Always sent with the person's confirmation that they checked the
+  /// bank account (`confirm_checked_bank`), which the form asks for. Less than expected is refused (`fawran_amount_short`); a second decision
+  /// is refused (`fawran_already_decided`).
+  Future<void> verifyFawranTransfer(String id, {required String receivedAmount, String? note}) async {
+    final text = note?.trim() ?? '';
+    await _api.post(
+      '/admin/fawran-transfers/$id/verify',
+      data: {'received_amount': receivedAmount, 'confirm_checked_bank': true, if (text.isNotEmpty) 'note': text},
+    );
+  }
+
+  /// "The money did not arrive" (or does not match): one of [kFawranRejectReasons], with a note (required for `other`). The order waits for
+  /// the customer to send the details again or pay another way.
+  Future<void> rejectFawranTransfer(String id, {required String reason, String? note}) async {
+    final text = note?.trim() ?? '';
+    await _api.post('/admin/fawran-transfers/$id/reject', data: {'reason': reason, if (text.isNotEmpty) 'note': text});
   }
 
   // Missing items found while preparing (see docs/api/ORDER_ADJUSTMENTS.md)

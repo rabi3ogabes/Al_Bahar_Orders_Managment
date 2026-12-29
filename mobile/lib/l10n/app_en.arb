@@ -3417,5 +3417,293 @@
   "logoutAllDevicesTitle": "Sign out of all devices?",
   "@logoutAllDevicesTitle": {},
   "logoutAllDevicesBody": "You’ll be signed out on every phone and browser, including this one.",
-  "@logoutAllDevicesBody": {}
+  "@logoutAllDevicesBody": {},
+  "payFawran": "Fawran bank transfer",
+  "@payFawran": {},
+  "payFawranHint": "Transfer from your bank app. We confirm it arrived, then prepare your order.",
+  "@payFawranHint": {},
+  "paymentReasonFawranMax": "Fawran bank transfer is available up to {max}. Your basket is {total}.",
+  "@paymentReasonFawranMax": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentReasonFawranMin": "Fawran bank transfer is available from {min}. Your basket is {total}.",
+  "@paymentReasonFawranMin": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentReasonFawranOutside": "Fawran bank transfer is not available for an order of this size.",
+  "@paymentReasonFawranOutside": {},
+  "paymentStatusFawranWaiting": "Waiting for your transfer",
+  "@paymentStatusFawranWaiting": {},
+  "paymentStatusFawranVerifying": "Awaiting verification",
+  "@paymentStatusFawranVerifying": {},
+  "paymentStatusFawranRejected": "Transfer not confirmed",
+  "@paymentStatusFawranRejected": {},
+  "paymentStatusFawranExpired": "Not paid in time",
+  "@paymentStatusFawranExpired": {},
+  "fawranScreenTitle": "Pay by Fawran",
+  "@fawranScreenTitle": {},
+  "fawranAmountLabel": "Amount to transfer",
+  "@fawranAmountLabel": {},
+  "fawranExactAmount": "Send exactly this amount so we can match it quickly.",
+  "@fawranExactAmount": {},
+  "fawranTimeLeft": "Time left to send it",
+  "@fawranTimeLeft": {},
+  "fawranDueBy": "Send it and tell us by {time}. After that the order is cancelled and the items go back on the shelf.",
+  "@fawranDueBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fawranHoursMinutes": "{hours} h {minutes} min",
+  "@fawranHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "fawranTimeUp": "The time to report this transfer has passed",
+  "@fawranTimeUp": {},
+  "fawranTimeUpBody": "If you already sent the money, please contact us and we’ll sort it out.",
+  "@fawranTimeUpBody": {},
+  "fawranStepsTitle": "How to pay",
+  "@fawranStepsTitle": {},
+  "fawranStep1": "Open your bank app and choose Fawran.",
+  "@fawranStep1": {},
+  "fawranStep2": "Send the exact amount to the account below.",
+  "@fawranStep2": {},
+  "fawranStep3": "Write your order number in the transfer note, then tap “I’ve sent it”.",
+  "@fawranStep3": {},
+  "fawranPayToTitle": "Send it to",
+  "@fawranPayToTitle": {},
+  "fawranMobileLabel": "Fawran mobile number",
+  "@fawranMobileLabel": {},
+  "fawranIbanLabel": "IBAN",
+  "@fawranIbanLabel": {},
+  "fawranAccountNameLabel": "Account name",
+  "@fawranAccountNameLabel": {},
+  "fawranBankLabel": "Bank",
+  "@fawranBankLabel": {},
+  "fawranCopyValue": "Copy {label}",
+  "@fawranCopyValue": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "fawranCopiedValue": "{label} copied",
+  "@fawranCopiedValue": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "fawranReferenceTitle": "Order reference",
+  "@fawranReferenceTitle": {},
+  "fawranReferenceHint": "Write this in the transfer note so we can find your transfer quickly.",
+  "@fawranReferenceHint": {},
+  "fawranSentIt": "I’ve sent it",
+  "@fawranSentIt": {},
+  "fawranSendAgain": "Send the details again",
+  "@fawranSendAgain": {},
+  "fawranNoPayTo": "The account details aren’t available right now. Pull down to refresh, or contact us.",
+  "@fawranNoPayTo": {},
+  "fawranRejectedBody": "We couldn’t confirm your transfer. Check the details and send them again by {time}, or choose another way to pay.",
+  "@fawranRejectedBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fawranRejectedBodyNoTime": "We couldn’t confirm your transfer. Check the details and send them again, or choose another way to pay.",
+  "@fawranRejectedBodyNoTime": {},
+  "fawranReasonLabel": "Reason: {reason}",
+  "@fawranReasonLabel": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "fawranReviewNote": "Note from the branch: {note}",
+  "@fawranReviewNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "fawranVerifyingTitle": "We’re checking your transfer",
+  "@fawranVerifyingTitle": {},
+  "fawranVerifyingBody": "Our team is confirming the money arrived. This usually takes a few minutes during branch hours. We’ll notify you as soon as it’s confirmed, so you can leave this screen.",
+  "@fawranVerifyingBody": {},
+  "fawranReportedAt": "Reported {time}",
+  "@fawranReportedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fawranStageSent": "Transfer sent",
+  "@fawranStageSent": {},
+  "fawranStageChecking": "Being verified",
+  "@fawranStageChecking": {},
+  "fawranStageConfirmed": "Order confirmed",
+  "@fawranStageConfirmed": {},
+  "fawranLiveUpdates": "This page updates by itself.",
+  "@fawranLiveUpdates": {},
+  "fawranVerifiedTitle": "Payment confirmed",
+  "@fawranVerifiedTitle": {},
+  "fawranVerifiedBody": "Thank you! Your transfer arrived and we’re preparing your order now.",
+  "@fawranVerifiedBody": {},
+  "fawranExpiredTitle": "Time to pay has run out",
+  "@fawranExpiredTitle": {},
+  "fawranExpiredBody": "We didn’t receive your transfer details in time, so the order was cancelled and the items went back on the shelf. If you already sent the money, contact us and we’ll sort it out.",
+  "@fawranExpiredBody": {},
+  "fawranNotFawranTitle": "This order isn’t paid by Fawran any more",
+  "@fawranNotFawranTitle": {},
+  "fawranUnknownBody": "Open the order to see where it stands.",
+  "@fawranUnknownBody": {},
+  "fawranViewOrder": "View order",
+  "@fawranViewOrder": {},
+  "fawranCardWaitingTitle": "Send your Fawran transfer",
+  "@fawranCardWaitingTitle": {},
+  "fawranCardWaitingBody": "Send {amount} and tell us by {time}.",
+  "@fawranCardWaitingBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fawranCardWaitingBodyNoTime": "Send {amount} from your bank app, then tell us.",
+  "@fawranCardWaitingBodyNoTime": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fawranCardOpen": "Pay by Fawran",
+  "@fawranCardOpen": {},
+  "fawranCardDetails": "View transfer details",
+  "@fawranCardDetails": {},
+  "fawranCardVerifyingBody": "We’ll let you know as soon as the branch confirms it.",
+  "@fawranCardVerifyingBody": {},
+  "fawranOtherWays": "Prefer another way to pay?",
+  "@fawranOtherWays": {},
+  "fawranReportTitle": "Tell us about your transfer",
+  "@fawranReportTitle": {},
+  "fawranReportIntro": "These details help the branch find your transfer in the bank account.",
+  "@fawranReportIntro": {},
+  "fawranSenderName": "Name on the sending account",
+  "@fawranSenderName": {},
+  "fawranAccountHint": "Last 4 digits of your account",
+  "@fawranAccountHint": {},
+  "fawranAccountHintHelp": "From the mobile number or IBAN you sent from.",
+  "@fawranAccountHintHelp": {},
+  "fawranAmountSent": "Amount sent",
+  "@fawranAmountSent": {},
+  "fawranAmountDiffers": "This differs from the order total of {amount}. Check it before sending.",
+  "@fawranAmountDiffers": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fawranSenderBank": "Your bank (optional)",
+  "@fawranSenderBank": {},
+  "fawranBankReference": "Transfer reference (optional)",
+  "@fawranBankReference": {},
+  "fawranBankReferenceHelp": "The reference number shown in your bank app.",
+  "@fawranBankReferenceHelp": {},
+  "fawranSentAt": "Time sent (optional)",
+  "@fawranSentAt": {},
+  "fawranSentAtPick": "Choose the time",
+  "@fawranSentAtPick": {},
+  "fawranClear": "Clear",
+  "@fawranClear": {},
+  "fawranReceipt": "Receipt screenshot",
+  "@fawranReceipt": {},
+  "fawranReceiptRequired": "Required: a screenshot of the confirmation in your bank app.",
+  "@fawranReceiptRequired": {},
+  "fawranReceiptOptional": "Optional: a screenshot speeds up the check.",
+  "@fawranReceiptOptional": {},
+  "fawranReceiptCamera": "Take photo",
+  "@fawranReceiptCamera": {},
+  "fawranReceiptGallery": "Choose screenshot",
+  "@fawranReceiptGallery": {},
+  "fawranReceiptReplace": "Replace",
+  "@fawranReceiptReplace": {},
+  "fawranReceiptRemove": "Remove",
+  "@fawranReceiptRemove": {},
+  "fawranReceiptMissing": "Add the receipt screenshot to continue.",
+  "@fawranReceiptMissing": {},
+  "fawranReceiptTooBig": "This picture is larger than 8 MB. Please choose a smaller one.",
+  "@fawranReceiptTooBig": {},
+  "fawranReceiptWrongType": "Please choose a JPG, PNG or WebP picture.",
+  "@fawranReceiptWrongType": {},
+  "fawranSubmit": "Send for verification",
+  "@fawranSubmit": {},
+  "fawranSubmitted": "Thank you! We’re checking your transfer now.",
+  "@fawranSubmitted": {},
+  "fawranNameError": "Enter the name on the account (at least 2 letters).",
+  "@fawranNameError": {},
+  "fawranHintError": "Enter exactly 4 digits.",
+  "@fawranHintError": {},
+  "fawranAmountError": "Enter the amount you sent.",
+  "@fawranAmountError": {},
+  "fawranReferenceError": "Use letters, numbers and dashes only.",
+  "@fawranReferenceError": {},
+  "fawranSentAtFuture": "That time hasn’t come yet. Choose when you sent it.",
+  "@fawranSentAtFuture": {},
+  "fawranCheckFields": "Please check the highlighted details.",
+  "@fawranCheckFields": {},
+  "fawranReportNotAllowed": "We already have your transfer details, or this order can’t take them any more.",
+  "@fawranReportNotAllowed": {},
+  "fawranReportWindowPassed": "The time to report this transfer has passed. If you already sent the money, please contact us.",
+  "@fawranReportWindowPassed": {},
+  "fawranTooManyTries": "You’ve tried a few times. Please wait a little and try again.",
+  "@fawranTooManyTries": {},
+  "fawranOfflineKept": "You’re offline. Your details are still here: try again when you’re connected.",
+  "@fawranOfflineKept": {},
+  "fawranYouSent": "What you sent",
+  "@fawranYouSent": {},
+  "fawranSentFrom": "From",
+  "@fawranSentFrom": {},
+  "fawranSentReference": "Bank reference",
+  "@fawranSentReference": {},
+  "fawranSentTime": "Time sent",
+  "@fawranSentTime": {},
+  "fawranReceiptAttached": "Receipt attached",
+  "@fawranReceiptAttached": {},
+  "fawranTooManyTriesIn": "You’ve tried a few times. Please try again in {minutes} min.",
+  "@fawranTooManyTriesIn": {"placeholders": {"minutes": {"type": "int"}}}
 }

@@ -196,6 +196,9 @@ class NotificationDetail extends StatelessWidget {
 }
 
 IconData _iconFor(String event) {
+  // A Fawran transfer the branch confirmed / could not confirm.
+  if (event == 'order.fawran_verified') return Icons.verified_rounded;
+  if (event == 'order.fawran_rejected') return Icons.account_balance_outlined;
   if (event.startsWith('order.')) return Icons.receipt_long_outlined;
   if (event.startsWith('payment.')) return Icons.credit_card_outlined;
   if (event.startsWith('delivery.') || event.contains('delivery')) return Icons.local_shipping_outlined;

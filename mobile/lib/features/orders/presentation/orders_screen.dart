@@ -9,6 +9,7 @@ import 'package:albahar_customer/core/widgets/paged.dart';
 import 'package:albahar_customer/core/widgets/shown_again.dart';
 import 'package:albahar_customer/core/widgets/skeleton.dart';
 import 'package:albahar_customer/core/widgets/state_views.dart';
+import 'package:albahar_customer/features/fawran/presentation/fawran_words.dart';
 import 'package:albahar_customer/features/orders/domain/order_models.dart';
 import 'package:albahar_customer/features/orders/presentation/order_detail_screen.dart';
 import 'package:albahar_customer/features/orders/presentation/state/order_live.dart';
@@ -163,6 +164,9 @@ class OrderCard extends StatelessWidget {
   const OrderCard({super.key, required this.order});
   final OrderSummary order;
 
+  /// Payment states that need nobody any more: the card says nothing about the payment then.
+  static const _settledPayments = {'paid', 'authorized', 'refunded', 'partially_refunded'};
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -205,6 +209,17 @@ class OrderCard extends StatelessWidget {
                 ),
               ],
             ),
+            // A Fawran transfer that still needs the customer or the branch: where it stands, at a glance.
+            if (order.paymentMethod == 'fawran' && !_settledPayments.contains(order.paymentStatus)) ...[
+              const Gap(AppSpace.xs),
+              StatusChip(
+                key: ValueKey('order-card-fawran-${order.id}'),
+                label: paymentStatusLabel(l10n, order.paymentStatus, method: order.paymentMethod),
+                tone: paymentStatusTone(order.paymentStatus, method: order.paymentMethod),
+                icon: Icons.account_balance_outlined,
+                dense: true,
+              ),
+            ],
             const Gap(AppSpace.sm),
             Row(
               children: [

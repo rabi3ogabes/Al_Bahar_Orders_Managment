@@ -14,6 +14,7 @@ import 'package:albahar_customer/ops/ops_live.dart';
 import 'package:albahar_customer/ops/ops_models.dart';
 import 'package:albahar_customer/ops/ops_repository.dart';
 import 'package:albahar_customer/ops/ops_staff_models.dart';
+import 'package:albahar_customer/ops/staff/fawran/fawran_transfer_models.dart';
 import 'package:albahar_customer/ops/staff/staff_groups.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -123,7 +124,12 @@ class StaffTicker extends Notifier<DateTime> {
     state = ref.read(staffClockSourceProvider)();
     _ticks++;
     // The attention list changes by itself (a part turns late), so it is read again every two minutes; the queues every five.
-    if (_ticks % 4 == 0) ref.invalidate(staffAttentionProvider);
+    if (_ticks % 4 == 0) {
+      ref
+        ..invalidate(staffAttentionProvider)
+        // Fawran reports send no real-time message to the branch: the lists are read again with the attention list.
+        ..invalidate(staffFawranProvider);
+    }
     if (_ticks % 10 == 0) {
       for (final s in [...kStaffStages, kPickupLane]) {
         ref.invalidate(staffQueueProvider(s));
@@ -371,7 +377,9 @@ class StaffLive extends Notifier<StaffLiveState> {
     for (final s in [...kStaffStages, kPickupLane]) {
       ref.invalidate(staffQueueProvider(s));
     }
-    ref.invalidate(staffAttentionProvider);
+    ref
+      ..invalidate(staffAttentionProvider)
+      ..invalidate(staffFawranProvider);
     // Drivers change with assignments, reconnects and polls; a plain "an order moved" message does not need the driver list again.
     if (reason != LiveResync.event) ref.invalidate(staffDriversProvider);
   }
@@ -596,7 +604,9 @@ void refreshStaff(WidgetRef ref, {bool drivers = true}) {
   for (final s in [...kStaffStages, kPickupLane]) {
     ref.invalidate(staffQueueProvider(s));
   }
-  ref.invalidate(staffAttentionProvider);
+  ref
+    ..invalidate(staffAttentionProvider)
+    ..invalidate(staffFawranProvider);
   if (drivers) ref.invalidate(staffDriversProvider);
 }
 
@@ -610,4 +620,35 @@ final adjustContextProvider = FutureProvider.autoDispose.family<AdjustContext, S
 final staffAttentionProvider = FutureProvider.autoDispose<AttentionSummary>((ref) {
   final branch = ref.watch(staffBranchChoiceProvider);
   return ref.watch(opsRepositoryProvider).attention(branchId: branch);
+});
+
+// ── Fawran bank transfers (docs/api/FAWRAN.md) ──────────────────────────────────────────────────────────────────────────────────
+
+/// Whether this person checks Fawran transfers (`payments.verify_transfer` at this branch). Never true in the driver app, which has none
+/// of these screens.
+final staffCanVerifyFawranProvider = Provider.autoDispose<bool>((ref) {
+  final perms = ref.watch(staffPermissionsProvider).value ?? const <String>[];
+  final overview = ref.watch(staffOverviewProvider).value;
+  return staffMay('payments.verify_transfer', perms: perms, overview: overview);
+});
+
+/// One list of transfer reports for the branch on screen (all of this person's branches until it is known). Waiting ones come oldest first.
+final staffFawranProvider = FutureProvider.autoDispose.family<List<FawranTransfer>, FawranTransferStatus>((
+  ref,
+  status,
+) {
+  final branch = ref.watch(staffBranchIdProvider);
+  return ref.watch(opsRepositoryProvider).fawranTransfers(status: status, branchId: branch);
+});
+
+/// One report, with the order's earlier reports and a fresh receipt link.
+final staffFawranDetailProvider = FutureProvider.autoDispose.family<FawranTransfer, String>(
+  (ref, id) => ref.watch(opsRepositoryProvider).fawranTransfer(id),
+);
+
+/// How many reports wait for a decision (the badge on the entry), null while it is not known or the person does not check transfers: then
+/// nothing is read.
+final staffFawranWaitingProvider = Provider.autoDispose<int?>((ref) {
+  if (!ref.watch(staffCanVerifyFawranProvider)) return null;
+  return ref.watch(staffFawranProvider(FawranTransferStatus.submitted)).value?.length;
 });

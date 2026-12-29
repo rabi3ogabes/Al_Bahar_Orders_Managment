@@ -7129,6 +7129,600 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You’ll be signed out on every phone and browser, including this one.'**
   String get logoutAllDevicesBody;
+
+  /// No description provided for @payFawran.
+  ///
+  /// In en, this message translates to:
+  /// **'Fawran bank transfer'**
+  String get payFawran;
+
+  /// No description provided for @payFawranHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer from your bank app. We confirm it arrived, then prepare your order.'**
+  String get payFawranHint;
+
+  /// No description provided for @paymentReasonFawranMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Fawran bank transfer is available up to {max}. Your basket is {total}.'**
+  String paymentReasonFawranMax(String max, String total);
+
+  /// No description provided for @paymentReasonFawranMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Fawran bank transfer is available from {min}. Your basket is {total}.'**
+  String paymentReasonFawranMin(String min, String total);
+
+  /// No description provided for @paymentReasonFawranOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Fawran bank transfer is not available for an order of this size.'**
+  String get paymentReasonFawranOutside;
+
+  /// No description provided for @paymentStatusFawranWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your transfer'**
+  String get paymentStatusFawranWaiting;
+
+  /// No description provided for @paymentStatusFawranVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting verification'**
+  String get paymentStatusFawranVerifying;
+
+  /// No description provided for @paymentStatusFawranRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer not confirmed'**
+  String get paymentStatusFawranRejected;
+
+  /// No description provided for @paymentStatusFawranExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid in time'**
+  String get paymentStatusFawranExpired;
+
+  /// No description provided for @fawranScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by Fawran'**
+  String get fawranScreenTitle;
+
+  /// No description provided for @fawranAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount to transfer'**
+  String get fawranAmountLabel;
+
+  /// No description provided for @fawranExactAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Send exactly this amount so we can match it quickly.'**
+  String get fawranExactAmount;
+
+  /// No description provided for @fawranTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Time left to send it'**
+  String get fawranTimeLeft;
+
+  /// No description provided for @fawranDueBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it and tell us by {time}. After that the order is cancelled and the items go back on the shelf.'**
+  String fawranDueBy(String time);
+
+  /// No description provided for @fawranHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String fawranHoursMinutes(String hours, String minutes);
+
+  /// No description provided for @fawranTimeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The time to report this transfer has passed'**
+  String get fawranTimeUp;
+
+  /// No description provided for @fawranTimeUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you already sent the money, please contact us and we’ll sort it out.'**
+  String get fawranTimeUpBody;
+
+  /// No description provided for @fawranStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to pay'**
+  String get fawranStepsTitle;
+
+  /// No description provided for @fawranStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your bank app and choose Fawran.'**
+  String get fawranStep1;
+
+  /// No description provided for @fawranStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the exact amount to the account below.'**
+  String get fawranStep2;
+
+  /// No description provided for @fawranStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your order number in the transfer note, then tap “I’ve sent it”.'**
+  String get fawranStep3;
+
+  /// No description provided for @fawranPayToTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it to'**
+  String get fawranPayToTitle;
+
+  /// No description provided for @fawranMobileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fawran mobile number'**
+  String get fawranMobileLabel;
+
+  /// No description provided for @fawranIbanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'IBAN'**
+  String get fawranIbanLabel;
+
+  /// No description provided for @fawranAccountNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account name'**
+  String get fawranAccountNameLabel;
+
+  /// No description provided for @fawranBankLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get fawranBankLabel;
+
+  /// No description provided for @fawranCopyValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {label}'**
+  String fawranCopyValue(String label);
+
+  /// No description provided for @fawranCopiedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} copied'**
+  String fawranCopiedValue(String label);
+
+  /// No description provided for @fawranReferenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order reference'**
+  String get fawranReferenceTitle;
+
+  /// No description provided for @fawranReferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write this in the transfer note so we can find your transfer quickly.'**
+  String get fawranReferenceHint;
+
+  /// No description provided for @fawranSentIt.
+  ///
+  /// In en, this message translates to:
+  /// **'I’ve sent it'**
+  String get fawranSentIt;
+
+  /// No description provided for @fawranSendAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the details again'**
+  String get fawranSendAgain;
+
+  /// No description provided for @fawranNoPayTo.
+  ///
+  /// In en, this message translates to:
+  /// **'The account details aren’t available right now. Pull down to refresh, or contact us.'**
+  String get fawranNoPayTo;
+
+  /// No description provided for @fawranRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t confirm your transfer. Check the details and send them again by {time}, or choose another way to pay.'**
+  String fawranRejectedBody(String time);
+
+  /// No description provided for @fawranRejectedBodyNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t confirm your transfer. Check the details and send them again, or choose another way to pay.'**
+  String get fawranRejectedBodyNoTime;
+
+  /// No description provided for @fawranReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String fawranReasonLabel(String reason);
+
+  /// No description provided for @fawranReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note from the branch: {note}'**
+  String fawranReviewNote(String note);
+
+  /// No description provided for @fawranVerifyingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We’re checking your transfer'**
+  String get fawranVerifyingTitle;
+
+  /// No description provided for @fawranVerifyingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team is confirming the money arrived. This usually takes a few minutes during branch hours. We’ll notify you as soon as it’s confirmed, so you can leave this screen.'**
+  String get fawranVerifyingBody;
+
+  /// No description provided for @fawranReportedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported {time}'**
+  String fawranReportedAt(String time);
+
+  /// No description provided for @fawranStageSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer sent'**
+  String get fawranStageSent;
+
+  /// No description provided for @fawranStageChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Being verified'**
+  String get fawranStageChecking;
+
+  /// No description provided for @fawranStageConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Order confirmed'**
+  String get fawranStageConfirmed;
+
+  /// No description provided for @fawranLiveUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'This page updates by itself.'**
+  String get fawranLiveUpdates;
+
+  /// No description provided for @fawranVerifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed'**
+  String get fawranVerifiedTitle;
+
+  /// No description provided for @fawranVerifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your transfer arrived and we’re preparing your order now.'**
+  String get fawranVerifiedBody;
+
+  /// No description provided for @fawranExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to pay has run out'**
+  String get fawranExpiredTitle;
+
+  /// No description provided for @fawranExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We didn’t receive your transfer details in time, so the order was cancelled and the items went back on the shelf. If you already sent the money, contact us and we’ll sort it out.'**
+  String get fawranExpiredBody;
+
+  /// No description provided for @fawranNotFawranTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This order isn’t paid by Fawran any more'**
+  String get fawranNotFawranTitle;
+
+  /// No description provided for @fawranUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the order to see where it stands.'**
+  String get fawranUnknownBody;
+
+  /// No description provided for @fawranViewOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'View order'**
+  String get fawranViewOrder;
+
+  /// No description provided for @fawranCardWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send your Fawran transfer'**
+  String get fawranCardWaitingTitle;
+
+  /// No description provided for @fawranCardWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {amount} and tell us by {time}.'**
+  String fawranCardWaitingBody(String amount, String time);
+
+  /// No description provided for @fawranCardWaitingBodyNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {amount} from your bank app, then tell us.'**
+  String fawranCardWaitingBodyNoTime(String amount);
+
+  /// No description provided for @fawranCardOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by Fawran'**
+  String get fawranCardOpen;
+
+  /// No description provided for @fawranCardDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View transfer details'**
+  String get fawranCardDetails;
+
+  /// No description provided for @fawranCardVerifyingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ll let you know as soon as the branch confirms it.'**
+  String get fawranCardVerifyingBody;
+
+  /// No description provided for @fawranOtherWays.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer another way to pay?'**
+  String get fawranOtherWays;
+
+  /// No description provided for @fawranReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about your transfer'**
+  String get fawranReportTitle;
+
+  /// No description provided for @fawranReportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'These details help the branch find your transfer in the bank account.'**
+  String get fawranReportIntro;
+
+  /// No description provided for @fawranSenderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name on the sending account'**
+  String get fawranSenderName;
+
+  /// No description provided for @fawranAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 4 digits of your account'**
+  String get fawranAccountHint;
+
+  /// No description provided for @fawranAccountHintHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'From the mobile number or IBAN you sent from.'**
+  String get fawranAccountHintHelp;
+
+  /// No description provided for @fawranAmountSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount sent'**
+  String get fawranAmountSent;
+
+  /// No description provided for @fawranAmountDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'This differs from the order total of {amount}. Check it before sending.'**
+  String fawranAmountDiffers(String amount);
+
+  /// No description provided for @fawranSenderBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank (optional)'**
+  String get fawranSenderBank;
+
+  /// No description provided for @fawranBankReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer reference (optional)'**
+  String get fawranBankReference;
+
+  /// No description provided for @fawranBankReferenceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The reference number shown in your bank app.'**
+  String get fawranBankReferenceHelp;
+
+  /// No description provided for @fawranSentAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Time sent (optional)'**
+  String get fawranSentAt;
+
+  /// No description provided for @fawranSentAtPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the time'**
+  String get fawranSentAtPick;
+
+  /// No description provided for @fawranClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get fawranClear;
+
+  /// No description provided for @fawranReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt screenshot'**
+  String get fawranReceipt;
+
+  /// No description provided for @fawranReceiptRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required: a screenshot of the confirmation in your bank app.'**
+  String get fawranReceiptRequired;
+
+  /// No description provided for @fawranReceiptOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: a screenshot speeds up the check.'**
+  String get fawranReceiptOptional;
+
+  /// No description provided for @fawranReceiptCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get fawranReceiptCamera;
+
+  /// No description provided for @fawranReceiptGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose screenshot'**
+  String get fawranReceiptGallery;
+
+  /// No description provided for @fawranReceiptReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get fawranReceiptReplace;
+
+  /// No description provided for @fawranReceiptRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get fawranReceiptRemove;
+
+  /// No description provided for @fawranReceiptMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the receipt screenshot to continue.'**
+  String get fawranReceiptMissing;
+
+  /// No description provided for @fawranReceiptTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture is larger than 8 MB. Please choose a smaller one.'**
+  String get fawranReceiptTooBig;
+
+  /// No description provided for @fawranReceiptWrongType.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a JPG, PNG or WebP picture.'**
+  String get fawranReceiptWrongType;
+
+  /// No description provided for @fawranSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for verification'**
+  String get fawranSubmit;
+
+  /// No description provided for @fawranSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! We’re checking your transfer now.'**
+  String get fawranSubmitted;
+
+  /// No description provided for @fawranNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name on the account (at least 2 letters).'**
+  String get fawranNameError;
+
+  /// No description provided for @fawranHintError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter exactly 4 digits.'**
+  String get fawranHintError;
+
+  /// No description provided for @fawranAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount you sent.'**
+  String get fawranAmountError;
+
+  /// No description provided for @fawranReferenceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use letters, numbers and dashes only.'**
+  String get fawranReferenceError;
+
+  /// No description provided for @fawranSentAtFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'That time hasn’t come yet. Choose when you sent it.'**
+  String get fawranSentAtFuture;
+
+  /// No description provided for @fawranCheckFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the highlighted details.'**
+  String get fawranCheckFields;
+
+  /// No description provided for @fawranReportNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'We already have your transfer details, or this order can’t take them any more.'**
+  String get fawranReportNotAllowed;
+
+  /// No description provided for @fawranReportWindowPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The time to report this transfer has passed. If you already sent the money, please contact us.'**
+  String get fawranReportWindowPassed;
+
+  /// No description provided for @fawranTooManyTries.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve tried a few times. Please wait a little and try again.'**
+  String get fawranTooManyTries;
+
+  /// No description provided for @fawranOfflineKept.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re offline. Your details are still here: try again when you’re connected.'**
+  String get fawranOfflineKept;
+
+  /// No description provided for @fawranYouSent.
+  ///
+  /// In en, this message translates to:
+  /// **'What you sent'**
+  String get fawranYouSent;
+
+  /// No description provided for @fawranSentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get fawranSentFrom;
+
+  /// No description provided for @fawranSentReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank reference'**
+  String get fawranSentReference;
+
+  /// No description provided for @fawranSentTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time sent'**
+  String get fawranSentTime;
+
+  /// No description provided for @fawranReceiptAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt attached'**
+  String get fawranReceiptAttached;
+
+  /// No description provided for @fawranTooManyTriesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve tried a few times. Please try again in {minutes} min.'**
+  String fawranTooManyTriesIn(int minutes);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

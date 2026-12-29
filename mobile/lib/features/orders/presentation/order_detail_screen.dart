@@ -19,6 +19,8 @@ import 'package:albahar_customer/features/cart/presentation/state/cart_controlle
 import 'package:albahar_customer/features/catalog/presentation/state/catalog_providers.dart';
 import 'package:albahar_customer/features/checkout/data/checkout_repository.dart';
 import 'package:albahar_customer/features/checkout/presentation/payment_flow.dart';
+import 'package:albahar_customer/features/fawran/domain/fawran_models.dart';
+import 'package:albahar_customer/features/fawran/presentation/fawran_order_card.dart';
 import 'package:albahar_customer/features/orders/data/invoice_delivery.dart';
 import 'package:albahar_customer/features/orders/data/order_repository.dart';
 import 'package:albahar_customer/features/orders/domain/order_models.dart';
@@ -214,11 +216,14 @@ class _OrderPanelBodyState extends ConsumerState<OrderPanelBody>
   }
 }
 
-enum OrderPrimary { pay, track, pickup, reorder }
+enum OrderPrimary { pay, fawran, track, pickup, reorder }
 
 /// The one action an order window pins at the bottom: what the customer most likely wants next.
 OrderPrimary primaryFor(Order o) {
   if (o.canPay) return OrderPrimary.pay;
+  // A Fawran transfer still to send (or to report again): the screen with the account details.
+  final fawran = o.fawran;
+  if (fawran != null && fawran.state.needsCustomer && fawran.canReport) return OrderPrimary.fawran;
   if (o.status == 'out_for_delivery') return OrderPrimary.track;
   if (o.fulfillments.any((f) => f.isPickupReady)) return OrderPrimary.pickup;
   return OrderPrimary.reorder;
@@ -264,6 +269,15 @@ mixin OrderActionsMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     ref.invalidate(orderDetailProvider(orderId));
     ref.invalidate(orderTimelineProvider(orderId));
   }
+
+  /// The action running now (`switch`, `pay` ...), or null: for a screen that reuses these actions (the Fawran screen).
+  String? get runningAction => _busy;
+
+  /// "Pay on delivery instead" / "Pay at the branch instead", with the same question, key and answers as on the order page.
+  Future<void> switchPaymentTo(Order o, String method) => _switchPayment(o, method);
+
+  /// The Fawran screen of [o]: where to send the money, and the report form (on the page behind when inside the order window).
+  void openFawran(Order o) => _then((page) => unawaited(GoRouter.of(page).push('/orders/${o.id}/fawran')));
 
   /// Opens [open] on the page behind: closes the order window first when inside one.
   void _then(void Function(BuildContext page) open) {
@@ -492,6 +506,19 @@ mixin OrderActionsMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// The order waits for its payment: what the customer can do about it, in one card near the top (null when nothing is due). [hide] is
   /// [OrderPrimary.pay] in the order window, which pins "Pay now" at its bottom: the card then leaves that button out.
   Widget? buildPayment(Order o, {OrderPrimary? hide}) {
+    // A Fawran order has its own card: what to send and by when, the check in progress, or what the branch decided.
+    final fawran = o.fawran;
+    if (fawran != null) {
+      if (!FawranOrderCard.shows(fawran)) return null;
+      return FawranOrderCard(
+        order: o,
+        info: fawran,
+        busy: _busy,
+        showOpen: hide != OrderPrimary.fawran,
+        onOpen: () => openFawran(o),
+        onSwitch: (method) => _switchPayment(o, method),
+      );
+    }
     if (!o.awaitsPayment) return null;
     return _PaymentDueCard(
       order: o,
@@ -516,6 +543,13 @@ mixin OrderActionsMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
           // Off while the card above runs another payment action (paying on delivery instead, sharing the link), like the card's own
           // buttons: a payment is never started in the middle of a switch.
           onPressed: _busy == null || _busy == 'pay' ? () => _pay(o) : null,
+        );
+      case OrderPrimary.fawran:
+        return AppButton.accent(
+          key: const ValueKey('fawran-open-pinned'),
+          label: o.fawran?.state == FawranState.rejected ? l10n.fawranSendAgain : l10n.fawranCardOpen,
+          icon: Icons.account_balance_outlined,
+          onPressed: _busy == null ? () => openFawran(o) : null,
         );
       case OrderPrimary.track:
         return AppButton(

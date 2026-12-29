@@ -765,12 +765,16 @@ class _PaymentMethods extends StatelessWidget {
       PaymentMethod.sadad => l10n.paySadad,
       PaymentMethod.cod => l10n.payCod,
       PaymentMethod.payAtPickup => l10n.payAtPickup,
+      PaymentMethod.fawran => l10n.payFawran,
     };
     IconData icon(PaymentMethod m) => switch (m) {
       PaymentMethod.sadad => Icons.credit_card_rounded,
       PaymentMethod.cod => Icons.payments_outlined,
       PaymentMethod.payAtPickup => Icons.point_of_sale_outlined,
+      PaymentMethod.fawran => Icons.account_balance_outlined,
     };
+    // What happens next with a bank transfer is not obvious: one line says it while the option can be chosen.
+    String? hint(PaymentMethod m) => m == PaymentMethod.fawran ? l10n.payFawranHint : null;
     String reason(PaymentOption opt) => paymentReasonText(l10n, paymentReasonOf(opt, total: quote!.totals.grandTotal));
 
     return RadioGroup<PaymentMethod>(
@@ -797,12 +801,17 @@ class _PaymentMethods extends StatelessWidget {
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: RadioListTile<PaymentMethod>(
+                    key: ValueKey('payment-method-${opt.code}'),
                     value: opt.method!,
                     enabled: opt.available,
                     shape: const RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
                     secondary: Icon(icon(opt.method!), color: context.colors.primary),
                     title: Text(label(opt.method!)),
-                    subtitle: opt.available ? null : Text(reason(opt), style: context.text.bodySmall),
+                    subtitle: !opt.available
+                        ? Text(reason(opt), style: context.text.bodySmall)
+                        : hint(opt.method!) == null
+                        ? null
+                        : Text(hint(opt.method!)!, style: context.text.bodySmall),
                   ),
                 ),
               ),

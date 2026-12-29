@@ -14,6 +14,7 @@ import 'package:albahar_customer/ops/ops_read_cache.dart';
 import 'package:albahar_customer/ops/ops_staff_models.dart';
 import 'package:albahar_customer/ops/ops_strings.dart';
 import 'package:albahar_customer/ops/staff/add_product_screen.dart';
+import 'package:albahar_customer/ops/staff/fawran/staff_fawran.dart';
 import 'package:albahar_customer/ops/staff/fleet_map_tab.dart';
 import 'package:albahar_customer/ops/staff/staff_attention.dart';
 import 'package:albahar_customer/ops/staff/staff_branch.dart';
@@ -97,6 +98,11 @@ class _StaffHomeState extends ConsumerState<StaffHome> {
   }
 
   void _openAttention(AttentionItem item) {
+    // A Fawran transfer that waits too long for a check opens the transfers to check (for people who check them).
+    if (item.kind.contains('fawran') && ref.read(staffCanVerifyFawranProvider)) {
+      unawaited(openStaffFawran(context));
+      return;
+    }
     final target = StaffOrderRef(fulfillmentId: item.fulfillmentId, orderId: item.orderId, branchId: item.branchId);
     switch (item.target) {
       case AttentionTarget.openOrder:
@@ -198,7 +204,8 @@ class _StaffHomeState extends ConsumerState<StaffHome> {
                       since: staleSince(ref.watch(opsStaleProvider), 'staff.'),
                     ),
                   AttentionStrip(onOpen: _openAttention),
-                  if (o != null) _OverviewBar(o: o, showOnDuty: !canSeeDrivers),
+                  if (o != null)
+                    _OverviewBar(o: o, showOnDuty: !canSeeDrivers, showFawran: ref.watch(staffCanVerifyFawranProvider)),
                   Expanded(
                     child: TabBarView(
                       children: [
@@ -272,12 +279,15 @@ class StaffOfflineBanner extends StatelessWidget {
 }
 
 /// What the tabs do not already say, in one compact strip: the orders waiting for a driver (lit while any wait), the drivers on duty
-/// when this account has no Drivers tab to show them, and how drivers get their orders. The numbers of the stages and of the
+/// when this account has no Drivers tab to show them, the Fawran transfers to check, and how drivers get their orders. The numbers of the stages and of the
 /// deliveries out are on the tabs.
 class _OverviewBar extends StatelessWidget {
-  const _OverviewBar({required this.o, required this.showOnDuty});
+  const _OverviewBar({required this.o, required this.showOnDuty, this.showFawran = false});
   final StaffOverview o;
   final bool showOnDuty;
+
+  /// The Fawran transfers to check (only for people who may check them).
+  final bool showFawran;
 
   @override
   Widget build(BuildContext context) {
@@ -300,6 +310,7 @@ class _OverviewBar extends StatelessWidget {
                   const Gap(AppSpace.xs),
                   _StatPill(icon: Icons.two_wheeler_rounded, label: t.driversOnDuty, value: o.driversOnDuty),
                 ],
+                if (showFawran) ...[const Gap(AppSpace.xs), const Expanded(child: StaffFawranPill())],
               ],
             ),
           ),

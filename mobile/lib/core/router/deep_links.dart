@@ -4,6 +4,7 @@
 /// Supported (API contract §10):
 ///   albahar://products/{id}            https://albahar.qa/app/products/{id}
 ///   albahar://orders/{id}              …/app/orders/{id}
+///   albahar://orders/{id}/fawran       …/app/orders/{id}/fawran   (paying by Fawran bank transfer)
 ///   albahar://auctions/{id}            …/app/auctions/{id}
 ///   albahar://auctions/lots/{lotId}    …/app/auctions/lots/{lotId}
 ///   albahar://categories/{id}          …/app/categories/{id}
@@ -26,6 +27,7 @@ abstract final class DeepLinks {
     RegExp(r'^/products/[^/]+$'),
     RegExp(r'^/products$'),
     RegExp(r'^/orders/[^/]+$'),
+    RegExp(r'^/orders/[^/]+/fawran$'),
     RegExp(r'^/orders$'),
     RegExp(r'^/auctions/lots/[^/]+$'),
     RegExp(r'^/auctions/[^/]+$'),

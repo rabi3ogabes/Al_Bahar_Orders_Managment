@@ -409,6 +409,56 @@ void main() {
       },
     );
 
+    testWidgets(
+      'Fawran bank transfer is offered only when the quote lists it, with its limit when it is out of reach',
+      (t) async {
+        final fawran = find.byKey(const ValueKey('payment-method-fawran'));
+        await open(t, quote: (q, pickup) => _pickupOk(q));
+        expect(fawran, findsNothing, reason: 'not in the quote: not shown');
+        await t.pumpWidget(const SizedBox.shrink());
+
+        await open(
+          t,
+          quote: (q, pickup) => {
+            ..._pickupOk(q),
+            'payment_methods': [
+              ...(_pickupOk(q)['payment_methods'] as List),
+              {'code': 'fawran', 'available': true},
+            ],
+          },
+        );
+        expect(fawran, findsOneWidget);
+        expect(find.text(_en.payFawran), findsOneWidget);
+        expect(find.text(_en.payFawranHint), findsOneWidget);
+        await t.pumpWidget(const SizedBox.shrink());
+
+        await open(
+          t,
+          quote: (q, pickup) => {
+            ..._pickupOk(q),
+            'payment_methods': [
+              ...(_pickupOk(q)['payment_methods'] as List),
+              {
+                'code': 'fawran',
+                'available': false,
+                'reason': 'outside_limits',
+                'limits': {
+                  'min': null,
+                  'max': {'amount': '5000.00', 'currency': 'QAR', 'formatted': 'QAR 5,000.00'},
+                },
+              },
+            ],
+          },
+        );
+        expect(
+          find.text('Fawran bank transfer is available up to QAR 5,000.00. Your basket is QAR 8,200.00.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('outside_limits'), findsNothing);
+        expect(t.takeException(), isNull);
+      },
+    );
+
     testWidgets('is shown in Arabic with the numbers and no raw codes, on a small phone without overflow', (t) async {
       t.platformDispatcher.textScaleFactorTestValue = 1.3;
       addTearDown(t.platformDispatcher.clearAllTestValues);

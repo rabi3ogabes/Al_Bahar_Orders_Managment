@@ -4022,4 +4022,333 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutAllDevicesBody => 'You’ll be signed out on every phone and browser, including this one.';
+
+  @override
+  String get payFawran => 'Fawran bank transfer';
+
+  @override
+  String get payFawranHint => 'Transfer from your bank app. We confirm it arrived, then prepare your order.';
+
+  @override
+  String paymentReasonFawranMax(String max, String total) {
+    return 'Fawran bank transfer is available up to $max. Your basket is $total.';
+  }
+
+  @override
+  String paymentReasonFawranMin(String min, String total) {
+    return 'Fawran bank transfer is available from $min. Your basket is $total.';
+  }
+
+  @override
+  String get paymentReasonFawranOutside => 'Fawran bank transfer is not available for an order of this size.';
+
+  @override
+  String get paymentStatusFawranWaiting => 'Waiting for your transfer';
+
+  @override
+  String get paymentStatusFawranVerifying => 'Awaiting verification';
+
+  @override
+  String get paymentStatusFawranRejected => 'Transfer not confirmed';
+
+  @override
+  String get paymentStatusFawranExpired => 'Not paid in time';
+
+  @override
+  String get fawranScreenTitle => 'Pay by Fawran';
+
+  @override
+  String get fawranAmountLabel => 'Amount to transfer';
+
+  @override
+  String get fawranExactAmount => 'Send exactly this amount so we can match it quickly.';
+
+  @override
+  String get fawranTimeLeft => 'Time left to send it';
+
+  @override
+  String fawranDueBy(String time) {
+    return 'Send it and tell us by $time. After that the order is cancelled and the items go back on the shelf.';
+  }
+
+  @override
+  String fawranHoursMinutes(String hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get fawranTimeUp => 'The time to report this transfer has passed';
+
+  @override
+  String get fawranTimeUpBody => 'If you already sent the money, please contact us and we’ll sort it out.';
+
+  @override
+  String get fawranStepsTitle => 'How to pay';
+
+  @override
+  String get fawranStep1 => 'Open your bank app and choose Fawran.';
+
+  @override
+  String get fawranStep2 => 'Send the exact amount to the account below.';
+
+  @override
+  String get fawranStep3 => 'Write your order number in the transfer note, then tap “I’ve sent it”.';
+
+  @override
+  String get fawranPayToTitle => 'Send it to';
+
+  @override
+  String get fawranMobileLabel => 'Fawran mobile number';
+
+  @override
+  String get fawranIbanLabel => 'IBAN';
+
+  @override
+  String get fawranAccountNameLabel => 'Account name';
+
+  @override
+  String get fawranBankLabel => 'Bank';
+
+  @override
+  String fawranCopyValue(String label) {
+    return 'Copy $label';
+  }
+
+  @override
+  String fawranCopiedValue(String label) {
+    return '$label copied';
+  }
+
+  @override
+  String get fawranReferenceTitle => 'Order reference';
+
+  @override
+  String get fawranReferenceHint => 'Write this in the transfer note so we can find your transfer quickly.';
+
+  @override
+  String get fawranSentIt => 'I’ve sent it';
+
+  @override
+  String get fawranSendAgain => 'Send the details again';
+
+  @override
+  String get fawranNoPayTo => 'The account details aren’t available right now. Pull down to refresh, or contact us.';
+
+  @override
+  String fawranRejectedBody(String time) {
+    return 'We couldn’t confirm your transfer. Check the details and send them again by $time, or choose another way to pay.';
+  }
+
+  @override
+  String get fawranRejectedBodyNoTime =>
+      'We couldn’t confirm your transfer. Check the details and send them again, or choose another way to pay.';
+
+  @override
+  String fawranReasonLabel(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String fawranReviewNote(String note) {
+    return 'Note from the branch: $note';
+  }
+
+  @override
+  String get fawranVerifyingTitle => 'We’re checking your transfer';
+
+  @override
+  String get fawranVerifyingBody =>
+      'Our team is confirming the money arrived. This usually takes a few minutes during branch hours. We’ll notify you as soon as it’s confirmed, so you can leave this screen.';
+
+  @override
+  String fawranReportedAt(String time) {
+    return 'Reported $time';
+  }
+
+  @override
+  String get fawranStageSent => 'Transfer sent';
+
+  @override
+  String get fawranStageChecking => 'Being verified';
+
+  @override
+  String get fawranStageConfirmed => 'Order confirmed';
+
+  @override
+  String get fawranLiveUpdates => 'This page updates by itself.';
+
+  @override
+  String get fawranVerifiedTitle => 'Payment confirmed';
+
+  @override
+  String get fawranVerifiedBody => 'Thank you! Your transfer arrived and we’re preparing your order now.';
+
+  @override
+  String get fawranExpiredTitle => 'Time to pay has run out';
+
+  @override
+  String get fawranExpiredBody =>
+      'We didn’t receive your transfer details in time, so the order was cancelled and the items went back on the shelf. If you already sent the money, contact us and we’ll sort it out.';
+
+  @override
+  String get fawranNotFawranTitle => 'This order isn’t paid by Fawran any more';
+
+  @override
+  String get fawranUnknownBody => 'Open the order to see where it stands.';
+
+  @override
+  String get fawranViewOrder => 'View order';
+
+  @override
+  String get fawranCardWaitingTitle => 'Send your Fawran transfer';
+
+  @override
+  String fawranCardWaitingBody(String amount, String time) {
+    return 'Send $amount and tell us by $time.';
+  }
+
+  @override
+  String fawranCardWaitingBodyNoTime(String amount) {
+    return 'Send $amount from your bank app, then tell us.';
+  }
+
+  @override
+  String get fawranCardOpen => 'Pay by Fawran';
+
+  @override
+  String get fawranCardDetails => 'View transfer details';
+
+  @override
+  String get fawranCardVerifyingBody => 'We’ll let you know as soon as the branch confirms it.';
+
+  @override
+  String get fawranOtherWays => 'Prefer another way to pay?';
+
+  @override
+  String get fawranReportTitle => 'Tell us about your transfer';
+
+  @override
+  String get fawranReportIntro => 'These details help the branch find your transfer in the bank account.';
+
+  @override
+  String get fawranSenderName => 'Name on the sending account';
+
+  @override
+  String get fawranAccountHint => 'Last 4 digits of your account';
+
+  @override
+  String get fawranAccountHintHelp => 'From the mobile number or IBAN you sent from.';
+
+  @override
+  String get fawranAmountSent => 'Amount sent';
+
+  @override
+  String fawranAmountDiffers(String amount) {
+    return 'This differs from the order total of $amount. Check it before sending.';
+  }
+
+  @override
+  String get fawranSenderBank => 'Your bank (optional)';
+
+  @override
+  String get fawranBankReference => 'Transfer reference (optional)';
+
+  @override
+  String get fawranBankReferenceHelp => 'The reference number shown in your bank app.';
+
+  @override
+  String get fawranSentAt => 'Time sent (optional)';
+
+  @override
+  String get fawranSentAtPick => 'Choose the time';
+
+  @override
+  String get fawranClear => 'Clear';
+
+  @override
+  String get fawranReceipt => 'Receipt screenshot';
+
+  @override
+  String get fawranReceiptRequired => 'Required: a screenshot of the confirmation in your bank app.';
+
+  @override
+  String get fawranReceiptOptional => 'Optional: a screenshot speeds up the check.';
+
+  @override
+  String get fawranReceiptCamera => 'Take photo';
+
+  @override
+  String get fawranReceiptGallery => 'Choose screenshot';
+
+  @override
+  String get fawranReceiptReplace => 'Replace';
+
+  @override
+  String get fawranReceiptRemove => 'Remove';
+
+  @override
+  String get fawranReceiptMissing => 'Add the receipt screenshot to continue.';
+
+  @override
+  String get fawranReceiptTooBig => 'This picture is larger than 8 MB. Please choose a smaller one.';
+
+  @override
+  String get fawranReceiptWrongType => 'Please choose a JPG, PNG or WebP picture.';
+
+  @override
+  String get fawranSubmit => 'Send for verification';
+
+  @override
+  String get fawranSubmitted => 'Thank you! We’re checking your transfer now.';
+
+  @override
+  String get fawranNameError => 'Enter the name on the account (at least 2 letters).';
+
+  @override
+  String get fawranHintError => 'Enter exactly 4 digits.';
+
+  @override
+  String get fawranAmountError => 'Enter the amount you sent.';
+
+  @override
+  String get fawranReferenceError => 'Use letters, numbers and dashes only.';
+
+  @override
+  String get fawranSentAtFuture => 'That time hasn’t come yet. Choose when you sent it.';
+
+  @override
+  String get fawranCheckFields => 'Please check the highlighted details.';
+
+  @override
+  String get fawranReportNotAllowed => 'We already have your transfer details, or this order can’t take them any more.';
+
+  @override
+  String get fawranReportWindowPassed =>
+      'The time to report this transfer has passed. If you already sent the money, please contact us.';
+
+  @override
+  String get fawranTooManyTries => 'You’ve tried a few times. Please wait a little and try again.';
+
+  @override
+  String get fawranOfflineKept => 'You’re offline. Your details are still here: try again when you’re connected.';
+
+  @override
+  String get fawranYouSent => 'What you sent';
+
+  @override
+  String get fawranSentFrom => 'From';
+
+  @override
+  String get fawranSentReference => 'Bank reference';
+
+  @override
+  String get fawranSentTime => 'Time sent';
+
+  @override
+  String get fawranReceiptAttached => 'Receipt attached';
+
+  @override
+  String fawranTooManyTriesIn(int minutes) {
+    return 'You’ve tried a few times. Please try again in $minutes min.';
+  }
 }

@@ -3,6 +3,7 @@ import 'package:albahar_customer/core/models/money.dart';
 import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/features/checkout/domain/checkout_models.dart';
 import 'package:albahar_customer/features/deals/domain/deal_lines.dart';
+import 'package:albahar_customer/features/fawran/domain/fawran_models.dart';
 import 'package:albahar_customer/features/orders/domain/claim_models.dart';
 import 'package:albahar_customer/features/orders/domain/follow_up_models.dart';
 import 'package:albahar_customer/features/orders/domain/substitution_models.dart';
@@ -594,6 +595,7 @@ class Order {
     this.paymentDueAt,
     this.offlineSwitch,
     this.canSharePaymentLink = false,
+    this.fawran,
   });
 
   factory Order.fromJson(JsonMap json) {
@@ -616,7 +618,8 @@ class Order {
     items: mapList(json['items'], OrderItem.fromJson),
     fulfillments: mapList(json['fulfillments'], Fulfillment.fromJson),
     canCancel: asBool(json['can_cancel']),
-    canPay: asBool(json['can_pay']),
+    // A Fawran order is paid by bank transfer only: never a card "Pay now", whatever an older answer says.
+    canPay: asBool(json['can_pay']) && json['payment_method'] != 'fawran' && json['fawran'] is! Map,
     canReturn: asBool(json['can_return']),
     canReview: asBool(json['can_review']),
     returnRequest: ReturnRequestInfo.maybe(json['return_request']),
@@ -629,6 +632,7 @@ class Order {
     paymentDueAt: asDate(json['payment_due_at']),
     offlineSwitch: OfflinePaymentOption.maybe(json['offline_switch']),
     canSharePaymentLink: asBool(json['can_share_payment_link']),
+    fawran: FawranInfo.maybe(json['fawran']),
   );
 
   final String id;
@@ -684,6 +688,13 @@ class Order {
 
   /// The server's word that a payment link can be shared now (false from an older server). Read [paymentLinkAvailable].
   final bool canSharePaymentLink;
+
+  /// The Fawran bank transfer of this order: where to send the money, by when, and where it stands (null for any other way of paying,
+  /// and from an older server).
+  final FawranInfo? fawran;
+
+  /// Paid (or to be paid) by a Fawran bank transfer.
+  bool get isFawran => paymentMethod == 'fawran' || fawran != null;
 
   /// The way the customer may pay instead of the card (`cod` | `pay_at_pickup`), only while the order waits for its payment.
   String? get offlinePaymentMethod => status == 'pending_payment' ? offlineSwitch?.method : null;
@@ -742,6 +753,7 @@ class Order {
       // An order that no longer waits for its payment cannot switch how it is paid, nor be paid through a link.
       offlineSwitch: status == 'pending_payment' ? offlineSwitch : null,
       canSharePaymentLink: canSharePaymentLink && status == 'pending_payment',
+      fawran: fawran?.withLive(orderStatus: status, paymentStatus: paymentStatus ?? this.paymentStatus),
     );
   }
 
