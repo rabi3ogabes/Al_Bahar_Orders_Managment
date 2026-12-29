@@ -10,6 +10,7 @@ use App\Domain\Checkout\Data\FulfillmentPlan;
 use App\Domain\Checkout\Data\Quote;
 use App\Domain\Checkout\Data\QuoteLine;
 use App\Domain\Checkout\Support\Assembly;
+use App\Domain\Companies\Services\CompanyCheckout;
 use App\Domain\Deals\Services\DealEngine;
 use App\Domain\Identity\Models\User;
 use App\Domain\Kits\Services\KitQuoter;
@@ -63,7 +64,7 @@ class QuoteService
      * @param  array{fulfillment_type?: string, address_id?: ?string, branch_id?: ?string, payment_method?: ?string, coupon_code?: ?string,
      *               loyalty_points?: int, allow_split?: bool, express?: bool, pickup_slot_id?: ?string, pickup_date?: ?string,
      *               delivery_slot_id?: ?string, delivery_date?: ?string, latitude?: ?float, longitude?: ?float, restrict_branch_ids?: list<string>,
-     *               alternate_phone?: ?string, no_alternate_phone?: bool, apply_deals?: bool, with_promise?: bool, repeat_discount_percent?: int}  $o
+     *               alternate_phone?: ?string, no_alternate_phone?: bool, apply_deals?: bool, with_promise?: bool, repeat_discount_percent?: int, for_company?: bool, po_number?: ?string}  $o
      */
     public function quote(User $user, Cart $cart, array $o): Quote
     {
@@ -164,6 +165,9 @@ class QuoteService
                     'from' => Money::of($item->price_at_add)->jsonSerialize(), 'to' => $line->price->final()->jsonSerialize()]);
             }
         }
+
+        // 5b. An order for the customer's company: its prices replace the normal ones (docs/api/COMPANY_ACCOUNTS.md).
+        app(CompanyCheckout::class)->apply($q, $user, $o);
 
         // 6. Delivery fees & zone limits per fulfillment, the slot, and the date promised for each parcel.
         foreach ($q->plans as $plan) {
@@ -436,6 +440,8 @@ class QuoteService
             $q->paymentMethods[] = ['code' => 'fawran', 'available' => ! $outside, 'reason' => $outside ? 'outside_limits' : null]
                 + ($outside ? ['limits' => ['min' => $min?->jsonSerialize(), 'max' => $max?->jsonSerialize()]] : []);
         }
+        // Pay on account: a company order only, while the owner allows it (docs/api/COMPANY_ACCOUNTS.md).
+        app(CompanyCheckout::class)->paymentMethod($q, $grand);
         app(WalletCheckout::class)->applyToQuote($q, $user); // the wallet part, and `wallet` as the method when it pays everything
         app(CodTrust::class)->applyToQuote($q, $user); // cash on delivery paused for a customer who keeps refusing it
         if ($q->paymentMethod && $q->paymentMethod !== WalletCheckout::METHOD && ! (collect($q->paymentMethods)->firstWhere('code', $q->paymentMethod)['available'] ?? false)) {

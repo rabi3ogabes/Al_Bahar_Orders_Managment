@@ -131,7 +131,11 @@ export interface Quote {
   delivery_extras?: DeliveryExtra[] | null
   /** `free_delivery`: this discount is a free-delivery coupon (it waives the delivery fee; its amount counts that fee). */
   discounts: { code?: string; label?: string; amount?: Money; free_delivery?: boolean; /** `deal` for a countdown offer. */ source?: string }[]
-  payment_methods: { code: 'sadad' | 'cod' | 'pay_at_pickup' | 'fawran'; available: boolean; reason: string | null; /** Cash on delivery (`outside_cod_limits`) and Fawran (`outside_limits`): the lowest / highest basket total it takes (absent from an older server). */ limits?: { min?: Money | string | number | null; max?: Money | string | number | null } | null }[]
+  payment_methods: { code: 'sadad' | 'cod' | 'pay_at_pickup' | 'fawran' | 'on_account'; available: boolean; reason: string | null; /** Cash on delivery (`outside_cod_limits`) and Fawran (`outside_limits`): the lowest / highest basket total it takes (absent from an older server). */ limits?: { min?: Money | string | number | null; max?: Money | string | number | null } | null
+    /** `on_account` only (a company order, docs/api/COMPANY_ACCOUNTS.md): the company's credit limit, what is left of it, and its payment terms. */
+    credit?: { limit: Money; available: Money; terms_days: number } | null }[]
+  /** A company order (`for_company`): who it is for, its PO number and what the company prices save on the normal prices; null for a personal order. */
+  company?: { id: string; name: string; cr_number: string; po_number: string | null; savings: Money } | null
   loyalty: { balance: number; max_redeemable_points: number; points_applied: number; points_to_earn?: number }
   warnings?: { code?: string; message?: string }[]
 }

@@ -2,6 +2,7 @@
 
 // Customer-facing catalog, branches, cart, checkout, orders, auctions (prefix /api/v1).
 
+use App\Domain\Companies\Http\CompanyController;
 use App\Http\Controllers\Api\V1;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +46,23 @@ Route::post('cart/promise', [V1\Commerce\PromiseController::class, 'basket'])->m
 
 // ── Customer commerce (auth: customer) ───────────────────────────────────────
 Route::middleware(['auth:sanctum', 'customer'])->group(function () {
+    // Company accounts (docs/api/COMPANY_ACCOUNTS.md): apply, members and invitations, the account and its statements, company prices.
+    Route::controller(CompanyController::class)->prefix('me/company')->name('company.')->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::post('application', 'apply')->middleware('throttle:company-apply')->name('apply');
+        Route::get('members', 'members')->name('members');
+        Route::post('members', 'invite')->middleware('throttle:company-invite')->name('members.invite');
+        Route::patch('members/{member}', 'updateMember')->whereUuid('member')->name('members.update');
+        Route::delete('members/{member}', 'removeMember')->whereUuid('member')->name('members.remove');
+        Route::post('leave', 'leave')->name('leave');
+        Route::delete('invitations/{invitation}', 'revokeInvitation')->whereUuid('invitation')->name('invitations.revoke');
+        Route::post('invitations/{invitation}/accept', 'acceptInvitation')->whereUuid('invitation')->middleware('throttle:20,1')->name('invitations.accept');
+        Route::post('invitations/{invitation}/decline', 'declineInvitation')->whereUuid('invitation')->middleware('throttle:20,1')->name('invitations.decline');
+        Route::get('account', 'account')->name('account');
+        Route::get('statement', 'statement')->name('statement');
+        Route::get('statement/pdf', 'statementPdf')->middleware('throttle:20,1')->name('statement.pdf');
+        Route::post('prices', 'prices')->middleware('throttle:120,1')->name('prices');
+    });
     Route::controller(V1\Commerce\AddressController::class)->prefix('me/addresses')->name('addresses.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');

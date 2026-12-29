@@ -67,6 +67,7 @@ void main() {
         _config()
           ..remove('returns_enabled')
           ..['alternate_phone_enabled'] = true
+          ..['company_accounts_enabled'] = false
           ..['intro'] = {'slides': <Object?>[]},
       );
     });

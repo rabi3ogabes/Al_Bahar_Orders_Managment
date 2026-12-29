@@ -9001,6 +9001,1056 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remind me again'**
   String get lowUnmute;
+
+  /// No description provided for @accountCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company account'**
+  String get accountCompany;
+
+  /// No description provided for @companyOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Company accounts are not open yet'**
+  String get companyOffTitle;
+
+  /// No description provided for @companyOffText.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying for a business? This service will appear here as soon as it opens.'**
+  String get companyOffText;
+
+  /// No description provided for @companyEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Company account'**
+  String get companyEyebrow;
+
+  /// No description provided for @companyIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy for your business, the smart way'**
+  String get companyIntroTitle;
+
+  /// No description provided for @companyIntroText.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a company account for your office, hotel, clinic or team. Your colleagues order under one account, every invoice carries your company details, and your prices are set for you.'**
+  String get companyIntroText;
+
+  /// No description provided for @companyPerkPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Company prices'**
+  String get companyPerkPrices;
+
+  /// No description provided for @companyPerkPricesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agreed prices appear across the store and at checkout.'**
+  String get companyPerkPricesText;
+
+  /// No description provided for @companyPerkTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Your whole team'**
+  String get companyPerkTeam;
+
+  /// No description provided for @companyPerkTeamText.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite colleagues by phone and choose who manages the account.'**
+  String get companyPerkTeamText;
+
+  /// No description provided for @companyPerkInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Proper invoices'**
+  String get companyPerkInvoices;
+
+  /// No description provided for @companyPerkInvoicesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company name, CR number and PO number on every invoice.'**
+  String get companyPerkInvoicesText;
+
+  /// No description provided for @companyPerkAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay on account'**
+  String get companyPerkAccount;
+
+  /// No description provided for @companyPerkAccountText.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved companies can order now and settle from a monthly statement.'**
+  String get companyPerkAccountText;
+
+  /// No description provided for @companyOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'optional'**
+  String get companyOptional;
+
+  /// No description provided for @companyApplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply for a company account'**
+  String get companyApplyTitle;
+
+  /// No description provided for @companyApplyTitleChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your application'**
+  String get companyApplyTitleChanges;
+
+  /// No description provided for @companyApplyText.
+  ///
+  /// In en, this message translates to:
+  /// **'It takes two minutes. Our team reviews every application personally.'**
+  String get companyApplyText;
+
+  /// No description provided for @companyApplyReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We will let you know the outcome by notification.'**
+  String get companyApplyReviewNote;
+
+  /// No description provided for @companyApplySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send application'**
+  String get companyApplySend;
+
+  /// No description provided for @companyApplyResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the update'**
+  String get companyApplyResend;
+
+  /// No description provided for @companyApplySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Your application is with our team.'**
+  String get companyApplySent;
+
+  /// No description provided for @companyApplyResent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Your updated application is with our team.'**
+  String get companyApplyResent;
+
+  /// No description provided for @companyApplyAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply again'**
+  String get companyApplyAgain;
+
+  /// No description provided for @companyFieldNameEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Company name (English)'**
+  String get companyFieldNameEn;
+
+  /// No description provided for @companyFieldNameAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Company name (Arabic)'**
+  String get companyFieldNameAr;
+
+  /// No description provided for @companyFieldCr.
+  ///
+  /// In en, this message translates to:
+  /// **'CR number'**
+  String get companyFieldCr;
+
+  /// No description provided for @companyFieldCrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Commercial registration, as printed on your certificate.'**
+  String get companyFieldCrHint;
+
+  /// No description provided for @companyFieldContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact person'**
+  String get companyFieldContact;
+
+  /// No description provided for @companyFieldPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact phone'**
+  String get companyFieldPhone;
+
+  /// No description provided for @companyFieldEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact email'**
+  String get companyFieldEmail;
+
+  /// No description provided for @companyFieldAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get companyFieldAddress;
+
+  /// No description provided for @companyFieldSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected monthly spend'**
+  String get companyFieldSpend;
+
+  /// No description provided for @companyFieldDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'CR document'**
+  String get companyFieldDocument;
+
+  /// No description provided for @companyFieldDocumentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo or PDF of your commercial registration helps us approve you faster (up to 5 MB).'**
+  String get companyFieldDocumentHint;
+
+  /// No description provided for @companyDocChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get companyDocChoose;
+
+  /// No description provided for @companyDocChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change file'**
+  String get companyDocChange;
+
+  /// No description provided for @companyDocRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the file'**
+  String get companyDocRemove;
+
+  /// No description provided for @companyDocKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The document you sent before is kept.'**
+  String get companyDocKept;
+
+  /// No description provided for @companyDocPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only our accounts team can see this document.'**
+  String get companyDocPrivate;
+
+  /// No description provided for @companySpendUnder5k.
+  ///
+  /// In en, this message translates to:
+  /// **'Under QAR 5,000 a month'**
+  String get companySpendUnder5k;
+
+  /// No description provided for @companySpend5k20k.
+  ///
+  /// In en, this message translates to:
+  /// **'QAR 5,000 to 20,000 a month'**
+  String get companySpend5k20k;
+
+  /// No description provided for @companySpend20k50k.
+  ///
+  /// In en, this message translates to:
+  /// **'QAR 20,000 to 50,000 a month'**
+  String get companySpend20k50k;
+
+  /// No description provided for @companySpendOver50k.
+  ///
+  /// In en, this message translates to:
+  /// **'Over QAR 50,000 a month'**
+  String get companySpendOver50k;
+
+  /// No description provided for @companyErrName.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the company name in English.'**
+  String get companyErrName;
+
+  /// No description provided for @companyErrCr.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the CR number (letters, digits, - or /).'**
+  String get companyErrCr;
+
+  /// No description provided for @companyErrContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the contact person\'s name.'**
+  String get companyErrContact;
+
+  /// No description provided for @companyErrPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a Qatar mobile number of 8 digits.'**
+  String get companyErrPhone;
+
+  /// No description provided for @companyErrEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address.'**
+  String get companyErrEmail;
+
+  /// No description provided for @companyErrAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose the delivery address.'**
+  String get companyErrAddress;
+
+  /// No description provided for @companyErrSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose the expected monthly spend.'**
+  String get companyErrSpend;
+
+  /// No description provided for @companyErrDocType.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a photo (JPG, PNG, WebP) or a PDF.'**
+  String get companyErrDocType;
+
+  /// No description provided for @companyErrDocSize.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is larger than 5 MB. Please choose a smaller one.'**
+  String get companyErrDocSize;
+
+  /// No description provided for @companyErrOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Company accounts are not available right now.'**
+  String get companyErrOff;
+
+  /// No description provided for @companyErrBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'That was a lot of requests in a short time. Please try again in a little while.'**
+  String get companyErrBusy;
+
+  /// No description provided for @companyStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application'**
+  String get companyStatusTitle;
+
+  /// No description provided for @companyStatusReviewText.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Our team is reviewing your application and will let you know by notification.'**
+  String get companyStatusReviewText;
+
+  /// No description provided for @companyStatusChangesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team needs a small change before approving. Please update the details below and send them again.'**
+  String get companyStatusChangesText;
+
+  /// No description provided for @companyStatusDeclinedText.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not approve this application. You are welcome to apply again with updated details.'**
+  String get companyStatusDeclinedText;
+
+  /// No description provided for @companyStatusReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Note from our team'**
+  String get companyStatusReason;
+
+  /// No description provided for @companyStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get companyStatusSent;
+
+  /// No description provided for @companyInviteWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get companyInviteWaiting;
+
+  /// No description provided for @companyInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to their company account'**
+  String companyInviteTitle(String name);
+
+  /// No description provided for @companyInviteAs.
+  ///
+  /// In en, this message translates to:
+  /// **'You would join as {role}.'**
+  String companyInviteAs(String role);
+
+  /// No description provided for @companyInviteAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get companyInviteAccept;
+
+  /// No description provided for @companyInviteDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get companyInviteDecline;
+
+  /// No description provided for @companyInviteJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome aboard. You can now order for your company.'**
+  String get companyInviteJoined;
+
+  /// No description provided for @companyInviteDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation declined.'**
+  String get companyInviteDeclined;
+
+  /// No description provided for @companyRoleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get companyRoleAdmin;
+
+  /// No description provided for @companyRoleBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get companyRoleBuyer;
+
+  /// No description provided for @companyRoleAdminText.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins order for the company, manage colleagues and see the account and statements.'**
+  String get companyRoleAdminText;
+
+  /// No description provided for @companyRoleBuyerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers order for the company at its prices.'**
+  String get companyRoleBuyerText;
+
+  /// No description provided for @companyOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get companyOwner;
+
+  /// No description provided for @companySuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get companySuspended;
+
+  /// No description provided for @companySuspendedText.
+  ///
+  /// In en, this message translates to:
+  /// **'This company account is paused for now, so orders are placed at the usual prices. Please contact us and we will help right away.'**
+  String get companySuspendedText;
+
+  /// No description provided for @companyContactUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get companyContactUs;
+
+  /// No description provided for @companyTabMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Colleagues'**
+  String get companyTabMembers;
+
+  /// No description provided for @companyTabAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get companyTabAccount;
+
+  /// No description provided for @companyTabStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Statements'**
+  String get companyTabStatement;
+
+  /// No description provided for @companyFactPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prices'**
+  String get companyFactPrices;
+
+  /// No description provided for @companyFactPricesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}% off across the store'**
+  String companyFactPricesValue(String n);
+
+  /// No description provided for @companyFactPricesSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed prices on selected items'**
+  String get companyFactPricesSpecial;
+
+  /// No description provided for @companyFactInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get companyFactInvoices;
+
+  /// No description provided for @companyFactInvoicesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Company name, CR and PO number'**
+  String get companyFactInvoicesValue;
+
+  /// No description provided for @companyFactOnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay on account'**
+  String get companyFactOnAccount;
+
+  /// No description provided for @companyFactOnAccountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Available, {days}-day terms'**
+  String companyFactOnAccountValue(String days);
+
+  /// No description provided for @companyFactOnAccountOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up'**
+  String get companyFactOnAccountOff;
+
+  /// No description provided for @companyHowToOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'At checkout, choose your company to get these prices and put the order on the company\'s invoice.'**
+  String get companyHowToOrder;
+
+  /// No description provided for @companyMembersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Colleagues'**
+  String get companyMembersTitle;
+
+  /// No description provided for @companyMembersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {max}'**
+  String companyMembersCount(String n, String max);
+
+  /// No description provided for @companyMembersNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Colleague'**
+  String get companyMembersNoName;
+
+  /// No description provided for @companyMembersYou.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get companyMembersYou;
+
+  /// No description provided for @companyMembersSince.
+  ///
+  /// In en, this message translates to:
+  /// **'since {d}'**
+  String companyMembersSince(String d);
+
+  /// No description provided for @companyMembersRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get companyMembersRole;
+
+  /// No description provided for @companyMembersRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get companyMembersRemove;
+
+  /// No description provided for @companyMembersRemoveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String companyMembersRemoveLabel(String name);
+
+  /// No description provided for @companyMembersRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String companyMembersRemoveTitle(String name);
+
+  /// No description provided for @companyMembersRemoveText.
+  ///
+  /// In en, this message translates to:
+  /// **'They will no longer order for the company. Their past orders stay on the account.'**
+  String get companyMembersRemoveText;
+
+  /// No description provided for @companyMembersRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Colleague removed.'**
+  String get companyMembersRemoved;
+
+  /// No description provided for @companyMembersRoleChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Role updated.'**
+  String get companyMembersRoleChanged;
+
+  /// No description provided for @companyMembersInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a colleague'**
+  String get companyMembersInviteTitle;
+
+  /// No description provided for @companyMembersInviteText.
+  ///
+  /// In en, this message translates to:
+  /// **'They receive the invitation in their account when they sign in with this number.'**
+  String get companyMembersInviteText;
+
+  /// No description provided for @companyMembersInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get companyMembersInvite;
+
+  /// No description provided for @companyMembersInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent.'**
+  String get companyMembersInvited;
+
+  /// No description provided for @companyMembersFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The company has reached its number of colleagues. Remove someone or cancel an invitation to add another.'**
+  String get companyMembersFull;
+
+  /// No description provided for @companyMembersPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to join'**
+  String get companyMembersPending;
+
+  /// No description provided for @companyMembersExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'until {d}'**
+  String companyMembersExpires(String d);
+
+  /// No description provided for @companyMembersRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel invitation'**
+  String get companyMembersRevoke;
+
+  /// No description provided for @companyMembersRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation cancelled.'**
+  String get companyMembersRevoked;
+
+  /// No description provided for @companyMembersLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the company'**
+  String get companyMembersLeave;
+
+  /// No description provided for @companyMembersLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave {name}?'**
+  String companyMembersLeaveTitle(String name);
+
+  /// No description provided for @companyMembersLeaveText.
+  ///
+  /// In en, this message translates to:
+  /// **'You will order at your personal prices again. Your company orders stay with the company.'**
+  String get companyMembersLeaveText;
+
+  /// No description provided for @companyMembersLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'You have left the company account.'**
+  String get companyMembersLeft;
+
+  /// No description provided for @companyAccountBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due'**
+  String get companyAccountBalance;
+
+  /// No description provided for @companyAccountCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'In your favour'**
+  String get companyAccountCredit;
+
+  /// No description provided for @companyAccountOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get companyAccountOverdue;
+
+  /// No description provided for @companyAccountOverdueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is past its due date'**
+  String companyAccountOverdueTitle(String amount);
+
+  /// No description provided for @companyAccountOverdueText.
+  ///
+  /// In en, this message translates to:
+  /// **'New orders on account are paused until it is settled. Paying is quick: the details are below.'**
+  String get companyAccountOverdueText;
+
+  /// No description provided for @companyAccountAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit available'**
+  String get companyAccountAvailable;
+
+  /// No description provided for @companyAccountLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit {amount}'**
+  String companyAccountLimit(String amount);
+
+  /// No description provided for @companyAccountTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment terms'**
+  String get companyAccountTerms;
+
+  /// No description provided for @companyAccountTermsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String companyAccountTermsValue(String days);
+
+  /// No description provided for @companyAccountOldestDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest due {d}'**
+  String companyAccountOldestDue(String d);
+
+  /// No description provided for @companyAccountOnAccountOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying on account is not set up for your company. Orders are paid when placed, as usual.'**
+  String get companyAccountOnAccountOff;
+
+  /// No description provided for @companyAccountOpenOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Open orders'**
+  String get companyAccountOpenOrders;
+
+  /// No description provided for @companyAccountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {d}'**
+  String companyAccountDue(String d);
+
+  /// No description provided for @companyAccountWasDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Was due {d}'**
+  String companyAccountWasDue(String d);
+
+  /// No description provided for @companyAccountAllSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is settled. Thank you.'**
+  String get companyAccountAllSettled;
+
+  /// No description provided for @companyAccountHowToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'How to pay'**
+  String get companyAccountHowToPay;
+
+  /// No description provided for @companyAccountHowToPayText.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a bank transfer or Fawran payment to the details below. Our team records it on your account.'**
+  String get companyAccountHowToPayText;
+
+  /// No description provided for @companyAccountNoDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Our accounts team will share the payment details with you. Please contact us.'**
+  String get companyAccountNoDetails;
+
+  /// No description provided for @companyAccountReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reference'**
+  String get companyAccountReference;
+
+  /// No description provided for @companyStatementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly statement'**
+  String get companyStatementTitle;
+
+  /// No description provided for @companyStatementText.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders, payments and adjustments on your account, month by month.'**
+  String get companyStatementText;
+
+  /// No description provided for @companyStatementMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get companyStatementMonth;
+
+  /// No description provided for @companyStatementPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get companyStatementPdf;
+
+  /// No description provided for @companyStatementPdfEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English PDF'**
+  String get companyStatementPdfEn;
+
+  /// No description provided for @companyStatementPdfAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic PDF'**
+  String get companyStatementPdfAr;
+
+  /// No description provided for @companyStatementOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get companyStatementOpening;
+
+  /// No description provided for @companyStatementDebits.
+  ///
+  /// In en, this message translates to:
+  /// **'Charges'**
+  String get companyStatementDebits;
+
+  /// No description provided for @companyStatementCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments and credits'**
+  String get companyStatementCredits;
+
+  /// No description provided for @companyStatementClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing balance'**
+  String get companyStatementClosing;
+
+  /// No description provided for @companyStatementDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get companyStatementDate;
+
+  /// No description provided for @companyStatementItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get companyStatementItem;
+
+  /// No description provided for @companyStatementDebit.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge'**
+  String get companyStatementDebit;
+
+  /// No description provided for @companyStatementCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get companyStatementCredit;
+
+  /// No description provided for @companyStatementBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get companyStatementBalance;
+
+  /// No description provided for @companyStatementEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on the account this month.'**
+  String get companyStatementEmpty;
+
+  /// No description provided for @companyCheckoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this order for?'**
+  String get companyCheckoutTitle;
+
+  /// No description provided for @companyCheckoutPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get companyCheckoutPersonal;
+
+  /// No description provided for @companyCheckoutPersonalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own prices and invoice'**
+  String get companyCheckoutPersonalSub;
+
+  /// No description provided for @companyCheckoutCompanySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Company prices and invoice'**
+  String get companyCheckoutCompanySub;
+
+  /// No description provided for @companyCheckoutPo.
+  ///
+  /// In en, this message translates to:
+  /// **'PO number'**
+  String get companyCheckoutPo;
+
+  /// No description provided for @companyCheckoutPoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Printed on the invoice.'**
+  String get companyCheckoutPoHint;
+
+  /// No description provided for @companyCheckoutSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company prices save {amount} on this order.'**
+  String companyCheckoutSavings(String amount);
+
+  /// No description provided for @companyPriceYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company price'**
+  String get companyPriceYours;
+
+  /// No description provided for @companyOrderFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String companyOrderFor(String name);
+
+  /// No description provided for @companyOrderPo.
+  ///
+  /// In en, this message translates to:
+  /// **'PO {po}'**
+  String companyOrderPo(String po);
+
+  /// No description provided for @payOnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay on company account'**
+  String get payOnAccount;
+
+  /// No description provided for @payOnAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your company account, payable within {days} days. Credit available: {available}.'**
+  String payOnAccountHint(String days, String available);
+
+  /// No description provided for @payOnAccountHintPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your company account and settled from your monthly statement.'**
+  String get payOnAccountHintPlain;
+
+  /// No description provided for @paymentReasonCreditLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This order is more than the credit left on your company account.'**
+  String get paymentReasonCreditLimit;
+
+  /// No description provided for @paymentReasonAccountOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company account has an overdue amount. Once it is settled, you can order on account again.'**
+  String get paymentReasonAccountOverdue;
+
+  /// No description provided for @paymentReasonNotForCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying on account is not set up for your company.'**
+  String get paymentReasonNotForCompany;
+
+  /// No description provided for @paymentStatusOnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'On company account'**
+  String get paymentStatusOnAccount;
+
+  /// No description provided for @companyDocTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get companyDocTakePhoto;
+
+  /// No description provided for @companyDocPickPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get companyDocPickPhoto;
+
+  /// No description provided for @companyDocHintApp.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo of your commercial registration helps us approve you faster (up to 5 MB).'**
+  String get companyDocHintApp;
+
+  /// No description provided for @companyErrDocTypeApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a photo (JPG, PNG or WebP).'**
+  String get companyErrDocTypeApp;
+
+  /// No description provided for @companyStatementSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement saved.'**
+  String get companyStatementSaved;
+
+  /// No description provided for @companyStatementFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not prepare the statement. Please try again.'**
+  String get companyStatementFailed;
+
+  /// No description provided for @companyPriceUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual price {price}'**
+  String companyPriceUsual(String price);
+
+  /// No description provided for @companyMembersPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Colleague mobile number'**
+  String get companyMembersPhone;
+
+  /// No description provided for @companyAccountMenuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices, colleagues and statements'**
+  String get companyAccountMenuHint;
+
+  /// No description provided for @companyApplyMenuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying for a business? Apply here'**
+  String get companyApplyMenuHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

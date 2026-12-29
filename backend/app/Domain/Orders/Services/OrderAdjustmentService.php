@@ -776,10 +776,10 @@ class OrderAdjustmentService
         }
     }
 
-    /** Cash on delivery / pay at pickup: the amount due follows the new total (the payment, and what the driver is told to collect). */
+    /** Cash on delivery / pay at pickup / on account: the amount due follows the new total (the payment, and what the driver is told to collect). */
     private function syncPayment(Order $order, Money $grand): void
     {
-        if (! in_array($order->payment_method, ['cod', 'pay_at_pickup'], true)) {
+        if (! in_array($order->payment_method, ['cod', 'pay_at_pickup', 'on_account'], true)) {
             return;
         }
         $open = Payment::where('order_id', $order->id)->whereIn('status', ['pending', 'processing'])->lockForUpdate()->get();

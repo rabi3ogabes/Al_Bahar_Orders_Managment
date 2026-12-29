@@ -2,6 +2,7 @@ import 'package:albahar_customer/core/map/map_geo.dart';
 import 'package:albahar_customer/core/models/money.dart';
 import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/features/checkout/domain/checkout_models.dart';
+import 'package:albahar_customer/features/company/domain/company_models.dart';
 import 'package:albahar_customer/features/deals/domain/deal_lines.dart';
 import 'package:albahar_customer/features/fawran/domain/fawran_models.dart';
 import 'package:albahar_customer/features/kits/domain/kit_models.dart';
@@ -63,6 +64,7 @@ class OrderSummary {
 
   final String id;
   final String number;
+
   /// Placed by one of the customer's repeat orders (absent from an older server).
   final String? repeatOrderId;
 
@@ -612,6 +614,7 @@ class Order {
     this.kits = const [],
     this.rating,
     this.repeatOrderId,
+    this.company,
   });
 
   factory Order.fromJson(JsonMap json) {
@@ -652,6 +655,7 @@ class Order {
     kits: mapList(json['kits'], OrderKit.fromJson),
     rating: OrderRatingCard.maybe(json['rating']),
     repeatOrderId: asStringOrNull(json['repeat_order_id']),
+    company: OrderCompany.maybe(json['company'], json['po_number']),
   );
 
   /// One entry per ready-made kit bought (docs/api/KITS.md).
@@ -693,6 +697,7 @@ class Order {
     kits: kits,
     rating: card,
     repeatOrderId: repeatOrderId,
+    company: company,
   );
 
   /// Placed by one of the customer's repeat orders (absent from an older server).
@@ -755,6 +760,9 @@ class Order {
   /// The Fawran bank transfer of this order: where to send the money, by when, and where it stands (null for any other way of paying,
   /// and from an older server).
   final FawranInfo? fawran;
+
+  /// The company this order was placed for, with its PO number (null for a personal order, and from an older server).
+  final OrderCompany? company;
 
   /// Paid (or to be paid) by a Fawran bank transfer.
   bool get isFawran => paymentMethod == 'fawran' || fawran != null;
@@ -820,6 +828,7 @@ class Order {
       kits: kits,
       rating: rating,
       repeatOrderId: repeatOrderId,
+      company: company,
     );
   }
 

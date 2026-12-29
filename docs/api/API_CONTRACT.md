@@ -111,7 +111,7 @@ Create/update body: same fields (`delivery_zone_id` instead of the object). `rec
 | | `/branches/{id}/{pickup,delivery}-slots?from=YYYY-MM-DD&to=YYYY-MM-DD[&only_available=1]` | **a span in one call**: `{data:[{date, available, slots:[slot…]}], meta:{from,to}}`, one entry per date that has slots; `only_available=1` drops dates with no free place. Dates run today … +29 days, span ≤ 30 days, `date` and `from/to` can't be combined (422) |
 | | `/delivery-zones` | `[{id, name, zone_numbers[]}]` |
 | | `/map-config` | `{provider, tiles{light_url,dark_url,attribution,attribution_text,subdomains,max_zoom,retina}, center{lat,lng}, zoom, stale_after_seconds}`: the map provider chosen in Settings; cacheable 5 min (see [MAPS.md](../guides/MAPS.md)) |
-| | `/app-config` | `{designed_by{en,ar}, intro{slides[3]{title{en,ar}, body{en,ar}}, welcome{layout, image{en,ar}{url,width,height}, title{en,ar}, body{en,ar}}\|null}, returns_enabled, alternate_phone_enabled, ops{status_style}}`: the "Designed by" lines of the customer app intro (Settings → General & brand; an empty string means hide), the admin-written words of the three intro slides (`intro.slides`, a text or `null` = use the app's own words; see [INTRO_SCREENS.md](INTRO_SCREENS.md)), whether customers may return orders (Settings → Checkout & fees) and whether the alternative phone number is asked for (Settings → General & brand, default on; see `HOME_BANNERS_AND_ALT_PHONE.md`); public, cacheable 1 min |
+| | `/app-config` | `{designed_by{en,ar}, intro{slides[3]{title{en,ar}, body{en,ar}}, welcome{layout, image{en,ar}{url,width,height}, title{en,ar}, body{en,ar}}\|null}, returns_enabled, alternate_phone_enabled, company_accounts_enabled, ops{status_style}}`: the "Designed by" lines of the customer app intro (Settings → General & brand; an empty string means hide), the admin-written words of the three intro slides (`intro.slides`, a text or `null` = use the app's own words; see [INTRO_SCREENS.md](INTRO_SCREENS.md)), whether customers may return orders (Settings → Checkout & fees), whether the alternative phone number is asked for (Settings → General & brand, default on; see `HOME_BANNERS_AND_ALT_PHONE.md`) and `company_accounts_enabled` (bool, Settings → Company accounts, default off: the apps show the company account entry, the checkout's company choice and company prices only while it is true; see [COMPANY_ACCOUNTS.md](COMPANY_ACCOUNTS.md)); public, cacheable 1 min |
 
 Branch:
 ```json
@@ -240,9 +240,10 @@ CheckoutOptions:
 ```json
 { "fulfillment_type":"delivery|pickup", "address_id":"uuid (delivery)", "branch_id":"uuid (pickup branch / preferred)",
   "pickup_slot_id":"uuid?", "pickup_date":"YYYY-MM-DD?", "delivery_slot_id":"uuid?", "delivery_date":"YYYY-MM-DD?",
-  "payment_method":"sadad|cod|pay_at_pickup|fawran", "coupon_code":"?", "loyalty_points":0,
+  "payment_method":"sadad|cod|pay_at_pickup|fawran|on_account", "coupon_code":"?", "loyalty_points":0,
   "allow_split":true, "express":false, "latitude":null, "longitude":null,
-  "alternate_phone":"+97455987654|null", "no_alternate_phone":false }
+  "alternate_phone":"+97455987654|null", "no_alternate_phone":false,
+  "for_company":false, "po_number":"PO-2026-17|null" }
 ```
 `allow_split` is honoured only while the admin setting `checkout.show_split_shipment` is on; with it off the server never splits and ignores
 the field. The quote answers `split_choice` (bool): true only when that setting is on AND more than one active branch holds part of the
@@ -272,7 +273,9 @@ Quote:
   "payment_methods":[{"code":"sadad","available":true,"reason":null},
                      {"code":"cod","available":false,"reason":"outside_cod_limits","limits":{"min":Money|null,"max":Money|null}},
                      {"code":"pay_at_pickup","available":false,"reason":"pickup_only"},
-                     {"code":"fawran","available":false,"reason":"outside_limits","limits":{"min":Money|null,"max":Money|null}}],
+                     {"code":"fawran","available":false,"reason":"outside_limits","limits":{"min":Money|null,"max":Money|null}},
+                     {"code":"on_account","available":false,"reason":"credit_limit_reached","credit":{"limit":Money,"available":Money,"terms_days":30}}],
+  "company":{"id","name","cr_number","po_number","savings":Money}|null,
   "loyalty":{"balance":1200,"max_redeemable_points":600,"points_to_earn":350},
   "warnings":[{"code":"price_changed","message":"…"}], "errors":[{"code":"insufficient_stock","variant_id":"…","message":"…"}],
   "can_place_order": true, "expires_at":"…" }
@@ -377,6 +380,7 @@ Order:
                    "pickup":{"status","token_expires_at"}|null}],
   "can_cancel": false, "can_pay": false, "can_return": true, "can_review": true,
   "fawran": FawranBlock|null,
+  "company": {"id","name"}|null, "po_number": "PO-2026-17"|null,
   "return_request": {"id","number","status","status_label","requested_at","decided_at":"…"|null,"decision_note":"…"|null}|null,
   "progress": OrderProgress|null }
 ```
@@ -590,3 +594,30 @@ Dashboard and staff apps. Contract: [FAWRAN.md](FAWRAN.md). Permission `payments
 | GET | `/admin/fawran-transfers/{id}/receipt` | The receipt image (`image/jpeg`): only through the signed `receipt_url` of a row, valid 10 minutes, and the permission is checked again |
 
 Realtime: `fawran.transfer.updated` on `private-branches.{branch_id}` when a report arrives or is decided. Needs attention (`GET /admin/dispatch/attention`) shows a waiting transfer as kind `fawran_transfer_waiting`, target `verify_transfer`, with `transfer_id`.
+
+## 18. Company accounts (B2B)
+Customer API, web store and customer app. Contract: [COMPANY_ACCOUNTS.md](COMPANY_ACCOUNTS.md). Off until the owner switches on `b2b.enabled`
+(then `/app-config` answers `company_accounts_enabled: true`); while off every endpoint below answers `403 feature_disabled`. Money is always
+`{amount, currency, formatted}`.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/me/company` | `{enabled, application\|null, company\|null, invitations[], spend_bands[]}`: where the customer stands |
+| POST | `/me/company/application` | Apply (multipart with an optional `document`, ≤ 5 MB picture or PDF), or send again after `changes_requested`. `409 company_application_open \| already_in_company \| company_cr_taken`, `422 company_address_invalid \| media_invalid` |
+| GET | `/me/company/members` | `{members[], invitations[] (admins), max_members}`; phones masked |
+| POST | `/me/company/members` | Admins invite `{phone, role: buyer\|admin}`. `409 member_limit_reached \| invitee_already_in_company \| invitation_exists` |
+| PATCH / DELETE | `/me/company/members/{id}` | Admins change a role `{role}` / remove a colleague. `409 cannot_change_owner \| cannot_remove_owner`, `404 member_not_found` |
+| POST | `/me/company/leave` | A member who is not the owner leaves |
+| DELETE | `/me/company/invitations/{id}` | Admins revoke a pending invitation |
+| POST | `/me/company/invitations/{id}/accept` \| `/decline` | The invited phone answers. `404 invitation_not_found`, `409 already_in_company` |
+| GET | `/me/company/account` | Admins: `{balance, credit, overdue, credit_limit, available, terms_days, on_account_enabled, oldest_due, open_orders[], how_to_pay{fawran\|null, reference, note}}` |
+| GET | `/me/company/statement?month=YYYY-MM` | Admins: `{month, from, to, opening_balance, closing_balance, total_debits, total_credits, lines[]}` |
+| GET | `/me/company/statement/pdf?month=YYYY-MM&lang=en\|ar` | Admins: the statement as a PDF |
+| POST | `/me/company/prices` | Members of an active company: `{variant_ids[≤100], branch_id?}` → `{company{id,name}, prices[{variant_id, product_id, regular, company, percent_off}]}` (display only; the quote works prices out again) |
+
+`403 not_company_member` (not in an active company) and `403 company_admin_only` (a buyer on an admin endpoint) apply throughout.
+Checkout: `for_company` + `po_number` in CheckoutOptions (quote and order); the quote's `company` block and the `on_account` payment method with its
+`credit` and `reason` (`not_enabled_for_company | account_overdue | credit_limit_reached`); quote errors `company_checkout_unavailable`,
+`credit_limit_reached`, `account_overdue`, `feature_disabled`. Orders: `company: {id, name}|null` and `po_number`; an order paid `on_account` is
+confirmed with `payment_status: pending` and is never cancelled for want of payment. Notifications deep-link to `albahar://company`.
+Staff and driver apps: the staff order detail (`GET /admin/orders/{id}`) carries the same `company` and `po_number`; driver jobs (`GET /admin/dispatch/driver/jobs`, `/{id}`) add `company: {id, name}|null` (an order on account has `cod_amount` 0: nothing to collect).

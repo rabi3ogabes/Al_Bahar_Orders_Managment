@@ -36,6 +36,14 @@ class WalletCheckout
 
             return;
         }
+        if ($q->company !== null) {
+            // A company order is paid by the company (on account, card or transfer), never from the buyer's personal wallet.
+            if ($q->paymentMethod === self::METHOD) {
+                $q->errors[] = ['code' => 'wallet_unavailable', 'message' => __('wallet.errors.unavailable')];
+            }
+
+            return;
+        }
         $grand = $q->grandTotal();
         $balance = $this->wallet->balance($user);
         $applied = $wanted && $grand->isPositive() ? $balance->min($grand)->max(Money::zero()) : Money::zero();

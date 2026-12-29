@@ -37,6 +37,7 @@ final class AdminNavigation
                 ['label' => 'nav.driver', 'route' => 'admin.driver', 'icon' => 'phone', 'permission' => 'deliveries.edit', 'drivers_only' => true],
                 ['label' => 'nav.customers', 'route' => 'admin.customers.index', 'icon' => 'users', 'permission' => 'customers.view'],
                 ['label' => 'customer_value.nav', 'route' => 'admin.customer-value.index', 'icon' => 'crown', 'permission' => 'customers.view'],
+                ['label' => 'nav.companies', 'route' => 'admin.companies.index', 'icon' => 'building', 'permission' => 'companies.view'],
                 ['label' => 'nav.returns', 'route' => 'admin.returns.index', 'icon' => 'refund', 'permission' => 'orders.view'],
             ]],
             ['label' => 'nav.catalog', 'items' => [

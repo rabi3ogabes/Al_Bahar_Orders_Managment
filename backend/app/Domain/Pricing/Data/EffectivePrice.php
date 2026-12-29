@@ -9,12 +9,20 @@ use Carbon\CarbonImmutable;
 /** Server-computed price for one variant at one branch (or globally when no branch is given). */
 final class EffectivePrice
 {
+    /** A company account's own price (docs/api/COMPANY_ACCOUNTS.md): `regular` is the normal price the customer would pay, `sale` the company's. */
+    public const COMPANY = 'company';
+
     public function __construct(
         public readonly Money $regular,
         public readonly ?Money $sale,
-        public readonly string $source,          // variant_branch | product_branch | variant | product
+        public readonly string $source,          // variant_branch | product_branch | variant | product | company
         public readonly ?CarbonImmutable $saleEndsAt = null,
     ) {}
+
+    public function isCompany(): bool
+    {
+        return $this->source === self::COMPANY;
+    }
 
     public function final(): Money
     {

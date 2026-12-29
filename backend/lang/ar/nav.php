@@ -10,6 +10,7 @@ return [
     'pickup' => 'الاستلام من الفرع',
     'deliveries' => 'التوصيل',
     'customers' => 'العملاء',
+    'companies' => 'حسابات الشركات',
     'returns' => 'المرتجعات',
     'catalog' => 'الكتالوج',
     'products' => 'المنتجات',

@@ -10,6 +10,7 @@ return [
     'pickup' => 'Store pickup',
     'deliveries' => 'Deliveries',
     'customers' => 'Customers',
+    'companies' => 'Company accounts',
     'returns' => 'Returns',
     'catalog' => 'Catalog',
     'products' => 'Products',

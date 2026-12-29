@@ -69,7 +69,7 @@ async function copyText(value: string): Promise<boolean> {
 }
 
 /** A value with its label and a copy button that says "Copied" for a moment (and tells a screen reader). */
-function CopyRow({ label, display, value, ltr = true, mono, big }: { label: string; display: ReactNode; value: string; ltr?: boolean; mono?: boolean; big?: boolean }) {
+export function CopyRow({ label, display, value, ltr = true, mono, big }: { label: string; display: ReactNode; value: string; ltr?: boolean; mono?: boolean; big?: boolean }) {
   const { t } = useI18n();
   const [done, setDone] = useState<'ok' | 'fail' | null>(null);
   const timer = useRef<number | undefined>(undefined);

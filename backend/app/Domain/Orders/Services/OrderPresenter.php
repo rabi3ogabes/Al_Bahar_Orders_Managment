@@ -44,7 +44,22 @@ class OrderPresenter
             // The branch changed what is in the order (an item was short): the apps show a "changed" badge, the detail says exactly what changed.
             'was_adjusted' => $o->wasAdjusted(),
             'repeat_order_id' => $o->repeat_order_id, // placed by the customer's repeat order: the apps show a "Repeat" badge
+            // An order placed for a company account (null for a personal order), with the customer's PO number (docs/api/COMPANY_ACCOUNTS.md).
+            'company' => self::company($o),
+            'po_number' => $o->po_number,
         ];
+    }
+
+    /** @return array{id: string, name: string}|null */
+    public static function company(Order $o): ?array
+    {
+        if ($o->company_id === null) {
+            return null;
+        }
+        $s = (array) $o->company_snapshot;
+        $name = app()->getLocale() === 'ar' && filled($s['name_ar'] ?? null) ? (string) $s['name_ar'] : (string) ($s['name_en'] ?? '');
+
+        return ['id' => $o->company_id, 'name' => $name];
     }
 
     public function detail(Order $o): array

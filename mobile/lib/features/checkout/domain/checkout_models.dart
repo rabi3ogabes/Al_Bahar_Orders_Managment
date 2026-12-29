@@ -1,6 +1,8 @@
 import 'package:albahar_customer/core/models/money.dart';
 import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/features/checkout/domain/delivery_promise.dart';
+import 'package:albahar_customer/features/company/domain/company_models.dart';
+import 'package:albahar_customer/features/company/domain/company_rules.dart';
 import 'package:albahar_customer/features/deals/domain/deal_lines.dart';
 import 'package:albahar_customer/features/wallet/domain/wallet_models.dart';
 import 'package:flutter/foundation.dart';
@@ -22,7 +24,11 @@ enum PaymentMethod {
 
   /// Fawran instant bank transfer (QCB): the customer sends the money from their bank app and reports it; a person at the branch
   /// confirms it arrived (docs/api/FAWRAN.md). Offered only when the quote lists it.
-  fawran('fawran');
+  fawran('fawran'),
+
+  /// A company order put on the company's account and settled from its monthly statement (docs/api/COMPANY_ACCOUNTS.md). Offered only
+  /// when the quote lists it, for a company order.
+  onAccount('on_account');
 
   const PaymentMethod(this.api);
   final String api;
@@ -47,6 +53,8 @@ class CheckoutOptions {
     this.allowSplit = true,
     this.express = false,
     this.useWallet = false,
+    this.forCompany = false,
+    this.poNumber,
   });
 
   final FulfillmentType fulfillmentType;
@@ -65,6 +73,10 @@ class CheckoutOptions {
   /// Pay with the Al Bahar wallet balance first (docs/api/WALLET.md); the chosen method pays what is left.
   final bool useWallet;
 
+  /// The order is for the customer's company (company prices, the company on the invoice); [poNumber] is printed on it.
+  final bool forCompany;
+  final String? poNumber;
+
   CheckoutOptions copyWith({
     FulfillmentType? fulfillmentType,
     String? Function()? addressId,
@@ -78,6 +90,8 @@ class CheckoutOptions {
     int? loyaltyPoints,
     bool? allowSplit,
     bool? useWallet,
+    bool? forCompany,
+    String? Function()? poNumber,
   }) => CheckoutOptions(
     fulfillmentType: fulfillmentType ?? this.fulfillmentType,
     addressId: addressId != null ? addressId() : this.addressId,
@@ -92,6 +106,8 @@ class CheckoutOptions {
     allowSplit: allowSplit ?? this.allowSplit,
     express: express,
     useWallet: useWallet ?? this.useWallet,
+    forCompany: forCompany ?? this.forCompany,
+    poNumber: poNumber != null ? poNumber() : this.poNumber,
   );
 
   JsonMap toJson() => {
@@ -115,6 +131,7 @@ class CheckoutOptions {
     'express': express,
     // Sent only when asked for, so a request without the wallet is exactly what it always was.
     if (useWallet) 'use_wallet': true,
+    ...CompanyRules.checkoutFields(forCompany: forCompany, poNumber: poNumber),
   };
 
   @override
@@ -371,7 +388,14 @@ class QuoteDiscount {
 
 @immutable
 class PaymentOption {
-  const PaymentOption({required this.code, required this.available, this.reason, this.limitMin, this.limitMax});
+  const PaymentOption({
+    required this.code,
+    required this.available,
+    this.reason,
+    this.limitMin,
+    this.limitMax,
+    this.credit,
+  });
   factory PaymentOption.fromJson(JsonMap json) {
     final limits = asMapOrNull(json['limits']);
     return PaymentOption(
@@ -380,6 +404,7 @@ class PaymentOption {
       reason: asStringOrNull(json['reason']),
       limitMin: Money.lenient(limits?['min']),
       limitMax: Money.lenient(limits?['max']),
+      credit: OnAccountCredit.maybe(json['credit']),
     );
   }
   final String code;
@@ -392,6 +417,9 @@ class PaymentOption {
   /// there is no such limit).
   final Money? limitMin;
   final Money? limitMax;
+
+  /// Paying on account: the company's credit limit, what is left of it and its payment terms (null for every other method).
+  final OnAccountCredit? credit;
 
   PaymentMethod? get method => PaymentMethod.parse(code);
 }
@@ -444,6 +472,7 @@ class Quote {
     this.wallet,
     this.walletApplied,
     this.amountDue,
+    this.company,
   });
 
   factory Quote.fromJson(JsonMap json) => Quote(
@@ -466,6 +495,7 @@ class Quote {
     wallet: QuoteWallet.maybe(json['wallet']),
     walletApplied: Money.maybe(asMap(json['totals'])['wallet_applied']),
     amountDue: Money.maybe(asMap(json['totals'])['amount_due']),
+    company: QuoteCompany.maybe(json['company']),
   );
 
   /// The Al Bahar wallet block (null while the wallet is off, or from an older server).
@@ -478,6 +508,9 @@ class Quote {
   /// What the checkout shows about the wallet for this quote.
   WalletAtCheckout get walletView =>
       WalletAtCheckout.of(wallet, applied: walletApplied, due: amountDue, grand: totals.grandTotal);
+
+  /// A company order: who it is for, its PO number and what the company prices save (null for a personal order).
+  final QuoteCompany? company;
 
   /// The dates promised for this basket (informational; null when the dashboard switch is off or from an older server).
   final BasketPromise? promise;

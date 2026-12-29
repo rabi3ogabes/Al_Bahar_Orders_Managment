@@ -14,8 +14,8 @@ use Illuminate\Http\JsonResponse;
  * (edited in Settings → General & brand; an empty text means "do not show"), the words of the three intro slides (same page, "Intro screens":
  * a text is the admin's own or null, and null means "use the app's own words"), the owner's own page in front of them (`intro.welcome`, null when
  * there is none), whether customers may return orders, whether the alternative
- * phone number is asked for, and how the staff and driver apps ask for an order status change (Settings → Checkout & fees: buttons or slide
- * to confirm). No secrets.
+ * phone number is asked for, whether company accounts are open to customers (Settings → Company accounts, docs/api/COMPANY_ACCOUNTS.md), and
+ * how the staff and driver apps ask for an order status change (Settings → Checkout & fees: buttons or slide to confirm). No secrets.
  * Cached one minute at every layer: the dashboard drops its own settings cache on every save, and the answer is `public, max-age=60`, so a
  * change reaches a phone within a minute of it asking (the app asks at launch and whenever it comes back to the foreground).
  *
@@ -42,6 +42,7 @@ class AppConfigController extends Controller
             'alternate_phone_enabled' => (bool) $settings->get(AlternatePhone::SETTING, true),
             'wallet_enabled' => (bool) $settings->get('wallet.enabled', false), // docs/api/WALLET.md
             'referrals_enabled' => (bool) $settings->get('referrals.enabled', false), // docs/api/REFERRALS.md
+            'company_accounts_enabled' => (bool) $settings->get('b2b.enabled', false), // docs/api/COMPANY_ACCOUNTS.md
             'ops' => ['status_style' => self::statusStyle($settings)],
         ]])->header('Cache-Control', 'public, max-age=60');
     }

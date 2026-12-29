@@ -23,6 +23,7 @@
 ///   albahar://repeat-orders            …/app/repeat-orders        (the customer's repeat orders)
 ///   albahar://repeat-orders/{id}       …/app/repeat-orders/{id}   (one of them, shown first)
 ///   albahar://running-low?r={id}       …/app/running-low?r={id}   ("Running low?": reorder in one tap)
+///   albahar://company                  …/app/company              (company account: application, colleagues, statements)
 library;
 
 abstract final class DeepLinks {
@@ -52,6 +53,7 @@ abstract final class DeepLinks {
     RegExp(r'^/invite$'),
     RegExp(r'^/loyalty$'),
     RegExp(r'^/wallet$'),
+    RegExp(r'^/company$'),
     RegExp(r'^/my-auctions$'),
     RegExp(r'^/repeat-orders$'),
     RegExp(r'^/repeat-orders/[^/]+$'),
@@ -136,7 +138,8 @@ String notificationLocation(Map<String, dynamic> data) {
   if (event.startsWith('support.') && id('ticket_id') != null) return '/support/${id('ticket_id')}';
   // A repeat order's messages: "placed" is about the new order (its reference is the order), the others about the plan.
   if (event == 'repeat_order.placed' && id('reference') != null) return '/orders/${id('reference')}';
-  if (event.startsWith('repeat_order.')) return id('reference') != null ? '/repeat-orders/${id('reference')}' : '/repeat-orders';
+  if (event.startsWith('repeat_order.'))
+    return id('reference') != null ? '/repeat-orders/${id('reference')}' : '/repeat-orders';
   if (event.startsWith('running_low.')) return '/running-low';
   if (event.startsWith('product.') && id('product_id') != null) return '/products/${id('product_id')}';
   return '/notifications';

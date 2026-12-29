@@ -6,6 +6,7 @@ use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Branches\Services\SlotService;
 use App\Domain\Checkout\Data\Quote;
 use App\Domain\Checkout\Data\QuoteLine;
+use App\Domain\Companies\Services\CompanyCheckout;
 use App\Domain\Deals\Services\DealEngine;
 use App\Domain\Deals\Services\DealService;
 use App\Domain\Fulfillment\Models\PickupReservation;
@@ -222,6 +223,8 @@ class CheckoutService
 
             // The wallet pays first when the customer chose to use it (docs/api/WALLET.md); the chosen method's payment is for the rest.
             $payment = app(WalletCheckout::class)->settle($order, $quote, $user, $staff, fn () => $this->payments->createForOrder($order, 'order:'.$order->id.':1'));
+            // An order for the customer's company: the company on the order and, paid on account, its debit (docs/api/COMPANY_ACCOUNTS.md).
+            app(CompanyCheckout::class)->attach($order, $quote);
             $this->orders->history($order, null, 'order', null, $order->status->value, $staff ?? $user, 'placed',
                 ['payment_method' => $order->payment_method] + ($staff ? ['on_behalf_of' => $user->id] : []));
             $cart->update(['status' => 'converted', 'converted_order_id' => $order->id]);

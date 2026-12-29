@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, BellRing, Gift, Heart, LogOut, MapPin, MessageCircle, Package, Pencil, Plus, Trash2, User as UserIcon, Star, Copy, Gavel, UserPlus, Wallet, Hourglass, Repeat2 } from 'lucide-react';
+import { Bell, BellRing, Building2, Gift, Heart, LogOut, MapPin, MessageCircle, Package, Pencil, Plus, Trash2, User as UserIcon, Star, Copy, Gavel, UserPlus, Wallet, Hourglass, Repeat2 } from 'lucide-react';
 import { ApiError, del, get, post } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
@@ -23,7 +23,7 @@ import { PasswordForm, ProfileForm } from '../components/ProfileForms';
 import { AddressWindow, AlertsWindow, ProfileWindow, SupportWindow } from '../components/windows';
 import { PaymentBadge, RepeatBadge, statusTone } from '../components/OrderParts';
 import { useUrlOverlay } from '../lib/useUrlOverlay';
-import { useReferralsEnabled, useWalletEnabled } from '../lib/appConfig';
+import { useCompanyAccountsEnabled, useReferralsEnabled, useWalletEnabled } from '../lib/appConfig';
 import { WalletCard } from './Wallet';
 import { useRepeatConfig } from '../lib/repeatOrders';
 import { useRunningLowConfig } from '../lib/runningLow';
@@ -36,6 +36,8 @@ const NAV = [
   { to: '/account/auctions', icon: Gavel, key: 'account.auctions' }, { to: '/account/loyalty', icon: Gift, key: 'account.loyalty' },
   // Shown only while switched on in the dashboard (the wallet: Settings → Wallet; refer a friend: Marketing).
   { to: '/account/wallet', icon: Wallet, key: 'wallet.title', feature: 'wallet' }, { to: '/account/invite', icon: UserPlus, key: 'invite.nav', feature: 'invite' },
+  // Company accounts appear only while the owner has them switched on (Settings → Company accounts).
+  { to: '/account/company', icon: Building2, key: 'account.company', feature: 'company' },
   { to: '/account/notifications', icon: Bell, key: 'account.notifications' }, { to: '/account/alerts', icon: BellRing, key: 'alerts.open' },
   { to: '/account/support', icon: MessageCircle, key: 'account.support' }, { to: '/account/profile', icon: Pencil, key: 'account.profile' },
 ] as const;
@@ -48,7 +50,7 @@ export function AccountLayout() {
   const loc = useLocation();
   const [editing, setEditing] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
-  const features = { wallet: useWalletEnabled(), invite: useReferralsEnabled() };
+  const features = { wallet: useWalletEnabled(), invite: useReferralsEnabled(), company: useCompanyAccountsEnabled() };
   // `/account/alerts` (and `/alerts`, the link of an alerts message) opens "My alerts" over the account overview; closing it leaves `/account`.
   const alertsRoute = loc.pathname === '/account/alerts';
   useEffect(() => { if (alertsRoute) setAlertsOpen(true); }, [alertsRoute]);

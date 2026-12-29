@@ -5,6 +5,7 @@
 use App\Domain\Payments\Http\FawranReceiptController;
 use App\Http\Controllers\Admin\CashPayoutReceiptController;
 use App\Http\Controllers\Admin\CashShiftReportController;
+use App\Http\Controllers\Admin\CompanyFileController;
 use App\Http\Controllers\Admin\DailyClosePrintController;
 use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\PrintDocumentController;
@@ -82,6 +83,12 @@ Route::get('customers', Admin\Sales\CustomerIndex::class)->middleware('permissio
 // Customer value: top customers, repeat buyers, who has gone quiet (docs/guides/OWNER_PACK_AND_CUSTOMER_VALUE.md). Before customers/{customer}, which would take "value" for an id.
 Route::get('customers/value', Admin\Sales\CustomerValuePage::class)->middleware('permission:customers.view')->name('customer-value.index');
 Route::get('customers/{customer}', Admin\Sales\CustomerShow::class)->middleware('permission:customers.view')->name('customers.show');
+// Company accounts (docs/api/COMPANY_ACCOUNTS.md): applications, companies, their prices, members and account. Before companies/{company}.
+Route::get('companies', Admin\Sales\CompanyIndex::class)->middleware('permission:companies.view')->name('companies.index');
+Route::get('companies/applications/{application}', Admin\Sales\CompanyApplicationShow::class)->middleware('permission:companies.view')->name('companies.application');
+Route::get('companies/applications/{application}/document', [CompanyFileController::class, 'document'])->middleware(['signed', 'permission:companies.view', 'throttle:30,1'])->name('companies.document');
+Route::get('companies/{company}/statement.pdf', [CompanyFileController::class, 'statement'])->middleware(['permission:companies.view', 'throttle:20,1'])->name('companies.statement');
+Route::get('companies/{company}', Admin\Sales\CompanyShow::class)->middleware('permission:companies.view')->name('companies.show');
 Route::get('returns', Admin\Sales\ReturnIndex::class)->middleware('permission:orders.view')->name('returns.index');
 
 // ── Finance ───────────────────────────────────────────────────────────────────

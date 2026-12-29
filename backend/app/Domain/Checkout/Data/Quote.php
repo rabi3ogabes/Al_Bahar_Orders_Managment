@@ -4,6 +4,7 @@ namespace App\Domain\Checkout\Data;
 
 use App\Domain\Branches\Models\Branch;
 use App\Domain\Branches\Models\DeliveryZone;
+use App\Domain\Companies\Models\Company;
 use App\Domain\Orders\Models\UserAddress;
 use App\Support\BusinessTime;
 use App\Support\Money;
@@ -79,6 +80,15 @@ final class Quote
     public ?string $hash = null;
 
     public $expiresAt = null;
+
+    /** The company this order is for (checkout "for the company", docs/api/COMPANY_ACCOUNTS.md); null for a personal order. Set by CompanyCheckout. */
+    public ?Company $company = null;
+
+    /** The customer's purchase-order number for a company order (a label printed on the invoice), or null. */
+    public ?string $poNumber = null;
+
+    /** Pay on account for this company order: CompanyLedger::onAccountState (null when not offered). @var array<string, mixed>|null */
+    public ?array $onAccount = null;
 
     public function __construct()
     {
@@ -192,6 +202,10 @@ final class Quote
         if ($this->walletApplied->isPositive()) {
             $canonical['wallet'] = $this->walletApplied->minor; // only when the wallet pays: a quote without it keeps the hash it always had
         }
+        // A company order: the company and the PO number join the hash only then, so a personal quote keeps the hash it always had.
+        if ($this->company !== null) {
+            $canonical['company'] = [$this->company->id, $this->poNumber];
+        }
 
         return hash('sha256', json_encode($canonical));
     }
@@ -277,7 +291,17 @@ final class Quote
             'hints' => $this->hints,
             'can_place_order' => $this->canPlace(),
             'expires_at' => BusinessTime::iso($this->expiresAt),
+            // A company order (null otherwise): who it is for, the PO number, and what the company prices save on the normal prices.
+            'company' => $this->company ? ['id' => $this->company->id, 'name' => $this->company->name(), 'cr_number' => $this->company->cr_number,
+                'po_number' => $this->poNumber, 'savings' => $this->companySavings()->jsonSerialize()] : null,
         ];
+    }
+
+    /** What the company prices take off the normal prices on this quote ("0.00" for a personal order). */
+    public function companySavings(): Money
+    {
+        return $this->lines()->filter(fn (QuoteLine $l) => $l->price->isCompany())
+            ->reduce(fn (Money $c, QuoteLine $l) => $c->plus($l->price->regular->minus($l->price->final())->times($l->quantity)), Money::zero());
     }
 
     private function flat(array $context): array

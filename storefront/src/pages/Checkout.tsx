@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, Banknote, Check, CalendarX2, CreditCard, Gift, Landmark, Lock, MapPin, Plus, RefreshCw, Sparkles, Store, Tag, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Banknote, Building2, Check, CalendarX2, CreditCard, Gift, Landmark, Lock, MapPin, Plus, RefreshCw, Sparkles, Store, Tag, Truck } from 'lucide-react';
 import { ApiError, get, post, uuid } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useBranch } from '../lib/branch';
@@ -27,10 +27,11 @@ import { nothingToPayWith, payReason } from '../lib/payReasons';
 import { walletAtCheckout } from '../lib/wallet';
 import { WalletRows, WalletToggle } from '../components/WalletBits';
 import { dealSavingsSplit, isDealChanged, minusDeal, positiveMoney, quoteFromDealChanged, quoteLineText, readQuoteDeal } from '../lib/deals';
+import { CompanyChoice, CompanyLineTotal, onAccountText, useCompanyCheckout } from '../components/CompanyCheckout';
 
-type Method = 'sadad' | 'cod' | 'pay_at_pickup' | 'fawran';
+type Method = 'sadad' | 'cod' | 'pay_at_pickup' | 'fawran' | 'on_account';
 /** The ways to pay this page can draw. A code from a newer server is left out rather than shown without words. */
-const METHODS: readonly string[] = ['sadad', 'cod', 'pay_at_pickup', 'fawran'];
+const METHODS: readonly string[] = ['sadad', 'cod', 'pay_at_pickup', 'fawran', 'on_account'];
 const knownMethod = (m: { code: string }) => METHODS.includes(m.code);
 
 function Step({ n, title, done, children }: { n: number; title: string; done?: boolean; children: React.ReactNode }) {
@@ -184,13 +185,15 @@ export default function Checkout() {
   useEffect(() => { if (!anyDelivery && anyPickup) setFul('pickup'); }, [anyDelivery, anyPickup]);
 
   const ready = ful === 'delivery' ? !!addressId : !!pickBranch;
+  // Personal, or for the customer's company (its prices, the PO number on the invoice, and paying on account when allowed).
+  const company = useCompanyCheckout();
   const options = useMemo(() => ({
     fulfillment_type: ful,
     address_id: ful === 'delivery' ? addressId : undefined,
     branch_id: ful === 'pickup' ? pickBranch : undefined,
     ...(ful === 'delivery' ? { delivery_slot_id: slotId || undefined, delivery_date: slotDate || undefined } : { pickup_slot_id: slotId || undefined, pickup_date: slotDate || undefined }),
-    payment_method: method || undefined, coupon_code: couponApplied || undefined, loyalty_points: points || undefined, use_wallet: payWallet || undefined,
-  }), [ful, addressId, pickBranch, slotId, slotDate, method, couponApplied, points, payWallet]);
+    payment_method: method || undefined, coupon_code: couponApplied || undefined, loyalty_points: points || undefined, use_wallet: payWallet || undefined, ...company.fields,
+  }), [ful, addressId, pickBranch, slotId, slotDate, method, couponApplied, points, payWallet, company.fields.for_company, company.fields.po_number]);
 
   const quote = useQuery({
     // The server prices its own copy of the bag: ask only once every change made in the cart panel has reached it (a quantity changed while this page is open).
@@ -292,6 +295,7 @@ export default function Checkout() {
     cod: { icon: <Banknote size={22} />, title: t('pay.cod'), text: t('pay.cod_text') },
     pay_at_pickup: { icon: <Store size={22} />, title: t('pay.pickup'), text: t('pay.pickup_text') },
     fawran: { icon: <Landmark size={22} />, title: t('pay.fawran'), text: t('pay.fawran_text') },
+    on_account: { icon: <Building2 size={22} />, title: t('pay.on_account'), text: onAccountText(q?.payment_methods.find((m) => m.code === 'on_account'), t) },
   };
   const grand = q?.totals.grand_total.formatted;
   // The wallet pays first: the button and the summary say what is left to pay (and nothing is, when it covers everything).
@@ -312,7 +316,7 @@ export default function Checkout() {
   const quoteErrors = (q?.errors ?? []).filter((e) => e.code !== 'slot_required' && e.code !== 'slot_unavailable');
   const extra = extraDelivery(q, (v, cur) => money(v, cur, locale));
   // Never twice: not while an order is on its way, nor after it was accepted (the page is then leaving for the payment page or the order). Not while a bag change is still travelling to the server.
-  const canPlace = !!q && !!method && !place.isPending && !place.isSuccess && !cart.adding && !quote.isPlaceholderData && (!slotRequired || !!slotId) && altOk && q.can_place_order !== false && !quote.isFetching && !quoteErr;
+  const canPlace = !!q && !!method && !place.isPending && !place.isSuccess && !cart.adding && !quote.isPlaceholderData && (!slotRequired || !!slotId) && altOk && q.can_place_order !== false && !quote.isFetching && !quoteErr && !company.pending;
   // Why the button waits, in plain words: shown before it is ever pressed.
   const holdReason = !q || quote.isFetching ? null : noPay ? t('pay.none.hold') : !altOk ? (altStatus === 'invalid' ? t('checkout.alt_invalid') : altStatus === 'same' ? t('checkout.alt_same') : t('checkout.alt_required_hint')) : slotRequired && !slotId ? t('checkout.slot_required') : null;
 
@@ -324,6 +328,7 @@ export default function Checkout() {
 
       <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-6">
+          <CompanyChoice c={company} quote={q} />
           <Step n={1} title={t('checkout.how')} done={ready}>
             <Segmented label={t('checkout.how')} value={ful} onChange={setFul} options={[
               { value: 'delivery', label: t('checkout.delivery'), sub: t('checkout.delivery_sub'), disabled: !anyDelivery },
@@ -445,7 +450,7 @@ export default function Checkout() {
                   <div className="relative w-16 shrink-0"><Pic src={l.image} alt={l.name} ratio="1/1" className="rounded-xl" /><span className="absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-bg">{l.qty}</span></div>
                   <div className="min-w-0 flex-1 text-sm"><p className="line-clamp-2 font-display text-lg leading-tight">{l.name}</p>{l.variantName && <p className="text-xs text-muted">{l.variantName}</p>}
                     {asmCents > 0 && <p className="mt-0.5 text-xs text-brass-deep" data-testid="checkout-assembly-line">{t('order.assembly_line', { amount: money(asmCents / 100, 'QAR', locale) })}</p>}</div>
-                  <span className="text-sm font-semibold tabular-nums">{l.total.formatted}</span>
+                  <CompanyLineTotal q={q} variantId={l.variantId} fallback={l.total.formatted} />
                   </div>
                   {dealText && <DealLineNote name={dealLine?.name ?? l.deal?.name ?? null} text={dealText} className="mt-2" />}
                 </li>

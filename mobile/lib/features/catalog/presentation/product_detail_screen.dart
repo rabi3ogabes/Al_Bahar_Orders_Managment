@@ -29,6 +29,7 @@ import 'package:albahar_customer/features/catalog/presentation/widgets/product_p
 import 'package:albahar_customer/features/catalog/presentation/widgets/review_widgets.dart';
 import 'package:albahar_customer/features/catalog/presentation/widgets/upsell_widgets.dart';
 import 'package:albahar_customer/features/checkout/presentation/product_promise.dart';
+import 'package:albahar_customer/features/company/presentation/company_checkout.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_clock.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_price_tag.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_product_strip.dart';
@@ -235,6 +236,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               )
                             else
                               Text(l10n.selectBranchToBuy, style: context.text.bodyMedium),
+                            // A company member's own price for this variant (nothing for anyone else).
+                            CompanyPriceNote(variantId: variant?.id, branchId: branch?.id),
                           ],
                         ),
                       ),

@@ -19,6 +19,7 @@ import 'package:albahar_customer/features/catalog/presentation/product_list_scre
 import 'package:albahar_customer/features/catalog/presentation/search_screen.dart';
 import 'package:albahar_customer/features/checkout/presentation/checkout_screen.dart';
 import 'package:albahar_customer/features/checkout/presentation/payment_status_screen.dart';
+import 'package:albahar_customer/features/company/presentation/company_screen.dart';
 import 'package:albahar_customer/features/deals/presentation/deal_detail_screen.dart';
 import 'package:albahar_customer/features/deals/presentation/deals_screen.dart';
 import 'package:albahar_customer/features/fawran/presentation/fawran_payment_screen.dart';
@@ -83,6 +84,7 @@ const protectedPrefixes = <String>[
   '/loyalty',
   '/invite',
   '/wallet',
+  '/company',
   '/support',
   '/my-auctions',
   '/repeat-orders',
@@ -322,7 +324,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/repeat-orders',
         builder: (_, _) => const RepeatOrdersScreen(),
-        routes: [GoRoute(path: ':id', builder: (_, s) => RepeatOrdersScreen(focusId: s.pathParameters['id']))],
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (_, s) => RepeatOrdersScreen(focusId: s.pathParameters['id']),
+          ),
+        ],
       ),
       GoRoute(
         path: '/running-low',
@@ -362,6 +369,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/loyalty', builder: (_, _) => const LoyaltyScreen()),
       GoRoute(path: '/invite', builder: (_, _) => const InviteFriendsScreen()),
       GoRoute(path: '/wallet', builder: (_, _) => const WalletScreen()),
+      GoRoute(path: '/company', builder: (_, _) => const CompanyScreen()),
       GoRoute(
         path: '/support',
         builder: (_, _) => const SupportScreen(),

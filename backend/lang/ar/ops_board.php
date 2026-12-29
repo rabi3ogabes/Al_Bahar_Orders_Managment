@@ -62,6 +62,7 @@ return [
         'pay_at_pickup_amount' => 'الدفع عند الاستلام من الفرع :amount',
         'sadad' => 'مدفوع إلكترونياً',
         'fawran' => 'مدفوع بتحويل فوران',
+        'on_account' => 'على حساب الشركة: لا يُحصّل شيء',
     ],
     'open' => 'فتح',
     'open_order' => 'فتح الطلب :number',

@@ -5107,4 +5107,587 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lowUnmute => 'Remind me again';
+
+  @override
+  String get accountCompany => 'Company account';
+
+  @override
+  String get companyOffTitle => 'Company accounts are not open yet';
+
+  @override
+  String get companyOffText => 'Buying for a business? This service will appear here as soon as it opens.';
+
+  @override
+  String get companyEyebrow => 'Company account';
+
+  @override
+  String get companyIntroTitle => 'Buy for your business, the smart way';
+
+  @override
+  String get companyIntroText =>
+      'Open a company account for your office, hotel, clinic or team. Your colleagues order under one account, every invoice carries your company details, and your prices are set for you.';
+
+  @override
+  String get companyPerkPrices => 'Company prices';
+
+  @override
+  String get companyPerkPricesText => 'Your agreed prices appear across the store and at checkout.';
+
+  @override
+  String get companyPerkTeam => 'Your whole team';
+
+  @override
+  String get companyPerkTeamText => 'Invite colleagues by phone and choose who manages the account.';
+
+  @override
+  String get companyPerkInvoices => 'Proper invoices';
+
+  @override
+  String get companyPerkInvoicesText => 'Your company name, CR number and PO number on every invoice.';
+
+  @override
+  String get companyPerkAccount => 'Pay on account';
+
+  @override
+  String get companyPerkAccountText => 'Approved companies can order now and settle from a monthly statement.';
+
+  @override
+  String get companyOptional => 'optional';
+
+  @override
+  String get companyApplyTitle => 'Apply for a company account';
+
+  @override
+  String get companyApplyTitleChanges => 'Update your application';
+
+  @override
+  String get companyApplyText => 'It takes two minutes. Our team reviews every application personally.';
+
+  @override
+  String get companyApplyReviewNote => 'We will let you know the outcome by notification.';
+
+  @override
+  String get companyApplySend => 'Send application';
+
+  @override
+  String get companyApplyResend => 'Send the update';
+
+  @override
+  String get companyApplySent => 'Thank you. Your application is with our team.';
+
+  @override
+  String get companyApplyResent => 'Thank you. Your updated application is with our team.';
+
+  @override
+  String get companyApplyAgain => 'Apply again';
+
+  @override
+  String get companyFieldNameEn => 'Company name (English)';
+
+  @override
+  String get companyFieldNameAr => 'Company name (Arabic)';
+
+  @override
+  String get companyFieldCr => 'CR number';
+
+  @override
+  String get companyFieldCrHint => 'Commercial registration, as printed on your certificate.';
+
+  @override
+  String get companyFieldContact => 'Contact person';
+
+  @override
+  String get companyFieldPhone => 'Contact phone';
+
+  @override
+  String get companyFieldEmail => 'Contact email';
+
+  @override
+  String get companyFieldAddress => 'Delivery address';
+
+  @override
+  String get companyFieldSpend => 'Expected monthly spend';
+
+  @override
+  String get companyFieldDocument => 'CR document';
+
+  @override
+  String get companyFieldDocumentHint =>
+      'A photo or PDF of your commercial registration helps us approve you faster (up to 5 MB).';
+
+  @override
+  String get companyDocChoose => 'Choose a file';
+
+  @override
+  String get companyDocChange => 'Change file';
+
+  @override
+  String get companyDocRemove => 'Remove the file';
+
+  @override
+  String get companyDocKept => 'The document you sent before is kept.';
+
+  @override
+  String get companyDocPrivate => 'Only our accounts team can see this document.';
+
+  @override
+  String get companySpendUnder5k => 'Under QAR 5,000 a month';
+
+  @override
+  String get companySpend5k20k => 'QAR 5,000 to 20,000 a month';
+
+  @override
+  String get companySpend20k50k => 'QAR 20,000 to 50,000 a month';
+
+  @override
+  String get companySpendOver50k => 'Over QAR 50,000 a month';
+
+  @override
+  String get companyErrName => 'Please enter the company name in English.';
+
+  @override
+  String get companyErrCr => 'Please enter the CR number (letters, digits, - or /).';
+
+  @override
+  String get companyErrContact => 'Please enter the contact person\'s name.';
+
+  @override
+  String get companyErrPhone => 'Please enter a Qatar mobile number of 8 digits.';
+
+  @override
+  String get companyErrEmail => 'Please enter a valid email address.';
+
+  @override
+  String get companyErrAddress => 'Please choose the delivery address.';
+
+  @override
+  String get companyErrSpend => 'Please choose the expected monthly spend.';
+
+  @override
+  String get companyErrDocType => 'Please choose a photo (JPG, PNG, WebP) or a PDF.';
+
+  @override
+  String get companyErrDocSize => 'This file is larger than 5 MB. Please choose a smaller one.';
+
+  @override
+  String get companyErrOff => 'Company accounts are not available right now.';
+
+  @override
+  String get companyErrBusy => 'That was a lot of requests in a short time. Please try again in a little while.';
+
+  @override
+  String get companyStatusTitle => 'Your application';
+
+  @override
+  String get companyStatusReviewText =>
+      'Thank you. Our team is reviewing your application and will let you know by notification.';
+
+  @override
+  String get companyStatusChangesText =>
+      'Our team needs a small change before approving. Please update the details below and send them again.';
+
+  @override
+  String get companyStatusDeclinedText =>
+      'We could not approve this application. You are welcome to apply again with updated details.';
+
+  @override
+  String get companyStatusReason => 'Note from our team';
+
+  @override
+  String get companyStatusSent => 'Sent';
+
+  @override
+  String get companyInviteWaiting => 'Invitations';
+
+  @override
+  String companyInviteTitle(String name) {
+    return '$name invited you to their company account';
+  }
+
+  @override
+  String companyInviteAs(String role) {
+    return 'You would join as $role.';
+  }
+
+  @override
+  String get companyInviteAccept => 'Join';
+
+  @override
+  String get companyInviteDecline => 'Not now';
+
+  @override
+  String get companyInviteJoined => 'Welcome aboard. You can now order for your company.';
+
+  @override
+  String get companyInviteDeclined => 'Invitation declined.';
+
+  @override
+  String get companyRoleAdmin => 'Admin';
+
+  @override
+  String get companyRoleBuyer => 'Buyer';
+
+  @override
+  String get companyRoleAdminText =>
+      'Admins order for the company, manage colleagues and see the account and statements.';
+
+  @override
+  String get companyRoleBuyerText => 'Buyers order for the company at its prices.';
+
+  @override
+  String get companyOwner => 'Owner';
+
+  @override
+  String get companySuspended => 'Paused';
+
+  @override
+  String get companySuspendedText =>
+      'This company account is paused for now, so orders are placed at the usual prices. Please contact us and we will help right away.';
+
+  @override
+  String get companyContactUs => 'Contact us';
+
+  @override
+  String get companyTabMembers => 'Colleagues';
+
+  @override
+  String get companyTabAccount => 'Account';
+
+  @override
+  String get companyTabStatement => 'Statements';
+
+  @override
+  String get companyFactPrices => 'Your prices';
+
+  @override
+  String companyFactPricesValue(String n) {
+    return '$n% off across the store';
+  }
+
+  @override
+  String get companyFactPricesSpecial => 'Agreed prices on selected items';
+
+  @override
+  String get companyFactInvoices => 'Invoices';
+
+  @override
+  String get companyFactInvoicesValue => 'Company name, CR and PO number';
+
+  @override
+  String get companyFactOnAccount => 'Pay on account';
+
+  @override
+  String companyFactOnAccountValue(String days) {
+    return 'Available, $days-day terms';
+  }
+
+  @override
+  String get companyFactOnAccountOff => 'Not set up';
+
+  @override
+  String get companyHowToOrder =>
+      'At checkout, choose your company to get these prices and put the order on the company\'s invoice.';
+
+  @override
+  String get companyMembersTitle => 'Colleagues';
+
+  @override
+  String companyMembersCount(String n, String max) {
+    return '$n of $max';
+  }
+
+  @override
+  String get companyMembersNoName => 'Colleague';
+
+  @override
+  String get companyMembersYou => 'you';
+
+  @override
+  String companyMembersSince(String d) {
+    return 'since $d';
+  }
+
+  @override
+  String get companyMembersRole => 'Role';
+
+  @override
+  String get companyMembersRemove => 'Remove';
+
+  @override
+  String companyMembersRemoveLabel(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String companyMembersRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get companyMembersRemoveText =>
+      'They will no longer order for the company. Their past orders stay on the account.';
+
+  @override
+  String get companyMembersRemoved => 'Colleague removed.';
+
+  @override
+  String get companyMembersRoleChanged => 'Role updated.';
+
+  @override
+  String get companyMembersInviteTitle => 'Invite a colleague';
+
+  @override
+  String get companyMembersInviteText =>
+      'They receive the invitation in their account when they sign in with this number.';
+
+  @override
+  String get companyMembersInvite => 'Invite';
+
+  @override
+  String get companyMembersInvited => 'Invitation sent.';
+
+  @override
+  String get companyMembersFull =>
+      'The company has reached its number of colleagues. Remove someone or cancel an invitation to add another.';
+
+  @override
+  String get companyMembersPending => 'Waiting to join';
+
+  @override
+  String companyMembersExpires(String d) {
+    return 'until $d';
+  }
+
+  @override
+  String get companyMembersRevoke => 'Cancel invitation';
+
+  @override
+  String get companyMembersRevoked => 'Invitation cancelled.';
+
+  @override
+  String get companyMembersLeave => 'Leave the company';
+
+  @override
+  String companyMembersLeaveTitle(String name) {
+    return 'Leave $name?';
+  }
+
+  @override
+  String get companyMembersLeaveText =>
+      'You will order at your personal prices again. Your company orders stay with the company.';
+
+  @override
+  String get companyMembersLeft => 'You have left the company account.';
+
+  @override
+  String get companyAccountBalance => 'Balance due';
+
+  @override
+  String get companyAccountCredit => 'In your favour';
+
+  @override
+  String get companyAccountOverdue => 'Overdue';
+
+  @override
+  String companyAccountOverdueTitle(String amount) {
+    return '$amount is past its due date';
+  }
+
+  @override
+  String get companyAccountOverdueText =>
+      'New orders on account are paused until it is settled. Paying is quick: the details are below.';
+
+  @override
+  String get companyAccountAvailable => 'Credit available';
+
+  @override
+  String companyAccountLimit(String amount) {
+    return 'Limit $amount';
+  }
+
+  @override
+  String get companyAccountTerms => 'Payment terms';
+
+  @override
+  String companyAccountTermsValue(String days) {
+    return '$days days';
+  }
+
+  @override
+  String companyAccountOldestDue(String d) {
+    return 'Oldest due $d';
+  }
+
+  @override
+  String get companyAccountOnAccountOff =>
+      'Paying on account is not set up for your company. Orders are paid when placed, as usual.';
+
+  @override
+  String get companyAccountOpenOrders => 'Open orders';
+
+  @override
+  String companyAccountDue(String d) {
+    return 'Due $d';
+  }
+
+  @override
+  String companyAccountWasDue(String d) {
+    return 'Was due $d';
+  }
+
+  @override
+  String get companyAccountAllSettled => 'Everything is settled. Thank you.';
+
+  @override
+  String get companyAccountHowToPay => 'How to pay';
+
+  @override
+  String get companyAccountHowToPayText =>
+      'Send a bank transfer or Fawran payment to the details below. Our team records it on your account.';
+
+  @override
+  String get companyAccountNoDetails => 'Our accounts team will share the payment details with you. Please contact us.';
+
+  @override
+  String get companyAccountReference => 'Payment reference';
+
+  @override
+  String get companyStatementTitle => 'Monthly statement';
+
+  @override
+  String get companyStatementText => 'Orders, payments and adjustments on your account, month by month.';
+
+  @override
+  String get companyStatementMonth => 'Month';
+
+  @override
+  String get companyStatementPdf => 'Download PDF';
+
+  @override
+  String get companyStatementPdfEn => 'English PDF';
+
+  @override
+  String get companyStatementPdfAr => 'Arabic PDF';
+
+  @override
+  String get companyStatementOpening => 'Opening balance';
+
+  @override
+  String get companyStatementDebits => 'Charges';
+
+  @override
+  String get companyStatementCredits => 'Payments and credits';
+
+  @override
+  String get companyStatementClosing => 'Closing balance';
+
+  @override
+  String get companyStatementDate => 'Date';
+
+  @override
+  String get companyStatementItem => 'Details';
+
+  @override
+  String get companyStatementDebit => 'Charge';
+
+  @override
+  String get companyStatementCredit => 'Credit';
+
+  @override
+  String get companyStatementBalance => 'Balance';
+
+  @override
+  String get companyStatementEmpty => 'Nothing on the account this month.';
+
+  @override
+  String get companyCheckoutTitle => 'Who is this order for?';
+
+  @override
+  String get companyCheckoutPersonal => 'Personal';
+
+  @override
+  String get companyCheckoutPersonalSub => 'Your own prices and invoice';
+
+  @override
+  String get companyCheckoutCompanySub => 'Company prices and invoice';
+
+  @override
+  String get companyCheckoutPo => 'PO number';
+
+  @override
+  String get companyCheckoutPoHint => 'Optional. Printed on the invoice.';
+
+  @override
+  String companyCheckoutSavings(String amount) {
+    return 'Your company prices save $amount on this order.';
+  }
+
+  @override
+  String get companyPriceYours => 'Your company price';
+
+  @override
+  String companyOrderFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String companyOrderPo(String po) {
+    return 'PO $po';
+  }
+
+  @override
+  String get payOnAccount => 'Pay on company account';
+
+  @override
+  String payOnAccountHint(String days, String available) {
+    return 'Added to your company account, payable within $days days. Credit available: $available.';
+  }
+
+  @override
+  String get payOnAccountHintPlain => 'Added to your company account and settled from your monthly statement.';
+
+  @override
+  String get paymentReasonCreditLimit => 'This order is more than the credit left on your company account.';
+
+  @override
+  String get paymentReasonAccountOverdue =>
+      'Your company account has an overdue amount. Once it is settled, you can order on account again.';
+
+  @override
+  String get paymentReasonNotForCompany => 'Paying on account is not set up for your company.';
+
+  @override
+  String get paymentStatusOnAccount => 'On company account';
+
+  @override
+  String get companyDocTakePhoto => 'Take a photo';
+
+  @override
+  String get companyDocPickPhoto => 'Choose a photo';
+
+  @override
+  String get companyDocHintApp => 'A photo of your commercial registration helps us approve you faster (up to 5 MB).';
+
+  @override
+  String get companyErrDocTypeApp => 'Please choose a photo (JPG, PNG or WebP).';
+
+  @override
+  String get companyStatementSaved => 'Statement saved.';
+
+  @override
+  String get companyStatementFailed => 'We could not prepare the statement. Please try again.';
+
+  @override
+  String companyPriceUsual(String price) {
+    return 'Usual price $price';
+  }
+
+  @override
+  String get companyMembersPhone => 'Colleague mobile number';
+
+  @override
+  String get companyAccountMenuHint => 'Prices, colleagues and statements';
+
+  @override
+  String get companyApplyMenuHint => 'Buying for a business? Apply here';
 }

@@ -39,6 +39,7 @@ const DealsPage = lazy(() => import('./pages/Deals').then((m) => ({ default: m.D
 const DealPage = lazy(() => import('./pages/Deals').then((m) => ({ default: m.DealPage })));
 const KitsPage = lazy(() => import('./pages/Kit').then((m) => ({ default: m.KitsPage })));
 const KitPage = lazy(() => import('./pages/Kit'));
+const CompanyArea = lazy(() => import('./pages/Company').then((m) => ({ default: m.CompanyArea })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -111,6 +112,7 @@ export default function App() {
                                 <Route path="loyalty" element={<Loyalty />} />
                                 <Route path="wallet" element={<WalletPage />} />
                                 <Route path="invite" element={<InvitePage />} />
+                                <Route path="company" element={<CompanyArea />} />
                                 <Route path="notifications" element={<Notifications />} />
                                 <Route path="support" element={<Support />} />
                                 <Route path="profile" element={<Profile />} />

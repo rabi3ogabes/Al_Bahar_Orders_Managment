@@ -59,6 +59,7 @@ class NotificationRules
         'repeat_orders' => ['repeat_order.reminder', 'repeat_order.placed', 'repeat_order.skipped', 'repeat_order.paused', 'repeat_order.cancelled'],
         'campaigns' => ['campaign', 'cart.abandoned', 'running_low.reminder'],
         'account' => ['otp'],
+        'company' => ['company.application_approved', 'company.application_changes_requested', 'company.application_declined', 'company.invited', 'company.member_joined'],
         'staff' => self::STAFF_EVENTS,
     ];
 

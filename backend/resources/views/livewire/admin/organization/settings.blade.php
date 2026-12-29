@@ -1,5 +1,5 @@
 @php
-    $tabIcons = ['general' => 'sparkles', 'checkout' => 'cart', 'loyalty' => 'gift', 'auctions' => 'gavel', 'notifications' => 'bell', 'stock' => 'boxes', 'cash' => 'cash', 'printing' => 'printer', 'ops_clock' => 'timer', 'dispatch' => 'truck', 'integrations' => 'key', 'security' => 'shield', 'wallet' => 'wallet', 'cod_trust' => 'scale', 'repeat_orders' => 'refresh', 'running_low' => 'bell-ring'];
+    $tabIcons = ['general' => 'sparkles', 'checkout' => 'cart', 'loyalty' => 'gift', 'auctions' => 'gavel', 'notifications' => 'bell', 'stock' => 'boxes', 'cash' => 'cash', 'b2b' => 'building', 'printing' => 'printer', 'ops_clock' => 'timer', 'dispatch' => 'truck', 'integrations' => 'key', 'security' => 'shield', 'wallet' => 'wallet', 'cod_trust' => 'scale', 'repeat_orders' => 'refresh', 'running_low' => 'bell-ring'];
     $tabTitle = fn (string $g) => match ($g) { 'ops_clock' => __('ops_live.tab'), 'dispatch' => __('driver_led.tab'), 'wallet' => __('wallet.settings.tab'), 'cod_trust' => __('cod_trust.settings.tab'), 'repeat_orders' => __('repeat_orders.admin.tab'), 'running_low' => __('reminders.admin.tab'), default => __('org_admin.settings_tab.'.$g) };
     $tabs = collect($schema)->keys()->mapWithKeys(fn ($g) => [$g => [$tabIcons[$g], $tabTitle($g)]])->all();
 @endphp

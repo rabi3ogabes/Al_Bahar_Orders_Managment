@@ -11,6 +11,7 @@ class PublicConfig {
     this.designedByAr = '',
     this.alternatePhoneEnabled = true,
     this.walletEnabled = false,
+    this.companyAccountsEnabled = false,
     this.introSlides = const [],
     this.introWelcome,
   });
@@ -25,6 +26,8 @@ class PublicConfig {
       alternatePhoneEnabled: asBool(json['alternate_phone_enabled'], true),
       // The Al Bahar wallet (docs/api/WALLET.md): off unless the dashboard says it is on (an older server has no such key).
       walletEnabled: json['wallet_enabled'] == true,
+      // Off until the dashboard says otherwise: an older server or a missing key never shows the company entry.
+      companyAccountsEnabled: json['company_accounts_enabled'] == true,
       // An older server has no `intro`; a missing or wrongly typed value is "no custom words": the app's own text.
       introSlides: asList(intro['slides']).take(introSlideCount).map(IntroSlideText.fromJson).toList(),
       introWelcome: IntroWelcome.fromJson(intro['welcome']),
@@ -42,6 +45,10 @@ class PublicConfig {
 
   /// Dashboard switch "Customer wallet" (`wallet_enabled`). Off: no wallet page, no checkout choice.
   final bool walletEnabled;
+
+  /// Dashboard switch "Company accounts" (`company_accounts_enabled`, docs/api/COMPANY_ACCOUNTS.md). Off: no company entry in the
+  /// account menu and no company choice at checkout.
+  final bool companyAccountsEnabled;
 
   /// The dashboard's words for the intro slides (Settings → General & brand → Intro screens), in slide order. Shorter than
   /// [introSlideCount] (an older server, nothing cached) means "the app's own words" for the missing slides: use [introSlide].
@@ -66,6 +73,7 @@ class PublicConfig {
     'alternate_phone_enabled': alternatePhoneEnabled,
     // Kept only when on: an absent key reads as off, so the cached answer of a shop without the wallet is unchanged.
     if (walletEnabled) 'wallet_enabled': true,
+    'company_accounts_enabled': companyAccountsEnabled,
     'intro': {
       'slides': [for (final slide in introSlides) slide.toJson()],
       if (introWelcome case final welcome?) 'welcome': welcome.toJson(),
@@ -79,6 +87,7 @@ class PublicConfig {
       other.designedByAr == designedByAr &&
       other.alternatePhoneEnabled == alternatePhoneEnabled &&
       other.walletEnabled == walletEnabled &&
+      other.companyAccountsEnabled == companyAccountsEnabled &&
       other.introWelcome == introWelcome &&
       listEquals(other.introSlides, introSlides);
 
@@ -88,6 +97,7 @@ class PublicConfig {
     designedByAr,
     alternatePhoneEnabled,
     walletEnabled,
+    companyAccountsEnabled,
     introWelcome,
     Object.hashAll(introSlides),
   );

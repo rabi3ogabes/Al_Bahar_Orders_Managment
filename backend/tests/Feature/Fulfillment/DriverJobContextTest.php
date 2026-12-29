@@ -280,3 +280,14 @@ it('limits the history to the last 30 jobs, newest first', function () {
 
     expect($rows)->toHaveCount(30)->and(collect($rows)->pluck('id'))->not->toContain($first)->and($rows[0]['id'])->toBe($newest[0]);
 });
+
+it('names the company of an order placed for a company account, and nothing for a personal order', function () {
+    require_once __DIR__.'/../Companies/CompanySupport.php';
+    $x = contextJob();
+    expect(theJob($x)['company'])->toBeNull();
+
+    $company = companyFor($x->customer);
+    $x->order->forceFill(['company_id' => $company->id, 'company_snapshot' => ['name_en' => 'Pearl Facilities WLL', 'name_ar' => 'اللؤلؤة للمرافق', 'cr_number' => $company->cr_number]])->save();
+
+    expect(theJob($x)['company'])->toBe(['id' => $company->id, 'name' => 'Pearl Facilities WLL']);
+});

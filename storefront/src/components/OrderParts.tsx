@@ -17,6 +17,7 @@ import { Alert, Badge, Pic, Select, Skeleton, Textarea } from './ui';
 import { ConfirmDialog } from './Dialogs';
 import { AssemblyLine, DeliveredProof } from './FollowUps';
 import { groupOrderItems } from '../lib/kitsCore';
+import { CompanyOrderNote } from './CompanyCheckout';
 
 /** The pieces of an order, shared by the order page (/orders/:id) and the order side window (?order=<id>). */
 
@@ -266,6 +267,7 @@ export function TotalsCard({ o, compact }: { o: OrderDetail; compact?: boolean }
       </dl>
       {saved && <p className="mt-4 flex items-start gap-2 rounded-2xl bg-brass-tint/70 px-3 py-2 text-[13px] font-medium text-brass-deep" data-testid="order-deal-saved"><Flame size={15} aria-hidden="true" className="mt-0.5 shrink-0" />{t('deal.order_saved', { v: saved.formatted })}</p>}
       <p className="mt-4 text-xs text-muted">{t('order.method')}: {t(`pay.${o.payment_method === 'pay_at_pickup' ? 'pickup' : o.payment_method}`)}</p>
+      <CompanyOrderNote o={o} />
       {o.customer_notes && <p className="mt-3 rounded-2xl bg-sand/60 p-3 text-sm text-ink-soft">“{o.customer_notes}”</p>}
     </section>
   );
