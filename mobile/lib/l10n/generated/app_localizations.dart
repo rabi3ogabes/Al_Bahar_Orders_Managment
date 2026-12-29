@@ -1511,7 +1511,7 @@ abstract class AppLocalizations {
   /// No description provided for @branchesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Our showrooms'**
+  /// **'Our branches'**
   String get branchesTitle;
 
   /// No description provided for @nearbyBranches.
@@ -1541,7 +1541,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationDeniedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Allow location access to find showrooms near you, or choose one from the list.'**
+  /// **'Allow location access to find branches near you, or choose one from the list.'**
   String get locationDeniedMessage;
 
   /// No description provided for @openSettings.
@@ -1655,13 +1655,13 @@ abstract class AppLocalizations {
   /// No description provided for @branchSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search showrooms or areas'**
+  /// **'Search branches or areas'**
   String get branchSearchHint;
 
   /// No description provided for @noBranches.
   ///
   /// In en, this message translates to:
-  /// **'No showrooms match your search.'**
+  /// **'No branches match your search.'**
   String get noBranches;
 
   /// No description provided for @branchChangeNote.
@@ -1823,7 +1823,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupBranch.
   ///
   /// In en, this message translates to:
-  /// **'Pickup showroom'**
+  /// **'Pickup branch'**
   String get pickupBranch;
 
   /// No description provided for @pickupSlot.
@@ -2045,7 +2045,7 @@ abstract class AppLocalizations {
   /// No description provided for @splitFulfillmentMessage.
   ///
   /// In en, this message translates to:
-  /// **'Items are prepared at different showrooms to get everything to you sooner.'**
+  /// **'Items are prepared at different branches to get everything to you sooner.'**
   String get splitFulfillmentMessage;
 
   /// No description provided for @fulfilledFrom.
@@ -2081,7 +2081,7 @@ abstract class AppLocalizations {
   /// No description provided for @allowSplitHint.
   ///
   /// In en, this message translates to:
-  /// **'Receive items from multiple showrooms'**
+  /// **'Receive items from multiple branches'**
   String get allowSplitHint;
 
   /// No description provided for @customerNotes.
@@ -2159,7 +2159,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectBranchFirst.
   ///
   /// In en, this message translates to:
-  /// **'Choose a pickup showroom'**
+  /// **'Choose a pickup branch'**
   String get selectBranchFirst;
 
   /// No description provided for @selectPaymentFirst.
@@ -2411,7 +2411,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupPassInstructions.
   ///
   /// In en, this message translates to:
-  /// **'Show this code at the showroom counter to collect your order.'**
+  /// **'Show this code at the branch counter to collect your order.'**
   String get pickupPassInstructions;
 
   /// Under the short code below the pickup QR.
@@ -4235,7 +4235,7 @@ abstract class AppLocalizations {
   /// No description provided for @slotsEmptyBodyPickup.
   ///
   /// In en, this message translates to:
-  /// **'This showroom has no free pickup time in the next two weeks. Try another showroom, choose delivery, or contact us.'**
+  /// **'This branch has no free pickup time in the next two weeks. Try another branch, choose delivery, or contact us.'**
   String get slotsEmptyBodyPickup;
 
   /// No description provided for @slotsCheckAgain.
@@ -5993,7 +5993,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentReasonPickupOnly.
   ///
   /// In en, this message translates to:
-  /// **'Pay at pickup is only for orders you collect from the showroom.'**
+  /// **'Pay at pickup is only for orders you collect from the branch.'**
   String get paymentReasonPickupOnly;
 
   /// No description provided for @paymentReasonNotInArea.
@@ -6005,7 +6005,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentReasonNotAtBranch.
   ///
   /// In en, this message translates to:
-  /// **'This showroom does not take payment at pickup.'**
+  /// **'This branch does not take payment at pickup.'**
   String get paymentReasonNotAtBranch;
 
   /// No description provided for @payNoneTitle.
@@ -6029,7 +6029,7 @@ abstract class AppLocalizations {
   /// No description provided for @payNoneCall.
   ///
   /// In en, this message translates to:
-  /// **'Call the showroom'**
+  /// **'Call the branch'**
   String get payNoneCall;
 
   /// No description provided for @payNoneShare.
@@ -7013,7 +7013,7 @@ abstract class AppLocalizations {
   /// No description provided for @payAtShowroomInstead.
   ///
   /// In en, this message translates to:
-  /// **'Pay at the showroom instead'**
+  /// **'Pay at the branch instead'**
   String get payAtShowroomInstead;
 
   /// No description provided for @payOnDeliveryConfirmTitle.
@@ -7025,7 +7025,7 @@ abstract class AppLocalizations {
   /// No description provided for @payAtShowroomConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Pay at the showroom instead?'**
+  /// **'Pay at the branch instead?'**
   String get payAtShowroomConfirmTitle;
 
   /// No description provided for @payOnDeliveryConfirmBody.
@@ -7037,7 +7037,7 @@ abstract class AppLocalizations {
   /// No description provided for @payAtShowroomConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Your order will be confirmed now and you’ll pay {amount} at the showroom when you collect it. Any unfinished card payment will be cancelled.'**
+  /// **'Your order will be confirmed now and you’ll pay {amount} at the branch when you collect it. Any unfinished card payment will be cancelled.'**
   String payAtShowroomConfirmBody(String amount);
 
   /// No description provided for @paymentSwitchOrderTotal.
@@ -7055,7 +7055,7 @@ abstract class AppLocalizations {
   /// No description provided for @payAtShowroomSwitched.
   ///
   /// In en, this message translates to:
-  /// **'Your order is confirmed. Pay at the showroom when you collect it.'**
+  /// **'Your order is confirmed. Pay at the branch when you collect it.'**
   String get payAtShowroomSwitched;
 
   /// No description provided for @paymentSwitchPaid.

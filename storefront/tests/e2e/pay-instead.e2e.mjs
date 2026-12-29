@@ -182,15 +182,15 @@ try {
     const { ctx, page } = await open(browser, { lang: 'ar', pickup: true }, `/orders/${OID}`, { w: 390 });
     await page.getByTestId('pay-instead').waitFor();
     check('ar', 'page is right to left', (await page.evaluate(() => document.documentElement.dir)) === 'rtl');
-    check('ar', 'showroom wording', await page.getByRole('button', { name: 'الدفع في المعرض بدلًا من ذلك' }).isVisible());
+    check('ar', 'showroom wording', await page.getByRole('button', { name: 'الدفع في الفرع بدلًا من ذلك' }).isVisible());
     check('ar', 'share wording', await page.getByRole('button', { name: 'مشاركة رابط الدفع' }).isVisible());
     await page.getByTestId('pay-instead').scrollIntoViewIfNeeded();
     await page.screenshot({ path: join(SHOTS, 'ar-phone-page.png') });
-    await page.getByRole('button', { name: 'الدفع في المعرض بدلًا من ذلك' }).click();
+    await page.getByRole('button', { name: 'الدفع في الفرع بدلًا من ذلك' }).click();
     const dlg = page.getByRole('alertdialog');
     await dlg.waitFor();
-    check('ar', 'Arabic question', (await dlg.getByRole('heading').innerText()) === 'الدفع في المعرض بدلًا من ذلك؟');
-    check('ar', 'Arabic confirm verb', await dlg.getByRole('button', { name: 'تأكيد الدفع في المعرض' }).isVisible());
+    check('ar', 'Arabic question', (await dlg.getByRole('heading').innerText()) === 'الدفع في الفرع بدلًا من ذلك؟');
+    check('ar', 'Arabic confirm verb', await dlg.getByRole('button', { name: 'تأكيد الدفع في الفرع' }).isVisible());
     await page.screenshot({ path: join(SHOTS, 'ar-phone-dialog.png') });
     await ctx.close();
   }

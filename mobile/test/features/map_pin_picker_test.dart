@@ -118,7 +118,7 @@ void main() {
       await t.tap(find.byTooltip('My location'));
       await t.pumpAndSettle();
       expect(
-        find.text('Allow location access to find showrooms near you, or choose one from the list.'),
+        find.text('Allow location access to find branches near you, or choose one from the list.'),
         findsOneWidget,
       );
       expect(find.byType(MyLocationDot), findsNothing);

@@ -17,7 +17,7 @@ return [
     'close' => 'Close',
     'search' => 'Search…',
     'hero_title' => 'Every branch, every order, one calm console.',
-    'hero_body' => 'Manage catalog, inventory, fulfillment, payments and auctions across all Al Bahar showrooms — securely and in real time.',
+    'hero_body' => 'Manage catalog, inventory, fulfillment, payments and auctions across all Al Bahar branches — securely and in real time.',
     'doha_qatar' => 'Doha, Qatar',
     'staff_access' => 'Staff access',
     'welcome_back' => 'Welcome back',

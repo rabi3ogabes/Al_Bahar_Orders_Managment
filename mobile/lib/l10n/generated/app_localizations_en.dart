@@ -816,7 +816,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noQuestions => 'No questions yet.';
 
   @override
-  String get branchesTitle => 'Our showrooms';
+  String get branchesTitle => 'Our branches';
 
   @override
   String get nearbyBranches => 'Nearby';
@@ -831,7 +831,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationDenied => 'Location is off';
 
   @override
-  String get locationDeniedMessage => 'Allow location access to find showrooms near you, or choose one from the list.';
+  String get locationDeniedMessage => 'Allow location access to find branches near you, or choose one from the list.';
 
   @override
   String get openSettings => 'Open settings';
@@ -898,10 +898,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get branchSearchHint => 'Search showrooms or areas';
+  String get branchSearchHint => 'Search branches or areas';
 
   @override
-  String get noBranches => 'No showrooms match your search.';
+  String get noBranches => 'No branches match your search.';
 
   @override
   String get branchChangeNote => 'Prices and stock will update for this branch. Existing orders are not affected.';
@@ -997,7 +997,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addAddress => 'Add address';
 
   @override
-  String get pickupBranch => 'Pickup showroom';
+  String get pickupBranch => 'Pickup branch';
 
   @override
   String get pickupSlot => 'Pickup time';
@@ -1126,7 +1126,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get splitFulfillmentMessage => 'Items are prepared at different showrooms to get everything to you sooner.';
+  String get splitFulfillmentMessage => 'Items are prepared at different branches to get everything to you sooner.';
 
   @override
   String fulfilledFrom(String branch) {
@@ -1152,7 +1152,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allowSplit => 'Allow split shipments';
 
   @override
-  String get allowSplitHint => 'Receive items from multiple showrooms';
+  String get allowSplitHint => 'Receive items from multiple branches';
 
   @override
   String get customerNotes => 'Notes for our team';
@@ -1196,7 +1196,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectAddressFirst => 'Choose a delivery address';
 
   @override
-  String get selectBranchFirst => 'Choose a pickup showroom';
+  String get selectBranchFirst => 'Choose a pickup branch';
 
   @override
   String get selectPaymentFirst => 'Choose a payment method';
@@ -1334,7 +1334,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupPassTitle => 'Your pickup pass';
 
   @override
-  String get pickupPassInstructions => 'Show this code at the showroom counter to collect your order.';
+  String get pickupPassInstructions => 'Show this code at the branch counter to collect your order.';
 
   @override
   String get pickupCodeHint => 'If it can\'t be scanned, give the staff member this code.';
@@ -2325,7 +2325,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get slotsEmptyBodyPickup =>
-      'This showroom has no free pickup time in the next two weeks. Try another showroom, choose delivery, or contact us.';
+      'This branch has no free pickup time in the next two weeks. Try another branch, choose delivery, or contact us.';
 
   @override
   String get slotsCheckAgain => 'Check again';
@@ -3358,13 +3358,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentReasonDeliveryOnly => 'Cash on delivery is only for orders we bring to your door.';
 
   @override
-  String get paymentReasonPickupOnly => 'Pay at pickup is only for orders you collect from the showroom.';
+  String get paymentReasonPickupOnly => 'Pay at pickup is only for orders you collect from the branch.';
 
   @override
   String get paymentReasonNotInArea => 'Cash on delivery is not offered for your delivery area.';
 
   @override
-  String get paymentReasonNotAtBranch => 'This showroom does not take payment at pickup.';
+  String get paymentReasonNotAtBranch => 'This branch does not take payment at pickup.';
 
   @override
   String get payNoneTitle => 'Let’s find a way to pay for this order';
@@ -3379,7 +3379,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get payNoneCall => 'Call the showroom';
+  String get payNoneCall => 'Call the branch';
 
   @override
   String get payNoneShare => 'Share this basket';
@@ -3952,13 +3952,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payOnDeliveryInstead => 'Pay on delivery instead';
 
   @override
-  String get payAtShowroomInstead => 'Pay at the showroom instead';
+  String get payAtShowroomInstead => 'Pay at the branch instead';
 
   @override
   String get payOnDeliveryConfirmTitle => 'Pay on delivery instead?';
 
   @override
-  String get payAtShowroomConfirmTitle => 'Pay at the showroom instead?';
+  String get payAtShowroomConfirmTitle => 'Pay at the branch instead?';
 
   @override
   String payOnDeliveryConfirmBody(String amount) {
@@ -3967,7 +3967,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String payAtShowroomConfirmBody(String amount) {
-    return 'Your order will be confirmed now and you’ll pay $amount at the showroom when you collect it. Any unfinished card payment will be cancelled.';
+    return 'Your order will be confirmed now and you’ll pay $amount at the branch when you collect it. Any unfinished card payment will be cancelled.';
   }
 
   @override
@@ -3977,7 +3977,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payOnDeliverySwitched => 'Your order is confirmed. Pay on delivery.';
 
   @override
-  String get payAtShowroomSwitched => 'Your order is confirmed. Pay at the showroom when you collect it.';
+  String get payAtShowroomSwitched => 'Your order is confirmed. Pay at the branch when you collect it.';
 
   @override
   String get paymentSwitchPaid => 'Your card payment went through. Nothing more to pay.';

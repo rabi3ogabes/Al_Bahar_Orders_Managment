@@ -52,7 +52,7 @@ return [
             'delivery_only' => 'Paying on delivery is only for delivery orders.',
             'not_offered_in_area' => 'Paying on delivery isn\'t offered in your area for this order.',
             'outside_cod_limits' => 'Paying on delivery isn\'t available for this order amount.',
-            'not_offered_at_branch' => 'Paying at the showroom isn\'t offered for this order.',
+            'not_offered_at_branch' => 'Paying at the branch isn\'t offered for this order.',
             'method_not_offered' => 'This way of paying isn\'t offered for this order.',
         ],
     ],

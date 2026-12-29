@@ -685,7 +685,7 @@
   "@questionSubmitted": {},
   "noQuestions": "No questions yet.",
   "@noQuestions": {},
-  "branchesTitle": "Our showrooms",
+  "branchesTitle": "Our branches",
   "@branchesTitle": {},
   "nearbyBranches": "Nearby",
   "@nearbyBranches": {},
@@ -695,7 +695,7 @@
   "@useMyLocation": {},
   "locationDenied": "Location is off",
   "@locationDenied": {},
-  "locationDeniedMessage": "Allow location access to find showrooms near you, or choose one from the list.",
+  "locationDeniedMessage": "Allow location access to find branches near you, or choose one from the list.",
   "@locationDeniedMessage": {},
   "openSettings": "Open settings",
   "@openSettings": {},
@@ -766,9 +766,9 @@
       }
     }
   },
-  "branchSearchHint": "Search showrooms or areas",
+  "branchSearchHint": "Search branches or areas",
   "@branchSearchHint": {},
-  "noBranches": "No showrooms match your search.",
+  "noBranches": "No branches match your search.",
   "@noBranches": {},
   "branchChangeNote": "Prices and stock will update for this branch. Existing orders are not affected.",
   "@branchChangeNote": {},
@@ -846,7 +846,7 @@
   "@deliveryAddress": {},
   "addAddress": "Add address",
   "@addAddress": {},
-  "pickupBranch": "Pickup showroom",
+  "pickupBranch": "Pickup branch",
   "@pickupBranch": {},
   "pickupSlot": "Pickup time",
   "@pickupSlot": {},
@@ -967,7 +967,7 @@
       }
     }
   },
-  "splitFulfillmentMessage": "Items are prepared at different showrooms to get everything to you sooner.",
+  "splitFulfillmentMessage": "Items are prepared at different branches to get everything to you sooner.",
   "@splitFulfillmentMessage": {},
   "fulfilledFrom": "From {branch}",
   "@fulfilledFrom": {
@@ -1003,7 +1003,7 @@
   },
   "allowSplit": "Allow split shipments",
   "@allowSplit": {},
-  "allowSplitHint": "Receive items from multiple showrooms",
+  "allowSplitHint": "Receive items from multiple branches",
   "@allowSplitHint": {},
   "customerNotes": "Notes for our team",
   "@customerNotes": {},
@@ -1041,7 +1041,7 @@
   "@continueShopping": {},
   "selectAddressFirst": "Choose a delivery address",
   "@selectAddressFirst": {},
-  "selectBranchFirst": "Choose a pickup showroom",
+  "selectBranchFirst": "Choose a pickup branch",
   "@selectBranchFirst": {},
   "selectPaymentFirst": "Choose a payment method",
   "@selectPaymentFirst": {},
@@ -1143,7 +1143,7 @@
   "@pickupPass": {},
   "pickupPassTitle": "Your pickup pass",
   "@pickupPassTitle": {},
-  "pickupPassInstructions": "Show this code at the showroom counter to collect your order.",
+  "pickupPassInstructions": "Show this code at the branch counter to collect your order.",
   "@pickupPassInstructions": {},
   "pickupCodeHint": "If it can't be scanned, give the staff member this code.",
   "@pickupCodeHint": {
@@ -1943,7 +1943,7 @@
   "@slotsEmptyBodyDelivery": {},
   "slotsEmptyTitlePickup": "No pickup times are open right now",
   "@slotsEmptyTitlePickup": {},
-  "slotsEmptyBodyPickup": "This showroom has no free pickup time in the next two weeks. Try another showroom, choose delivery, or contact us.",
+  "slotsEmptyBodyPickup": "This branch has no free pickup time in the next two weeks. Try another branch, choose delivery, or contact us.",
   "@slotsEmptyBodyPickup": {},
   "slotsCheckAgain": "Check again",
   "@slotsCheckAgain": {},
@@ -2788,11 +2788,11 @@
   "@paymentReasonOnlineDown": {},
   "paymentReasonDeliveryOnly": "Cash on delivery is only for orders we bring to your door.",
   "@paymentReasonDeliveryOnly": {},
-  "paymentReasonPickupOnly": "Pay at pickup is only for orders you collect from the showroom.",
+  "paymentReasonPickupOnly": "Pay at pickup is only for orders you collect from the branch.",
   "@paymentReasonPickupOnly": {},
   "paymentReasonNotInArea": "Cash on delivery is not offered for your delivery area.",
   "@paymentReasonNotInArea": {},
-  "paymentReasonNotAtBranch": "This showroom does not take payment at pickup.",
+  "paymentReasonNotAtBranch": "This branch does not take payment at pickup.",
   "@paymentReasonNotAtBranch": {},
   "payNoneTitle": "Let’s find a way to pay for this order",
   "@payNoneTitle": {},
@@ -2806,7 +2806,7 @@
         }
     }
   },
-  "payNoneCall": "Call the showroom",
+  "payNoneCall": "Call the branch",
   "@payNoneCall": {},
   "payNoneShare": "Share this basket",
   "@payNoneShare": {},
@@ -3333,11 +3333,11 @@
   },
   "payOnDeliveryInstead": "Pay on delivery instead",
   "@payOnDeliveryInstead": {},
-  "payAtShowroomInstead": "Pay at the showroom instead",
+  "payAtShowroomInstead": "Pay at the branch instead",
   "@payAtShowroomInstead": {},
   "payOnDeliveryConfirmTitle": "Pay on delivery instead?",
   "@payOnDeliveryConfirmTitle": {},
-  "payAtShowroomConfirmTitle": "Pay at the showroom instead?",
+  "payAtShowroomConfirmTitle": "Pay at the branch instead?",
   "@payAtShowroomConfirmTitle": {},
   "payOnDeliveryConfirmBody": "Your order will be confirmed now and you’ll pay {amount} to the driver on delivery. Any unfinished card payment will be cancelled.",
   "@payOnDeliveryConfirmBody": {
@@ -3347,7 +3347,7 @@
       }
     }
   },
-  "payAtShowroomConfirmBody": "Your order will be confirmed now and you’ll pay {amount} at the showroom when you collect it. Any unfinished card payment will be cancelled.",
+  "payAtShowroomConfirmBody": "Your order will be confirmed now and you’ll pay {amount} at the branch when you collect it. Any unfinished card payment will be cancelled.",
   "@payAtShowroomConfirmBody": {
     "placeholders": {
       "amount": {
@@ -3359,7 +3359,7 @@
   "@paymentSwitchOrderTotal": {},
   "payOnDeliverySwitched": "Your order is confirmed. Pay on delivery.",
   "@payOnDeliverySwitched": {},
-  "payAtShowroomSwitched": "Your order is confirmed. Pay at the showroom when you collect it.",
+  "payAtShowroomSwitched": "Your order is confirmed. Pay at the branch when you collect it.",
   "@payAtShowroomSwitched": {},
   "paymentSwitchPaid": "Your card payment went through. Nothing more to pay.",
   "@paymentSwitchPaid": {},

@@ -1,12 +1,12 @@
 <?php
 
 return [
-    'index_hint' => 'Showrooms and warehouses, their opening hours, services and teams.',
+    'index_hint' => 'Branches and warehouses, their opening hours, services and teams.',
     'new' => 'New branch',
     'search' => 'Search name, code or area…',
     'count' => '{1} :count branch|[2,*] :count branches',
     'empty_title' => 'No branches yet',
-    'empty_hint' => 'Create your first showroom to start selling.',
+    'empty_hint' => 'Create your first branch to start selling.',
     'branch' => 'Branch',
     'area' => 'Area',
     'now' => 'Right now',

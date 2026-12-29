@@ -2359,14 +2359,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get slotsEmptyBodyDelivery =>
-      'تُتاح مواعيد التوصيل حتى أسبوعين مقدماً ولا يوجد موعد شاغر بعد. أعد المحاولة قريباً، أو اختر الاستلام من المعرض، أو تواصل معنا.';
+      'تُتاح مواعيد التوصيل حتى أسبوعين مقدماً ولا يوجد موعد شاغر بعد. أعد المحاولة قريباً، أو اختر الاستلام من الفرع، أو تواصل معنا.';
 
   @override
   String get slotsEmptyTitlePickup => 'لا توجد مواعيد استلام متاحة حالياً';
 
   @override
   String get slotsEmptyBodyPickup =>
-      'لا يوجد موعد استلام شاغر في هذا المعرض خلال الأسبوعين القادمين. جرّب معرضاً آخر، أو اختر التوصيل، أو تواصل معنا.';
+      'لا يوجد موعد استلام شاغر في هذا الفرع خلال الأسبوعين القادمين. جرّب فرعاً آخر، أو اختر التوصيل، أو تواصل معنا.';
 
   @override
   String get slotsCheckAgain => 'إعادة المحاولة';
@@ -3430,13 +3430,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paymentReasonDeliveryOnly => 'الدفع عند الاستلام متاح فقط للطلبات التي نوصلها إلى باب بيتك.';
 
   @override
-  String get paymentReasonPickupOnly => 'الدفع عند الاستلام من المعرض متاح فقط للطلبات التي تستلمها بنفسك من المعرض.';
+  String get paymentReasonPickupOnly => 'الدفع عند الاستلام من الفرع متاح فقط للطلبات التي تستلمها بنفسك من الفرع.';
 
   @override
   String get paymentReasonNotInArea => 'الدفع عند الاستلام غير متاح في منطقة التوصيل الخاصة بك.';
 
   @override
-  String get paymentReasonNotAtBranch => 'هذا المعرض لا يقبل الدفع عند الاستلام منه.';
+  String get paymentReasonNotAtBranch => 'هذا الفرع لا يقبل الدفع عند الاستلام منه.';
 
   @override
   String get payNoneTitle => 'دعنا نجد لك طريقة للدفع';
@@ -3450,7 +3450,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get payNoneCall => 'اتصل بالمعرض';
+  String get payNoneCall => 'اتصل بالفرع';
 
   @override
   String get payNoneShare => 'شارك السلة';
@@ -4019,13 +4019,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get payOnDeliveryInstead => 'الدفع عند الاستلام بدلًا من ذلك';
 
   @override
-  String get payAtShowroomInstead => 'الدفع في المعرض بدلًا من ذلك';
+  String get payAtShowroomInstead => 'الدفع في الفرع بدلًا من ذلك';
 
   @override
   String get payOnDeliveryConfirmTitle => 'الدفع عند الاستلام بدلًا من ذلك؟';
 
   @override
-  String get payAtShowroomConfirmTitle => 'الدفع في المعرض بدلًا من ذلك؟';
+  String get payAtShowroomConfirmTitle => 'الدفع في الفرع بدلًا من ذلك؟';
 
   @override
   String payOnDeliveryConfirmBody(String amount) {
@@ -4034,7 +4034,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String payAtShowroomConfirmBody(String amount) {
-    return 'سيتم تأكيد طلبك الآن، وستدفع $amount في المعرض عند استلامه. وسيتم إلغاء أي عملية دفع بالبطاقة لم تكتمل.';
+    return 'سيتم تأكيد طلبك الآن، وستدفع $amount في الفرع عند استلامه. وسيتم إلغاء أي عملية دفع بالبطاقة لم تكتمل.';
   }
 
   @override
@@ -4044,7 +4044,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get payOnDeliverySwitched => 'تم تأكيد طلبك. الدفع عند الاستلام.';
 
   @override
-  String get payAtShowroomSwitched => 'تم تأكيد طلبك. ادفع في المعرض عند استلام طلبك.';
+  String get payAtShowroomSwitched => 'تم تأكيد طلبك. ادفع في الفرع عند استلام طلبك.';
 
   @override
   String get paymentSwitchPaid => 'تمت عملية الدفع بالبطاقة بنجاح. لا يوجد أي مبلغ آخر مستحق.';

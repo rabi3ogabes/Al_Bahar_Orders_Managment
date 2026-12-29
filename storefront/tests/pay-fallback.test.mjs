@@ -45,7 +45,7 @@ test('every sentence exists in both languages, with its slot and without a raw k
   assert.equal(translate(dicts, 'en', switchCopy('cod').confirm), 'Confirm pay on delivery');
   const body = translate(dicts, 'en', switchCopy('cod').body, { amount: 'QAR 4,250.00' });
   assert.equal(body, 'Your order will be confirmed now and you’ll pay QAR 4,250.00 in cash or card to the driver on delivery. Any unfinished card payment will be cancelled.');
-  assert.match(translate(dicts, 'en', switchCopy('pay_at_pickup').body, { amount: 'QAR 1.00' }), /at the showroom when you collect it/);
+  assert.match(translate(dicts, 'en', switchCopy('pay_at_pickup').body, { amount: 'QAR 1.00' }), /at the branch when you collect it/);
   assert.match(translate(dicts, 'ar', switchCopy('pay_at_pickup').body, { amount: 'QAR 1.00' }), /QAR 1\.00/);
 });
 
