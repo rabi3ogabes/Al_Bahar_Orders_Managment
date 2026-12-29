@@ -98,13 +98,14 @@ The top of the dashboard's **Needs attention** inbox for the signed-in person: i
 { "data": {
   "items": [ {
     "id": "unaccepted:3f1c…",     "kind": "unaccepted",
-    "target": "open_order",       // open_order | assign_driver | reissue_pass | dashboard
+    "target": "open_order",       // open_order | assign_driver | reissue_pass | verify_transfer | dashboard
     "in_app": true,
     "subject": "AB100123",        "subject_is_number": true,
     "label": "Waiting to be accepted", "detail": "Noor · 3 items", "note": null,
     "state": "red", "age_minutes": 20, "age_label": "20 min",
     "branch_id": "…", "branch_code": "AAA",
     "order_id": null,             "fulfillment_id": "3f1c…",   // what the app opens (order_id on a cancellation line)
+    "transfer_id": null,          // a Fawran transfer to check (kind fawran_transfer_waiting), else null
     "mine": false,
     "call": { "label": "Call customer", "phone": "+974…" },
     "hint": null                  // "This is handled on the dashboard." when target is dashboard
@@ -120,6 +121,7 @@ The top of the dashboard's **Needs attention** inbox for the signed-in person: i
 | `unaccepted`, `stuck`, `delivery_failed`, `cancellation` | `open_order` |
 | `undispatched`, `driver_silent` | `assign_driver` |
 | `pickup_waiting` | `reissue_pass` (when the pass can be re-issued and the person may), else `open_order` |
+| `fawran_transfer_waiting` | `verify_transfer`: open the Fawran transfer `transfer_id` (`GET /admin/fawran-transfers/{id}`; [FAWRAN.md](FAWRAN.md)). `order_id` is its order |
 | `refund`, `cash`, `queue`, `campaign` | `dashboard` (no screen in the app) |
 
 ---

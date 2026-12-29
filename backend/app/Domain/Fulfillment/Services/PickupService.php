@@ -269,7 +269,7 @@ class PickupService
                 }
                 $payment = Payment::where('order_id', $order->id)->latest('attempt')->firstOrFail();
                 app(PaymentService::class)->recordCollection($payment, $f, $staff, $collection['tender'], $collection['amount'], $collection['receipt_reference'] ?? null);
-            } elseif ($order->payment_method === 'sadad' && ! $order->payment_status->isSettled()) {
+            } elseif ($order->awaitsPrepayment()) {
                 throw DomainException::make('order_awaiting_payment', 409);
             }
 

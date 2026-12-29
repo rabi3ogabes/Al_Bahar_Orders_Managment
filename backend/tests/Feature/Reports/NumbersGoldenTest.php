@@ -48,14 +48,15 @@ function nbGoldenChanges(): array
 }
 
 /**
- * The figures that were ADDED after the recording (assembly on the daily close and the owner pack, release 1.0.227): nothing that was there moved, so the
- * comparison forgets these keys and the agreement test checks them instead.
+ * The figures that were ADDED after the recording (assembly on the daily close and the owner pack, release 1.0.227; the Fawran bank transfer row of the
+ * daily close's payment mix, which is zero in this fixture): nothing that was there moved, so the comparison forgets these keys and the agreement test
+ * checks them instead.
  *
  * @return array<string, list<string>> section of the snapshot => the added keys
  */
 function nbGoldenAdditions(): array
 {
-    return ['daily_close' => ['assembly'], 'owner_pack' => ['assembly_net', 'assembly_jobs', 'assembly_not_done']];
+    return ['daily_close' => ['assembly', 'fawran'], 'owner_pack' => ['assembly_net', 'assembly_jobs', 'assembly_not_done']];
 }
 
 /** @param array<mixed> $tree */

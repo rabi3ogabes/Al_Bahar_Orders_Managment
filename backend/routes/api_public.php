@@ -86,6 +86,8 @@ Route::middleware(['auth:sanctum', 'customer'])->group(function () {
         Route::post('orders/{id}/payments', 'pay')->middleware('throttle:checkout')->name('orders.pay');
         Route::post('orders/{id}/payment-method', 'switchPayment')->middleware('throttle:checkout')->name('orders.payment-method');
         Route::post('orders/{id}/payment-link', 'paymentLink')->middleware('throttle:20,1')->name('orders.payment-link');
+        // The customer reports the Fawran transfer they sent (multipart, receipt image; docs/api/FAWRAN.md).
+        Route::post('orders/{id}/fawran-transfer', 'fawranTransfer')->middleware('throttle:fawran-report')->name('orders.fawran-transfer');
         Route::post('orders/{id}/returns', 'requestReturn')->middleware('throttle:20,1')->name('orders.returns');
         Route::get('orders/{id}/fulfillments/{fulfillmentId}/pickup-pass', 'pickupPass')->name('orders.pickup-pass');
         Route::get('payments/{id}', 'payment')->name('payments.show');

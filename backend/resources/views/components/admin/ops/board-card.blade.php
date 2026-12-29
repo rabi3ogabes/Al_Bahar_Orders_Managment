@@ -14,6 +14,7 @@
     $pay = match (true) {
         $card->payment === 'cod' => $card->due ? __('ops_board.pay.cod_amount', ['amount' => $card->due]) : __('ops_board.pay.cod'),
         $card->payment === 'pay_at_pickup' => $card->due ? __('ops_board.pay.pay_at_pickup_amount', ['amount' => $card->due]) : __('ops_board.pay.pay_at_pickup'),
+        $card->payment === 'fawran' => __('ops_board.pay.fawran'),
         default => __('ops_board.pay.sadad'),
     };
     $cash = $card->due !== null;

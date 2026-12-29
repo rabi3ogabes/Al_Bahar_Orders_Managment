@@ -10310,6 +10310,1219 @@
                 }
             }
         },
+        "/admin/fawran-transfers": {
+            "get": {
+                "operationId": "v1.admin.fawran-transfers.index",
+                "summary": "One page of transfers in one status. `meta.counts` gives every status for the same scope (the tabs), and the two alert settings let the app\ncolour the waiting time the way the dashboard does (amber after staff_alert_minutes, red after admin_alert_minutes)",
+                "tags": [
+                    "FawranTransfer"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "submitted",
+                                "verified",
+                                "rejected",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "branch_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "attempt": {
+                                                        "type": "integer"
+                                                    },
+                                                    "order": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            },
+                                                            "customer_name": {
+                                                                "type": "string"
+                                                            },
+                                                            "customer_phone": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "pending_payment",
+                                                                    "confirmed",
+                                                                    "processing",
+                                                                    "partially_fulfilled",
+                                                                    "ready_for_pickup",
+                                                                    "out_for_delivery",
+                                                                    "completed",
+                                                                    "cancellation_requested",
+                                                                    "cancelled",
+                                                                    "partially_cancelled",
+                                                                    "returned"
+                                                                ]
+                                                            },
+                                                            "payment_status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "pending",
+                                                                    "processing",
+                                                                    "authorized",
+                                                                    "paid",
+                                                                    "failed",
+                                                                    "cancelled",
+                                                                    "expired",
+                                                                    "partially_refunded",
+                                                                    "refunded"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "customer_name",
+                                                            "customer_phone",
+                                                            "status",
+                                                            "payment_status"
+                                                        ]
+                                                    },
+                                                    "branch": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "expected_amount": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "amount": {
+                                                                "type": "string"
+                                                            },
+                                                            "currency": {
+                                                                "type": "string"
+                                                            },
+                                                            "formatted": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "amount",
+                                                            "currency",
+                                                            "formatted"
+                                                        ]
+                                                    },
+                                                    "reported_amount": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "amount": {
+                                                                "type": "string"
+                                                            },
+                                                            "currency": {
+                                                                "type": "string"
+                                                            },
+                                                            "formatted": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "amount",
+                                                            "currency",
+                                                            "formatted"
+                                                        ]
+                                                    },
+                                                    "amount_matches": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "received_amount": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "amount": {
+                                                                "type": "string"
+                                                            },
+                                                            "currency": {
+                                                                "type": "string"
+                                                            },
+                                                            "formatted": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "amount",
+                                                            "currency",
+                                                            "formatted"
+                                                        ]
+                                                    },
+                                                    "sender_name": {
+                                                        "type": "string"
+                                                    },
+                                                    "sender_account_hint": {
+                                                        "type": "string"
+                                                    },
+                                                    "sender_bank": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "bank_reference": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "sent_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "submitted_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "waiting_minutes": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "receipt_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "duplicate_reference": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "order_number": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "order_number",
+                                                            "status"
+                                                        ]
+                                                    },
+                                                    "reviewed_by": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "reviewed_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "reject_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "reject_reason_label": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "review_note": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "status",
+                                                    "attempt",
+                                                    "order",
+                                                    "branch",
+                                                    "expected_amount",
+                                                    "reported_amount",
+                                                    "amount_matches",
+                                                    "received_amount",
+                                                    "sender_name",
+                                                    "sender_account_hint",
+                                                    "sender_bank",
+                                                    "bank_reference",
+                                                    "sent_at",
+                                                    "submitted_at",
+                                                    "waiting_minutes",
+                                                    "receipt_url",
+                                                    "duplicate_reference",
+                                                    "reviewed_by",
+                                                    "reviewed_at",
+                                                    "reject_reason",
+                                                    "reject_reason_label",
+                                                    "review_note"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "string"
+                                                },
+                                                "last_page": {
+                                                    "type": "string"
+                                                },
+                                                "counts": {
+                                                    "type": "string"
+                                                },
+                                                "staff_alert_minutes": {
+                                                    "type": "integer"
+                                                },
+                                                "admin_alert_minutes": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "per_page",
+                                                "total",
+                                                "last_page",
+                                                "counts",
+                                                "staff_alert_minutes",
+                                                "admin_alert_minutes"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "description": "Contract: docs/api/FAWRAN.md."
+            }
+        },
+        "/admin/fawran-transfers/{transfer}": {
+            "get": {
+                "operationId": "v1.admin.fawran-transfers.show",
+                "tags": [
+                    "FawranTransfer"
+                ],
+                "parameters": [
+                    {
+                        "name": "transfer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "description": "Contract: docs/api/FAWRAN.md."
+            }
+        },
+        "/admin/fawran-transfers/{transfer}/verify": {
+            "post": {
+                "operationId": "v1.admin.fawran-transfers.verify",
+                "tags": [
+                    "FawranTransfer"
+                ],
+                "parameters": [
+                    {
+                        "name": "transfer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "received_amount": {
+                                        "type": "string",
+                                        "pattern": "^\\d{1,9}(\\.\\d{1,2})?$"
+                                    },
+                                    "note": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    },
+                                    "confirm_checked_bank": {
+                                        "enum": [
+                                            "yes",
+                                            "on",
+                                            "1",
+                                            1,
+                                            "true",
+                                            true
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "received_amount"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "attempt": {
+                                                    "type": "integer"
+                                                },
+                                                "order": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        },
+                                                        "customer_name": {
+                                                            "type": "string"
+                                                        },
+                                                        "customer_phone": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "pending_payment",
+                                                                "confirmed",
+                                                                "processing",
+                                                                "partially_fulfilled",
+                                                                "ready_for_pickup",
+                                                                "out_for_delivery",
+                                                                "completed",
+                                                                "cancellation_requested",
+                                                                "cancelled",
+                                                                "partially_cancelled",
+                                                                "returned"
+                                                            ]
+                                                        },
+                                                        "payment_status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "pending",
+                                                                "processing",
+                                                                "authorized",
+                                                                "paid",
+                                                                "failed",
+                                                                "cancelled",
+                                                                "expired",
+                                                                "partially_refunded",
+                                                                "refunded"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number",
+                                                        "customer_name",
+                                                        "customer_phone",
+                                                        "status",
+                                                        "payment_status"
+                                                    ]
+                                                },
+                                                "branch": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "code",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "expected_amount": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "amount": {
+                                                            "type": "string"
+                                                        },
+                                                        "currency": {
+                                                            "type": "string"
+                                                        },
+                                                        "formatted": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "amount",
+                                                        "currency",
+                                                        "formatted"
+                                                    ]
+                                                },
+                                                "reported_amount": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "amount": {
+                                                            "type": "string"
+                                                        },
+                                                        "currency": {
+                                                            "type": "string"
+                                                        },
+                                                        "formatted": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "amount",
+                                                        "currency",
+                                                        "formatted"
+                                                    ]
+                                                },
+                                                "amount_matches": {
+                                                    "type": "boolean"
+                                                },
+                                                "received_amount": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "amount": {
+                                                            "type": "string"
+                                                        },
+                                                        "currency": {
+                                                            "type": "string"
+                                                        },
+                                                        "formatted": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "amount",
+                                                        "currency",
+                                                        "formatted"
+                                                    ]
+                                                },
+                                                "sender_name": {
+                                                    "type": "string"
+                                                },
+                                                "sender_account_hint": {
+                                                    "type": "string"
+                                                },
+                                                "sender_bank": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "bank_reference": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sent_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "submitted_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "waiting_minutes": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "receipt_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "duplicate_reference": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "order_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_number",
+                                                        "status"
+                                                    ]
+                                                },
+                                                "reviewed_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "reviewed_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "reject_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "reject_reason_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "review_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "status",
+                                                "attempt",
+                                                "order",
+                                                "branch",
+                                                "expected_amount",
+                                                "reported_amount",
+                                                "amount_matches",
+                                                "received_amount",
+                                                "sender_name",
+                                                "sender_account_hint",
+                                                "sender_bank",
+                                                "bank_reference",
+                                                "sent_at",
+                                                "submitted_at",
+                                                "waiting_minutes",
+                                                "receipt_url",
+                                                "duplicate_reference",
+                                                "reviewed_by",
+                                                "reviewed_at",
+                                                "reject_reason",
+                                                "reject_reason_label",
+                                                "review_note"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "description": "Contract: docs/api/FAWRAN.md."
+            }
+        },
+        "/admin/fawran-transfers/{transfer}/reject": {
+            "post": {
+                "operationId": "v1.admin.fawran-transfers.reject",
+                "tags": [
+                    "FawranTransfer"
+                ],
+                "parameters": [
+                    {
+                        "name": "transfer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "enum": [
+                                            "not_received",
+                                            "wrong_amount",
+                                            "wrong_reference",
+                                            "unreadable_receipt",
+                                            "other"
+                                        ]
+                                    },
+                                    "note": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "attempt": {
+                                                    "type": "integer"
+                                                },
+                                                "order": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        },
+                                                        "customer_name": {
+                                                            "type": "string"
+                                                        },
+                                                        "customer_phone": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "pending_payment",
+                                                                "confirmed",
+                                                                "processing",
+                                                                "partially_fulfilled",
+                                                                "ready_for_pickup",
+                                                                "out_for_delivery",
+                                                                "completed",
+                                                                "cancellation_requested",
+                                                                "cancelled",
+                                                                "partially_cancelled",
+                                                                "returned"
+                                                            ]
+                                                        },
+                                                        "payment_status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "pending",
+                                                                "processing",
+                                                                "authorized",
+                                                                "paid",
+                                                                "failed",
+                                                                "cancelled",
+                                                                "expired",
+                                                                "partially_refunded",
+                                                                "refunded"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number",
+                                                        "customer_name",
+                                                        "customer_phone",
+                                                        "status",
+                                                        "payment_status"
+                                                    ]
+                                                },
+                                                "branch": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "code": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "code",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "expected_amount": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "amount": {
+                                                            "type": "string"
+                                                        },
+                                                        "currency": {
+                                                            "type": "string"
+                                                        },
+                                                        "formatted": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "amount",
+                                                        "currency",
+                                                        "formatted"
+                                                    ]
+                                                },
+                                                "reported_amount": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "amount": {
+                                                            "type": "string"
+                                                        },
+                                                        "currency": {
+                                                            "type": "string"
+                                                        },
+                                                        "formatted": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "amount",
+                                                        "currency",
+                                                        "formatted"
+                                                    ]
+                                                },
+                                                "amount_matches": {
+                                                    "type": "boolean"
+                                                },
+                                                "received_amount": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "amount": {
+                                                            "type": "string"
+                                                        },
+                                                        "currency": {
+                                                            "type": "string"
+                                                        },
+                                                        "formatted": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "amount",
+                                                        "currency",
+                                                        "formatted"
+                                                    ]
+                                                },
+                                                "sender_name": {
+                                                    "type": "string"
+                                                },
+                                                "sender_account_hint": {
+                                                    "type": "string"
+                                                },
+                                                "sender_bank": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "bank_reference": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sent_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "submitted_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "waiting_minutes": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "receipt_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "duplicate_reference": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "order_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_number",
+                                                        "status"
+                                                    ]
+                                                },
+                                                "reviewed_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "reviewed_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "reject_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "reject_reason_label": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "review_note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "status",
+                                                "attempt",
+                                                "order",
+                                                "branch",
+                                                "expected_amount",
+                                                "reported_amount",
+                                                "amount_matches",
+                                                "received_amount",
+                                                "sender_name",
+                                                "sender_account_hint",
+                                                "sender_bank",
+                                                "bank_reference",
+                                                "sent_at",
+                                                "submitted_at",
+                                                "waiting_minutes",
+                                                "receipt_url",
+                                                "duplicate_reference",
+                                                "reviewed_by",
+                                                "reviewed_at",
+                                                "reject_reason",
+                                                "reject_reason_label",
+                                                "review_note"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "description": "Contract: docs/api/FAWRAN.md."
+            }
+        },
+        "/admin/fawran-transfers/{transfer}/receipt": {
+            "get": {
+                "operationId": "v1.admin.fawran-transfers.receipt",
+                "summary": "The receipt image: the target of the short-lived signed link in `receipt_url` (the signature AND the permission are checked)",
+                "tags": [
+                    "FawranTransfer"
+                ],
+                "parameters": [
+                    {
+                        "name": "transfer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "description": "Contract: docs/api/FAWRAN.md."
+            }
+        },
         "/admin/refunds/{refund}/{action}": {
             "post": {
                 "operationId": "v1.admin.refunds.action",
@@ -23826,7 +25039,8 @@
                                         "enum": [
                                             "sadad",
                                             "cod",
-                                            "pay_at_pickup"
+                                            "pay_at_pickup",
+                                            "fawran"
                                         ]
                                     }
                                 },
@@ -33382,6 +34596,12 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "transfer_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "mine": {
                                                                 "type": "boolean"
                                                             },
@@ -33432,6 +34652,7 @@
                                                             "branch_code",
                                                             "order_id",
                                                             "fulfillment_id",
+                                                            "transfer_id",
                                                             "mine",
                                                             "call",
                                                             "hint"
@@ -40013,6 +41234,115 @@
                         "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
+            }
+        },
+        "/orders/{id}/fawran-transfer": {
+            "post": {
+                "operationId": "v1.orders.fawran-transfer",
+                "summary": "The customer reports the Fawran transfer they sent for this order (multipart: the details and the receipt image). The order then waits for a\nperson to check the bank account; it is never cancelled while it waits. Answers the updated order detail (with its `fawran` block)",
+                "tags": [
+                    "Orders",
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "sender_name": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 120
+                                    },
+                                    "sender_account_hint": {
+                                        "type": "string",
+                                        "pattern": "^\\d{4}$"
+                                    },
+                                    "sender_bank": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 60
+                                    },
+                                    "bank_reference": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^[A-Za-z0-9-]+$",
+                                        "maxLength": 64
+                                    },
+                                    "reported_amount": {
+                                        "type": "string",
+                                        "pattern": "^\\d{1,9}(\\.\\d{1,2})?$"
+                                    },
+                                    "sent_at": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date-time"
+                                    },
+                                    "receipt": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "binary",
+                                        "contentMediaType": "application/octet-stream",
+                                        "description": "Maximum file size: 8192 kilobytes."
+                                    }
+                                },
+                                "required": [
+                                    "sender_name",
+                                    "sender_account_hint",
+                                    "reported_amount"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "description": "Contract: docs/api/FAWRAN.md."
             }
         },
         "/orders/{id}/returns": {

@@ -130,6 +130,8 @@ return [
         'payment_link' => ['name' => 'Payment link', 'when' => 'When staff send the customer a link to pay for an order online.'],
         'payment_succeeded' => ['name' => 'Payment received', 'when' => 'When an online payment goes through.'],
         'payment_failed' => ['name' => 'Payment not completed', 'when' => 'When an online payment fails, so the customer can try again.'],
+        'order_fawran_verified' => ['name' => 'Fawran transfer confirmed', 'when' => 'When the team has checked the bank account and confirmed the customer\'s Fawran transfer. The order is paid and goes to the branch.'],
+        'order_fawran_rejected' => ['name' => 'Fawran transfer not confirmed', 'when' => 'When the team could not confirm the customer\'s Fawran transfer, with the reason. The customer can report it again or choose another way to pay.'],
         'refund_processed' => ['name' => 'Refund processed', 'when' => 'When money is refunded to the customer.'],
         'auction_starting' => ['name' => 'Auction starting', 'when' => 'Shortly before a lot the customer follows opens for bids.'],
         'auction_outbid' => ['name' => 'Outbid', 'when' => 'When someone bids higher than the customer.'],
@@ -157,6 +159,7 @@ return [
         'staff_stocktake_waiting' => ['name' => 'Stock count waiting for approval', 'when' => 'Push and inbox alert to the people who may approve stock counts of that branch (not the people who counted it) when a count with differences is finished. Quiet between 22:00 and 08:00: inbox only.'],
         'staff_slot_chosen' => ['name' => 'Customer chose a new delivery time', 'when' => 'Push and inbox alert to the branch team that sends drivers, and to the driver of the job, when the customer picks one of the offered times after a failed delivery. Order number and time only. Quiet between 22:00 and 08:00: inbox only.'],
         'staff_assembly_not_done' => ['name' => 'Assembly not done', 'when' => 'Push and inbox alert to the branch team that sends drivers when the driver reports that the paid assembly was not done, so the fee can be refunded or the assembly booked again. Quiet between 22:00 and 08:00: inbox only.'],
+        'staff_fawran_waiting' => ['name' => 'Fawran transfer waiting to be checked', 'when' => 'Push and inbox alert, once, to the people who may verify Fawran transfers at the order\'s branch when a transfer a customer reported has waited longer than the time set in Payments > Fawran. Order number and amount only. Quiet between 22:00 and 08:00: inbox only.'],
         'staff_stocktake_returned' => ['name' => 'Stock count sent back', 'when' => 'Alert to the people who counted when the approver sends the count back, with the reason.'],
     ],
 ];

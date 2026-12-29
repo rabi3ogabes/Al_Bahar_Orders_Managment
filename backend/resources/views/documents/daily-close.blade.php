@@ -56,6 +56,7 @@
             'sales' => [
                 [__('daily_close.l_sales'), $money($n['sales']['total'])], [__('daily_close.l_basket'), $money($n['sales']['average'])],
                 [__('daily_close.l_mix_cod'), $money($mix['cod']['amount']).' · '.$mix['cod']['orders']], [__('daily_close.l_mix_sadad'), $money($mix['sadad']['amount']).' · '.$mix['sadad']['orders']],
+                [__('daily_close.l_mix_fawran'), $money($mix['fawran']['amount'] ?? '0').' · '.($mix['fawran']['orders'] ?? 0)],
                 [__('daily_close.l_mix_pickup'), $money($mix['pay_at_pickup']['amount']).' · '.$mix['pay_at_pickup']['orders']],
             ],
             'cash' => [

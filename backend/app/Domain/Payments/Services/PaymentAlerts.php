@@ -25,9 +25,12 @@ class PaymentAlerts
     public const CRITICAL = [
         'charged_no_order', 'amount_mismatch', 'duplicate_charge', 'transaction_already_used', 'conflicting_result', 'processing_error', 'browser_paid_unconfirmed',
         'paid_after_cod',
+        // A Fawran transfer brought more than the order costs: the difference is the customer's money and must be sent back (FawranService::verify).
+        'fawran_overpaid',
     ];
 
-    public const WARNING = ['amount_unverifiable', 'order_followup_failed', 'status_api_down', 'unmatched_reference'];
+    // fawran_unverified: a customer reported a Fawran transfer and nobody has checked the bank account for too long (FawranService::alert).
+    public const WARNING = ['amount_unverifiable', 'order_followup_failed', 'status_api_down', 'unmatched_reference', 'fawran_unverified'];
 
     public const INFO = ['invalid_checksum', 'cancelled_by_customer'];
 

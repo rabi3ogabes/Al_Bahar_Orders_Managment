@@ -143,6 +143,8 @@ class AppServiceProvider extends ServiceProvider
         ]);
         RateLimiter::for('password-reset', fn (Request $r) => Limit::perHour(5)->by('reset:'.$r->ip()));
         RateLimiter::for('checkout', fn (Request $r) => Limit::perMinute(10)->by('checkout:'.($r->user()?->id ?: $r->ip())));
+        // Fawran transfer reports (docs/api/FAWRAN.md): 10 an hour per customer, whatever the order.
+        RateLimiter::for('fawran-report', fn (Request $r) => Limit::perHour(10)->by('fawran-report:'.($r->user()?->id ?: $r->ip())));
         RateLimiter::for('bids', fn (Request $r) => Limit::perMinute((int) config('platform.auctions.bid_rate_limit_per_minute'))->by('bid:'.($r->user()?->id ?: $r->ip())));
         // A public endpoint, so three buckets: the address (generous: a mobile carrier puts many phones behind one address), the install (a phone reports a handful of times a day) and the whole server.
         RateLimiter::for('push-diagnostics', fn (Request $r) => [

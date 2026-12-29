@@ -24,7 +24,10 @@ use App\Domain\Orders\Models\SubstitutionRequest;
 use App\Domain\Orders\Services\OrderAdjustmentService;
 use App\Domain\Orders\Services\OrderService;
 use App\Domain\Orders\Support\ParcelAccess;
+use App\Domain\Payments\Models\FawranTransfer;
 use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Services\FawranPresenter;
+use App\Domain\Payments\Services\FawranService;
 use App\Domain\Payments\Services\PaymentLinks;
 use App\Livewire\Admin\Concerns\InteractsWithAdmin;
 use App\Support\BusinessTime;
@@ -392,8 +395,34 @@ class OrderShow extends Component
             'canNote' => $this->canNote($o),
             'canPayments' => $this->can('payments.view'),
             'payLinkAvailable' => $this->can('payments.view') && app(PaymentLinks::class)->available($o),
+            'fawran' => $this->fawranPanel($o),
             'canCustomer' => $o->user_id && $this->can('customers.view'),
         ])->title($o->number);
+    }
+
+    /**
+     * The Fawran transfer panel of a Fawran order: the latest report (and the earlier ones), whether this person may verify it, and the time the
+     * customer has to report. Null for any other order.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function fawranPanel(Order $o): ?array
+    {
+        if ($o->payment_method !== FawranService::METHOD) {
+            return null;
+        }
+        $fawran = app(FawranService::class);
+        $all = FawranTransfer::query()->with(['order', 'branch', 'payment:id,attempt', 'reviewer:id,name'])->where('order_id', $o->id)->orderByDesc('created_at')->get();
+        $rows = app(FawranPresenter::class)->rows($all, dashboard: true);
+        $latest = $all->first();
+
+        return [
+            'state' => $fawran->state($o, $latest),
+            'latest' => $rows[0] ?? null,
+            'earlier' => array_slice($rows, 1),
+            'mayDecide' => $latest !== null && $latest->isWaiting() && $fawran->mayDecide(auth()->user(), $latest),
+            'dueAt' => $o->payment_due_at,
+        ];
     }
 
     /**

@@ -323,7 +323,7 @@ class DispatchService
     public function onOrderConfirmed(Order $order): void
     {
         if (! $this->config->driverLed() || in_array($order->status, [OrderStatus::PendingPayment, OrderStatus::Cancelled], true)
-            || ($order->payment_method === 'sadad' && ! $order->payment_status->isSettled())) {
+            || $order->awaitsPrepayment()) {
             return;
         }
         $parts = OrderFulfillment::query()->where('order_id', $order->id)->where('type', 'delivery')

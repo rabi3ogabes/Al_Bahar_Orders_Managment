@@ -58,7 +58,8 @@ class RefundService
                 throw DomainException::make('refund_exceeds_captured', 422, ['remaining' => $remaining->format()]);
             }
             if ($method === 'original' && ! (app(PaymentService::class)->gateway($p->method)->capabilities()['refund_api'] ?? false)) {
-                $method = $p->method === 'sadad' ? 'manual_bank_transfer' : 'manual_cash';
+                // Money that came from a bank (a card, a Fawran transfer) goes back to a bank; cash goes back as cash.
+                $method = in_array($p->method, ['sadad', 'fawran'], true) ? 'manual_bank_transfer' : 'manual_cash';
             }
             $refund = Refund::create([
                 'number' => DocumentNumber::make('RF'), 'payment_id' => $p->id, 'order_id' => $p->order_id, 'amount' => $amount->toDecimal(),

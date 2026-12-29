@@ -64,6 +64,7 @@ return [
     'l_basket' => 'Average basket',
     'l_mix_cod' => 'Cash on delivery',
     'l_mix_sadad' => 'Paid online (SADAD)',
+    'l_mix_fawran' => 'Paid by Fawran transfer',
     'l_mix_pickup' => 'Pay at pickup',
     'l_cash_collected' => 'Cash collected',
     'l_cash_handed_in' => 'Of that, handed in',

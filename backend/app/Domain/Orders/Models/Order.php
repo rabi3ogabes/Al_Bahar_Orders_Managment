@@ -18,6 +18,18 @@ class Order extends Model
 
     protected $guarded = ['id'];
 
+    /**
+     * Ways of paying that are settled BEFORE the order is prepared: online by card (SADAD), and a Fawran bank transfer a person verifies
+     * (docs/api/FAWRAN.md). Such an order waits in pending_payment, its branch cannot move it, and it is cancelled when the time to pay runs out.
+     */
+    public const PREPAID_METHODS = ['sadad', 'fawran'];
+
+    /** The customer still has to pay before the branch may prepare the order (a prepaid method, not paid yet). */
+    public function awaitsPrepayment(): bool
+    {
+        return in_array($this->payment_method, self::PREPAID_METHODS, true) && ! $this->payment_status->isSettled();
+    }
+
     /** The customer's second number is for the delivery driver and the order's branch staff only: it never appears in a raw model dump or a customer payload. */
     protected $hidden = ['alternate_phone'];
 

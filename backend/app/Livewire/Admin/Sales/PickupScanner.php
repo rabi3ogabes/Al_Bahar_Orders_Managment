@@ -143,7 +143,7 @@ class PickupScanner extends Component
             'order' => $order,
             'due' => $order ? Money::of($order->grand_total)->minus(Money::of($order->paid_total)) : null,
             'needsPayment' => $order && $order->payment_method === 'pay_at_pickup' && ! $order->payment_status->isSettled(),
-            'awaitingOnline' => $order && $order->payment_method === 'sadad' && ! $order->payment_status->isSettled(),
+            'awaitingOnline' => $order && $order->awaitsPrepayment(),
             'alternateAllowed' => (bool) config('platform.pickup.alternate_collector_enabled'),
             'payment' => $order ? Payment::where('order_id', $order->id)->latest('attempt')->first() : null,
         ])->title(__('sales_admin.scanner_title'));

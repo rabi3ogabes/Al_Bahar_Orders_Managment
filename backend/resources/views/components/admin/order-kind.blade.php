@@ -4,6 +4,7 @@
     $pay = [
         'cod' => ['cash', 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/30'],
         'sadad' => ['credit-card', 'bg-sky-50 text-sky-800 ring-sky-200 dark:bg-sky-500/10 dark:text-sky-200 dark:ring-sky-500/30'],
+        'fawran' => ['wallet', 'bg-teal-50 text-teal-800 ring-teal-200 dark:bg-teal-500/10 dark:text-teal-200 dark:ring-teal-500/30'],
         'pay_at_pickup' => ['store', 'bg-violet-50 text-violet-800 ring-violet-200 dark:bg-violet-500/10 dark:text-violet-200 dark:ring-violet-500/30'],
     ][$method] ?? ['credit-card', 'bg-sand-100 text-ink-700 ring-sand-200 dark:bg-ink-800 dark:text-sand-100 dark:ring-ink-700'];
     $isPickup = $type === 'pickup';

@@ -37,7 +37,7 @@ final class Orders
      */
     public static function realSql(string $o = 'o'): string
     {
-        return "({$o}.status <> 'pending_payment' and not ({$o}.status = 'cancelled' and {$o}.confirmed_at is null and {$o}.payment_method = 'sadad'))";
+        return "({$o}.status <> 'pending_payment' and not ({$o}.status = 'cancelled' and {$o}.confirmed_at is null and {$o}.payment_method in ('sadad', 'fawran')))";
     }
 
     /**

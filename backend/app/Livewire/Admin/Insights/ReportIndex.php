@@ -30,7 +30,7 @@ class ReportIndex extends Component
         'sales' => ['sales_summary', 'sales_by_branch', 'sales_by_product', 'sales_by_category', 'sales_by_brand', 'sales_by_payment_method', 'sales_by_fulfillment', 'order_status', 'sales_assembly'],
         'inventory' => ['inventory_levels', 'inventory_valuation', 'stock_movements', 'fast_slow_movers', 'transfers', 'damaged_lost'],
         'operations' => ['customers', 'deliveries', 'pickups', 'auctions'],
-        'finance' => ['finance_collections', 'finance_refunds', 'finance_outstanding', 'sadad_reconciliation'],
+        'finance' => ['finance_collections', 'finance_refunds', 'finance_outstanding', 'sadad_reconciliation', 'fawran_reconciliation'],
     ];
 
     /** Which column to chart (label column => value column) for grouped reports. */

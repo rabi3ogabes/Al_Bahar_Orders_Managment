@@ -60,6 +60,7 @@ return [
         'pay_at_pickup' => 'Pay at pickup',
         'pay_at_pickup_amount' => 'Pay at pickup :amount',
         'sadad' => 'Paid online',
+        'fawran' => 'Paid by Fawran transfer',
     ],
     'open' => 'Open',
     'open_order' => 'Open order :number',

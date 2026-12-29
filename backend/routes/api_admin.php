@@ -108,6 +108,15 @@ Route::controller(V1\Admin\CashDrawerController::class)->prefix('cash')->name('c
     Route::post('deposits', 'deposit')->middleware('permission:payments.edit')->name('deposits.store');
 });
 
+// Fawran bank transfers the customers reported: verify or reject (docs/api/FAWRAN.md). Branch-scoped in the controller.
+Route::controller(V1\Admin\FawranTransferController::class)->prefix('fawran-transfers')->name('fawran-transfers.')->middleware('permission:payments.verify_transfer')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('{transfer}', 'show')->name('show');
+    Route::post('{transfer}/verify', 'verify')->middleware('throttle:60,1')->name('verify');
+    Route::post('{transfer}/reject', 'reject')->middleware('throttle:60,1')->name('reject');
+    Route::get('{transfer}/receipt', 'receipt')->middleware('signed')->name('receipt');
+});
+
 Route::controller(V1\Admin\ReportAdminController::class)->group(function () {
     Route::get('reports/{report}', 'run')->middleware('permission:reports.view')->name('reports.run');
     Route::post('exports', 'export')->middleware(['permission:reports.export', 'throttle:exports'])->name('exports.store');
