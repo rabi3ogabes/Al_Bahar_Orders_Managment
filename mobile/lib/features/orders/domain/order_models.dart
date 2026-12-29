@@ -350,6 +350,7 @@ class DeliveryInfo {
     this.trackingNumber,
     this.status,
     this.provider,
+    this.providerLabel,
     this.driverName,
     this.driverPhone,
     this.eta,
@@ -362,6 +363,7 @@ class DeliveryInfo {
       trackingNumber: asStringOrNull(m['tracking_number']),
       status: asStringOrNull(m['status']),
       provider: asStringOrNull(m['provider']),
+      providerLabel: asStringOrNull(m['provider_label']),
       driverName: asStringOrNull(m['driver_name']),
       driverPhone: asStringOrNull(m['driver_phone']),
       eta: asDate(m['eta']),
@@ -371,7 +373,12 @@ class DeliveryInfo {
 
   final String? trackingNumber;
   final String? status;
+
+  /// Who brings the parcel, as a code: `internal` (the store's own drivers) or `provider` (a courier company). Never shown as it is.
   final String? provider;
+
+  /// Who brings the parcel, in the customer's language ("Al Bahar delivery", or the courier company's name), from the server.
+  final String? providerLabel;
   final String? driverName;
   final String? driverPhone;
   final DateTime? eta;
@@ -387,6 +394,7 @@ class DeliveryInfo {
       trackingNumber: trackingNumber,
       status: status,
       provider: provider,
+      providerLabel: providerLabel,
       driverName: driverName,
       driverPhone: status == null || driverCallable.contains(status) ? driverPhone : null,
       eta: eta,

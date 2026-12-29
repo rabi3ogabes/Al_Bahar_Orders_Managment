@@ -1377,6 +1377,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deliveryProvider => 'شركة التوصيل';
 
   @override
+  String get carrierAlBahar => 'توصيل البحار';
+
+  @override
+  String get carrierCompany => 'شركة توصيل';
+
+  @override
   String get eta => 'الوصول المتوقع';
 
   @override

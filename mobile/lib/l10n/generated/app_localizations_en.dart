@@ -1348,6 +1348,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryProvider => 'Carrier';
 
   @override
+  String get carrierAlBahar => 'Al Bahar delivery';
+
+  @override
+  String get carrierCompany => 'Delivery company';
+
+  @override
   String get eta => 'Estimated arrival';
 
   @override

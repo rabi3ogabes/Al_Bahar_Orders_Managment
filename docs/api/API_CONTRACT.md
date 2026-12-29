@@ -367,7 +367,7 @@ Order:
   "placed_at":"…","totals":{…same keys as quote…},"delivery_extras":[{"product_id","name","mode","quantity","fee_each":Money,"amount":Money}],"address":{…snapshot…},
   "items":[{"id","product_id","variant_id","sku","name","variant_name","image_url","quantity","unit_price":Money,"line_total":Money,"branch_id","fulfillment_id"}],
   "fulfillments":[{"id","number":"AB100123-1","branch":{"id","name","phone","latitude","longitude"},"type":"pickup","status":"pickup_ready","status_label":"Ready for pickup",
-                   "slot":{"date","starts_at","ends_at"}|null,"delivery":{"tracking_number","status","provider","driver_name","driver_phone","eta"}|null,
+                   "slot":{"date","starts_at","ends_at"}|null,"delivery":{"tracking_number","status","provider":"internal|provider","provider_label":"Al Bahar delivery|<courier name>","driver_name","driver_phone","eta"}|null,
                    "pickup":{"status","token_expires_at"}|null}],
   "can_cancel": false, "can_pay": false, "can_return": true, "can_review": true,
   "return_request": {"id","number","status","status_label","requested_at","decided_at":"…"|null,"decision_note":"…"|null}|null,

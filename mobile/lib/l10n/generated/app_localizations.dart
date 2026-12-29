@@ -2432,6 +2432,18 @@ abstract class AppLocalizations {
   /// **'Carrier'**
   String get deliveryProvider;
 
+  /// No description provided for @carrierAlBahar.
+  ///
+  /// In en, this message translates to:
+  /// **'Al Bahar delivery'**
+  String get carrierAlBahar;
+
+  /// No description provided for @carrierCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery company'**
+  String get carrierCompany;
+
   /// No description provided for @eta.
   ///
   /// In en, this message translates to:

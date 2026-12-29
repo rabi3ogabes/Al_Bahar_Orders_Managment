@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Fulfillment\Models\Delivery;
+use App\Domain\Fulfillment\Models\DeliveryProvider;
 use App\Domain\Fulfillment\Services\PickupService;
 use App\Domain\Orders\Models\Order;
 use App\Support\BusinessTime;
@@ -7,7 +9,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
-/** What the customer reads on the order page (web store and app): the steps of "Order progress". */
+/** What the customer reads on the order page (web store and app): the steps of "Order progress" and the carrier. */
 function viewTimeline(string $orderId, string $lang = 'en'): array
 {
     return test()->getJson("/api/v1/orders/{$orderId}/timeline", ['Accept-Language' => $lang])->assertOk()->json('data');
@@ -88,4 +90,30 @@ it('shows "Ready for pickup" once for a pickup order', function () {
     expect(repeatedSteps($steps))->toBe([])
         ->and(array_count_values(array_column($steps, 'label'))['Ready for pickup'])->toBe(1)
         ->and(array_count_values(array_column(viewTimeline($order->id, 'ar'), 'label'))['جاهز للاستلام'])->toBe(1);
+});
+
+// ── Carrier ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+it('names the store\'s own drivers "Al Bahar delivery", never the code "internal"', function () {
+    $x = deliveryAt('accepted');
+    actingAsCustomer($x->customer);
+
+    $en = $this->getJson("/api/v1/orders/{$x->orderId}", ['Accept-Language' => 'en'])->assertOk()->json('data.fulfillments.0.delivery');
+    $ar = $this->getJson("/api/v1/orders/{$x->orderId}", ['Accept-Language' => 'ar'])->assertOk()->json('data.fulfillments.0.delivery');
+
+    expect($en['provider_label'])->toBe('Al Bahar delivery')->and($ar['provider_label'])->toBe('توصيل البحار')
+        ->and($en['provider'])->toBe('internal');
+});
+
+it('names a courier company by its name, and by a plain word when it has none', function () {
+    $x = deliveryAt('accepted');
+    $provider = DeliveryProvider::create(['code' => 'swift', 'name' => 'Swift Couriers', 'driver' => 'mock', 'is_active' => true]);
+    Delivery::whereKey($x->delivery->id)->update(['mode' => 'provider', 'delivery_provider_id' => $provider->id]);
+    actingAsCustomer($x->customer);
+
+    $label = fn (string $lang) => $this->getJson("/api/v1/orders/{$x->orderId}", ['Accept-Language' => $lang])->assertOk()->json('data.fulfillments.0.delivery.provider_label');
+    expect($label('en'))->toBe('Swift Couriers')->and($label('ar'))->toBe('Swift Couriers');
+
+    $provider->forceFill(['name' => ' '])->save();
+    expect($label('en'))->toBe('Delivery company')->and($label('ar'))->toBe('شركة توصيل');
 });

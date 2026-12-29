@@ -390,6 +390,8 @@
   "driver": "السائق",
   "trackingNumber": "رقم التتبع",
   "deliveryProvider": "شركة التوصيل",
+  "carrierAlBahar": "توصيل البحار",
+  "carrierCompany": "شركة توصيل",
   "eta": "الوصول المتوقع",
   "shipment": "الشحنة {number}",
   "shippingTo": "التوصيل إلى",

@@ -44,7 +44,7 @@ class OrderPresenter
 
     public function detail(Order $o): array
     {
-        $o->loadMissing(['items', 'fulfillments.branch', 'fulfillments.pickup', 'fulfillments.deliveries.driver', 'fulfillments.slot', 'coupons']);
+        $o->loadMissing(['items', 'fulfillments.branch', 'fulfillments.pickup', 'fulfillments.deliveries.driver', 'fulfillments.deliveries.provider:id,name', 'fulfillments.slot', 'coupons']);
         if ($o->wasAdjusted()) {
             $o->loadMissing(['revisions.lines', 'revisions.branch']);
         }
@@ -280,6 +280,21 @@ class OrderPresenter
         ]))->sortBy(fn (array $a) => $a['at']->getTimestampMs())->values()->all();
     }
 
+    /** Who brings the parcel, as the customer reads it: the store's own drivers ("Al Bahar delivery"), or the courier company by its name. */
+    public static function carrierLabel(Delivery $d): ?string
+    {
+        if ($d->mode === 'internal') {
+            return __('order_view.carrier_internal');
+        }
+        if ($d->mode === 'provider') {
+            $name = trim((string) $d->provider?->name);
+
+            return $name !== '' ? $name : __('order_view.carrier_courier');
+        }
+
+        return null;
+    }
+
     private function fulfillment(OrderFulfillment $f): array
     {
         $d = $f->activeDelivery();
@@ -291,7 +306,8 @@ class OrderPresenter
             'subtotal' => Money::of($f->subtotal)->jsonSerialize(), 'delivery_fee' => Money::of($f->delivery_fee)->jsonSerialize(),
             'slot' => $f->slot ? ['date' => $f->slot_date?->toDateString(), 'starts_at' => substr($f->slot->starts_at, 0, 5), 'ends_at' => substr($f->slot->ends_at, 0, 5)] : null,
             'delivery' => $d ? ['tracking_number' => $d->tracking_number, 'status' => $d->status->value, 'status_label' => __('status.'.$d->status->value),
-                'provider' => $d->mode, 'driver_name' => $d->driver ? Str::before($d->driver->name, ' ') : null,
+                // `provider` is the delivery mode code (internal | provider); `provider_label` is what the customer reads as the carrier.
+                'provider' => $d->mode, 'provider_label' => self::carrierLabel($d), 'driver_name' => $d->driver ? Str::before($d->driver->name, ' ') : null,
                 // The driver's number only while the driver has the order (the same moments as the live order card), never after it is delivered or failed.
                 'driver_phone' => in_array($d->status, self::DRIVER_CALLABLE, true) ? Phone::normalize($d->driver?->phone) : null,
                 'eta' => BusinessTime::iso($d->scheduled_for)] : null,
