@@ -1035,6 +1035,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get slotFull => 'مكتمل';
 
   @override
+  String get slotPast => 'انتهى الوقت';
+
+  @override
+  String get slotClosed => 'مغلق';
+
+  @override
   String slotRemaining(int count) {
     return 'متبقٍّ $count';
   }

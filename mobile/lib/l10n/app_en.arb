@@ -854,6 +854,10 @@
   "@noSlots": {},
   "slotFull": "Full",
   "@slotFull": {},
+  "slotPast": "Time passed",
+  "@slotPast": {},
+  "slotClosed": "Closed",
+  "@slotClosed": {},
   "slotRemaining": "{count} left",
   "@slotRemaining": {
     "placeholders": {

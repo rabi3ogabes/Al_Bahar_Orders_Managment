@@ -1844,6 +1844,18 @@ abstract class AppLocalizations {
   /// **'Full'**
   String get slotFull;
 
+  /// No description provided for @slotPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Time passed'**
+  String get slotPast;
+
+  /// No description provided for @slotClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get slotClosed;
+
   /// No description provided for @slotRemaining.
   ///
   /// In en, this message translates to:

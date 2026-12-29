@@ -292,6 +292,8 @@
   "pickupSlot": "موعد الاستلام",
   "noSlots": "لا توجد مواعيد استلام في هذا اليوم.",
   "slotFull": "مكتمل",
+  "slotPast": "انتهى الوقت",
+  "slotClosed": "مغلق",
   "slotRemaining": "متبقٍّ {count}",
   "paymentMethod": "الدفع",
   "paySadad": "الدفع الإلكتروني عبر سداد",

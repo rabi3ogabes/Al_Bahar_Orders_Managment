@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Branches\Models\DeliverySlot;
+use App\Domain\Branches\Models\DeliverySlotBooking;
 use App\Domain\Fulfillment\Models\Delivery;
 use App\Domain\Fulfillment\Models\DeliveryProvider;
 use App\Domain\Fulfillment\Services\PickupService;
@@ -9,7 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
-/** What the customer reads on the order page (web store and app): the steps of "Order progress" and the carrier. */
+/** What the customer reads on the order page (web store and app): the steps of "Order progress", the carrier, and why a time cannot be chosen. */
 function viewTimeline(string $orderId, string $lang = 'en'): array
 {
     return test()->getJson("/api/v1/orders/{$orderId}/timeline", ['Accept-Language' => $lang])->assertOk()->json('data');
@@ -117,3 +119,37 @@ it('names a courier company by its name, and by a plain word when it has none', 
     $provider->forceFill(['name' => ' '])->save();
     expect($label('en'))->toBe('Delivery company')->and($label('ar'))->toBe('شركة توصيل');
 });
+
+// ── Times that cannot be chosen ────────────────────────────────────────────────────────────────────────────────────────
+
+it('says why a time cannot be chosen: past, closed or full, and nothing while it can be booked', function (string $type) {
+    $w = commerceWorld();
+    // A Tuesday in Qatar, 15:30 (open 10:00–22:00).
+    $this->travelTo(CarbonImmutable::parse('2026-12-29 15:30', BusinessTime::zone()));
+    $today = BusinessTime::now();
+    $slot = fn (string $from, string $to, int $capacity = 3, int $cutoff = 60, ?CarbonImmutable $day = null) => DeliverySlot::create([
+        'branch_id' => $w->a->id, 'fulfillment_type' => $type, 'day_of_week' => ($day ?? $today)->dayOfWeek,
+        'starts_at' => $from, 'ends_at' => $to, 'capacity' => $capacity, 'cutoff_minutes' => $cutoff]);
+    $morning = $slot('10:00', '12:00');           // over
+    $cutoff = $slot('16:00', '18:00');            // starts later, but its booking closed at 15:00
+    $evening = $slot('18:00', '20:00');           // free
+    $full = $slot('20:00', '22:00', capacity: 1); // every place booked
+    DeliverySlotBooking::create(['delivery_slot_id' => $full->id, 'slot_date' => $today->toDateString(), 'booked' => 1]);
+    $early = $slot('07:00', '09:00', day: $today->addDay()); // tomorrow, before the branch opens
+
+    $url = "/api/v1/branches/{$w->a->id}/{$type}-slots";
+    $rows = collect($this->getJson("{$url}?date={$today->toDateString()}")->assertOk()->json('data'))->keyBy('id');
+    expect($rows[$morning->id])->toMatchArray(['available' => 0, 'is_full' => true, 'unavailable_reason' => 'past'])
+        ->and($rows[$cutoff->id]['unavailable_reason'])->toBe('past')
+        ->and($rows[$evening->id])->toMatchArray(['available' => 3, 'is_full' => false, 'unavailable_reason' => null])
+        ->and($rows[$full->id])->toMatchArray(['available' => 0, 'is_full' => true, 'unavailable_reason' => 'full']);
+
+    $tomorrow = collect($this->getJson("{$url}?date={$today->addDay()->toDateString()}")->assertOk()->json('data'))->keyBy('id');
+    expect($tomorrow[$early->id])->toMatchArray(['available' => 0, 'unavailable_reason' => 'closed']);
+
+    // The range form the checkout uses carries the same answer.
+    $range = collect($this->getJson("{$url}?from={$today->toDateString()}&to={$today->addDay()->toDateString()}")->assertOk()->json('data'))
+        ->flatMap(fn ($day) => $day['slots'])->keyBy('id');
+    expect($range[$morning->id]['unavailable_reason'])->toBe('past')->and($range[$full->id]['unavailable_reason'])->toBe('full')
+        ->and($range[$evening->id]['unavailable_reason'])->toBeNull()->and($range[$early->id]['unavailable_reason'])->toBe('closed');
+})->with(['delivery', 'pickup']);

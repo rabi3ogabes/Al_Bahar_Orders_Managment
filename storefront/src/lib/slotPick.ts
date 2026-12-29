@@ -1,4 +1,4 @@
-import type { Slot, SlotDay } from './types';
+import type { Slot, SlotDay, SlotUnavailableReason } from './types';
 
 /**
  * Which delivery / pickup time the checkout should have selected. The same rule as the customer app (mobile/lib/features/checkout/domain/slot_selection.dart):
@@ -68,6 +68,19 @@ export function isSlotBookable(slot: Slot, date: string, nowMs: number): boolean
   }
   // An older server does not say when a slot closes: at least never offer one that has already started.
   return nowMs < slotStartMs(date, slot.starts_at);
+}
+
+/**
+ * Why `slot` on `date` cannot be chosen at `nowMs`, or null when it can: "past" once its cutoff has gone by (also when the list was read
+ * before that, and from an older server that calls every unbookable time full), otherwise the server's reason, and "full" for a time
+ * with no place left. The checkout says "Fully booked" only for "full".
+ */
+export function slotUnavailableReason(slot: Slot, date: string, nowMs: number): SlotUnavailableReason | null {
+  const until = slot.bookable_until ? Date.parse(slot.bookable_until) : NaN;
+  const gone = Number.isFinite(until) ? nowMs > until : nowMs >= slotStartMs(date, slot.starts_at);
+  if (gone) return 'past';
+  if (slot.unavailable_reason === 'past' || slot.unavailable_reason === 'closed' || slot.unavailable_reason === 'full') return slot.unavailable_reason;
+  return hasFreePlace(slot) ? null : 'full';
 }
 
 export interface SlotChoice { date: string; slot: Slot }

@@ -1009,6 +1009,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get slotFull => 'Full';
 
   @override
+  String get slotPast => 'Time passed';
+
+  @override
+  String get slotClosed => 'Closed';
+
+  @override
   String slotRemaining(int count) {
     return '$count left';
   }

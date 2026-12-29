@@ -13,7 +13,7 @@ import { cx, latinDigits, money } from '../lib/format';
 import { deliveryFeeLine, extraDelivery } from '../lib/deliveryFee';
 import { altPhoneAsked, altPhoneReady, altPhoneRequest, altPhoneStatus, nationalDigits } from '../lib/altPhone';
 import { useAltPhoneEnabled } from '../lib/appConfig';
-import { decideSlot, hasFreePlace, isSlotBookable, slotRangeFrom } from '../lib/slotPick';
+import { decideSlot, hasFreePlace, isSlotBookable, slotRangeFrom, slotUnavailableReason } from '../lib/slotPick';
 import type { Address, Branch, OrderDetail, PaymentAction, Quote, SlotDay } from '../lib/types';
 import { useAuthModal } from '../components/AuthModal';
 import { Alert, Button, Checkbox, EmptyState, Input, Pic, Segmented, Skeleton, Spinner, Textarea } from '../components/ui';
@@ -106,11 +106,14 @@ function Slots({ branchId, kind, value, date, auto, replaced, onPick, required, 
           // The same time slot repeats every week: the date must match too.
           const on = value === s.id && date === current.date;
           const bookable = isSlotBookable(s, current.date, now);
+          // "Fully booked" only for a time that is really full: a time that has gone by says so, and so does a closed branch.
+          const why = bookable ? null : (slotUnavailableReason(s, current.date, now) ?? 'past');
+          const note = why === 'past' ? t('checkout.slot_past') : why === 'closed' ? t('checkout.slot_closed') : why === 'full' ? t('checkout.slot_full') : t('checkout.slot_left', { n: s.available });
           return (
             <button key={s.id} role="radio" aria-checked={on} disabled={!bookable} onClick={() => onPick(s.id, current.date)} className={cx('relative rounded-2xl border px-3 py-3 text-center text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50', on ? 'border-primary bg-primary text-on-primary shadow-soft' : 'border-ink/25 bg-paper text-ink hover:border-primary', !hasFreePlace(s) && 'line-through')}>
               {on && <Check size={14} className="absolute end-2 top-2" aria-hidden="true" />}
               <span className="block font-semibold tabular-nums" dir="ltr">{s.starts_at} – {s.ends_at}</span>
-              <span className={cx('text-[11px]', on ? 'text-on-primary-soft' : 'text-ink-soft')}>{!hasFreePlace(s) || !bookable ? t('checkout.slot_full') : t('checkout.slot_left', { n: s.available })}</span>
+              <span className={cx('text-[11px]', on ? 'text-on-primary-soft' : 'text-ink-soft')}>{note}</span>
               {on && auto && <span className="mt-0.5 flex items-center justify-center gap-1 text-[11px] font-medium text-on-primary-soft" data-testid="slot-earliest-badge"><Sparkles size={11} aria-hidden="true" />{t('checkout.slot_earliest')}</span>}
             </button>
           );

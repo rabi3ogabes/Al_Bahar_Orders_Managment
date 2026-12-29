@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addIsoDays, decideSlot, earliestBookableSlot, hasFreePlace, isSlotBookable, openDates, qatarToday, slotStartMs, slotWindowDates } from '../src/lib/slotPick.ts';
+import { addIsoDays, decideSlot, earliestBookableSlot, hasFreePlace, isSlotBookable, openDates, qatarToday, slotStartMs, slotUnavailableReason, slotWindowDates } from '../src/lib/slotPick.ts';
 
 // The rule that chooses the earliest bookable delivery / pickup time (the same as the app's slot_selection.dart).
 // Qatar is UTC+3 all year: "00:10 in Doha" is "21:10 UTC the day before", so the cases around midnight prove the business day is Qatar's, not the browser's.
@@ -114,4 +114,39 @@ test('openDates lists only days with a free place, in order; hasFreePlace needs 
   assert.deepEqual(openDates(list), ['2026-11-17', '2026-11-18']);
   assert.equal(hasFreePlace({ ...slot('x', '09:00'), is_full: true }), false);
   assert.equal(hasFreePlace(slot('x', '09:00')), true);
+});
+
+// A time that has gone by is not "Fully booked": the checkout says "Time passed" (and "Closed" for a closed branch). "Fully booked" only when every place is taken.
+test('slotUnavailableReason: past once the cutoff has gone by, the server\'s reason otherwise, full only with no place left', () => {
+  const cutoff = '2026-11-15T12:00:00Z'; // 16:00 in Doha, an hour's cutoff
+  const free = slot('s', '16:00', { until: cutoff });
+  assert.equal(slotUnavailableReason(free, '2026-11-15', at(cutoff)), null, 'exactly at the cutoff it is still open');
+  assert.equal(slotUnavailableReason(free, '2026-11-15', at('2026-11-15T12:01:00Z')), 'past', 'the list still shows a place, but the time has gone');
+  // An older server calls every unbookable time full: a time that has gone by is still "past".
+  const oldFull = slot('o', '16:00', { available: 0, until: cutoff });
+  assert.equal(slotUnavailableReason(oldFull, '2026-11-15', at('2026-11-15T14:00:00Z')), 'past');
+  assert.equal(slotUnavailableReason(oldFull, '2026-11-15', morning), 'full');
+  // No cutoff known: gone once it has started.
+  assert.equal(slotUnavailableReason(slot('n', '16:00'), '2026-11-15', at('2026-11-15T13:00:00Z')), 'past');
+  assert.equal(slotUnavailableReason(slot('n', '16:00'), '2026-11-15', at('2026-11-15T12:59:00Z')), null);
+  // The server's reason.
+  const closed = { ...slot('c', '07:00', { available: 0, until: '2026-11-16T03:00:00Z' }), unavailable_reason: 'closed' };
+  assert.equal(slotUnavailableReason(closed, '2026-11-16', morning), 'closed');
+  const full = { ...slot('f', '20:00', { available: 0, until: '2026-11-15T16:00:00Z' }), unavailable_reason: 'full' };
+  assert.equal(slotUnavailableReason(full, '2026-11-15', morning), 'full');
+  const pastFromServer = { ...slot('p', '10:00', { available: 0, until: '2026-11-15T06:00:00Z' }), unavailable_reason: 'past' };
+  assert.equal(slotUnavailableReason(pastFromServer, '2026-11-15', morning), 'past');
+  // A word this store does not know is ignored.
+  assert.equal(slotUnavailableReason({ ...slot('x', '18:00', { until: '2026-11-15T14:00:00Z' }), unavailable_reason: 'holiday' }, '2026-11-15', morning), null);
+});
+
+test('the checkout has the words for every reason, in English and Arabic', async () => {
+  const { en } = await import('../src/locales/en.ts');
+  const { ar } = await import('../src/locales/ar.ts');
+  assert.equal(en['checkout.slot_past'], 'Time passed');
+  assert.equal(ar['checkout.slot_past'], 'انتهى الوقت');
+  assert.equal(en['checkout.slot_closed'], 'Closed');
+  assert.equal(ar['checkout.slot_closed'], 'مغلق');
+  assert.equal(en['checkout.slot_full'], 'Fully booked');
+  assert.equal(ar['checkout.slot_full'], 'محجوز بالكامل');
 });

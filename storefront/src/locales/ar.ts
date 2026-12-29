@@ -275,6 +275,8 @@ export const ar: Record<string, string> = {
   "checkout.pick_day": "اختر اليوم",
   "checkout.pick_time": "اختر الوقت",
   "checkout.slot_full": "محجوز بالكامل",
+  "checkout.slot_past": "انتهى الوقت",
+  "checkout.slot_closed": "مغلق",
   "checkout.slot_left": "متبقٍ {n}",
   "checkout.slot_required": "يرجى اختيار موعد للمتابعة.",
   "checkout.no_slots": "لا توجد مواعيد محددة — سنؤكد الموعد معك.",

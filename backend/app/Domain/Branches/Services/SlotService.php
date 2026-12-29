@@ -16,7 +16,7 @@ class SlotService
 {
     public function __construct(private readonly BranchHoursService $hours) {}
 
-    /** @return list<array{id: string, date: string, starts_at: string, ends_at: string, capacity: int, available: int, is_full: bool, bookable_until: ?string}> */
+    /** @return list<array{id: string, date: string, starts_at: string, ends_at: string, capacity: int, available: int, is_full: bool, bookable_until: ?string, unavailable_reason: ?string}> */
     public function available(Branch $branch, string $type, string $date): array
     {
         $day = CarbonImmutable::parse($date, BusinessTime::zone());
@@ -68,7 +68,7 @@ class SlotService
     /**
      * @param  iterable<DeliverySlot>  $slots  the branch's active slots for this weekday
      * @param  array<string, int>  $booked  slot id => places already booked on $day
-     * @return list<array{id: string, date: string, starts_at: string, ends_at: string, capacity: int, available: int, is_full: bool, bookable_until: ?string}>
+     * @return list<array{id: string, date: string, starts_at: string, ends_at: string, capacity: int, available: int, is_full: bool, bookable_until: ?string, unavailable_reason: ?string}>
      */
     private function rows(Branch $branch, iterable $slots, CarbonImmutable $day, array $booked, CarbonImmutable $now): array
     {
@@ -78,6 +78,14 @@ class SlotService
             $closedDay = ! $this->hours->isOpen($branch, $start->addMinute());
             $cutoffPassed = $now->greaterThan($start->subMinutes($slot->cutoff_minutes));
             $available = ($closedDay || $cutoffPassed) ? 0 : max(0, $slot->capacity - (int) ($booked[$slot->id] ?? 0));
+            // Why the time cannot be chosen, so the checkout says it plainly: "past" (the booking cutoff has gone by, closed day or not),
+            // "closed" (the branch is closed then), "full" (every place is booked). Null while it can be booked.
+            $reason = match (true) {
+                $cutoffPassed => 'past',
+                $closedDay => 'closed',
+                $available === 0 => 'full',
+                default => null,
+            };
             $rows[] = [
                 'id' => $slot->id,
                 'date' => $day->toDateString(),
@@ -88,6 +96,7 @@ class SlotService
                 'is_full' => $available === 0,
                 // The last moment this slot can still be booked (its start minus the cutoff), so a screen left open can tell by itself when a time has gone.
                 'bookable_until' => BusinessTime::iso($start->subMinutes($slot->cutoff_minutes)),
+                'unavailable_reason' => $reason,
             ];
         }
 

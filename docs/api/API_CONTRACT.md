@@ -250,7 +250,7 @@ cart, so clients show the "allow split shipments" switch only then. `alternate_p
 them) carry the customer's second number for the driver: send one of the two once the customer answered; omit both for older clients (the
 number saved on the profile is then used). Errors `alternate_phone_required|invalid|same` come back as quote errors. `PATCH /me` accepts
 `alternate_phone` (null or empty clears it) and `GET /me` returns it to its owner only. While the dashboard switch `alternate_phone_enabled` (`/app-config`) is off all of this is ignored and `alternate_phone` is returned as `null` everywhere (stored numbers are kept). Slot rows carry `bookable_until` (ISO-8601, +03:00): the
-last moment the time can be booked.
+last moment the time can be booked, and `unavailable_reason`: `null` while the time can be booked, else `past` (the booking cutoff has gone by), `closed` (the branch is closed then) or `full` (every place is booked); the checkout says "Time passed" for `past` and "Fully booked" only for `full`.
 **Delivery slots.** When a single-branch delivery order is quoted and that branch publishes delivery slots, a slot is
 required: the fulfillment carries `slot_required: true` and, until `delivery_slot_id` + `delivery_date` are sent, the
 quote has error `slot_required` (`can_place_order: false`). Pick the slot from

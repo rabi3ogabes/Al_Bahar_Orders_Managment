@@ -79,6 +79,17 @@ bool isSlotBookable(BranchSlot slot, String date, DateTime now) {
   return now.isBefore(slotStartInstant(date, slot.startsAt));
 }
 
+/// Why [slot] on [date] cannot be chosen at [now], or null when it can. A time whose cutoff has gone by is "past" (also when the list
+/// was read before that, and from an older server that calls every unbookable time full); otherwise the server's reason, and "full"
+/// for a time with no place left.
+SlotUnavailableReason? slotUnavailableReason(BranchSlot slot, String date, DateTime now) {
+  final until = slot.bookableUntil;
+  final gone = until != null ? now.isAfter(until) : !now.isBefore(slotStartInstant(date, slot.startsAt));
+  if (gone) return SlotUnavailableReason.past;
+  if (slot.unavailableReason != null) return slot.unavailableReason;
+  return slot.selectable ? null : SlotUnavailableReason.full;
+}
+
 /// The soonest time that can still be booked: the earliest day first, the earliest start on it. Null when nothing is open.
 /// Days before today in Qatar are ignored, so a list fetched before midnight never offers yesterday.
 SlotChoice? earliestBookableSlot(Iterable<SlotDay> days, {required DateTime now}) {

@@ -150,6 +150,22 @@ class BranchHours {
   final List<BranchHoliday> holidays;
 }
 
+/// Why a time cannot be chosen (`unavailable_reason`): its booking cutoff has gone by, the branch is closed then, or every place is
+/// booked.
+enum SlotUnavailableReason {
+  past,
+  closed,
+  full;
+
+  /// Null for a time that can be booked, and for a word this app does not know (a newer server).
+  static SlotUnavailableReason? parse(Object? value) => switch (value?.toString()) {
+    'past' => past,
+    'closed' => closed,
+    'full' => full,
+    _ => null,
+  };
+}
+
 @immutable
 class BranchSlot {
   const BranchSlot({
@@ -161,6 +177,7 @@ class BranchSlot {
     required this.isFull,
     this.capacity = 0,
     this.bookableUntil,
+    this.unavailableReason,
   });
   factory BranchSlot.fromJson(JsonMap json) => BranchSlot(
     id: asString(json['id']),
@@ -171,8 +188,12 @@ class BranchSlot {
     available: asInt(json['available']),
     isFull: asBool(json['is_full']),
     bookableUntil: asDate(json['bookable_until']),
+    unavailableReason: SlotUnavailableReason.parse(json['unavailable_reason']),
   );
   final int capacity;
+
+  /// The server's reason the time cannot be chosen when the list was read; null while it can be booked, and from an older server.
+  final SlotUnavailableReason? unavailableReason;
 
   /// The last moment this slot can be booked (its start minus the branch's cutoff). Null from an older server.
   final DateTime? bookableUntil;
