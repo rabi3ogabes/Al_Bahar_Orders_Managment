@@ -14,6 +14,8 @@ import { SlotOfferCards } from '../components/FollowUps';
 import { SubstitutionCards } from '../components/Substitutions';
 import { SideDrawer } from '../components/SideDrawer';
 import { usePayInstead } from '../components/PayInstead';
+import { FawranPanel } from '../components/Fawran';
+import { fawranStateOf } from '../lib/fawran';
 import { Alert, Badge, Button, EmptyState, LinkButton, Skeleton, Spinner } from '../components/ui';
 
 export { statusTone };
@@ -60,12 +62,16 @@ export default function Order() {
   }
   if (!o) return <div className="wrap space-y-4 py-12"><Skeleton className="h-16 w-1/2" /><Skeleton className="h-64" /></div>;
 
-  const awaiting = o.payment_status === 'pending' && o.payment_method === 'sadad';
-  const failed = ['failed', 'expired'].includes(o.payment_status);
+  // A Fawran bank transfer order has its own panel (where to send the money, then its check by the team) instead of the card payment's
+  // "Pay now" block and the "thank you" hero, which would say the order is confirmed before the money is.
+  const fawran = fawranStateOf(o);
+  const awaiting = !fawran && o.payment_status === 'pending' && o.payment_method === 'sadad';
+  const failed = !fawran && ['failed', 'expired'].includes(o.payment_status);
+  const hero = (placed || returning) && (!fawran || fawran === 'verified');
 
   return (
     <div className="wrap py-8 md:py-12">
-      {(placed || returning) && (
+      {hero && (
         <div className="rise mb-10 flex flex-col items-center rounded-[32px] bg-[linear-gradient(135deg,var(--brass-tint),var(--sand))] px-6 py-12 text-center">
           {failed ? <XCircle size={54} strokeWidth={1.3} className="text-danger" /> : awaiting ? <Clock size={54} strokeWidth={1.3} className="animate-pulse text-warning" /> : <CheckCircle2 size={54} strokeWidth={1.3} className="text-success" />}
           <h1 className="mt-4 text-[clamp(34px,5vw,56px)] leading-tight">{failed ? t('order.payment_failed') : awaiting ? t('order.confirming') : t('order.thanks')}</h1>
@@ -73,17 +79,18 @@ export default function Order() {
         </div>
       )}
 
-      {(placed || returning) && !failed && !awaiting && <PushPrompt className="mb-10 -mt-4" />}
+      {hero && !failed && !awaiting && <PushPrompt className="mb-10 -mt-4" />}
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="eyebrow">{t('order.title')}</p>
-          {placed || returning ? <h2 className="font-display text-5xl leading-none">{o.number}</h2> : <h1 className="font-display text-5xl leading-none">{o.number}</h1>}
+          {hero ? <h2 className="font-display text-5xl leading-none">{o.number}</h2> : <h1 className="font-display text-5xl leading-none">{o.number}</h1>}
           <p className="mt-2 text-sm text-muted">{t('order.placed_on', { d: date(o.placed_at) })}</p>
         </div>
         <div className="flex flex-wrap gap-2"><Badge tone={statusTone(o.status)}>{o.status_label}</Badge><PaymentBadge o={o} /></div>
       </div>
 
+      {fawran && <div className="mt-6"><FawranPanel o={o} payInstead={payInstead} /></div>}
       {(o.substitution_requests?.length ?? 0) > 0 && <div className="mt-6"><SubstitutionCards o={o} /></div>}
       {o.fulfillments.some((f) => f.slot_offer) && <div className="mt-6"><SlotOfferCards o={o} /></div>}
       {o.was_adjusted && <div className="mt-6"><OrderChangesNotice o={o} /></div>}

@@ -31,14 +31,21 @@ export function offlineMethod(o: Awaiting, now: number): OfflineMethod | null {
 /** Whether "Share a payment link" is offered. */
 export const canSharePayLink = (o: Awaiting, now: number): boolean => stillDue(o, now) && o.can_share_payment_link === true;
 
-/** The sentences of the switch for one method: the button, the question, its consequence ({amount}), the confirm verb and the success toast. */
-export function switchCopy(m: OfflineMethod) {
+/** What the order was waiting for before the switch: a card payment (SADAD), or a Fawran bank transfer (docs/api/FAWRAN.md). */
+export type SwitchFrom = 'card' | 'fawran';
+
+/**
+ * The sentences of the switch for one method: the button, the question, its consequence ({amount}), the confirm verb and the success toast.
+ * Leaving Fawran, the consequence says not to send a transfer (instead of "any unfinished card payment will be cancelled").
+ */
+export function switchCopy(m: OfflineMethod, from: SwitchFrom = 'card') {
   const k = `order.pay_instead.${m}`;
-  return { action: k, title: `${k}.title`, body: `${k}.body`, confirm: `${k}.confirm`, done: `${k}.done` };
+  return { action: k, title: `${k}.title`, body: from === 'fawran' ? `${k}.body_fawran` : `${k}.body`, confirm: `${k}.confirm`, done: `${k}.done` };
 }
 
-/** The toast after the server answered: `paid` means SADAD had taken the card payment after all, so nothing was switched. */
-export const switchToastKey = (outcome: SwitchOutcome, m: OfflineMethod): string => (outcome === 'paid' ? 'order.pay_instead.paid' : switchCopy(m).done);
+/** The toast after the server answered: `paid` means the order had been paid after all (SADAD took the card, or the transfer was confirmed), so nothing was switched. */
+export const switchToastKey = (outcome: SwitchOutcome, m: OfflineMethod, from: SwitchFrom = 'card'): string =>
+  (outcome === 'paid' ? (from === 'fawran' ? 'order.pay_instead.paid_fawran' : 'order.pay_instead.paid') : switchCopy(m, from).done);
 
 /**
  * One Idempotency-Key per intent: the same intent sent again (a double tap, a retry after a lost answer) keeps its key, a new intent gets a

@@ -14,6 +14,8 @@ import { SlotOfferCards } from './FollowUps';
 import { SubstitutionCards } from './Substitutions';
 import { SideDrawer } from './SideDrawer';
 import { usePayInstead } from './PayInstead';
+import { FawranPanel } from './Fawran';
+import { fawranStateOf } from '../lib/fawran';
 import { Alert, Badge, Button, EmptyState, Skeleton } from './ui';
 
 /**
@@ -38,9 +40,11 @@ export default function OrderDrawer({ id, open, onClose }: { id: string; open: b
   const Back = dir === 'rtl' ? ArrowRight : ArrowLeft;
   const returning = step === 'return' && !!o;
   const title = returning ? t('return.title') : o ? `${t('order.title')} ${o.number}` : t('order.title');
-  const unpaid = !!o && ((o.payment_status === 'pending' && o.payment_method === 'sadad') || ['failed', 'expired'].includes(o.payment_status)) && o.can_pay !== false;
+  // A Fawran bank transfer order: its panel holds the next step (send, report, or wait for the check); no card "Pay now".
+  const fawran = o ? fawranStateOf(o) : null;
+  const unpaid = !!o && !fawran && ((o.payment_status === 'pending' && o.payment_method === 'sadad') || ['failed', 'expired'].includes(o.payment_status)) && o.can_pay !== false;
 
-  const footer = !o || returning ? null : unpaid
+  const footer = !o || returning || fawran === 'awaiting_transfer' || fawran === 'rejected' ? null : unpaid
     ? <Button size="lg" block loading={pay.isPending} onClick={() => pay.mutate()}><CreditCard size={18} />{t('order.pay_now')} · {o.totals.grand_total.formatted}</Button>
     : <Button size="lg" block loading={reorder.isPending} onClick={() => reorder.mutate()}><RotateCcw size={18} />{t('order.reorder')}</Button>;
 
@@ -60,6 +64,7 @@ export default function OrderDrawer({ id, open, onClose }: { id: string; open: b
               <div className="flex flex-wrap items-center gap-2"><Badge tone={statusTone(o.status)}>{o.status_label}</Badge><PaymentBadge o={o} /><LivePill /></div>
               <p className="mt-2 text-sm text-muted">{t('order.placed_on', { d: date(o.placed_at) })}</p>
             </div>
+            {fawran && <FawranPanel o={o} compact payInstead={payInstead} />}
             <SubstitutionCards o={o} />
             <SlotOfferCards o={o} />
             <OrderChangesNotice o={o} />

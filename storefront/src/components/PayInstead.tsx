@@ -5,7 +5,9 @@ import { ApiError, post, uuid } from '../lib/api';
 import { cx } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { useToast } from '../lib/toast';
-import { canSharePayLink, deadlineFormat, deliverLink, intentKeys, isolate, linkFresh, offlineMethod, switchCopy, switchToastKey, type OfflineMethod, type PayLink, type ShareDeps } from '../lib/payFallback';
+import { canSharePayLink, deadlineFormat, deliverLink, intentKeys, isolate, linkFresh, offlineMethod, switchCopy, switchToastKey, type OfflineMethod, type PayLink, type ShareDeps, type SwitchFrom } from '../lib/payFallback';
+import { fawranSwitchMethod, readFawran } from '../lib/fawran';
+import { useServerClockOffset } from '../lib/useServerClock';
 import type { OrderDetail, PaymentSwitchResult } from '../lib/types';
 import { ConfirmDialog } from './Dialogs';
 import { Button } from './ui';
@@ -37,20 +39,28 @@ function browserShare(host: HTMLElement | null): ShareDeps {
  *
  * Returns the options (render them inside the unpaid block, under the primary pay button) and the dialog (render it unconditionally: it must
  * outlive the block, which disappears the moment the order is switched).
+ *
+ * A Fawran order (docs/api/FAWRAN.md) uses the same switch, offered by `fawran.can_switch_to`: its panel draws its own button from `method`
+ * and `ask`, and the question says not to send a transfer. No payment link there (that is a card payment).
  */
-export function usePayInstead(id: string, o: OrderDetail | undefined, { compact = false }: { compact?: boolean } = {}): { options: ReactNode; dialog: ReactNode } {
+export function usePayInstead(id: string, o: OrderDetail | undefined, { compact = false }: { compact?: boolean } = {}): { options: ReactNode; dialog: ReactNode; method: OfflineMethod | null; ask: (m: OfflineMethod, from?: HTMLElement | null) => void } {
   const { t, date } = useI18n();
   const toast = useToast();
   const qc = useQueryClient();
   const hintId = useId();
   const now = Date.now();
-  const method = o ? offlineMethod(o, now) : null;
-  const shareable = !!o && canSharePayLink(o, now);
+  const via: SwitchFrom = o?.payment_method === 'fawran' ? 'fawran' : 'card';
+  // A Fawran deadline is the server's: its clock (`fawran.server_now`) decides whether the switch is still open.
+  const offset = useServerClockOffset(via === 'fawran' ? id : null, o && via === 'fawran' ? readFawran(o)?.server_now : null);
+  const method = !o ? null : via === 'fawran' ? fawranSwitchMethod(o, now + offset) : offlineMethod(o, now);
+  const shareable = !!o && via === 'card' && canSharePayLink(o, now);
 
   /* ── Pay on delivery / at the showroom instead ── */
   const [asking, setAsking] = useState(false);
   const [asked, setAsked] = useState<OfflineMethod>('cod'); // kept while the dialog animates out
   const trigger = useRef<HTMLButtonElement>(null);
+  // The button that asked (this block's, or the Fawran panel's): focus goes back to it, or to its window or page once it is gone.
+  const opener = useRef<HTMLElement | null>(null);
   const home = useRef<HTMLElement | null>(null);
   const [refused, setRefused] = useState(false);
   // One key per intent ("this order, this method"): a double tap or a retry after a lost answer sends the same key.
@@ -62,14 +72,15 @@ export function usePayInstead(id: string, o: OrderDetail | undefined, { compact 
       qc.setQueryData(['order', id], r.order);
       void qc.invalidateQueries({ queryKey: ['timeline', id] });
       void qc.invalidateQueries({ queryKey: ['orders'] });
-      toast.push(t(switchToastKey(r.outcome, m)));
+      toast.push(t(switchToastKey(r.outcome, m, via)));
     },
     // 409: a definitive no (the order moved on, or the method is not offered any more). Trying again cannot help; closing shows the order as it is now.
     onError: (e) => { if (e instanceof ApiError && e.status === 409) setRefused(true); },
   });
-  const ask = (m: OfflineMethod) => {
+  const ask = (m: OfflineMethod, from?: HTMLElement | null) => {
     // Once the order is switched this button is gone: focus then goes to the window or page it was in.
-    home.current = trigger.current?.closest<HTMLElement>('[role="dialog"], main') ?? null;
+    opener.current = from ?? trigger.current;
+    home.current = opener.current?.closest<HTMLElement>('[role="dialog"], main') ?? null;
     toOffline.reset();
     setRefused(false);
     setAsked(m);
@@ -79,7 +90,7 @@ export function usePayInstead(id: string, o: OrderDetail | undefined, { compact 
     setAsking(false);
     if (refused) { setRefused(false); void qc.invalidateQueries({ queryKey: ['order', id] }); }
   };
-  const copy = switchCopy(asked);
+  const copy = switchCopy(asked, via);
   // "QAR 4,250.00" never breaks across lines.
   const amount = (o?.totals.grand_total?.formatted ?? '').replace(/\s/g, '\u00a0');
 
@@ -148,9 +159,9 @@ export function usePayInstead(id: string, o: OrderDetail | undefined, { compact 
     <ConfirmDialog open={asking} onClose={closeAsk} destructive={false}
       title={t(copy.title)} body={t(copy.body, { amount: isolate(amount) })}
       confirmLabel={toOffline.isPending ? t('order.pay_instead.confirming') : t(copy.confirm)} confirmDisabled={refused}
-      returnFocus={() => (trigger.current?.isConnected ? null : home.current)}
+      returnFocus={() => (opener.current?.isConnected ? null : home.current)}
       onConfirm={async () => { await toOffline.mutateAsync(asked); closeAsk(); }} />
   );
 
-  return { options, dialog };
+  return { options, dialog, method, ask };
 }

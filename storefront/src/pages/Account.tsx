@@ -21,7 +21,7 @@ import { ConfirmDialog } from '../components/Dialogs';
 import { preloadOrder } from '../components/OverlayHosts';
 import { PasswordForm, ProfileForm } from '../components/ProfileForms';
 import { AddressWindow, AlertsWindow, ProfileWindow, SupportWindow } from '../components/windows';
-import { statusTone } from '../components/OrderParts';
+import { PaymentBadge, statusTone } from '../components/OrderParts';
 import { useUrlOverlay } from '../lib/useUrlOverlay';
 
 const NAV = [
@@ -131,7 +131,11 @@ function OrderList({ items }: { items: OrderSummary[] }) {
           <Link to={`/orders/${o.id}`} onClick={open(o.id)} onPointerEnter={preloadOrder} onFocus={preloadOrder} className="flex min-h-11 items-center gap-4 py-4 transition-colors hover:bg-sand/40 sm:px-2">
             <div className="w-16 shrink-0"><Pic src={o.thumbnail_url} alt={o.number} ratio="1/1" className="rounded-2xl" /></div>
             <div className="min-w-0 flex-1"><p className="font-display text-2xl leading-none">{o.number}</p><p className="mt-1 text-sm text-muted">{date(o.placed_at, { dateStyle: 'medium' })} · {t('orders.items', { n: o.items_count })}</p></div>
-            <div className="text-end"><p className="font-semibold tabular-nums">{o.grand_total.formatted}</p><Badge tone={statusTone(o.status)}>{o.status_label}</Badge></div>
+            <div className="flex flex-col items-end gap-1 text-end">
+              <p className="font-semibold tabular-nums">{o.grand_total.formatted}</p><Badge tone={statusTone(o.status)}>{o.status_label}</Badge>
+              {/* A Fawran transfer still to be sent or being checked says which, so the customer knows if anything waits on them. */}
+              {o.payment_method === 'fawran' && o.status === 'pending_payment' && <PaymentBadge o={o} />}
+            </div>
           </Link>
         </li>
       ))}
