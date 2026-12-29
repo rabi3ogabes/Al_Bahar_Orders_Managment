@@ -175,6 +175,95 @@ Fawran money arrives in the bank, never in a cash drawer: it is not part of any 
 `reconciliation.view`) lists every report of the period with a check: `waiting`, `overpaid`, `duplicate_reference`, `rejected` or `ok`. A refund of
 a Fawran payment is paid back by bank transfer (`manual_bank_transfer`).
 
+## Bank statement matching (dashboard only)
+
+Finance → Fawran transfers → **Match bank statement** (routes `admin.fawran.statements` and `admin.fawran.statements.show`). Finance uploads the
+statement the bank gives; the dashboard suggests which credit pays which waiting transfer, and a person confirms. No API endpoint and nothing
+new in the staff app: the staff list only gains the field `source` on each item (below).
+
+**Flow**
+1. *Upload.* CSV (`.csv`, `.txt`, `.tsv`) or Excel (`.xlsx`), at most 5 MB and 5,000 lines, with the bank's name (the Fawran settings' bank by
+   default; any other typed). The file goes to the private disk (`bank-statements/{id}/{random}.{csv|xlsx}`); its path is never shown.
+2. *Columns.* The header row and the columns are found from their names (English and Arabic) and their content, or from what was remembered
+   for that bank. The person can change any of them, see the first 10 lines exactly as they will be read, and say whether 03/04/2026 is
+   day-first (default) or month-first (guessed from the file). "Remember these columns for {bank}" keeps them by column name for the next file.
+3. *Find matches.* Every line is read; debits are kept aside, lines whose date or amount cannot be read are flagged, totals and opening or closing
+   balances are skipped. Credits get a suggestion with a confidence and its reasons. Nothing is confirmed.
+4. *Review and confirm.* Tabs Suggested / No match / Confirmed / Set aside & other. High lines are ticked for the person; they can untick them or
+   tick others, then "Confirm selected" (with "I checked these credits in the bank account"). One result per line: confirmed, refused with the
+   reason, or skipped.
+5. *By hand.* "Not this one" takes a suggestion away (matching again leaves that line alone); "Link to an order" finds a Fawran order of the
+   person's branches by its number; "Not a customer payment" sets a credit aside with an optional note (undo possible).
+6. *History.* Each upload is kept: who, when, file name, bank, period, lines, credits, suggested, confirmed (count and amount), no match, and
+   the result as CSV (UTF-8 with its mark so Excel shows the Arabic; text that a spreadsheet would run as a formula gets a `'` in front).
+
+**Reading the file**
+- CSV in UTF-8 (with or without BOM), UTF-16 (LE/BE, with or without BOM) or Windows-1256 (Arabic Excel); separator `,` `;` tab or `|`, found
+  from the file. Excel: the first sheet only; a formula is never run: its saved value is read, or the formula text when it has none.
+- Refused with a clear message, leaving nothing behind: an old `.xls`, an `.ods`, any other type, an empty or binary file, more than 5 MB,
+  more than 5,000 lines, an `.xlsx` that is not a workbook (or too many parts / too big unpacked).
+- Dates: `dd/mm/yyyy`, `mm/dd/yyyy` (when chosen), `yyyy-mm-dd`, `dd-MMM-yyyy` and `MMM d, yyyy` (English and Arabic month names), `yyyymmdd`,
+  Excel date numbers; with or without a time (24 h, AM/PM, ص/م). The statement's dates are Qatar time.
+- Amounts: thousands separators (`1,234.50`, `1.234,50`, `1 234,50`), Arabic digits and separators (`١٬٢٣٤٫٥٠`), currency words (QAR, ر.ق),
+  `CR`/`DR`, دائن/مدين, minus before or after, parentheses. Money in and out either in two columns (credit, debit) or one signed column
+  (with or without a Dr/Cr column). Only credits are matched.
+- Columns recognised (name or one close to it): date — Transaction date, Posting date, Value date, التاريخ, تاريخ العملية; description —
+  Description, Narrative, Details, Particulars, Remarks, البيان, الوصف, التفاصيل; reference — Reference, Ref no, Transaction ID, Cheque no, المرجع,
+  رقم المرجع, رقم العملية; credit — Credit, Deposit, Money in, دائن, إيداع, وارد; debit — Debit, Withdrawal, Money out, مدين, سحب, صادر;
+  amount — Amount, Value, المبلغ, القيمة; Dr/Cr mark — Dr Cr, Type, مدين/دائن, النوع; balance — Balance, Running balance, الرصيد; sender —
+  Sender, Remitter, Payer, From, المرسل, اسم المحول.
+- Duplicates: a credit with the same date, amount and reference (or, without a reference, the same description) as an earlier line of the
+  same file, or of an earlier statement the person sees, is a duplicate and never matched. Whoever uploaded it, the same credit is confirmed
+  once at most (checked when confirming, and a unique index on confirmed lines).
+
+**Matching** — candidates are the transfers `submitted` in the person's branches and the Fawran orders still waiting for a transfer
+(`pending_payment`, not paid, no report waiting). Points per candidate:
+
+| Clue | Points |
+|---|---|
+| Amount equals what the order still owes | +40 |
+| Amount equals what the customer reported (but not the order) | +20 |
+| More than the order | +5 |
+| Less than the order (against; the confidence is Low) | −20 |
+| Order number (`AB…`) in the reference / in the description | +35 |
+| Order digits alone in the text | +25 |
+| Bank reference equals the reported one | +35 |
+| Reported reference (6+ characters) inside the reference or description | +30 |
+| Sender name matches the reported sender or the customer (Arabic and English spellings compared) / is similar | +15 / +8 |
+| Last 4 account digits reported appear on the line | +5 |
+| Date within 2 days of the report (or of the order when nothing was reported) | +10 |
+| Date more than 2 days away (against) | −20 |
+| Date before the order was placed (against) | −40 |
+
+Below 20 points nothing is suggested. **High**: 70+ with the exact amount and nothing against; **Medium**: 45+; **Low**: the rest from 20.
+Each candidate goes to one line and each line to one candidate, best score first. When another candidate (or another line) is within 10
+points, the reason "Another transfer fits too" / "Another line fits too" is added and the confidence drops one step.
+
+**Confirming** — every line goes through `FawranService`, with all its rules and locks, and the line is marked used in the same transaction:
+- a reported transfer: `verify` with the statement's amount as `received_amount` and a note citing the statement ("Bank statement “file”, line
+  n: date, amount, ref …"). Less than the order: refused (`fawran_amount_short`); already decided: refused (`fawran_already_decided`); order
+  closed: refused (`fawran_order_closed`); more: confirmed for the order, the difference handled as an overpayment (alert or wallet, as usual).
+- an order whose customer never reported the transfer: **Record transfer and confirm** in one transaction (`recordFromStatement`): the report is
+  created on the customer's behalf (sender from the statement, reference from the statement, no receipt, `sender_account_hint` `""`,
+  `source: "statement"`), then verified exactly as above. Order history `fawran_recorded` (staff only); a turned-down earlier report gets a new
+  payment attempt.
+- A line confirmed once is never used again; a refused line stays open with its last refusal shown.
+
+`fawran_transfers.source`: `customer` (reported from the app) | `statement` (recorded by finance from the bank statement). The staff list and
+item (`GET fawran-transfers`) carry it as `source`; `sender_account_hint` may be `""` and `receipt_url` null for `statement`.
+
+**Permissions and scope** — `payments.verify_transfer` to open the pages, upload, match and confirm, scoped like the Fawran page: a branch
+manager sees their own statements and is suggested (and may link and confirm) only transfers and orders of their branches; the accountant and
+the admins see every statement and every branch. A statement of someone else is `404`.
+
+**Audit** — `bank_statement.uploaded`, `.matched` (columns used, counts), `.columns_reopened`, `.rematched`, `.line_linked`, `.line_unlinked`,
+`.line_set_aside`, `.line_reopened`, `.line_confirmed`, `.confirmed` (the run: confirmed, refused, skipped), `.exported`; plus the payment's own
+`payment.fawran_recorded` and `payment.fawran_verified` (with `source`).
+
+**Never automatic** — nothing is confirmed without a person ticking it and confirming; a formula in a file is never run; a debit, an unreadable
+line or a duplicate is never matched; a credit is never confirmed twice; the columns cannot change once a line was confirmed, linked or set
+aside; the uploaded file is never public.
+
 ## Deploy
 
 Run the migration, then `php artisan db:seed --class=RolesAndPermissionsSeeder --force`: it creates `payments.verify_transfer` and gives it to
@@ -204,3 +293,6 @@ Decided with the web store and app builders; every client follows this file:
     event stays `staff.fawran_waiting`); realtime `fawran.transfer.updated` on the branch channel.
 13. The report endpoint does not read an `Idempotency-Key` (the API has no general idempotency layer for POSTs): a repeat while the first report
     waits is the 409 of item 5. An app that gets that 409 after a lost answer re-reads the order, which shows `awaiting_verification`.
+14. Added with bank statement matching: staff items carry `source` (`customer` | `statement`). A `statement` transfer was recorded by finance
+    from the bank statement: no receipt (`receipt_url` null), `sender_account_hint` may be `""`, and it is already `verified`. Nothing else in
+    the customer or staff API changes.
