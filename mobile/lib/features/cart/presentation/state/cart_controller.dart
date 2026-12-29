@@ -13,6 +13,8 @@ import 'package:albahar_customer/features/cart/presentation/state/guest_cart_not
 import 'package:albahar_customer/features/catalog/data/catalog_repository.dart';
 import 'package:albahar_customer/features/catalog/domain/catalog_models.dart';
 import 'package:albahar_customer/features/checkout/domain/checkout_models.dart';
+import 'package:albahar_customer/features/kits/data/kits_repository.dart';
+import 'package:albahar_customer/features/kits/domain/kit_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The customer's cart.
@@ -190,7 +192,7 @@ class CartController extends AsyncNotifier<Cart> {
     }
   }
 
-  Cart _copy(Cart c, {required List<CartItem> items, required int itemsCount}) => Cart(
+  Cart _copy(Cart c, {required List<CartItem> items, required int itemsCount, List<CartKit>? kits}) => Cart(
     id: c.id,
     branchId: c.branchId,
     fulfillmentType: c.fulfillmentType,
@@ -202,7 +204,64 @@ class CartController extends AsyncNotifier<Cart> {
     warnings: c.warnings,
     dealSavings: c.dealSavings,
     assemblyTotal: c.assemblyTotal,
+    kits: kits ?? c.kits,
+    kitSavings: c.kitSavings,
   );
+
+  // ── Ready-made kits (signed in only: the screens ask a guest to sign in first) ──────────────────────────────────────────────────
+
+  KitsRepository get _kits => ref.read(kitsRepositoryProvider);
+
+  /// Adds [quantity] of a kit; the server's cart (with the kit's line, price and saving) replaces the one shown.
+  Future<Cart> addKit(String kitId, {int quantity = 1}) async => _apply(await _kits.add(kitId, quantity));
+
+  /// A new number of kits on a line, shown at once; a refusal puts the old one back. Zero removes the line.
+  Future<void> setKitQuantity(String lineId, int quantity) async {
+    if (quantity <= 0) return removeKit(lineId);
+    final previous = state.value;
+    final line = previous?.kits.where((k) => k.id == lineId).firstOrNull;
+    if (previous != null && line != null) {
+      state = AsyncData(
+        _copy(
+          previous,
+          items: previous.items,
+          itemsCount: previous.itemsCount + (quantity - line.quantity),
+          kits: [for (final k in previous.kits) k.id == lineId ? k.withQuantity(quantity) : k],
+        ),
+      );
+    }
+    try {
+      await _apply(await _kits.update(lineId, quantity));
+    } catch (_) {
+      if (previous != null && ref.mounted) state = AsyncData(previous);
+      rethrow;
+    }
+  }
+
+  /// Takes a kit line out at once; a refusal puts it back.
+  Future<void> removeKit(String lineId) async {
+    final previous = state.value;
+    final line = previous?.kits.where((k) => k.id == lineId).firstOrNull;
+    if (previous != null && line != null) {
+      state = AsyncData(
+        _copy(
+          previous,
+          items: previous.items,
+          itemsCount: previous.itemsCount - line.quantity,
+          kits: [
+            for (final k in previous.kits)
+              if (k.id != lineId) k,
+          ],
+        ),
+      );
+    }
+    try {
+      await _apply(await _kits.remove(lineId));
+    } catch (_) {
+      if (previous != null && ref.mounted) state = AsyncData(previous);
+      rethrow;
+    }
+  }
 
   /// "Add assembly" / "Remove assembly" on a line. Shown at once; the server's cart (with the assembly total it worked out) replaces it.
   Future<void> setAssembly(String itemId, bool on) async {

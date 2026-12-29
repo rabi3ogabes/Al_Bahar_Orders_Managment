@@ -10,6 +10,7 @@ use App\Domain\Fulfillment\Services\DriverJobPresenter;
 use App\Domain\Fulfillment\Services\DriverLed;
 use App\Domain\Fulfillment\Services\DriverPosition;
 use App\Domain\Identity\Models\User;
+use App\Domain\Kits\Support\KitBlocks;
 use App\Domain\Orders\Enums\FulfillmentStatus as FS;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\OrderFulfillment;
@@ -331,7 +332,9 @@ class DispatchController extends ApiController
             'quantity' => max(0, (int) $i->quantity - (int) $i->quantity_cancelled),
             // The customer paid for assembly and installation at the door for this line: the branch sees it when it prepares the order, the driver when he delivers it.
             'assembly_ordered' => Assembly::placedFee($i) !== null,
-            'adjustment' => $i->adjustment_kind ? ['kind' => $i->adjustment_kind, 'original_quantity' => (int) ($i->original_quantity ?? $i->quantity)] : null])
+            'adjustment' => $i->adjustment_kind ? ['kind' => $i->adjustment_kind, 'original_quantity' => (int) ($i->original_quantity ?? $i->quantity)] : null,
+            // The ready-made kit the line belongs to (lines of one kit share `bundle_id`): the staff app shows them together under the kit name.
+            'kit' => KitBlocks::item($i)])
             ->filter(fn (array $r) => $r['quantity'] > 0)->values()->all();
     }
 }

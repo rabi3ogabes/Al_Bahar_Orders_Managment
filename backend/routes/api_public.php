@@ -78,6 +78,8 @@ Route::middleware(['auth:sanctum', 'customer'])->group(function () {
         Route::get('orders', 'index')->name('orders.index');
         Route::get('orders/active-progress', 'activeProgress')->name('orders.active-progress');
         Route::get('orders/{id}', 'show')->name('orders.show');
+        Route::get('orders/{id}/rating', [V1\Ratings\OrderRatingController::class, 'show'])->name('orders.rating.show');
+        Route::post('orders/{id}/rating', [V1\Ratings\OrderRatingController::class, 'store'])->middleware('throttle:20,1')->name('orders.rating.store');
         Route::get('orders/{id}/timeline', 'timeline')->name('orders.timeline');
         Route::get('orders/{id}/tracking', 'tracking')->name('orders.tracking');
         Route::post('orders/{id}/cancel', 'cancel')->name('orders.cancel');
@@ -101,6 +103,15 @@ Route::get('orders/{id}/delivery-proof/{proof}/photo', [V1\Commerce\DeliveryProo
 Route::controller(V1\Deals\DealController::class)->group(function () {
     Route::get('deals', 'index')->name('deals.index');
     Route::get('deals/{id}', 'show')->whereUuid('id')->name('deals.show');
+});
+
+// ── Ready-made kits (public list and page; the kit lines of the signed-in customer's cart): docs/api/KITS.md ──────────
+Route::get('kits', [V1\Kits\KitController::class, 'index'])->middleware('throttle:120,1')->name('kits.index');
+Route::get('kits/{idOrSlug}', [V1\Kits\KitController::class, 'show'])->where('idOrSlug', '[A-Za-z0-9\-]+')->middleware('throttle:120,1')->name('kits.show');
+Route::middleware(['auth:sanctum', 'customer'])->controller(V1\Kits\CartKitController::class)->group(function () {
+    Route::post('cart/kits', 'store')->middleware('throttle:60,1')->name('cart.kits.store');
+    Route::patch('cart/kits/{id}', 'update')->whereUuid('id')->middleware('throttle:60,1')->name('cart.kits.update');
+    Route::delete('cart/kits/{id}', 'destroy')->whereUuid('id')->middleware('throttle:60,1')->name('cart.kits.destroy');
 });
 
 // ── Auctions ──────────────────────────────────────────────────────────────────
@@ -161,6 +172,8 @@ Route::middleware(['auth:sanctum', 'customer'])->controller(V1\Engagement\StockA
     Route::post('me/stock-alerts', 'store')->middleware('throttle:30,1')->name('me.alerts.store');
     Route::delete('me/stock-alerts', 'destroy')->middleware('throttle:30,1')->name('me.alerts.destroy');
     Route::delete('me/stock-alerts/{id}', 'remove')->whereUuid('id')->middleware('throttle:30,1')->name('me.alerts.remove');
+    Route::delete('me/stock-alerts/products/{productId}', 'stopProduct')->whereUuid('productId')->middleware('throttle:30,1')->name('me.alerts.stop-product');
+    Route::post('me/stock-alerts/stop-all', 'stopAll')->middleware('throttle:10,1')->name('me.alerts.stop-all');
 });
 
 // ── Store apps: is an update available or required? (public, tiny, never cached) ─────────────────────────

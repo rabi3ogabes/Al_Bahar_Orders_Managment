@@ -113,7 +113,16 @@
             <th class="r">Total<span class="arl">{{ $ar('المجموع') }}</span></th>
         </tr></thead>
         <tbody>
-        @foreach ($s['items'] as $i)
+        @php $lastBundle = null; @endphp
+        {{-- Ordinary lines first, then each ready-made kit under its own name (its lines keep their own price, discount and total). --}}
+        @foreach (collect($s['items'])->sortBy(fn ($i) => $i['bundle_id'] ?? '')->values() as $i)
+            @if (! empty($i['bundle_id']) && $i['bundle_id'] !== $lastBundle)
+                @php
+                    $lastBundle = $i['bundle_id'];
+                    $kitName = $leadAr && ! empty($i['kit_name_ar']) ? $ar($i['kit_name_ar']) : ($i['kit_name_en'] ?? '');
+                @endphp
+                <tr class="kit"><td colspan="6" style="background:#f6f1e7"><b>Kit: {{ $kitName }} × {{ (int) ($i['kit_quantity'] ?? 1) }}</b> <span class="arl">{{ $ar('باقة جاهزة') }}</span></td></tr>
+            @endif
             @php
                 $primary = $leadAr && $i['name_ar'] ? $ar($i['name_ar']) : $i['name_en'];
                 $second = $leadAr ? $i['name_en'] : $ar($i['name_ar']);

@@ -9,12 +9,14 @@ import 'package:albahar_customer/core/widgets/skeleton.dart';
 import 'package:albahar_customer/core/widgets/state_views.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_line_text.dart';
 import 'package:albahar_customer/features/fawran/presentation/fawran_words.dart';
+import 'package:albahar_customer/features/kits/domain/kit_models.dart';
 import 'package:albahar_customer/features/orders/domain/order_models.dart';
 import 'package:albahar_customer/features/orders/presentation/carrier_label.dart';
 import 'package:albahar_customer/features/orders/presentation/state/order_providers.dart';
 import 'package:albahar_customer/features/orders/presentation/widgets/follow_up_cards.dart';
 import 'package:albahar_customer/features/orders/presentation/widgets/return_status_card.dart';
 import 'package:albahar_customer/features/orders/presentation/widgets/substitution_cards.dart';
+import 'package:albahar_customer/features/ratings/presentation/order_rating_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,6 +43,8 @@ class OrderSections extends StatelessWidget {
         if (justPlaced) _PlacedBanner(number: o.number),
         _Header(order: o),
         const Gap(AppSpace.lg),
+        // Once the order arrived: "How was your order?" (once; then a thank-you and the products left to review).
+        OrderRatingSection(order: o),
         // A payment that is still due comes first: the order waits for it.
         if (payment != null) ...[payment!, const Gap(AppSpace.md)],
         // A replacement the customer is asked about comes first: it waits for them.
@@ -58,7 +62,7 @@ class OrderSections extends StatelessWidget {
         const Gap(AppSpace.lg),
         if (o.fulfillments.isEmpty) ...[
           Text(l10n.orderItems, style: context.text.titleLarge),
-          for (final i in o.items) _ItemRow(item: i, order: o),
+          _ItemRows(items: o.items, order: o),
         ],
         if (o.address != null) ...[_AddressBlock(address: o.address!), const Gap(AppSpace.lg)],
         if (o.totals != null) _Totals(order: o),
@@ -211,7 +215,7 @@ class _FulfillmentCard extends StatelessWidget {
                 style: context.text.bodySmall,
               ),
             ),
-          for (final i in shown) _ItemRow(item: i, order: order),
+          _ItemRows(items: shown, order: order),
           if (f.delivery != null) _DeliveryTracking(info: f.delivery!),
           if (f.proof != null) DeliveredProofCard(proof: f.proof!),
           if (f.assembly != null) AssemblyLine(answer: f.assembly!),
@@ -293,6 +297,67 @@ class _DeliveryTracking extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// The lines of a parcel, with the products of each ready-made kit together under the kit's name (and what the kit saved).
+class _ItemRows extends StatelessWidget {
+  const _ItemRows({required this.items, required this.order});
+  final List<OrderItem> items;
+  final Order order;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final rows = groupByKit<OrderItem>(items, (i) => i.kit, kits: order.kits);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final row in rows)
+          switch (row) {
+            OrderLineRow<OrderItem>(:final item) => _ItemRow(item: item, order: order),
+            OrderKitRow<OrderItem>() => Padding(
+              key: ValueKey('order-kit-${row.bundleId}'),
+              padding: const EdgeInsets.only(top: AppSpace.xs),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    spacing: AppSpace.xs,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Icon(Icons.redeem_rounded, size: 18, color: p.brass),
+                      Text(l10n.kitOrderLabel(row.name), style: context.text.titleSmall),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text('× ${row.kits}', style: context.text.bodySmall?.copyWith(color: p.muted)),
+                      ),
+                      if (row.saving != null)
+                        StatusChip(
+                          label: l10n.kitOrderSaved(row.saving!.formatted),
+                          tone: StatusTone.success,
+                          dense: true,
+                        ),
+                    ],
+                  ),
+                  Container(
+                    margin: const EdgeInsetsDirectional.only(start: AppSpace.xs, top: 4),
+                    padding: const EdgeInsetsDirectional.only(start: AppSpace.sm),
+                    decoration: BoxDecoration(
+                      border: BorderDirectional(start: BorderSide(color: p.brass.withValues(alpha: 0.35), width: 2)),
+                    ),
+                    child: Column(
+                      children: [for (final i in row.items) _ItemRow(item: i, order: order)],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          },
+      ],
     );
   }
 }

@@ -6,6 +6,7 @@ use App\Domain\Branches\Models\Branch;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\Support\Assembly;
 use App\Domain\Deals\Data\LineDeal;
+use App\Domain\Kits\Data\KitLine;
 use App\Domain\Pricing\Data\EffectivePrice;
 use App\Support\Money;
 
@@ -21,6 +22,9 @@ final class QuoteLine
 
     /** The fee per unit of the assembly the customer chose for this line (null = none, not offered, or not a delivery). Set by QuoteService; never from the client. */
     public ?Money $assemblyFee = null;
+
+    /** The ready-made kit this component line belongs to (its share of the kit saving is inside `discount`); null for an ordinary line. Set by KitQuoter. */
+    public ?KitLine $kit = null;
 
     public function __construct(
         public readonly string $key,               // stable key: variantId|branchId

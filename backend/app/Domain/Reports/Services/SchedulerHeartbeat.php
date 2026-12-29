@@ -49,6 +49,7 @@ final class SchedulerHeartbeat
         'substitutions:expire' => 1,
         'orders:remind-unaccepted' => 1,
         'dispatch:watchdog' => 1,
+        'ratings:prompt' => 10, // "How was your order?" after delivery (docs/api/RATINGS.md)
     ];
 
     /** Tasks that run every few seconds write at most once per this many seconds (a heartbeat a minute is plenty to see them alive). */

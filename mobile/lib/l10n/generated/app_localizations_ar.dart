@@ -4418,4 +4418,220 @@ class AppLocalizationsAr extends AppLocalizations {
   String fawranTooManyTriesIn(int minutes) {
     return 'لقد حاولت عدة مرات. يُرجى المحاولة مرة أخرى بعد $minutes د.';
   }
+
+  @override
+  String get kitsEyebrow => 'باقات جاهزة';
+
+  @override
+  String get kitsHomeTitle => 'باقات جاهزة، أوفر معًا';
+
+  @override
+  String get kitsTitle => 'الباقات الجاهزة';
+
+  @override
+  String get kitsSubtitle => 'مجموعات مختارة بعناية من مستلزمات المنزل بسعر واحد أوفر، تصلكم كاملة من فرع واحد.';
+
+  @override
+  String get kitsSeeAll => 'كل الباقات';
+
+  @override
+  String get kitsProductTitle => 'وفّر أكثر مع باقة';
+
+  @override
+  String get kitsCategoryTitle => 'باقات لهذا القسم';
+
+  @override
+  String kitItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قطعة',
+      many: '$count قطعة',
+      few: '$count قطع',
+      two: 'قطعتان',
+      one: 'قطعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kitSavePercent(int percent) {
+    return 'وفّر $percent%';
+  }
+
+  @override
+  String kitSaveMoney(String amount) {
+    return 'وفّر $amount';
+  }
+
+  @override
+  String kitInsteadOf(String amount) {
+    return 'بدلًا من $amount';
+  }
+
+  @override
+  String get kitAdd => 'أضف الباقة';
+
+  @override
+  String get kitAdded => 'أُضيفت الباقة إلى سلتك';
+
+  @override
+  String get kitSoldOut => 'غير متوفرة في فرعكم حاليًا';
+
+  @override
+  String get kitLimitReached => 'وصلتم إلى الحد المسموح من هذه الباقة';
+
+  @override
+  String kitLimitPerCustomer(int count) {
+    return 'حتى $count لكل عميل';
+  }
+
+  @override
+  String get kitInside => 'محتويات الباقة';
+
+  @override
+  String kitEnds(String date) {
+    return 'ينتهي العرض $date';
+  }
+
+  @override
+  String get kitSignIn => 'سجّلوا الدخول لإضافة الباقة إلى سلتكم.';
+
+  @override
+  String get kitCartLabel => 'باقة';
+
+  @override
+  String kitCartSaving(String amount) {
+    return 'توفّرون $amount';
+  }
+
+  @override
+  String get kitIssueUnavailable => 'هذه الباقة لم تعد متوفرة. يرجى إزالتها.';
+
+  @override
+  String get kitIssueLimit => 'العدد أكبر من المسموح لهذه الباقة. يرجى تقليله.';
+
+  @override
+  String get kitIssueStock => 'الكمية المتوفرة لا تكفي لهذا العدد. يرجى تقليله.';
+
+  @override
+  String get kitPriceChanged => 'تغيّر سعر هذه الباقة منذ أضفتموها.';
+
+  @override
+  String get kitRemove => 'إزالة الباقة';
+
+  @override
+  String get kitNotFound => 'هذه الباقة لم تعد متوفرة';
+
+  @override
+  String get kitsEmpty => 'لا توجد باقات حاليًا';
+
+  @override
+  String get kitsEmptyMessage => 'نضيف باقات جديدة باستمرار. تصفحوا المتجر في الأثناء.';
+
+  @override
+  String kitOrderLabel(String name) {
+    return 'باقة: $name';
+  }
+
+  @override
+  String kitOrderSaved(String amount) {
+    return 'وفّرتم $amount';
+  }
+
+  @override
+  String get kitSavingsRow => 'الباقات';
+
+  @override
+  String get kitQuantity => 'عدد الباقات';
+
+  @override
+  String get rateTitle => 'كيف كانت تجربتكم مع الطلب؟';
+
+  @override
+  String get rateSubtitle => 'رأيكم يساعدنا على خدمتكم بشكل أفضل.';
+
+  @override
+  String get rateOrder => 'طلبكم';
+
+  @override
+  String rateDriver(String name) {
+    return 'السائق $name';
+  }
+
+  @override
+  String rateStars(int count) {
+    return '$count من 5';
+  }
+
+  @override
+  String get rateWord1 => 'سيئ جدًا';
+
+  @override
+  String get rateWord2 => 'سيئ';
+
+  @override
+  String get rateWord3 => 'مقبول';
+
+  @override
+  String get rateWord4 => 'جيد';
+
+  @override
+  String get rateWord5 => 'ممتاز';
+
+  @override
+  String get rateComment => 'هل تودّون إضافة شيء؟ (اختياري)';
+
+  @override
+  String get rateDriverComment => 'كلمة للسائق (اختياري)';
+
+  @override
+  String get rateSend => 'أرسل تقييمي';
+
+  @override
+  String get rateThanks => 'شكرًا لتقييمكم';
+
+  @override
+  String get rateThanksLow => 'نعتذر لأن التجربة لم تكن كما تستحقون. سيراجع فريقنا الأمر وقد يتواصل معكم.';
+
+  @override
+  String get rateThanksText => 'نقرأ كل تقييم، فهو يساعدنا على تقديم أفضل خدمة.';
+
+  @override
+  String get rateProducts => 'قيّموا ما اشتريتم';
+
+  @override
+  String get rateProductsText => 'كلمات قليلة منكم تساعد غيركم على الاختيار.';
+
+  @override
+  String get rateReview => 'اكتبوا مراجعة';
+
+  @override
+  String get rateReviewed => 'تمت المراجعة';
+
+  @override
+  String rateUntil(String date) {
+    return 'يمكنكم تقييم هذا الطلب حتى $date';
+  }
+
+  @override
+  String get ratePick => 'اختاروا عدد النجوم أولًا';
+
+  @override
+  String get alertFromWishlist => 'من قائمة المفضلة';
+
+  @override
+  String get alertsStopAll => 'إيقاف كل التنبيهات';
+
+  @override
+  String get alertsStopAllConfirm => 'هل تودّون إيقاف كل التنبيهات؟ سنتوقف أيضًا عن متابعة أسعار منتجات مفضلتكم.';
+
+  @override
+  String get alertsStopAllYes => 'نعم، أوقفها كلها';
+
+  @override
+  String get alertsStoppedAll => 'أُوقفت كل التنبيهات';
+
+  @override
+  String get alertsCalmNote => 'نرسل لكم رسالة واحدة في اليوم كحد أقصى عن تنبيهاتكم.';
 }

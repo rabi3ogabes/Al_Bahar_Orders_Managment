@@ -26,6 +26,11 @@ class StockAlert extends Model
 
     public const TYPES = [self::BACK_IN_STOCK, self::PRICE_DROP];
 
+    /** Who made the alert: the customer by hand, or the store watching the price of a wishlist product for them. */
+    public const FROM_CUSTOMER = 'customer';
+
+    public const FROM_WISHLIST = 'wishlist';
+
     protected $guarded = ['id'];
 
     protected $casts = ['notified_at' => 'immutable_datetime', 'expires_at' => 'immutable_datetime'];

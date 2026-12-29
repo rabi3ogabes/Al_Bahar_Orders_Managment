@@ -4,9 +4,11 @@ import 'package:albahar_customer/core/utils/json.dart';
 import 'package:albahar_customer/features/checkout/domain/checkout_models.dart';
 import 'package:albahar_customer/features/deals/domain/deal_lines.dart';
 import 'package:albahar_customer/features/fawran/domain/fawran_models.dart';
+import 'package:albahar_customer/features/kits/domain/kit_models.dart';
 import 'package:albahar_customer/features/orders/domain/claim_models.dart';
 import 'package:albahar_customer/features/orders/domain/follow_up_models.dart';
 import 'package:albahar_customer/features/orders/domain/substitution_models.dart';
+import 'package:albahar_customer/features/ratings/domain/rating_models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -159,6 +161,7 @@ class OrderItem {
     this.deal,
     this.returnableQuantity,
     this.assemblyAmount,
+    this.kit,
   });
   factory OrderItem.fromJson(JsonMap json) => OrderItem(
     id: asString(json['id']),
@@ -177,7 +180,11 @@ class OrderItem {
     deal: OrderLineDeal.maybe(json['deal']),
     returnableQuantity: asIntOrNull(json['returnable_quantity']),
     assemblyAmount: _positive(Money.lenient(asMapOrNull(json['assembly'])?['amount'])),
+    kit: OrderLineKit.maybe(json['kit']),
   );
+
+  /// The ready-made kit this line was bought in (null: bought on its own).
+  final OrderLineKit? kit;
 
   static Money? _positive(Money? m) => m != null && m.displayValue > 0 ? m : null;
 
@@ -596,6 +603,8 @@ class Order {
     this.offlineSwitch,
     this.canSharePaymentLink = false,
     this.fawran,
+    this.kits = const [],
+    this.rating,
   });
 
   factory Order.fromJson(JsonMap json) {
@@ -633,6 +642,48 @@ class Order {
     offlineSwitch: OfflinePaymentOption.maybe(json['offline_switch']),
     canSharePaymentLink: asBool(json['can_share_payment_link']),
     fawran: FawranInfo.maybe(json['fawran']),
+    kits: mapList(json['kits'], OrderKit.fromJson),
+    rating: OrderRatingCard.maybe(json['rating']),
+  );
+
+  /// One entry per ready-made kit bought (docs/api/KITS.md).
+  final List<OrderKit> kits;
+
+  /// Rating the order once it arrived (docs/api/RATINGS.md); null while ratings are switched off.
+  final OrderRatingCard? rating;
+
+  /// The same order with the rating card the server answered after the customer rated.
+  Order withRating(OrderRatingCard? card) => Order(
+    id: id,
+    number: number,
+    status: status,
+    items: items,
+    fulfillments: fulfillments,
+    statusLabel: statusLabel,
+    paymentStatus: paymentStatus,
+    paymentMethod: paymentMethod,
+    fulfillmentType: fulfillmentType,
+    placedAt: placedAt,
+    totals: totals,
+    address: address,
+    canCancel: canCancel,
+    canPay: canPay,
+    canReturn: canReturn,
+    canReview: canReview,
+    returnRequest: returnRequest,
+    returns: returns,
+    returnWindowUntil: returnWindowUntil,
+    substitutions: substitutions,
+    seq: seq,
+    wasAdjusted: wasAdjusted,
+    revisions: revisions,
+    discounts: discounts,
+    paymentDueAt: paymentDueAt,
+    offlineSwitch: offlineSwitch,
+    canSharePaymentLink: canSharePaymentLink,
+    fawran: fawran,
+    kits: kits,
+    rating: card,
   );
 
   final String id;
@@ -754,6 +805,8 @@ class Order {
       offlineSwitch: status == 'pending_payment' ? offlineSwitch : null,
       canSharePaymentLink: canSharePaymentLink && status == 'pending_payment',
       fawran: fawran?.withLive(orderStatus: status, paymentStatus: paymentStatus ?? this.paymentStatus),
+      kits: kits,
+      rating: rating,
     );
   }
 

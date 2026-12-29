@@ -26,6 +26,7 @@ import 'package:albahar_customer/features/checkout/presentation/promise_note.dar
 import 'package:albahar_customer/features/checkout/presentation/state/promise_providers.dart';
 import 'package:albahar_customer/features/checkout/presentation/total_action_bar.dart';
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_line_text.dart';
+import 'package:albahar_customer/features/kits/presentation/kit_widgets.dart';
 import 'package:albahar_customer/features/scan/presentation/widgets/scan_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -90,6 +91,7 @@ class CartScreen extends ConsumerWidget {
                           const Gap(AppSpace.md),
                           const GuestCartNoticeBanner(),
                           if (c.warnings.isNotEmpty || c.hasIssues) CartWarningsBanner(cart: c),
+                          for (final k in c.kits) CartKitLine(line: k),
                           for (final item in c.items) CartLine(item: item),
                           const CartSuggestionsStrip(),
                           const Gap(AppSpace.xs),
@@ -100,6 +102,12 @@ class CartScreen extends ConsumerWidget {
                               children: [
                                 SummaryRow(label: l10n.itemsCount(c.itemsCount), value: ''),
                                 SummaryRow(label: l10n.subtotal, value: c.subtotal.formatted, emphasize: true),
+                                if (c.kitSavings != null)
+                                  SummaryRow(
+                                    label: l10n.kitSavingsRow,
+                                    value: l10n.kitCartSaving(c.kitSavings!.formatted),
+                                    valueColor: context.palette.success,
+                                  ),
                                 if (c.dealSavings != null && !c.dealSavings!.isZero)
                                   SummaryRow(
                                     label: l10n.dealSavingsRow,

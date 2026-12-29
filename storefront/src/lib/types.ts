@@ -93,6 +93,10 @@ export interface Cart {
   deal_savings?: Money | null
   /** What the lines with assembly add to the total on delivery ("0.00" when none); the subtotal stays goods only. Absent from an older server. */
   assembly_total?: Money | null
+  /** Ready-made kits in the cart, one line per kit (docs/api/KITS.md); absent from an older server. */
+  kits?: import('./kitsCore').CartKit[]
+  /** What the kits save against their products bought one by one. */
+  kit_savings?: Money | null
 }
 
 /** One product's share of the extra delivery fee (`delivery_extras` of a quote). */
@@ -136,6 +140,8 @@ export interface OrderItem { id: string; product_id: string; variant_id: string;
   assembly?: { fee_each: Money; amount: Money } | null
   /** The deal this line got (`{ deal_id, name, units, unit_savings }`), a snapshot; read with `orderLineDeal`. */
   deal?: unknown
+  /** The ready-made kit this line was bought in (null: bought on its own). */
+  kit?: import('./kitsCore').OrderLineKit | null
 }
 /** What the branch did to one line while preparing the order (see docs/api/ORDER_ADJUSTMENTS.md). */
 export interface ItemAdjustment { kind: 'reduced' | 'removed' | 'replaced' | 'replacement'; original_quantity: number; original_name?: string | null; reason_code?: string | null; reason_label?: string | null; replaces_name?: string | null; replaced_by_name?: string | null }
@@ -153,6 +159,10 @@ export interface OrderDetail extends OrderSummary {
   can_share_payment_link?: boolean
   /** A Fawran bank transfer order: where the transfer stands, where to send it and what can be done (docs/api/FAWRAN.md). Read with `readFawran`. */
   fawran?: import('./fawran').FawranInfo | null
+  /** One entry per ready-made kit bought (docs/api/KITS.md). */
+  kits?: import('./kitsCore').OrderKit[]
+  /** Rating the order after it arrived (docs/api/RATINGS.md); null when ratings are off. */
+  rating?: import('./ratingsCore').RatingCard | null
   [k: string]: unknown
 }
 export interface TimelineEvent { kind: string; status: string; label: string; fulfillment_id: string | null; at: string }

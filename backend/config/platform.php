@@ -93,7 +93,7 @@ return [
     // amount; no customer gets more than `max_price_pushes_per_week` of them; nothing goes out in the quiet hours (Qatar time; both empty = no quiet hours).
     'alerts' => [
         'back_in_stock_enabled' => true,
-        'price_drop_enabled' => false,
+        'price_drop_enabled' => true,
         'price_drop_percent' => 5,
         'price_drop_min_amount' => '5.00',
         'max_price_pushes_per_week' => 3,

@@ -4351,4 +4351,213 @@ class AppLocalizationsEn extends AppLocalizations {
   String fawranTooManyTriesIn(int minutes) {
     return 'You’ve tried a few times. Please try again in $minutes min.';
   }
+
+  @override
+  String get kitsEyebrow => 'Ready-made kits';
+
+  @override
+  String get kitsHomeTitle => 'Ready-made kits, better together';
+
+  @override
+  String get kitsTitle => 'Ready-made kits';
+
+  @override
+  String get kitsSubtitle =>
+      'Hand-picked sets of home essentials at one better price, delivered together from one branch.';
+
+  @override
+  String get kitsSeeAll => 'All kits';
+
+  @override
+  String get kitsProductTitle => 'Save more with a kit';
+
+  @override
+  String get kitsCategoryTitle => 'Kits for this aisle';
+
+  @override
+  String kitItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return '$_temp0';
+  }
+
+  @override
+  String kitSavePercent(int percent) {
+    return 'Save $percent%';
+  }
+
+  @override
+  String kitSaveMoney(String amount) {
+    return 'Save $amount';
+  }
+
+  @override
+  String kitInsteadOf(String amount) {
+    return 'Instead of $amount';
+  }
+
+  @override
+  String get kitAdd => 'Add kit';
+
+  @override
+  String get kitAdded => 'Kit added to your cart';
+
+  @override
+  String get kitSoldOut => 'Not available at your branch right now';
+
+  @override
+  String get kitLimitReached => 'You have the most of this kit allowed';
+
+  @override
+  String kitLimitPerCustomer(int count) {
+    return 'Up to $count per customer';
+  }
+
+  @override
+  String get kitInside => 'In this kit';
+
+  @override
+  String kitEnds(String date) {
+    return 'Offer ends $date';
+  }
+
+  @override
+  String get kitSignIn => 'Sign in to add a kit to your cart.';
+
+  @override
+  String get kitCartLabel => 'Kit';
+
+  @override
+  String kitCartSaving(String amount) {
+    return 'You save $amount';
+  }
+
+  @override
+  String get kitIssueUnavailable => 'This kit is no longer available. Please remove it.';
+
+  @override
+  String get kitIssueLimit => 'More than you can buy of this kit. Please lower the number.';
+
+  @override
+  String get kitIssueStock => 'Not enough in stock for this many. Please lower the number.';
+
+  @override
+  String get kitPriceChanged => 'The price of this kit has changed since you added it.';
+
+  @override
+  String get kitRemove => 'Remove kit';
+
+  @override
+  String get kitNotFound => 'This kit is no longer available';
+
+  @override
+  String get kitsEmpty => 'No kits right now';
+
+  @override
+  String get kitsEmptyMessage => 'New kits arrive often. Have a look around the shop meanwhile.';
+
+  @override
+  String kitOrderLabel(String name) {
+    return 'Kit: $name';
+  }
+
+  @override
+  String kitOrderSaved(String amount) {
+    return 'Saved $amount';
+  }
+
+  @override
+  String get kitSavingsRow => 'Kits';
+
+  @override
+  String get kitQuantity => 'Number of kits';
+
+  @override
+  String get rateTitle => 'How was your order?';
+
+  @override
+  String get rateSubtitle => 'Your opinion helps us serve you better.';
+
+  @override
+  String get rateOrder => 'Your order';
+
+  @override
+  String rateDriver(String name) {
+    return 'Your driver $name';
+  }
+
+  @override
+  String rateStars(int count) {
+    return '$count out of 5';
+  }
+
+  @override
+  String get rateWord1 => 'Very poor';
+
+  @override
+  String get rateWord2 => 'Poor';
+
+  @override
+  String get rateWord3 => 'Okay';
+
+  @override
+  String get rateWord4 => 'Good';
+
+  @override
+  String get rateWord5 => 'Excellent';
+
+  @override
+  String get rateComment => 'Anything to add? (optional)';
+
+  @override
+  String get rateDriverComment => 'A word for the driver (optional)';
+
+  @override
+  String get rateSend => 'Send my rating';
+
+  @override
+  String get rateThanks => 'Thank you for your rating';
+
+  @override
+  String get rateThanksLow => 'We are sorry it was not perfect. Our team will look into it and may contact you.';
+
+  @override
+  String get rateThanksText => 'We read every rating. It helps us keep our service at its best.';
+
+  @override
+  String get rateProducts => 'Rate what you bought';
+
+  @override
+  String get rateProductsText => 'A few words help other customers choose.';
+
+  @override
+  String get rateReview => 'Write a review';
+
+  @override
+  String get rateReviewed => 'Reviewed';
+
+  @override
+  String rateUntil(String date) {
+    return 'You can rate this order until $date';
+  }
+
+  @override
+  String get ratePick => 'Choose the stars first';
+
+  @override
+  String get alertFromWishlist => 'From your wishlist';
+
+  @override
+  String get alertsStopAll => 'Stop all alerts';
+
+  @override
+  String get alertsStopAllConfirm => 'Stop every alert? We will also stop watching the prices of your wishlist.';
+
+  @override
+  String get alertsStopAllYes => 'Yes, stop all';
+
+  @override
+  String get alertsStoppedAll => 'All alerts stopped';
+
+  @override
+  String get alertsCalmNote => 'We send you at most one message a day about your alerts.';
 }

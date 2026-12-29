@@ -9,6 +9,7 @@ import { parseMoney } from './deliveryFee';
 import { money } from './format';
 import type { Cart, Money, Price, ProductCard, Variant } from './types';
 import type { DealBlock } from './deals';
+import { cartCount, type CartKit } from './kitsCore';
 
 /** One cart row, whether it lives on the server (signed in) or in this browser (guest). `key` is the variant id. */
 export interface Line {
@@ -29,6 +30,14 @@ const priceOf = (unit: Money): Price => ({ regular: unit, sale: null, final: uni
 
 interface Ctx {
   lines: Line[]; count: number; subtotal: Money; loading: boolean; cart: Cart | null
+  /** Ready-made kits in the cart (signed in only: a guest is asked to sign in first). */
+  kits: CartKit[]
+  /** Nothing to check out: no product lines and no kits. */
+  empty: boolean
+  /** Adds kits; false when the visitor has to sign in first (nothing was sent). Opens the cart panel unless `open: false`. */
+  addKit: (kitId: string, qty?: number, opts?: { open?: boolean }) => Promise<boolean>
+  setKitQty: (row: CartKit, qty: number) => Promise<void>
+  removeKit: (row: CartKit) => Promise<void>
   /** What the lines that chose assembly add on delivery; null when none did. The subtotal stays goods only. */
   assemblyTotal: Money | null
   /** Adds to the cart and (unless `open: false`) opens the cart panel. Updates the badge and the panel at once; the server answers later and a failure rolls back with a toast.
@@ -129,7 +138,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }));
   }, [user, server.data, guest, fmt]);
 
-  const count = lines.reduce((n, l) => n + l.qty, 0);
+  const kits = useMemo<CartKit[]>(() => (user ? server.data?.kits ?? [] : []), [user, server.data]);
+  const count = cartCount(lines.reduce((n, l) => n + l.qty, 0), kits);
   // What assembly adds (the server's figure for a signed-in cart; worked out from the rows in a guest's browser). Zero is "none".
   const assemblyTotal = useMemo<Money | null>(() => {
     const m = user && server.data ? server.data.assembly_total ?? null : guestAssemblyTotal(guest, fmt);
@@ -165,8 +175,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (open) setDrawer(true);
   };
 
+  const kitRows = (c: Cart | null, fn: (rows: CartKit[]) => CartKit[]): Cart | null => (c ? { ...c, kits: fn(c.kits ?? []) } : c);
+
   const value: Ctx = {
     lines, count, subtotal, loading: !!user && server.isLoading && !server.data, cart: server.data ?? null, drawer, adding: writing > 0, lastAdded, opener,
+    kits, empty: lines.length === 0 && kits.length === 0,
+    addKit: async (kitId, qty = 1, opts) => {
+      if (!user) return false;
+      keepFocus();
+      await write((c) => c, async () => (await post<{ data: Cart }>('/cart/kits', { kit_id: kitId, quantity: qty })).data).catch((e) => { fail(e); throw e; });
+      setLastAdded(null);
+      if (opts?.open !== false) setDrawer(true);
+      return true;
+    },
+    setKitQty: async (row, qty) => {
+      if (!user) return;
+      write((c) => kitRows(c, (rows) => (qty <= 0 ? rows.filter((r) => r.id !== row.id) : rows.map((r) => (r.id === row.id ? { ...r, quantity: qty } : r)))),
+        async () => (await (qty <= 0 ? del<{ data: Cart }>(`/cart/kits/${row.id}`) : patch<{ data: Cart }>(`/cart/kits/${row.id}`, { quantity: qty }))).data).catch(fail);
+    },
+    removeKit: async (row) => {
+      if (!user) return;
+      write((c) => kitRows(c, (rows) => rows.filter((r) => r.id !== row.id)), async () => (await del<{ data: Cart }>(`/cart/kits/${row.id}`)).data).catch(fail);
+    },
     openDrawer: () => { keepFocus(); setLastAdded(null); setDrawer(true); },
     reveal: () => setDrawer(true),
     closeDrawer: () => setDrawer(false),

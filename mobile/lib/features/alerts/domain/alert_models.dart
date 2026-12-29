@@ -24,15 +24,30 @@ enum AlertType {
 /// (the owner switches them on), so a choice that cannot fire is never shown.
 @immutable
 class AlertsConfig {
-  const AlertsConfig({this.backInStock = true, this.priceDrop = false});
+  const AlertsConfig({
+    this.backInStock = true,
+    this.priceDrop = false,
+    this.wishlistWatch = false,
+    this.dailyDigest = false,
+  });
 
-  factory AlertsConfig.fromJson(JsonMap json) =>
-      AlertsConfig(backInStock: asBool(json['back_in_stock'], true), priceDrop: asBool(json['price_drop']));
+  factory AlertsConfig.fromJson(JsonMap json) => AlertsConfig(
+    backInStock: asBool(json['back_in_stock'], true),
+    priceDrop: asBool(json['price_drop']),
+    wishlistWatch: asBool(json['wishlist_watch']),
+    dailyDigest: asBool(json['daily_digest']),
+  );
 
   static const fallback = AlertsConfig();
 
   final bool backInStock;
   final bool priceDrop;
+
+  /// Products saved to the wishlist are watched for a price drop without asking (docs/api/STOCK_ALERTS.md).
+  final bool wishlistWatch;
+
+  /// Several alerts of a day arrive as one calm message (false until the server says so, so "My alerts" never promises it wrongly).
+  final bool dailyDigest;
 }
 
 /// What a line of "My alerts" says: what the alert waits for, or what already happened.
@@ -55,6 +70,7 @@ class StockAlert {
     this.currentPrice,
     this.since,
     this.expiresAt,
+    this.source = 'customer',
   });
 
   factory StockAlert.fromJson(JsonMap json) {
@@ -75,6 +91,7 @@ class StockAlert {
       inStock: asBool(json['in_stock']),
       since: asDate(json['since']),
       expiresAt: asDate(json['expires_at']),
+      source: asStringOrNull(json['source']) ?? 'customer',
     );
   }
 
@@ -94,6 +111,12 @@ class StockAlert {
   final bool inStock;
   final DateTime? since;
   final DateTime? expiresAt;
+
+  /// `customer` (asked on the product page) or `wishlist` (the price of a saved product, watched on its own).
+  final String source;
+
+  /// Watched because the product is on the wishlist: it goes when the product leaves the wishlist.
+  bool get fromWishlist => source == 'wishlist';
 
   AlertStatus get status => type == AlertType.backInStock
       ? (inStock ? AlertStatus.availableNow : AlertStatus.waitingStock)

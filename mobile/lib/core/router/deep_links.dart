@@ -14,6 +14,9 @@
 ///   albahar://loyalty                  …/app/loyalty
 ///   albahar://deals                    …/app/deals
 ///   albahar://deals/{id}               …/app/deals/{id}
+///   albahar://kits                     …/app/kits
+///   albahar://kits/{slug}              …/app/kits/{slug}
+///   albahar://alerts                   …/app/alerts
 ///   albahar://my-auctions              …/app/my-auctions
 ///   albahar://scan                     …/app/scan
 library;
@@ -34,6 +37,9 @@ abstract final class DeepLinks {
     RegExp(r'^/auctions$'),
     RegExp(r'^/categories/[^/]+$'),
     RegExp(r'^/categories$'),
+    RegExp(r'^/kits/[^/]+$'),
+    RegExp(r'^/kits$'),
+    RegExp(r'^/alerts$'),
     RegExp(r'^/deals/[^/]+$'),
     RegExp(r'^/deals$'),
     RegExp(r'^/payments/[^/]+/return$'),

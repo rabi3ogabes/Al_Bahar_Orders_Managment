@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from './lib/api';
 import { AuthProvider } from './lib/auth';
@@ -33,6 +33,8 @@ const AuctionPage = lazy(() => import('./pages/Auctions').then((m) => ({ default
 const LotPage = lazy(() => import('./pages/Auctions').then((m) => ({ default: m.LotPage })));
 const DealsPage = lazy(() => import('./pages/Deals').then((m) => ({ default: m.DealsPage })));
 const DealPage = lazy(() => import('./pages/Deals').then((m) => ({ default: m.DealPage })));
+const KitsPage = lazy(() => import('./pages/Kit').then((m) => ({ default: m.KitsPage })));
+const KitPage = lazy(() => import('./pages/Kit'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -76,6 +78,9 @@ export default function App() {
                               <Route path="orders/:id" element={<Order />} />
                               <Route path="deals" element={<DealsPage />} />
                               <Route path="deals/:id" element={<DealPage />} />
+                              <Route path="kits" element={<KitsPage />} />
+                              <Route path="kits/:slug" element={<KitPage />} />
+                              <Route path="alerts" element={<Navigate to="/account/alerts" replace />} />
                               <Route path="auctions" element={<AuctionList />} />
                               <Route path="auctions/lots/:lotId" element={<LotPage />} />
                               <Route path="auctions/:id" element={<AuctionPage />} />
@@ -92,6 +97,7 @@ export default function App() {
                                 <Route path="notifications" element={<Notifications />} />
                                 <Route path="support" element={<Support />} />
                                 <Route path="profile" element={<Profile />} />
+                                <Route path="alerts" element={<Overview />} />
                               </Route>
                               <Route path="*" element={<NotFound />} />
                             </Route>

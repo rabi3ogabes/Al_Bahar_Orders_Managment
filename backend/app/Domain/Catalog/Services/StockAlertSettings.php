@@ -26,7 +26,7 @@ final class StockAlertSettings
     /** @param  'back_in_stock'|'price_drop'  $type */
     public function enabled(string $type): bool
     {
-        return (bool) $this->settings->get('alerts.'.$type.'_enabled', $type === 'back_in_stock');
+        return (bool) $this->settings->get('alerts.'.$type.'_enabled', true); // both on unless the owner switches one off
     }
 
     /** A price must fall by at least this many percent of what the customer last saw. */
@@ -68,12 +68,14 @@ final class StockAlertSettings
      * What the apps may know without signing in: which alerts the store offers and how big a drop has to be, so the "Tell me if the price drops" choice is
      * only shown when it can ever fire.
      *
-     * @return array{back_in_stock: bool, price_drop: bool, price_drop_percent: int, price_drop_min_amount: string}
+     * @return array{back_in_stock: bool, price_drop: bool, price_drop_percent: int, price_drop_min_amount: string, wishlist_watch: bool, daily_digest: bool}
      */
     public function forApi(): array
     {
         return ['back_in_stock' => $this->enabled('back_in_stock'), 'price_drop' => $this->enabled('price_drop'),
-            'price_drop_percent' => $this->dropPercent(), 'price_drop_min_amount' => $this->minAmount()->toDecimal()];
+            'price_drop_percent' => $this->dropPercent(), 'price_drop_min_amount' => $this->minAmount()->toDecimal(),
+            'wishlist_watch' => $this->enabled('price_drop') && (bool) $this->settings->get(StockAlertDigest::WISHLIST, true),
+            'daily_digest' => (bool) $this->settings->get(StockAlertDigest::DAILY, true)];
     }
 
     /** @param  array{0: int, 1: int}  $range */

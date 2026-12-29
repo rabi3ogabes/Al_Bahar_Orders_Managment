@@ -1,5 +1,6 @@
 import 'package:albahar_customer/core/router/app_shell.dart';
 import 'package:albahar_customer/core/router/deep_links.dart';
+import 'package:albahar_customer/features/alerts/presentation/alerts_screen.dart';
 import 'package:albahar_customer/features/auctions/presentation/auction_detail_screen.dart';
 import 'package:albahar_customer/features/auctions/presentation/auctions_screen.dart';
 import 'package:albahar_customer/features/auctions/presentation/lot_screen.dart';
@@ -22,6 +23,7 @@ import 'package:albahar_customer/features/deals/presentation/deal_detail_screen.
 import 'package:albahar_customer/features/deals/presentation/deals_screen.dart';
 import 'package:albahar_customer/features/fawran/presentation/fawran_payment_screen.dart';
 import 'package:albahar_customer/features/home/presentation/home_screen.dart';
+import 'package:albahar_customer/features/kits/presentation/kit_screen.dart';
 import 'package:albahar_customer/features/notifications/presentation/notifications_screen.dart';
 import 'package:albahar_customer/features/onboarding/presentation/onboarding_screens.dart';
 import 'package:albahar_customer/features/onboarding/presentation/state/onboarding_state.dart';
@@ -69,6 +71,7 @@ const protectedPrefixes = <String>[
   '/checkout',
   '/orders',
   '/wishlist',
+  '/alerts',
   '/notifications',
   '/profile',
   '/addresses',
@@ -310,6 +313,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/wishlist', builder: (_, _) => const WishlistScreen()),
+      GoRoute(path: '/alerts', builder: (_, _) => const AlertsPage()),
+      // Ready-made kits: every kit, and one kit's page (by slug or id).
+      GoRoute(
+        path: '/kits',
+        builder: (_, _) => const KitsScreen(),
+        routes: [
+          GoRoute(
+            path: ':slug',
+            builder: (_, s) => KitScreen(slug: s.pathParameters['slug']!),
+          ),
+        ],
+      ),
       GoRoute(
         path: '/my-auctions',
         builder: (_, s) => MyAuctionsScreen(initialTab: s.uri.queryParameters['tab']),

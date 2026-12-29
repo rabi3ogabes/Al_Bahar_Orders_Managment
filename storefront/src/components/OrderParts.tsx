@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import QRCode from 'qrcode';
-import { Clock, Flame, MapPin, PackageCheck, Phone, Store, Truck } from 'lucide-react';
+import { Clock, Flame, Gift, MapPin, PackageCheck, Phone, Store, Truck } from 'lucide-react';
 import { api, ApiError, get, post, uuid } from '../lib/api';
 import { useCart } from '../lib/cart';
 import { useI18n } from '../lib/i18n';
 import { useLivePoll } from '../lib/realtime';
 import { useToast } from '../lib/toast';
-import { cx, mapsHref, money, telHref } from '../lib/format';
+import { cx, mapsHref, money, moneyShort, telHref } from '../lib/format';
 import { orderDealSavings, orderLineDeal } from '../lib/deals';
 import { invoiceFailure } from '../lib/invoice';
 import { paymentStatusKey } from '../lib/payReasons';
@@ -16,6 +16,7 @@ import type { OrderDetail, PaymentAction, TimelineEvent } from '../lib/types';
 import { Alert, Badge, Pic, Select, Skeleton, Textarea } from './ui';
 import { ConfirmDialog } from './Dialogs';
 import { AssemblyLine, DeliveredProof } from './FollowUps';
+import { groupOrderItems } from '../lib/kitsCore';
 
 /** The pieces of an order, shared by the order page (/orders/:id) and the order side window (?order=<id>). */
 
@@ -190,7 +191,7 @@ export function OrderChangesNotice({ o }: { o: OrderDetail }) {
 }
 
 export function FulfillmentCard({ o, f, compact }: { o: OrderDetail; f: OrderDetail['fulfillments'][number]; compact?: boolean }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <section className={card(compact)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -199,7 +200,15 @@ export function FulfillmentCard({ o, f, compact }: { o: OrderDetail; f: OrderDet
       </div>
       {f.slot && <p className="mt-2 flex items-center gap-2 text-sm text-ink-soft"><Clock size={15} className="text-brass" /><bdi>{f.slot.date} · {f.slot.starts_at}–{f.slot.ends_at}</bdi></p>}
       <ul className="mt-4 divide-y divide-line">
-        {o.items.filter((i) => i.fulfillment_id === f.id).map((i) => <ItemRow key={i.id} i={i} compact={compact} />)}
+        {groupOrderItems(o.items.filter((i) => i.fulfillment_id === f.id), o.kits ?? []).map((row) => row.kind === 'item'
+          ? <ItemRow key={row.item.id} i={row.item} compact={compact} />
+          : (
+            <li key={row.bundleId} className="py-3" data-testid="order-kit">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold"><Gift size={15} className="text-brass" />{t('kits.order_label', { name: row.name })}<span className="font-normal text-muted">{t('kits.order_count', { n: row.kits })}</span>
+                {row.saving && <Badge tone="success">{t('kits.order_saving', { p: moneyShort(row.saving, locale) })}</Badge>}</p>
+              <ul className="ms-2 mt-1 divide-y divide-line border-s-2 border-brass/30 ps-3">{row.items.map((i) => <ItemRow key={i.id} i={i} compact />)}</ul>
+            </li>
+          ))}
       </ul>
       <div className="mt-1 flex flex-wrap gap-x-5 text-sm">
         {f.delivery?.driver_phone && <a href={telHref(f.delivery.driver_phone)} className="flex min-h-11 items-center gap-1.5 font-medium text-brass-deep hover:underline" data-testid="call-driver"><Truck size={14} />{f.delivery.driver_name ? t('order.call_driver_named', { n: f.delivery.driver_name }) : t('order.call_driver')}</a>}

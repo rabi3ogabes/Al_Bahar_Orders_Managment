@@ -105,6 +105,7 @@ Route::get('auction-lots/{lot}/console', Admin\Auctions\AuctionConsole::class)->
 Route::get('promotions', Admin\Marketing\PromotionIndex::class)->middleware('permission:marketing.view')->name('promotions.index');
 Route::get('offer-return', Admin\Marketing\OfferReturnPage::class)->middleware('permission:marketing.view')->name('offer-return.index');
 Route::get('deals', Admin\Marketing\DealIndex::class)->middleware('permission:marketing.view')->name('deals.index');
+Route::get('kits', Admin\Kits\KitIndex::class)->middleware('permission:kits.view')->name('kits.index');
 Route::get('journeys', Admin\Marketing\JourneyIndex::class)->middleware('permission:marketing.view')->name('journeys.index');
 Route::get('messages', Admin\Messaging\MessageHistory::class)->middleware('permission:notifications.view')->name('messages.index');
 Route::get('referrals', Admin\Marketing\ReferralIndex::class)->middleware('permission:marketing.view')->name('referrals.index');
@@ -136,5 +137,6 @@ Route::get('daily-close/print', [DailyClosePrintController::class, 'show'])->mid
 Route::get('owner-pack', Admin\Insights\OwnerPackPage::class)->middleware('permission:settings.view')->name('owner-pack.index');
 // The branch and driver scorecard (docs/guides/BRANCH_AND_DRIVER_SCORECARD.md): reports.view, limited on the server to the viewer's own branches.
 Route::get('scorecard', Admin\Insights\ScorecardPage::class)->middleware('permission:reports.view')->name('scorecard.index');
+Route::get('ratings', Admin\Ratings\RatingIndex::class)->middleware('permission:ratings.view')->name('ratings.index');
 Route::get('exports', Admin\Insights\ExportIndex::class)->middleware('permission:reports.export')->name('exports.index');
 Route::get('exports/{export}/download', [DocumentController::class, 'export'])->middleware('permission:reports.export')->name('exports.download');

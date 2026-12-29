@@ -24,6 +24,7 @@ import 'package:albahar_customer/features/home/presentation/buy_again_section.da
 import 'package:albahar_customer/features/home/presentation/home_link_opener.dart';
 import 'package:albahar_customer/features/home/presentation/home_slider.dart';
 import 'package:albahar_customer/features/home/presentation/season_banner.dart';
+import 'package:albahar_customer/features/kits/presentation/kit_widgets.dart';
 import 'package:albahar_customer/features/notifications/presentation/notifications_screen.dart';
 import 'package:albahar_customer/features/notifications/presentation/state/notifications_controller.dart';
 import 'package:albahar_customer/features/orders/presentation/state/order_providers.dart';
@@ -74,6 +75,7 @@ class HomeScreen extends ConsumerWidget {
                     const SliverToBoxAdapter(child: SeasonBanner()),
                     const SliverToBoxAdapter(child: ActiveOrderCard()),
                     const SliverToBoxAdapter(child: HomeDealsStrip()),
+                    const SliverToBoxAdapter(child: KitsShelf()),
                     for (final s in freshSectionOrder(data.sections))
                       SliverToBoxAdapter(
                         child: HomeSectionView(key: ValueKey(s.id), section: s),
@@ -87,6 +89,7 @@ class HomeScreen extends ConsumerWidget {
                   const SliverToBoxAdapter(child: ActiveOrderCard()),
                   const SliverToBoxAdapter(child: HomeDealsStrip()),
                   const SliverToBoxAdapter(child: BuyAgainSection()),
+                  const SliverToBoxAdapter(child: KitsShelf()),
                   for (final s in data.sections)
                     SliverToBoxAdapter(
                       child: HomeSectionView(key: ValueKey(s.id), section: s),
