@@ -8,6 +8,7 @@ import { useToast } from '../lib/toast';
 import { get } from '../lib/api';
 import { cx, moneyShort } from '../lib/format';
 import { useDesign } from '../lib/brand';
+import { useProductBrandVisible } from '../lib/appConfig';
 import type { ProductCard as P, ProductDetail } from '../lib/types';
 import { Badge, Pic, Rating } from './ui';
 import { useUrlOverlay } from '../lib/useUrlOverlay';
@@ -19,6 +20,7 @@ const BADGE_TONE: Record<string, 'brass' | 'ink' | 'danger' | 'success'> = { new
 export function ProductCard({ p, priority }: { p: P; priority?: boolean }) {
   const { t, locale } = useI18n();
   const { layout } = useDesign();
+  const showBrand = useProductBrandVisible();
   const wl = useWishlist();
   const cart = useCart();
   const toast = useToast();
@@ -60,7 +62,7 @@ export function ProductCard({ p, priority }: { p: P; priority?: boolean }) {
       <article className="fx-card fx-hover group relative flex h-full flex-col p-2.5 sm:p-3">
         <Link to={`/products/${p.slug}`} className="flex h-full flex-col">
           <div className="relative overflow-hidden rounded-[var(--r-ctl)]">
-            <Pic src={p.image?.thumb_url} alt={p.image?.alt ?? p.name} label={p.brand?.name} eager={priority} ratio="1/1" />
+            <Pic src={p.image?.thumb_url} alt={p.image?.alt ?? p.name} label={showBrand ? p.brand?.name : undefined} eager={priority} ratio="1/1" />
             <div className="absolute start-2 top-2 flex flex-col items-start gap-1">
               {badges.map((b) => <Badge key={b} tone={BADGE_TONE[b]}>{t(`badge.${b}`)}</Badge>)}
             </div>
@@ -69,7 +71,7 @@ export function ProductCard({ p, priority }: { p: P; priority?: boolean }) {
           </div>
           <div className="flex flex-1 flex-col px-1.5 pt-3">
             <DealCardMeta p={p} className="mb-2" />
-            {p.brand && <p className="truncate text-[12px] text-muted">{p.brand.name}</p>}
+            {showBrand && p.brand && <p className="truncate text-[12px] text-muted">{p.brand.name}</p>}
             <h3 className="mt-0.5 line-clamp-2 min-h-[2.5em] text-[15px] font-semibold leading-[1.25]">{p.name}</h3>
             <div className="mt-1 h-4">{p.rating.count > 0 && <Rating value={p.rating.average} count={p.rating.count} size={12} />}</div>
             <div className="mt-auto flex items-end justify-between gap-2 pt-2">
@@ -99,7 +101,7 @@ export function ProductCard({ p, priority }: { p: P; priority?: boolean }) {
     <article className="group relative">
       <Link to={`/products/${p.slug}`} className="block">
         <div className="relative overflow-hidden rounded-[20px]">
-          <Pic src={p.image?.thumb_url} alt={p.image?.alt ?? p.name} label={p.brand?.name} eager={priority} />
+          <Pic src={p.image?.thumb_url} alt={p.image?.alt ?? p.name} label={showBrand ? p.brand?.name : undefined} eager={priority} />
           <div className="absolute start-3 top-3 flex flex-col items-start gap-1.5">
             {badges.map((b) => <Badge key={b} tone={BADGE_TONE[b]}>{t(`badge.${b}`)}</Badge>)}
           </div>
@@ -114,7 +116,7 @@ export function ProductCard({ p, priority }: { p: P; priority?: boolean }) {
         </div>
         <div className="px-1 pt-3.5">
           <DealCardMeta p={p} className="mb-2.5" />
-          {p.brand && <p className="eyebrow !text-[10px] !tracking-[0.16em] text-muted">{p.brand.name}</p>}
+          {showBrand && p.brand && <p className="eyebrow !text-[10px] !tracking-[0.16em] text-muted">{p.brand.name}</p>}
           <h3 className="mt-0.5 line-clamp-2 min-h-[2.6em] text-[19px] leading-[1.25]">{p.name}</h3>
           <div className="mt-1.5 flex items-center justify-between gap-2">
             <DealPriceTag p={p} price={p.price} size="sm" />

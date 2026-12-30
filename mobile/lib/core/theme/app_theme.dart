@@ -261,12 +261,12 @@ abstract final class AppTheme {
         selectedColor: navy,
         side: BorderSide(color: ext.line),
         shape: const StadiumBorder(),
-        labelStyle: WidgetStateTextStyle.resolveWith(
-          (states) => (text.labelMedium ?? const TextStyle()).copyWith(
-            color: states.contains(WidgetState.selected) ? onNavy : ink,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0,
-          ),
+        // The chip resolves only the label's colour per state (a state-dependent text style is read as a plain style whose
+        // colour is empty, which left unselected labels white on a white chip), so the state lives in the colour.
+        labelStyle: (text.labelMedium ?? const TextStyle()).copyWith(
+          color: WidgetStateColor.resolveWith((states) => states.contains(WidgetState.selected) ? onNavy : ink),
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0,
         ),
         padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.xs),
         showCheckmark: false,

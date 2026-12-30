@@ -169,7 +169,7 @@ void main() {
       'badges': ['sale'],
     });
 
-    testWidgets('shows brand, name, price and sale badge', (t) async {
+    testWidgets('shows name, price and sale badge; the brand only when the dashboard switch shows it', (t) async {
       await t.pumpWidget(
         wrapApp(
           SizedBox(
@@ -179,10 +179,21 @@ void main() {
         ),
       );
       await t.pump();
-      expect(find.text('Nordic'), findsOneWidget);
+      expect(find.text('Nordic'), findsNothing);
       expect(find.text('Product 1'), findsOneWidget);
       expect(find.text('QAR 900.00'), findsOneWidget);
       expect(find.text('-10%'), findsOneWidget);
+
+      await t.pumpWidget(
+        wrapApp(
+          SizedBox(
+            width: 180,
+            child: ProductCardView(product: product, onTap: () {}, showBrand: true),
+          ),
+        ),
+      );
+      await t.pump();
+      expect(find.text('Nordic'), findsOneWidget);
     });
 
     testWidgets('RTL places the badge at the top-right', (t) async {

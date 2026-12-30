@@ -94,6 +94,7 @@ class SettingsIndex extends Component
                 'customer_app.designed_by_en' => ['type' => 'text', 'rules' => ['nullable', 'string', 'max:80'], 'dir' => 'ltr'],
                 'customer_app.designed_by_ar' => ['type' => 'text', 'rules' => ['nullable', 'string', 'max:80'], 'dir' => 'rtl'],
                 'customer_app.alternate_phone_enabled' => ['type' => 'bool', 'rules' => ['boolean']],
+                'customer_app.show_product_brand' => ['type' => 'bool', 'rules' => ['boolean']],
                 // The words of the customer app's three intro slides: drawn by the "Intro screens" block, not by the generic field list.
                 ...IntroSlides::schema(),
             ],

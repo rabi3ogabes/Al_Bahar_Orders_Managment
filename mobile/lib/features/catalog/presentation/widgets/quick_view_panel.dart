@@ -20,6 +20,7 @@ import 'package:albahar_customer/features/cart/presentation/cart_panel.dart';
 import 'package:albahar_customer/features/catalog/domain/catalog_models.dart';
 import 'package:albahar_customer/features/catalog/presentation/state/catalog_providers.dart';
 import 'package:albahar_customer/features/catalog/presentation/widgets/product_options.dart';
+import 'package:albahar_customer/features/public_config/presentation/state/public_config_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -238,7 +239,7 @@ class _QuickViewBodyState extends ConsumerState<QuickViewBody> {
                 ),
               ],
               const Gap(AppSpace.md),
-              if (product.summary.brand != null)
+              if (ref.watch(showProductBrandProvider) && product.summary.brand != null)
                 Text(
                   product.summary.brand!.name,
                   style: context.text.labelMedium?.copyWith(color: context.palette.brassDeep, letterSpacing: 0.4),

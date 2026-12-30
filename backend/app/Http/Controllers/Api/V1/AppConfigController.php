@@ -41,6 +41,8 @@ class AppConfigController extends Controller
             'intro' => IntroSlides::forApi($settings) + ['welcome' => $welcome->forApi()],
             'returns_enabled' => (bool) $settings->get('returns.enabled', true),
             'alternate_phone_enabled' => (bool) $settings->get(AlternatePhone::SETTING, true),
+            // "Show the brand name on products": off by default, since every product's name already starts with its brand.
+            'show_product_brand' => (bool) $settings->get('customer_app.show_product_brand', false),
             'wallet_enabled' => (bool) $settings->get('wallet.enabled', false), // docs/api/WALLET.md
             'referrals_enabled' => (bool) $settings->get('referrals.enabled', false), // docs/api/REFERRALS.md
             'company_accounts_enabled' => (bool) $settings->get('b2b.enabled', false), // docs/api/COMPANY_ACCOUNTS.md

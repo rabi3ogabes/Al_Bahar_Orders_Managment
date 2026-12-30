@@ -48,6 +48,14 @@ void main() {
       expect(c.designedByEn, 'Designed by X');
       expect(PublicConfig.fromJson(c.toJson()), c);
     });
+
+    test('the brand line on products is off unless the server says true, and the cached copy keeps it', () {
+      expect(PublicConfig.fromJson(const {}).showProductBrand, isFalse);
+      expect(PublicConfig.fromJson(const {'show_product_brand': 'yes'}).showProductBrand, isFalse);
+      final on = PublicConfig.fromJson(const {'show_product_brand': true});
+      expect(on.showProductBrand, isTrue);
+      expect(PublicConfig.fromJson(on.toJson()), on);
+    });
   });
 
   group('PublicConfigController', () {

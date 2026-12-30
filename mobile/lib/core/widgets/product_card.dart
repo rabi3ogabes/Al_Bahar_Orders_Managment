@@ -23,6 +23,7 @@ class ProductCardView extends StatelessWidget {
     this.bottomStartAction,
     this.heroScope = '',
     this.width,
+    this.showBrand = false,
   });
 
   final ProductSummary product;
@@ -41,6 +42,9 @@ class ProductCardView extends StatelessWidget {
   final Widget? bottomStartAction;
   final String heroScope;
   final double? width;
+
+  /// Show the brand line under the name (the dashboard's "Show the brand name on products" switch).
+  final bool showBrand;
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +88,7 @@ class ProductCardView extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: context.text.titleSmall?.copyWith(height: 1.3),
                       ),
-                      if (product.brand != null) ...[
+                      if (showBrand && product.brand != null) ...[
                         const Gap(2),
                         Text(
                           product.brand!.name,

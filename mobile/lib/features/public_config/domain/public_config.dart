@@ -13,6 +13,7 @@ class PublicConfig {
     this.walletEnabled = false,
     this.companyAccountsEnabled = false,
     this.whatsappUpdatesEnabled = false,
+    this.showProductBrand = false,
     this.introSlides = const [],
     this.introWelcome,
   });
@@ -31,6 +32,8 @@ class PublicConfig {
       companyAccountsEnabled: json['company_accounts_enabled'] == true,
       // Order updates on WhatsApp (docs/api/WHATSAPP_UPDATES.md): off unless the server says on (switch on AND WhatsApp connected).
       whatsappUpdatesEnabled: json['whatsapp_updates_enabled'] == true,
+      // "Show the brand name on products": off unless the server says on (every product name already starts with its brand).
+      showProductBrand: json['show_product_brand'] == true,
       // An older server has no `intro`; a missing or wrongly typed value is "no custom words": the app's own text.
       introSlides: asList(intro['slides']).take(introSlideCount).map(IntroSlideText.fromJson).toList(),
       introWelcome: IntroWelcome.fromJson(intro['welcome']),
@@ -57,6 +60,10 @@ class PublicConfig {
   /// shows the switch nor offers it at checkout.
   final bool whatsappUpdatesEnabled;
 
+  /// Dashboard switch "Show the brand name on products" (`show_product_brand`). Off: product cards, the quick view and the
+  /// product page leave out the brand line.
+  final bool showProductBrand;
+
   /// The dashboard's words for the intro slides (Settings → General & brand → Intro screens), in slide order. Shorter than
   /// [introSlideCount] (an older server, nothing cached) means "the app's own words" for the missing slides: use [introSlide].
   final List<IntroSlideText> introSlides;
@@ -82,6 +89,7 @@ class PublicConfig {
     if (walletEnabled) 'wallet_enabled': true,
     'company_accounts_enabled': companyAccountsEnabled,
     if (whatsappUpdatesEnabled) 'whatsapp_updates_enabled': true,
+    if (showProductBrand) 'show_product_brand': true,
     'intro': {
       'slides': [for (final slide in introSlides) slide.toJson()],
       if (introWelcome case final welcome?) 'welcome': welcome.toJson(),
@@ -97,6 +105,7 @@ class PublicConfig {
       other.walletEnabled == walletEnabled &&
       other.companyAccountsEnabled == companyAccountsEnabled &&
       other.whatsappUpdatesEnabled == whatsappUpdatesEnabled &&
+      other.showProductBrand == showProductBrand &&
       other.introWelcome == introWelcome &&
       listEquals(other.introSlides, introSlides);
 
@@ -108,6 +117,7 @@ class PublicConfig {
     walletEnabled,
     companyAccountsEnabled,
     whatsappUpdatesEnabled,
+    showProductBrand,
     introWelcome,
     Object.hashAll(introSlides),
   );

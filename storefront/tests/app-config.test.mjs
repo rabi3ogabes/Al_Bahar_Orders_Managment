@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { altPhoneEnabled, parseCachedConfig } from '../src/lib/appConfigCore.ts';
+import { altPhoneEnabled, parseCachedConfig, productBrandVisible } from '../src/lib/appConfigCore.ts';
 
 // The dashboard switch "Ask for an alternative phone number": only an explicit false turns the field off.
 
@@ -20,4 +20,14 @@ test('the value remembered on this device is read safely', () => {
   for (const junk of [null, '', 'not json', '[]', '"x"', '123', 'null']) assert.deepEqual(parseCachedConfig(junk), {}, String(junk));
   assert.equal(parseCachedConfig(JSON.stringify({ alternate_phone_enabled: 'yes' })).alternate_phone_enabled, undefined);
   assert.equal(altPhoneEnabled(parseCachedConfig('garbage')), true);
+});
+
+test('the brand line on products shows only when the dashboard switch says true', () => {
+  assert.equal(productBrandVisible(undefined), false);
+  assert.equal(productBrandVisible({}), false);
+  assert.equal(productBrandVisible({ show_product_brand: 'yes' }), false);
+  assert.equal(productBrandVisible({ show_product_brand: false }), false);
+  assert.equal(productBrandVisible({ show_product_brand: true }), true);
+  assert.equal(parseCachedConfig(JSON.stringify({ show_product_brand: true })).show_product_brand, true);
+  assert.equal(parseCachedConfig(JSON.stringify({ show_product_brand: 1 })).show_product_brand, undefined);
 });

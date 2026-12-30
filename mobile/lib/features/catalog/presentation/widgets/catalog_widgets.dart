@@ -16,6 +16,7 @@ import 'package:albahar_customer/features/branches/presentation/state/branch_pro
 import 'package:albahar_customer/features/catalog/domain/catalog_models.dart';
 import 'package:albahar_customer/features/catalog/presentation/widgets/quick_add_stepper.dart';
 import 'package:albahar_customer/features/catalog/presentation/widgets/quick_view_panel.dart';
+import 'package:albahar_customer/features/public_config/presentation/state/public_config_state.dart';
 import 'package:albahar_customer/features/wishlist/presentation/state/wishlist_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,17 +104,18 @@ class QuickViewButton extends StatelessWidget {
 }
 
 /// Product card wired to navigation and wishlist.
-class ProductTile extends StatelessWidget {
+class ProductTile extends ConsumerWidget {
   const ProductTile({super.key, required this.product, this.heroScope = '', this.width});
   final ProductSummary product;
   final String heroScope;
   final double? width;
 
   @override
-  Widget build(BuildContext context) => ProductCardView(
+  Widget build(BuildContext context, WidgetRef ref) => ProductCardView(
     product: product,
     heroScope: heroScope,
     width: width,
+    showBrand: ref.watch(showProductBrandProvider),
     onTap: () => openProduct(context, product, heroScope: heroScope),
     onLongPress: () => unawaited(showQuickView(context, product)),
     topAction: WishlistHeart(product: product),

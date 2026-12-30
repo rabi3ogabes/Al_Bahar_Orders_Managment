@@ -35,6 +35,7 @@ import 'package:albahar_customer/features/deals/presentation/widgets/deal_price_
 import 'package:albahar_customer/features/deals/presentation/widgets/deal_product_strip.dart';
 import 'package:albahar_customer/features/kits/presentation/kit_providers.dart';
 import 'package:albahar_customer/features/kits/presentation/kit_widgets.dart';
+import 'package:albahar_customer/features/public_config/presentation/state/public_config_state.dart';
 import 'package:albahar_customer/features/reviews/presentation/review_deep_link.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -183,7 +184,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       dueAt: product.summary.deal?.dueAt,
                       onDue: () => ref.invalidate(productDetailProvider(widget.productId)),
                     ),
-                    if (product.summary.brand != null)
+                    if (ref.watch(showProductBrandProvider) && product.summary.brand != null)
                       Text(
                         product.summary.brand!.name,
                         style: context.text.labelMedium?.copyWith(color: context.palette.brassDeep, letterSpacing: 0.4),
@@ -282,7 +283,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     const Gap(AppSpace.lg),
                     // Assembly and installation at the door (delivery orders only): ticked here, then chosen per line in the cart.
                     if (assemblyFee != null) ...[
-                      AssemblyChoice(fee: assemblyFee, selected: _assembly, onChanged: (v) => setState(() => _assembly = v)),
+                      AssemblyChoice(
+                        fee: assemblyFee,
+                        selected: _assembly,
+                        onChanged: (v) => setState(() => _assembly = v),
+                      ),
                       const Gap(AppSpace.md),
                     ],
                     // When will I get it? The delivery date and the pickup time from the customer's showroom; never blocks buying.

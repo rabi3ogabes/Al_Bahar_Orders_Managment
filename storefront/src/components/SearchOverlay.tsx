@@ -11,12 +11,14 @@ import { useCloseOnBack } from '../lib/useCloseOnBack';
 import { useOpener } from '../lib/useOpener';
 import type { ProductCard } from '../lib/types';
 import { IconButton, Pic, PriceTag, Spinner } from './ui';
+import { useProductBrandVisible } from '../lib/appConfig';
 
 interface Suggest { products: ProductCard[]; categories: { id: string; slug: string; name: string }[]; brands: { id: string; slug: string; name: string }[]; did_you_mean: string | null }
 
 /** Search: a panel dropping from the top. Same rules as every window: Esc, scrim, ✕ and Back close it, focus is trapped and returned. */
 export default function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n();
+  const showBrand = useProductBrandVisible();
   const nav = useNavigate();
   const [q, setQ] = useState('');
   const dq = useDebounce(q.trim(), 250);
@@ -62,7 +64,7 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
                   <li key={p.id}>
                     <Link to={`/products/${p.slug}`} replace onClick={leave} className="flex items-center gap-4 py-3 hover:opacity-80">
                       <Pic src={p.image?.thumb_url} alt={p.name} ratio="1/1" className="h-16 w-16 shrink-0 rounded-xl" />
-                      <div className="min-w-0 flex-1"><p className="truncate font-display text-xl">{p.name}</p><p className="text-xs text-muted">{p.brand?.name}</p></div>
+                      <div className="min-w-0 flex-1"><p className="truncate font-display text-xl">{p.name}</p>{showBrand && p.brand && <p className="text-xs text-muted">{p.brand.name}</p>}</div>
                       <PriceTag price={p.price} size="sm" />
                     </Link>
                   </li>

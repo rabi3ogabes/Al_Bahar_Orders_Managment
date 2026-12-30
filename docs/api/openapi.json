@@ -12922,6 +12922,10 @@
                                                 "alternate_phone_enabled": {
                                                     "type": "boolean"
                                                 },
+                                                "show_product_brand": {
+                                                    "type": "boolean",
+                                                    "description": "Dashboard switch \"Show the brand name on products\" (off by default): when false, product cards, the quick view and the product page leave out the brand line."
+                                                },
                                                 "ops": {
                                                     "type": "object",
                                                     "properties": {

@@ -31,6 +31,7 @@ import { StockAlertButtons } from '../components/StockAlertButtons';
 import { ReviewWindow } from '../components/windows';
 import { KitsSection } from '../components/KitsSection';
 import { CompanyPriceNote } from '../components/CompanyCheckout';
+import { useProductBrandVisible } from '../lib/appConfig';
 
 function Accordion({ title, children, open: o = false }: { title: string; children: React.ReactNode; open?: boolean }) {
   const [open, setOpen] = useState(o);
@@ -112,6 +113,7 @@ function Questions({ productId }: { productId: string }) {
 export default function Product() {
   const { slug = '' } = useParams();
   const { t, locale } = useI18n();
+  const showBrand = useProductBrandVisible();
   const nav = useNavigate();
   const { branchId, branches } = useBranch();
   const cart = useCart();
@@ -191,7 +193,7 @@ export default function Product() {
         {/* Gallery */}
         <div className="lg:sticky lg:top-32 lg:self-start">
           <div className="group relative overflow-hidden rounded-[28px]">
-            <Pic src={images[img]?.url} alt={images[img]?.alt ?? p.name} ratio="4/5" label={p.brand?.name} eager />
+            <Pic src={images[img]?.url} alt={images[img]?.alt ?? p.name} ratio="4/5" label={showBrand ? p.brand?.name : undefined} eager />
             <div className="absolute start-4 top-4 flex flex-col gap-1.5">{p.badges.slice(0, 2).map((b) => <Badge key={b} tone={b === 'new' ? 'ink' : 'brass'}>{t(`badge.${b}`)}</Badge>)}</div>
           </div>
           {images.length > 1 && (
@@ -203,7 +205,7 @@ export default function Product() {
 
         {/* Buy box */}
         <div>
-          {p.brand && <Link to={`/shop?brand=${p.brand.id}`} className="eyebrow inline-flex min-h-11 items-center hover:text-ink">{p.brand.name}</Link>}
+          {showBrand && p.brand && <Link to={`/shop?brand=${p.brand.id}`} className="eyebrow inline-flex min-h-11 items-center hover:text-ink">{p.brand.name}</Link>}
           <h1 className="mt-2 text-[clamp(34px,4.5vw,56px)] leading-[1.02]">{p.name}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-4">{p.rating.count > 0 && <Rating value={p.rating.average} count={p.rating.count} />}<span className="text-xs text-muted">{t('product.sku')} <bdi>{variant?.sku ?? p.sku}</bdi></span></div>
           <div className="mt-5"><ProductPrice p={p} variant={variant} price={price} qty={qty} /></div>

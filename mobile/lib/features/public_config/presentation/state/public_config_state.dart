@@ -66,3 +66,9 @@ final publicConfigProvider = NotifierProvider<PublicConfigController, PublicConf
 final alternatePhoneEnabledProvider = Provider<bool>(
   (ref) => ref.watch(publicConfigProvider.select((c) => c.alternatePhoneEnabled)),
 );
+
+/// Whether product cards, the quick view and the product page show the brand line (the dashboard's "Show the brand name on
+/// products" switch). Off from the start and until the dashboard says otherwise.
+final showProductBrandProvider = Provider<bool>(
+  (ref) => ref.watch(publicConfigProvider.select((c) => c.showProductBrand)),
+);

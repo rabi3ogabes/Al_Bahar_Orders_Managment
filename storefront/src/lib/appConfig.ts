@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { get } from './api';
-import { altPhoneEnabled, parseCachedConfig, referralsEnabled, walletEnabled, companyAccountsEnabled, whatsappUpdatesEnabled, type AppConfig } from './appConfigCore';
+import { altPhoneEnabled, parseCachedConfig, productBrandVisible, referralsEnabled, walletEnabled, companyAccountsEnabled, whatsappUpdatesEnabled, type AppConfig } from './appConfigCore';
 
 const KEY = 'albahar.app-config';
 
@@ -17,7 +17,7 @@ export function useAppConfig(): AppConfig {
     queryKey: ['app-config'],
     queryFn: async () => {
       const data = (await get<{ data: AppConfig }>('/app-config')).data;
-      try { localStorage.setItem(KEY, JSON.stringify({ alternate_phone_enabled: data.alternate_phone_enabled, wallet_enabled: data.wallet_enabled, referrals_enabled: data.referrals_enabled, company_accounts_enabled: data.company_accounts_enabled, whatsapp_updates_enabled: data.whatsapp_updates_enabled })); } catch { /* private mode: the live value still works */ }
+      try { localStorage.setItem(KEY, JSON.stringify({ alternate_phone_enabled: data.alternate_phone_enabled, wallet_enabled: data.wallet_enabled, referrals_enabled: data.referrals_enabled, company_accounts_enabled: data.company_accounts_enabled, whatsapp_updates_enabled: data.whatsapp_updates_enabled, show_product_brand: data.show_product_brand })); } catch { /* private mode: the live value still works */ }
       return data;
     },
     placeholderData: cached,
@@ -38,3 +38,5 @@ export const useReferralsEnabled = (): boolean => referralsEnabled(useAppConfig(
 export const useCompanyAccountsEnabled = (): boolean => companyAccountsEnabled(useAppConfig());
 /** Are order updates on WhatsApp offered (Content → WhatsApp order updates, and WhatsApp connected)? */
 export const useWhatsAppUpdatesEnabled = (): boolean => whatsappUpdatesEnabled(useAppConfig());
+/** Does the dashboard switch "Show the brand name on products" show the brand line on product cards and pages? */
+export const useProductBrandVisible = (): boolean => productBrandVisible(useAppConfig());
