@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { categoryColumns } from '../lib/homeGrid';
 import { ArrowRight, ArrowLeft, Gavel, MapPin, PackageCheck, ShieldCheck, Sparkles, Truck, Clock } from 'lucide-react';
 import { get } from '../lib/api';
 import { useBranch } from '../lib/branch';
@@ -149,7 +150,7 @@ function ClassicHome() {
       case 'categories': return s.items.length === 0 ? null : (
         <section key={s.id} className="wrap mt-24">
           <SectionHead eyebrow={t('home.rooms_eyebrow')} title={s.title ?? t('home.rooms')} link={{ to: '/shop', label: t('action.view_all') }} />
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-5">
+          <div className={`grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 ${categoryColumns(s.items.length)}`}>
             {s.items.map((c: any, i: number) => (
               <Link key={c.id} to={`/shop?category=${c.slug}`} className="group relative block overflow-hidden rounded-[24px]">
                 <Pic src={c.image_url} alt={c.name} ratio={i % 2 ? '3/4' : '4/5'} label={c.name} />
