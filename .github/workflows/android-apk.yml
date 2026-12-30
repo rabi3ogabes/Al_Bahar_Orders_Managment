@@ -98,7 +98,14 @@ jobs:
             } > android/key.properties
             echo "signed=release" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::No release keystore secrets set: building with the debug key (not for the Play Store)."
+            echo "::warning::No release keystore secrets set: building with the shared debug key (not for the Play Store)."
+            # Named explicitly: Gradle's own debug key lookup made a new key on each runner even with the shared one restored.
+            {
+              echo "storeFile=$HOME/.android/debug.keystore"
+              echo "storePassword=android"
+              echo "keyAlias=androiddebugkey"
+              echo "keyPassword=android"
+            } > android/key.properties
             echo "signed=debug" >> "$GITHUB_OUTPUT"
           fi
 

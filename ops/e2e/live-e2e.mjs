@@ -216,8 +216,9 @@ async function flows(ctx) {
     const again = await call('POST', '/api/v1/checkout/orders', { token: C, json: { ...opts, payment_method: method, quote_hash: q.data.data.quote_hash }, headers: { 'Idempotency-Key': key } });
     check(`${label}: the same tap twice makes one order`, [200, 201].includes(again.status) && again.data?.data?.order?.id === order.id, `HTTP ${again.status}`);
     ctx.orders.push(order.number);
+    const placedAt = Date.now() - p.ms - 200;
     await sleep(6000); // a person needs a moment before acting; the branch is told on the queue meanwhile
-    return { ...order, placedAt: Date.now() - p.ms };
+    return { ...order, placedAt };
   };
   const total = (o) => { const g = o?.grand_total ?? o?.totals?.grand_total; return String(g?.amount ?? g); };
   const detail = async (id) => (await call('GET', `/api/v1/orders/${id}`, { token: C })).data?.data;
@@ -306,13 +307,16 @@ async function flows(ctx) {
       f.append('receipt', jpegBlob(ctx.jpeg), 'transfer.jpg');
       return call('POST', `/api/v1/orders/${fa.id}/fawran-transfer`, { token: C, form: f });
     };
-    const wrong = await report('1.00');
-    check('Fawran A: a wrong amount is refused (422)', wrong.status === 422, `HTTP ${wrong.status} ${wrong.data?.code ?? ''}`);
-    const ok = await report(total(fa));
+    // The customer reports a transfer of the wrong amount: accepted on purpose (the bank decides), shown to the branch with both amounts.
+    const ok = await report('1.00');
     check('Fawran A: the customer reports the transfer with the receipt', [200, 201].includes(ok.status), `HTTP ${ok.status} ${ok.data?.code ?? ok.data?.message ?? ''}`);
+    const twice = await report(total(fa));
+    check('Fawran A: a second report while one waits is refused (409)', twice.status === 409, `HTTP ${twice.status} ${twice.data?.code ?? ''}`);
     const list = (await call('GET', `/api/v1/admin/fawran-transfers?branch_id=${B}`, { token: S })).data?.data ?? [];
     const tr = list.find((x) => JSON.stringify(x).includes(fa.number));
     if (check('Fawran A: the branch sees the report', tr, `${list.length} in the list`)) {
+      const amt = (m) => String(m?.amount ?? m);
+      check('Fawran A: the branch sees the reported amount differs from the order', amt(tr.reported_amount) !== amt(tr.expected_amount ?? tr.amount_due ?? tr.order?.grand_total), `reported ${amt(tr.reported_amount)} / expected ${amt(tr.expected_amount ?? tr.amount_due ?? tr.order?.grand_total)}`);
       const rj = await call('POST', `/api/v1/admin/fawran-transfers/${tr.id}/reject`, { token: S, json: { reason: 'not_received', note: 'E2E test' } });
       check('Fawran A: branch marks "not received"', rj.status === 200, `HTTP ${rj.status} ${rj.data?.code ?? ''}`);
       const sw = await call('POST', `/api/v1/admin/orders/${fa.id}/payment-method`, { token: S, json: { method: 'cod', note: 'Fawran transfer not received' } });
@@ -321,10 +325,10 @@ async function flows(ctx) {
       const after = await detail(fa.id);
       check('Fawran A: now cash, and in the branch "New" list', after?.payment_method === 'cod' && await inQueue('new', fa.number), `${after?.payment_method}/${after?.status}`);
     }
-    const cx = await call('POST', `/api/v1/admin/orders/${fa.id}/cancel`, { token: S, json: { reason: 'E2E live test order', notify_customer: true } });
+    const cx = await call('POST', `/api/v1/admin/orders/${fa.id}/cancel`, { token: S, json: { reason_code: 'other', reason: 'E2E live test order' } });
     check('Fawran A: the branch can cancel it', cx.status === 200, `HTTP ${cx.status} ${cx.data?.code ?? cx.data?.message ?? ''}`);
-    const paid = await call('POST', `/api/v1/orders/${fa.id}/payments`, { token: C, json: { method: 'sadad' } });
-    check('SADAD: paying a cancelled order is refused cleanly', paid.status >= 400 && paid.status < 500, `HTTP ${paid.status} ${paid.data?.code ?? ''}`);
+    const paid = await call('POST', `/api/v1/orders/${fa.id}/payments`, { token: C, json: { method: 'sadad' }, headers: { 'Idempotency-Key': crypto.randomUUID() } });
+    check('SADAD: paying a cancelled order is refused cleanly', paid.status >= 400 && paid.status < 500 && paid.data?.code !== 'idempotency_key_required', `HTTP ${paid.status} ${paid.data?.code ?? ''}`);
   }
 
   // 3. Fawran, the money arrived: report -> confirmed by the branch -> delivered (nothing to collect).
@@ -402,7 +406,11 @@ async function flows(ctx) {
   log('in-app notifications:', JSON.stringify(by(audit.inbox, (r) => `${r.app}:${r.event}`)));
   log('delivery log:', JSON.stringify(by(audit.logs, (r) => `${r.app}:${r.channel}:${r.status}`)));
   log('phones:', JSON.stringify(audit.devices));
-  for (const app of ['customer', 'staff', 'driver']) check(`${app} app got in-app notifications`, audit.inbox.some((r) => r.app === app), `${audit.inbox.filter((r) => r.app === app).length}`);
+  for (const app of ['customer', 'staff']) check(`${app} app got in-app notifications`, audit.inbox.some((r) => r.app === app), `${audit.inbox.filter((r) => r.app === app).length}`);
+  // The driver app has no inbox: a new job reaches it live (checked above) and by push, which is logged since the push log change.
+  const drvPush = audit.logs.filter((r) => r.app === 'driver' && r.channel === 'push');
+  check('driver: each new job was sent as a push (logged)', drvPush.length > 0, drvPush.map((r) => `${r.event}:${r.status}${r.error ? `(${r.error})` : ''}`).join(', ') || 'no push log (before the push log change is live)');
+  check('every app has a phone that can receive push', ['customer', 'staff', 'driver'].every((a) => audit.devices.some((d) => d.app === a)), `phones: ${JSON.stringify(audit.devices)}`);
   const failedPush = audit.logs.filter((r) => r.channel === 'push' && !['sent', 'delivered', 'skipped'].includes(r.status));
   check('no push failed', failedPush.length === 0, failedPush.map((r) => `${r.app}:${r.event}:${r.error}`).join('; '));
   log('live events:', JSON.stringify(by(events, (e) => `${e.app}:${e.event}`)));
@@ -453,7 +461,7 @@ try {
     Object.assign(ctx, setup(), { minted: true });
     const ids = php(`echo 'E2E_JSON:', json_encode(DB::table('orders')->whereIn('number', json_decode('${JSON.stringify(process.argv.slice(3))}', true))->pluck('id', 'number'));`);
     for (const [n, id] of Object.entries(ids)) {
-      const r = await call('POST', `/api/v1/admin/orders/${id}/cancel`, { token: ctx.staff.token, json: { reason: 'E2E live test order', notify_customer: true } });
+      const r = await call('POST', `/api/v1/admin/orders/${id}/cancel`, { token: ctx.staff.token, json: { reason_code: 'other', reason: 'E2E live test order' } });
       check(`test order ${n} cancelled`, r.status === 200, `HTTP ${r.status} ${r.data?.code ?? ''} ${r.data?.message ?? ''}`);
     }
   }
