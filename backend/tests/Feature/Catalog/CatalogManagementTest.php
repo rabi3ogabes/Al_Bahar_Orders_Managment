@@ -55,6 +55,37 @@ it('manages variants with attributes and unique variant SKUs', function () {
         ->and($res->json('data.has_variants'))->toBeTrue();
 });
 
+it('shows a box option the photos of the same size in the single pack, so each photo is kept once', function () {
+    actingAsStaff(staffWithRole('admin'));
+    $size = ProductAttribute::create(['code' => 'size', 'name_en' => 'Size', 'name_ar' => 'الحجم', 'type' => 'select']);
+    $pack = ProductAttribute::create(['code' => 'pack', 'name_en' => 'Pack', 'name_ar' => 'العبوة', 'type' => 'select']);
+    [$oneL, $twoL] = [$size->values()->create(['code' => '1l', 'value_en' => '1 L', 'value_ar' => '1 لتر']), $size->values()->create(['code' => '2l', 'value_en' => '2 L', 'value_ar' => '2 لتر'])];
+    [$single, $box] = [$pack->values()->create(['code' => 'single', 'value_en' => 'Single', 'value_ar' => 'حبة']), $pack->values()->create(['code' => 'box', 'value_en' => 'Box', 'value_ar' => 'كرتون'])];
+
+    $id = $this->postJson('/api/v1/admin/catalog/products', productPayload(['variants' => [
+        ['sku' => 'GEL-1L', 'attribute_value_ids' => [$oneL->id, $single->id]],
+        ['sku' => 'GEL-1L-B12', 'attribute_value_ids' => [$oneL->id, $box->id]],
+        ['sku' => 'GEL-2L', 'attribute_value_ids' => [$twoL->id, $single->id]],
+        ['sku' => 'GEL-2L-B8', 'attribute_value_ids' => [$twoL->id, $box->id]],
+        ['sku' => 'GEL-3L', 'attribute_value_ids' => []],
+    ]]))->assertCreated()->json('data.id');
+    $product = Product::findOrFail($id);
+    $v = $product->variants()->pluck('id', 'sku');
+    foreach (['GEL-1L' => 'one', 'GEL-2L' => 'two'] as $sku => $file) {
+        $product->images()->create(['product_variant_id' => $v[$sku], 'disk' => 'public', 'path' => "products/gel/{$file}.webp", 'variants' => [], 'sort_order' => $sku === 'GEL-1L' ? 1 : 2]);
+    }
+
+    $rows = collect($this->getJson("/api/v1/products/{$id}")->assertOk()->json('data.variants'))->keyBy('sku');
+
+    expect($rows['GEL-1L']['photo_variant_id'])->toBe($v['GEL-1L'])
+        ->and($rows['GEL-1L-B12']['photo_variant_id'])->toBe($v['GEL-1L'])   // same size, single pack
+        ->and($rows['GEL-2L-B8']['photo_variant_id'])->toBe($v['GEL-2L'])
+        ->and($rows['GEL-1L-B12']['image_url'])->toContain('products/gel/one')
+        ->and($rows['GEL-2L-B8']['image_url'])->toContain('products/gel/two')
+        ->and($rows['GEL-3L']['photo_variant_id'])->toBeNull()               // shares nothing: the product's photos
+        ->and($rows['GEL-3L']['image_url'])->toBeNull();
+});
+
 it('enforces one translation per locale', function () {
     $p = Product::factory()->create();
     expect(fn () => $p->translations()->create(['locale' => 'en', 'name' => 'Dup', 'slug' => 'dup']))->toThrow(QueryException::class);

@@ -135,6 +135,7 @@ class ProductVariant {
     required this.imageUrl,
     this.dealPrice,
     this.availableQuantity,
+    this.photoVariantId,
   });
 
   factory ProductVariant.fromJson(JsonMap json) => ProductVariant(
@@ -148,6 +149,7 @@ class ProductVariant {
     imageUrl: asStringOrNull(json['image_url']),
     dealPrice: Money.lenient(json['deal_price']),
     availableQuantity: asIntOrNull(json['available_quantity']),
+    photoVariantId: asStringOrNull(json['photo_variant_id']),
   );
 
   /// Units on the shelf at the branch, capped at 10 by the server for display; null when the server does not say.
@@ -161,6 +163,10 @@ class ProductVariant {
   final bool availableInBranch;
   final bool inStock;
   final String? imageUrl;
+
+  /// The option whose photos to show for this one: itself, or the same size in another pack when it has none of its
+  /// own ("1 L, box of 12" shows the "1 L" photos). Null on an older server: the option's own id is used.
+  final String? photoVariantId;
 
   /// What this variant costs while its product's deal is on; null when it gets no deal (and always null on an older server).
   final Money? dealPrice;
@@ -439,14 +445,15 @@ class ProductDetail {
   /// Images for the current variant first, then the rest.
   List<ImageRef> imagesFor(ProductVariant? variant) {
     if (variant == null) return images;
-    final specific = images.where((i) => i.variantId == variant.id).toList();
+    final key = variant.photoVariantId ?? variant.id;
+    final specific = images.where((i) => i.variantId == key).toList();
     if (specific.isEmpty) {
       if (variant.imageUrl != null && images.every((i) => i.url != variant.imageUrl)) {
         return [ImageRef(url: variant.imageUrl!), ...images];
       }
       return images;
     }
-    return [...specific, ...images.where((i) => i.variantId != variant.id)];
+    return [...specific, ...images.where((i) => i.variantId != key)];
   }
 }
 

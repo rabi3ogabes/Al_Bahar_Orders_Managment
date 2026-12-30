@@ -19,6 +19,7 @@ import { DrawerLink } from './drawerLink';
 import { SideDrawer } from './SideDrawer';
 import { Badge, Button, EmptyState, Pic, QtyStepper, Rating, Skeleton } from './ui';
 import { useProductBrandVisible } from '../lib/appConfig';
+import { galleryFor } from '../lib/galleryCore';
 
 /**
  * Quick view (`?quick=<slug>`): photos, price, options, quantity and "Add to bag" without leaving the list.
@@ -42,11 +43,7 @@ export default function QuickView({ slug, open, onClose, onAdded }: { slug: stri
   const [adding, setAdding] = useState(false);
   useEffect(() => { setQty(1); setImg(0); }, [p?.id]);
 
-  const images = useMemo(() => {
-    if (!p) return [];
-    const own = p.images.filter((i) => !i.variant_id || i.variant_id === variant?.id);
-    return own.length ? own : p.images;
-  }, [p, variant?.id]);
+  const images = useMemo(() => (p ? galleryFor(p.images, variant) : []), [p, variant]);
   const stockMax = Math.max(1, Math.min(20, variant?.available_quantity || 20));
   useEffect(() => { setQty((n) => Math.min(n, stockMax)); }, [stockMax]);
   useEffect(() => { setImg((i) => (i < images.length ? i : 0)); }, [images.length]);

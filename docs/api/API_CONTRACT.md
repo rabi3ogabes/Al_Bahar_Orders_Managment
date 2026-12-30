@@ -157,7 +157,7 @@ specifications:[{label, value}], dimensions:{length,width,height,unit}, weight:{
 warranty:{duration_months, provider, terms}|null, requires_assembly, assembly_service_available, is_oversized,
 images:[{url, thumb_url, alt, variant_id}], videos:[{url, source, title}],
 attributes:[{code, name, type, values:[{id, code, name, color_hex}]}],
-variants:[{id, sku, name, attribute_value_ids:[…], price: EffectivePrice, available_in_branch: bool, in_stock: bool, image_url}],
+variants:[{id, sku, name, attribute_value_ids:[…], price: EffectivePrice, available_in_branch: bool, in_stock: bool, image_url, photo_variant_id: the option whose photos to show (itself, or the same size in another pack; null = the product photos)}],
 default_variant_id, availability:{branch_id, purchasable: bool, reason: null|"not_in_branch"|"out_of_stock"},
 related:[ProductCard], share_url, seo:{title, description} }`.
 

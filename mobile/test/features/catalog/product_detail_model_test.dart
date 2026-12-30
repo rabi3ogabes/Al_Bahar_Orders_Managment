@@ -112,4 +112,43 @@ void main() {
     expect(p.imagesFor(p.variantById('v3')).map((i) => i.url).first, 'https://i/d.jpg');
     expect(p.imagesFor(null), hasLength(3));
   });
+
+  test('a box option without photos shows its single-pack size first, as the server names it', () {
+    final p = _parse({
+      'images': [
+        {'url': 'https://i/1l-a.jpg', 'variant_id': 'single-1l'},
+        {'url': 'https://i/1l-b.jpg', 'variant_id': 'single-1l'},
+        {'url': 'https://i/2l-a.jpg', 'variant_id': 'single-2l'},
+      ],
+      'variants': [
+        {'id': 'single-1l', 'attribute_value_ids': <String>[], 'photo_variant_id': 'single-1l'},
+        {
+          'id': 'box-1l',
+          'attribute_value_ids': <String>[],
+          'photo_variant_id': 'single-1l',
+          'image_url': 'https://i/1l-a.jpg',
+        },
+        {'id': 'single-2l', 'attribute_value_ids': <String>[], 'photo_variant_id': 'single-2l'},
+        {
+          'id': 'box-2l',
+          'attribute_value_ids': <String>[],
+          'photo_variant_id': 'single-2l',
+          'image_url': 'https://i/2l-a.jpg',
+        },
+      ],
+    });
+    expect(p.imagesFor(p.variantById('box-1l')).map((i) => i.url), [
+      'https://i/1l-a.jpg',
+      'https://i/1l-b.jpg',
+      'https://i/2l-a.jpg',
+    ]);
+    expect(p.imagesFor(p.variantById('box-2l')).map((i) => i.url), [
+      'https://i/2l-a.jpg',
+      'https://i/1l-a.jpg',
+      'https://i/1l-b.jpg',
+    ]);
+    // No duplicates: every photo appears once.
+    final all = p.imagesFor(p.variantById('box-2l')).map((i) => i.url).toList();
+    expect(all.toSet().length, all.length);
+  });
 }

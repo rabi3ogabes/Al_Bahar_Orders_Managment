@@ -32,6 +32,7 @@ import { ReviewWindow } from '../components/windows';
 import { KitsSection } from '../components/KitsSection';
 import { CompanyPriceNote } from '../components/CompanyCheckout';
 import { useProductBrandVisible } from '../lib/appConfig';
+import { galleryFor } from '../lib/galleryCore';
 
 function Accordion({ title, children, open: o = false }: { title: string; children: React.ReactNode; open?: boolean }) {
   const [open, setOpen] = useState(o);
@@ -142,11 +143,7 @@ export default function Product() {
 
   const avail = useQuery({ queryKey: ['availability', p?.id], enabled: !!p, queryFn: async () => (await get<{ data: { branches: { branch: { id: string; name: string; pickup_enabled: boolean; delivery_enabled: boolean }; variants: { variant_id: string; available_in_branch: boolean; in_stock: boolean; available: number }[] }[] } }>(`/products/${p!.id}/availability`)).data.branches });
 
-  const images = useMemo(() => {
-    if (!p) return [];
-    const own = p.images.filter((i) => !i.variant_id || i.variant_id === variant?.id);
-    return own.length ? own : p.images;
-  }, [p, variant?.id]);
+  const images = useMemo(() => (p ? galleryFor(p.images, variant) : []), [p, variant]);
 
   // A variant with less stock (or fewer photos) than the previous choice must not keep an impossible quantity or picture.
   const stockMax = Math.max(1, Math.min(20, variant?.available_quantity || 20));

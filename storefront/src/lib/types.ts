@@ -30,6 +30,8 @@ export interface ProductCard {
 export interface Variant {
   id: string; sku: string; name: string; attribute_value_ids: number[]; price: Price
   available_in_branch: boolean; in_stock: boolean; available_quantity: number; image_url: string | null
+  /** The option whose photos to show for this one (itself, or the same size in another pack); null: the product's photos. */
+  photo_variant_id?: string | null
   /** This variant's own deal price while the product's deal is live (null: the variant has no deal). Read with `dealPriceFor`. */
   deal_price?: Money | null
 }

@@ -113,8 +113,10 @@ class CatalogPresenter
             })->values();
 
         $dealEntry = $this->deals->load([$p->id], $user)[$p->id] ?? null;
-        $variantRows = $variants->map(function (ProductVariant $v) use ($branch, $stock, $dealEntry) {
+        $photoOwner = $this->photoOwners($variants);
+        $variantRows = $variants->map(function (ProductVariant $v) use ($branch, $stock, $dealEntry, $photoOwner) {
             $price = $this->prices->resolve($v, $branch);
+            $photos = $photoOwner[$v->id] ?? null;
 
             return [
                 'id' => $v->id, 'sku' => $v->sku, 'name' => $v->displayName(),
@@ -125,7 +127,10 @@ class CatalogPresenter
                 'available_in_branch' => $price !== null,
                 'in_stock' => ($stock[$v->id] ?? 0) > 0,
                 'available_quantity' => min(self::STOCK_DISPLAY_CAP, max(0, $stock[$v->id] ?? 0)),
-                'image_url' => $v->images->first()?->url(640),
+                'image_url' => $photos?->images->first()?->url(640),
+                // The option whose photos to show for this one: itself, or (when it has none) the option sharing most of
+                // its attributes, e.g. "1 L, box of 12" shows the "1 L" photos. Null: show the product's photos.
+                'photo_variant_id' => $photos?->id,
             ];
         })->values();
 
@@ -162,6 +167,38 @@ class CatalogPresenter
             'share_url' => rtrim(config('app.url'), '/').'/products/'.($p->trans('slug') ?: $p->id),
             'seo' => ['title' => $p->trans('seo_title') ?? $p->trans('name'), 'description' => $p->trans('seo_description') ?? $p->trans('short_description')],
         ]);
+    }
+
+    /**
+     * Which option's photos each option shows: its own when it has any; otherwise those of the option with photos that
+     * shares most of its attribute values (the same size in another pack). Options sharing nothing get none (null).
+     *
+     * @param  Collection<int, ProductVariant>  $variants
+     * @return array<string, ProductVariant|null>
+     */
+    private function photoOwners(Collection $variants): array
+    {
+        $withPhotos = $variants->filter(fn (ProductVariant $v) => $v->images->isNotEmpty())->values();
+        $owners = [];
+        foreach ($variants as $v) {
+            if ($v->images->isNotEmpty()) {
+                $owners[$v->id] = $v;
+
+                continue;
+            }
+            $mine = $v->attributeValues->pluck('id')->all();
+            $best = null;
+            $bestShared = 0;
+            foreach ($withPhotos as $candidate) {
+                $shared = count(array_intersect($mine, $candidate->attributeValues->pluck('id')->all()));
+                if ($shared > $bestShared) {
+                    [$best, $bestShared] = [$candidate, $shared];
+                }
+            }
+            $owners[$v->id] = $best;
+        }
+
+        return $owners;
     }
 
     /** @return array<string, int> variantId → available units (at the branch, or summed across branches) */
