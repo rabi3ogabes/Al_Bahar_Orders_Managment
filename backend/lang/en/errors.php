@@ -153,6 +153,7 @@ return [
     'alternate_collector_not_allowed' => 'Alternate collectors are not enabled.',
     'pickup_not_ready' => 'This pickup isn\'t ready or has expired.',
     'pickup_payment_required' => 'Collect :amount before handing over.',
+    'pickup_collect_not_allowed' => 'This order is paid at the counter (:amount), and your account cannot take payments. Ask a colleague who can collect cash, or ask your manager to add "Collect cash from customers" to your access.',
     'delivery_provider_unavailable' => 'This delivery provider isn\'t available.',
     'delivery_exists' => 'A delivery is already active for this fulfillment.',
     'driver_led_branch' => 'The driver runs this order. The branch can only follow it up.',

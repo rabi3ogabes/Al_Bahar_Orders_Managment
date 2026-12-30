@@ -26,7 +26,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Until the Play Store upload key is in the repo secrets, the apps are signed with a debug key. A runner makes a new one each time, and
+  # Android refuses to update an app signed with another key: every build had to be uninstalled first, which signs the person out and drops
+  # the phone's push registration. This job makes one debug key and keeps it in the Actions cache, so each build updates the last in place.
+  # (A cache unused for 7 days is dropped: the next build then makes a new key, and the apps must be reinstalled once.)
+  debug-key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/cache@v4
+        id: key
+        with: { path: ~/.android/debug.keystore, key: albahar-android-debug-keystore-v1 }
+      - if: steps.key.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" -noprompt
+
   apk:
+    needs: debug-key
     runs-on: ubuntu-latest
     timeout-minutes: 55
     strategy:
@@ -42,6 +60,9 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
+      - name: The shared debug key (same key every build)
+        uses: actions/cache/restore@v4
+        with: { path: ~/.android/debug.keystore, key: albahar-android-debug-keystore-v1, fail-on-cache-miss: true }
       - uses: subosito/flutter-action@v2
         with: { flutter-version: '3.47.9', channel: stable, cache: true }
       - run: flutter pub get
@@ -134,7 +155,7 @@ jobs:
             echo "### What changed"
             if [ -n "$PREV" ]; then git log "$PREV"..HEAD --no-merges --pretty='- %s' -- . ../backend ../storefront | head -25; else git log -10 --no-merges --pretty='- %s'; fi
             echo
-            echo "- **Signing:** ${{ steps.sign.outputs.signed }} key$([ '${{ steps.sign.outputs.signed }}' = release ] && echo ' (Play Store upload key; the .aab file is the one to upload)')"
+            echo "- **Signing:** ${{ steps.sign.outputs.signed }} key$([ '${{ steps.sign.outputs.signed }}' = release ] && echo ' (Play Store upload key; the .aab file is the one to upload)'), certificate \`$("$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)" verify --print-certs "$RUNNER_TEMP/${{ steps.v.outputs.file }}" 2>/dev/null | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | cut -c1-16)\` (the same on every build means it updates in place)"
             echo
             echo "Install: download the APK on an Android phone and allow installs from this source. A newer build installs over an older one of the same app. The three apps install side by side."
             echo

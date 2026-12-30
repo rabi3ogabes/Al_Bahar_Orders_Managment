@@ -4,6 +4,8 @@ use App\Domain\Fulfillment\Services\PickupService;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderCancellation;
 
+require_once __DIR__.'/../Operations/OpsSupport.php';
+
 /*
 | The pickup counter steps of the branch staff app: a new pass (re-issue) and the manager's hand-over without the pass, over the API
 | (the rules themselves are tested with the dashboard in tests/Feature/Orders/Ops*Test.php).
@@ -51,6 +53,18 @@ it('refuses a re-issue to someone without pickup.edit, and for a part that is no
     $f->pickup->forceFill(['status' => 'collected'])->save();
     actingAsStaff(staffWithRole('branch_manager', $w->a));
     $this->postJson("/api/v1/admin/fulfillments/{$f->id}/pickup-reissue")->assertStatus(409)->assertJsonPath('code', 'pickup_not_ready');
+});
+
+it('tells an account that hands over but takes no money, in plain words, that a pay-at-pickup order needs a colleague who can, and changes nothing', function () {
+    [$order, $f, , $w] = staffPickupWorld();
+    // What the order desk preset gives: see and hand over pickups, but not "Collect cash from customers" (payments.create).
+    actingAsStaff(opsStaffWith($w->a, ['dashboard.view', 'orders.view', 'pickup.view', 'pickup.edit', 'pickup.approve']));
+
+    $res = $this->postJson("/api/v1/admin/pickup/{$f->pickup->id}/handover", ['collection' => ['tender' => 'cash', 'amount' => $order->grand_total]]);
+
+    $res->assertStatus(403)->assertJsonPath('code', 'pickup_collect_not_allowed');
+    expect($res->json('message'))->toContain('Collect cash from customers')
+        ->and($f->fresh()->status->value)->not->toBe('picked_up')->and($order->fresh()->payment_status)->toEqual($order->payment_status);
 });
 
 it('lets a manager hand over without the pass: the order number, the last 4 digits of the phone and a reason, and the money first', function () {

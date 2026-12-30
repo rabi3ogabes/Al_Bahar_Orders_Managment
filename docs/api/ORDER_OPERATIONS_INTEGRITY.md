@@ -12,6 +12,7 @@ What the staff and driver apps (and the dashboard) can rely on after the integri
 | 409 | `cod_collection_required` | `POST fulfillments/{id}/transition` with `delivered` on a cash-on-delivery order whose cash is not recorded | use the driver's delivery step (proof and cash) |
 | 422 | `collection_amount_mismatch` | a delivery's cash is not the delivery's `cod_amount`; `context.due` says what is due | collect exactly that amount |
 | 403 | `branch_forbidden` | the step needs a right the user does not have at the part's branch (below) | |
+| 403 | `pickup_collect_not_allowed` | a pay-at-pickup order is not settled and the account may hand over but not take payment (`payments.create`); nothing is recorded | `amount` |
 | 403 | `approval_required` | removing the last item of a part (adjustments API) without `orders.approve` | ask a manager |
 | 409 | `invalid_state_transition` | a driver cannot be given a job that is on the road; a `fail` with another reason than the first | |
 | 422 | `pickup_details_mismatch` | the fallback hand-over: the order number / last four digits do not match an order waiting at this branch (never says which) | |

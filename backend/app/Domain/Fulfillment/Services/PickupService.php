@@ -264,8 +264,14 @@ class PickupService
             $this->orders->assertHandoverAllowed($order); // no goods leave while the customer's cancellation waits for a manager
 
             if ($order->payment_method === 'pay_at_pickup' && ! $order->payment_status->isSettled()) {
+                $due = Money::of($order->grand_total)->minus(Money::of($order->paid_total))->format();
+                // Said before anything else, in plain words: an account that may hand over but not take money (the order desk preset) used to
+                // get "You are not assigned to this branch" from the payment step, which sent people looking for the wrong problem.
+                if (! $this->access->allows($staff, 'payments.create', $f->branch_id)) {
+                    throw DomainException::make('pickup_collect_not_allowed', 403, ['amount' => $due]);
+                }
                 if (! $collection) {
-                    throw DomainException::make('pickup_payment_required', 409, ['amount' => Money::of($order->grand_total)->minus(Money::of($order->paid_total))->format()]);
+                    throw DomainException::make('pickup_payment_required', 409, ['amount' => $due]);
                 }
                 $payment = Payment::where('order_id', $order->id)->latest('attempt')->firstOrFail();
                 app(PaymentService::class)->recordCollection($payment, $f, $staff, $collection['tender'], $collection['amount'], $collection['receipt_reference'] ?? null);

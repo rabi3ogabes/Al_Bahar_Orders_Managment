@@ -7,6 +7,7 @@ use App\Domain\Fulfillment\Events\DispatchUpdated;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Models\UserDevice;
 use App\Domain\Notifications\Models\LiveActivityToken;
+use App\Domain\Notifications\Models\NotificationLog;
 use App\Domain\Orders\Events\OrderUpdated;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderFulfillment;
@@ -50,13 +51,13 @@ class PushNotifier
         if ($this->fcm->configured()) {
             $rules = app(NotificationRules::class);
             if ($e->kind === 'delivery' && $e->status === 'assigned' && $e->driverId && $rules->allows('staff.driver_assigned', 'push')) {
-                $this->plain($e->driverId, 'push.driver_new_job', $e->orderNumber, 'dispatch.updated');
+                $this->plain($e->driverId, 'push.driver_new_job', $e->orderNumber, 'dispatch.updated', 'staff.driver_assigned');
             }
             if ($e->kind === 'delivery' && $e->status === 'failed' && $rules->allows('staff.delivery_failed', 'push')) {
-                $this->branch($e->branchId, 'push.staff_failed', $e->orderNumber);
+                $this->branch($e->branchId, 'push.staff_failed', $e->orderNumber, 'staff.delivery_failed');
             }
             if ($e->kind === 'order' && $e->status === 'ready' && $rules->allows('staff.order_ready', 'push')) {
-                $this->branch($e->branchId, 'push.staff_ready', $e->orderNumber);
+                $this->branch($e->branchId, 'push.staff_ready', $e->orderNumber, 'staff.order_ready');
             }
         }
         if ($e->kind === 'order' && $e->fulfillmentId !== null && Str::isUuid($e->fulfillmentId)) {
@@ -194,42 +195,75 @@ class PushNotifier
         if (! $this->fcm->configured()) {
             return 0;
         }
-        $sent = 0;
-        $this->each($userId, function (UserDevice $d) use ($title, $body, $data, &$sent) {
+        $outcome = $this->each($userId, function (UserDevice $d) use ($title, $body, $data) {
             $lang = substr((string) $d->locale, 0, 2);
             $locale = isset($title[$lang]) ? $lang : (string) array_key_first($title);
-            $res = $this->fcm->send($d->push_token, $title[$locale], $body[$locale] ?? '', $data, $d);
-            $sent += ($res['ok'] ?? false) ? 1 : 0;
 
-            return $res;
+            return $this->fcm->send($d->push_token, $title[$locale], $body[$locale] ?? '', $data, $d);
         });
+        $this->record($userId, (string) ($data['event'] ?? 'staff.alert'), $outcome, $data['notification_id'] ?? null);
 
-        return $sent;
+        return $outcome['ok'];
     }
 
-    private function branch(string $branchId, string $key, string $number): void
+    private function branch(string $branchId, string $key, string $number, string $logEvent): void
     {
         BranchEmployee::where('branch_id', $branchId)->where('is_active', true)->pluck('user_id')->unique()
-            ->each(fn ($uid) => $this->plain($uid, $key, $number, 'dispatch.updated'));
+            ->each(fn ($uid) => $this->plain($uid, $key, $number, 'dispatch.updated', $logEvent));
     }
 
-    private function plain(string $userId, string $key, string $number, string $event): void
+    private function plain(string $userId, string $key, string $number, string $event, string $logEvent): void
     {
-        $this->each($userId, fn (UserDevice $d) => $this->fcm->send($d->push_token, __('push.staff_title', [], $d->locale ?: 'en'),
+        $outcome = $this->each($userId, fn (UserDevice $d) => $this->fcm->send($d->push_token, __('push.staff_title', [], $d->locale ?: 'en'),
             __($key, ['n' => $number], $d->locale ?: 'en'), ['event' => $event, 'number' => $number], $d));
+        $this->record($userId, $logEvent, $outcome);
     }
 
-    private function each(string $userId, callable $fn): void
+    /**
+     * Sends to each of the person's phones that can still receive and says how it went: phones tried, phones Google accepted it for,
+     * and the last refusal (a phone Google no longer knows is retired on the way).
+     *
+     * @return array{devices: int, ok: int, error: ?string}
+     */
+    private function each(string $userId, callable $fn): array
     {
         $prev = App::getLocale();
-        UserDevice::where('user_id', $userId)->whereNull('disabled_at')->get()->each(function (UserDevice $d) use ($fn) {
+        $out = ['devices' => 0, 'ok' => 0, 'error' => null];
+        UserDevice::where('user_id', $userId)->whereNull('disabled_at')->get()->each(function (UserDevice $d) use ($fn, &$out) {
+            $out['devices']++;
             try {
-                $this->retireIfGone($d, $fn($d));
+                $res = $fn($d);
+                $this->retireIfGone($d, $res);
+                if (is_array($res) && ($res['ok'] ?? false)) {
+                    $out['ok']++;
+                } else {
+                    $out['error'] = is_array($res) ? (string) ($res['code'] ?? $res['error'] ?? 'failed') : 'failed';
+                }
             } catch (Throwable $e) {
                 report($e); // one bad device must not stop the others
+                $out['error'] = class_basename($e);
             }
         });
         App::setLocale($prev);
+
+        return $out;
+    }
+
+    /**
+     * One line in the notification log per person for a branch or driver push, as customers' pushes have: the dashboard's delivery
+     * log then shows whether it reached a phone (sent), was refused (failed, with Google's reason) or had no phone to go to (skipped).
+     *
+     * @param  array{devices: int, ok: int, error: ?string}  $out
+     */
+    private function record(string $userId, string $event, array $out, ?string $notificationId = null): void
+    {
+        rescue(fn () => NotificationLog::create([
+            'notification_id' => $notificationId, 'user_id' => $userId, 'event' => $event, 'channel' => 'push', 'provider' => 'fcm',
+            'recipient' => $out['devices'].' device(s)', 'status' => $out['ok'] > 0 ? 'sent' : ($out['devices'] === 0 ? 'skipped' : 'failed'),
+            'attempts' => 1, 'sent_at' => $out['ok'] > 0 ? now() : null,
+            'error' => $out['ok'] > 0 ? null : ($out['devices'] === 0 ? 'no_device' : substr((string) $out['error'], 0, 490)),
+            'response' => ['delivered_to' => $out['ok'], 'devices' => $out['devices']],
+        ]), report: true);
     }
 
     /** A token FCM no longer knows (app uninstalled) stops receiving pushes. */
