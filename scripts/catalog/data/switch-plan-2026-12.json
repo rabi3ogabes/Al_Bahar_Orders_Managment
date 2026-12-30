@@ -1,0 +1,81 @@
+{
+ "actor_name": "Al Bahar Admin",
+ "expect_archive": 35,
+ "art_version": "2026-12",
+ "art": [
+  "cleaning-essentials",
+  "surfaces-glass",
+  "kitchen-dishes",
+  "bathroom-toilet",
+  "disinfectants-bleach",
+  "laundry-care",
+  "washing-stain-care",
+  "fabric-softeners",
+  "hand-care",
+  "liquid-hand-soap",
+  "foaming-hand-wash",
+  "hand-soap-refills",
+  "baby-care",
+  "home-fragrance",
+  "car-care"
+ ],
+ "featured": [
+  "ABH-2022",
+  "ABH-2007",
+  "ABH-2046",
+  "ABH-2014",
+  "ABH-2033",
+  "ABH-2018",
+  "ABH-2036",
+  "ABH-2029",
+  "ABH-2019",
+  "ABH-2006"
+ ],
+ "retire_categories": [
+  "cleaning-laundry",
+  "kitchen-dining",
+  "bath-personal",
+  "storage-organisation",
+  "bedding-linens",
+  "decor-living"
+ ],
+ "retire_brands": [
+  "al-bahar"
+ ],
+ "rooms": [
+  {
+   "slug": "kitchen",
+   "categories": [
+    "kitchen-dishes"
+   ],
+   "sort_order": 1
+  },
+  {
+   "slug": "bathroom",
+   "categories": [
+    "bathroom-toilet",
+    "hand-care"
+   ],
+   "sort_order": 2
+  },
+  {
+   "slug": "laundry-room",
+   "title_en": "Laundry room",
+   "title_ar": "غرفة الغسيل",
+   "description_en": "Detergents, abaya shampoo, stain removers and softeners.",
+   "description_ar": "منظفات الغسيل وشامبو العبايات ومزيلات البقع والمنعّمات.",
+   "categories": [
+    "laundry-care"
+   ],
+   "sort_order": 3
+  },
+  {
+   "slug": "living-room",
+   "categories": [
+    "home-fragrance",
+    "surfaces-glass"
+   ],
+   "sort_order": 4
+  }
+ ]
+}

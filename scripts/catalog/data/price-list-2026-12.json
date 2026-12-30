@@ -58,6 +58,12 @@
      "sort_order": 3000
     },
     {
+     "code": "4l",
+     "value_en": "4 L",
+     "value_ar": "4 لتر",
+     "sort_order": 4000
+    },
+    {
      "code": "5l",
      "value_en": "5 L",
      "value_ar": "5 لتر",
@@ -112,60 +118,169 @@
  ],
  "categories": [
   {
-   "key": "household-cleaners",
-   "parent_en": "Cleaning & Laundry",
-   "slug": "household-cleaners",
-   "name_en": "Household Cleaners",
-   "name_ar": "منظفات المنزل",
-   "sort_order": 1
+   "key": "cleaning-essentials",
+   "slug": "cleaning-essentials",
+   "parent": null,
+   "sort_order": 1,
+   "status": "inactive",
+   "name_en": "Cleaning Essentials",
+   "name_ar": "أساسيات التنظيف",
+   "description_en": "Everything for a spotless home: surface and glass cleaners, kitchen and bathroom care, disinfectants and bleach.",
+   "description_ar": "كل ما يحتاجه بيتك ليبقى نظيفًا ولامعًا: منظفات الأسطح والزجاج، والعناية بالمطبخ والحمّام، والمطهرات والمبيّضات."
   },
   {
-   "key": "disinfectants",
-   "parent_en": "Cleaning & Laundry",
-   "slug": "disinfectants",
-   "name_en": "Disinfectants",
-   "name_ar": "المطهرات",
-   "sort_order": 2
+   "key": "surfaces-glass",
+   "slug": "surfaces-glass",
+   "parent": "cleaning-essentials",
+   "sort_order": 1,
+   "status": "inactive",
+   "name_en": "Surfaces & Glass",
+   "name_ar": "الأسطح والزجاج",
+   "description_en": "All-purpose cleaners, glass cleaners and stainless steel polish for a streak-free shine.",
+   "description_ar": "منظفات متعددة الاستخدامات ومنظفات الزجاج وملمّع الستانلس ستيل للمعان بلا آثار."
   },
   {
-   "key": "laundry",
-   "parent_en": "Cleaning & Laundry",
+   "key": "kitchen-dishes",
+   "slug": "kitchen-dishes",
+   "parent": "cleaning-essentials",
+   "sort_order": 2,
+   "status": "inactive",
+   "name_en": "Kitchen & Dishes",
+   "name_ar": "المطبخ والصحون",
+   "description_en": "Dishwashing liquids, kitchen cleaners and oven & grill cleaners.",
+   "description_ar": "سوائل غسيل الصحون ومنظفات المطبخ ومنظفات الفرن والشواية."
+  },
+  {
+   "key": "bathroom-toilet",
+   "slug": "bathroom-toilet",
+   "parent": "cleaning-essentials",
+   "sort_order": 3,
+   "status": "inactive",
+   "name_en": "Bathroom & Toilet",
+   "name_ar": "الحمّام ودورات المياه",
+   "description_en": "Bathroom, wash room and toilet cleaners for a fresh, hygienic bathroom.",
+   "description_ar": "منظفات الحمّام ودورات المياه والمراحيض لحمّام منعش ونظيف."
+  },
+  {
+   "key": "disinfectants-bleach",
+   "slug": "disinfectants-bleach",
+   "parent": "cleaning-essentials",
+   "sort_order": 4,
+   "status": "inactive",
+   "name_en": "Disinfectants & Bleach",
+   "name_ar": "المطهرات والمبيّضات",
+   "description_en": "Antiseptic liquids, floor disinfectants and bleach that clean and protect.",
+   "description_ar": "سوائل مطهّرة ومطهرات للأرضيات ومبيّضات تنظّف وتحمي."
+  },
+  {
+   "key": "laundry-care",
    "slug": "laundry-care",
+   "parent": null,
+   "sort_order": 2,
+   "status": "inactive",
    "name_en": "Laundry Care",
    "name_ar": "العناية بالملابس",
-   "sort_order": 3
+   "description_en": "Detergents, abaya shampoo, stain removers and fabric softeners for fresh, soft clothes.",
+   "description_ar": "منظفات الغسيل وشامبو العبايات ومزيلات البقع ومنعّمات الأقمشة لملابس منعشة وناعمة."
   },
   {
-   "key": "dishwashing",
-   "parent_en": "Cleaning & Laundry",
-   "slug": "dishwashing",
-   "name_en": "Dishwashing",
-   "name_ar": "غسيل الصحون",
-   "sort_order": 4
+   "key": "washing-stain-care",
+   "slug": "washing-stain-care",
+   "parent": "laundry-care",
+   "sort_order": 1,
+   "status": "inactive",
+   "name_en": "Washing & Stain Care",
+   "name_ar": "الغسيل وإزالة البقع",
+   "description_en": "Power gel detergent, abaya shampoo and pre-wash stain remover.",
+   "description_ar": "جل غسيل مركّز وشامبو العبايات ومزيل البقع قبل الغسيل."
+  },
+  {
+   "key": "fabric-softeners",
+   "slug": "fabric-softeners",
+   "parent": "laundry-care",
+   "sort_order": 2,
+   "status": "inactive",
+   "name_en": "Fabric Softeners",
+   "name_ar": "منعّمات الأقمشة",
+   "description_en": "Long-lasting fragrance and softness in every wash.",
+   "description_ar": "عطر يدوم ونعومة في كل غسلة."
+  },
+  {
+   "key": "hand-care",
+   "slug": "hand-care",
+   "parent": null,
+   "sort_order": 3,
+   "status": "inactive",
+   "name_en": "Hand Care",
+   "name_ar": "العناية باليدين",
+   "description_en": "Liquid hand soaps, foaming hand washes and 5 L refills for home and office.",
+   "description_ar": "صابون اليدين السائل والرغوي وعبوات التعبئة 5 لتر للمنزل والمكتب."
+  },
+  {
+   "key": "liquid-hand-soap",
+   "slug": "liquid-hand-soap",
+   "parent": "hand-care",
+   "sort_order": 1,
+   "status": "inactive",
+   "name_en": "Liquid Hand Soap",
+   "name_ar": "صابون اليدين السائل",
+   "description_en": "Gentle and antibacterial hand soaps in fresh scents.",
+   "description_ar": "صابون يدين لطيف ومضاد للبكتيريا بروائح منعشة."
+  },
+  {
+   "key": "foaming-hand-wash",
+   "slug": "foaming-hand-wash",
+   "parent": "hand-care",
+   "sort_order": 2,
+   "status": "inactive",
+   "name_en": "Foaming Hand Wash",
+   "name_ar": "صابون اليدين الرغوي",
+   "description_en": "Rich foam from the first pump, in signature fragrances.",
+   "description_ar": "رغوة غنية من أول ضغطة، بعطور مميزة."
+  },
+  {
+   "key": "hand-soap-refills",
+   "slug": "hand-soap-refills",
+   "parent": "hand-care",
+   "sort_order": 3,
+   "status": "inactive",
+   "name_en": "Refill Sizes, 5 L",
+   "name_ar": "عبوات التعبئة 5 لتر",
+   "description_en": "Large 5 L hand soap refills for homes, offices and businesses.",
+   "description_ar": "عبوات صابون يدين كبيرة 5 لتر للمنازل والمكاتب والأعمال."
+  },
+  {
+   "key": "baby-care",
+   "slug": "baby-care",
+   "parent": null,
+   "sort_order": 4,
+   "status": "inactive",
+   "name_en": "Baby Care",
+   "name_ar": "عناية الطفل",
+   "description_en": "Gentle baby laundry detergent, fabric softener and bottle & toy cleaner.",
+   "description_ar": "منظف ملابس ومنعّم أقمشة لطيفان للأطفال، ومنظف للرضّاعات والألعاب."
+  },
+  {
+   "key": "home-fragrance",
+   "slug": "home-fragrance",
+   "parent": null,
+   "sort_order": 5,
+   "status": "inactive",
+   "name_en": "Home Fragrance",
+   "name_ar": "عطور المنزل",
+   "description_en": "Air fresheners and odour neutralisers for a fresh, welcoming home.",
+   "description_ar": "معطرات الجو ومزيلات الروائح لبيت منعش ومرحِّب."
   },
   {
    "key": "car-care",
-   "parent_en": "Cleaning & Laundry",
    "slug": "car-care",
+   "parent": null,
+   "sort_order": 6,
+   "status": "inactive",
    "name_en": "Car Care",
    "name_ar": "العناية بالسيارة",
-   "sort_order": 5
-  },
-  {
-   "key": "hand-soap",
-   "parent_en": "Bath & Personal Care",
-   "slug": "hand-soap-wash",
-   "name_en": "Hand Soap & Hand Wash",
-   "name_ar": "صابون وغسول اليدين",
-   "sort_order": 1
-  },
-  {
-   "key": "air-fresheners",
-   "parent_en": "Home Fragrance",
-   "slug": "air-fresheners",
-   "name_en": "Air Fresheners",
-   "name_ar": "معطرات الجو",
-   "sort_order": 1
+   "description_en": "Car shampoo and tyre shine for a showroom finish.",
+   "description_ar": "شامبو السيارات وملمّع الإطارات للمعان يدوم."
   }
  ],
  "products": [
@@ -173,7 +288,8 @@
    "key": "P01",
    "sku": "ABH-2001",
    "brand": "adchem",
-   "category": "household-cleaners",
+   "category": "bathroom-toilet",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -225,7 +341,8 @@
    "key": "P02",
    "sku": "ABH-2002",
    "brand": "adchem",
-   "category": "disinfectants",
+   "category": "disinfectants-bleach",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -277,7 +394,8 @@
    "key": "P03",
    "sku": "ABH-2003",
    "brand": "eazycare",
-   "category": "disinfectants",
+   "category": "disinfectants-bleach",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -329,7 +447,8 @@
    "key": "P04",
    "sku": "ABH-2004",
    "brand": "eazycare",
-   "category": "disinfectants",
+   "category": "disinfectants-bleach",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -404,10 +523,64 @@
    "notes": "The two sizes come from different makers under the EazyCare brand (500 ml: Al-Dohem Trading & Manufacturing; 1 L: Qatar Detergents Co.) and their directions differ slightly (the 1 L uses dilution ratios). The description keeps to what both labels share."
   },
   {
+   "key": "P05",
+   "sku": "ABH-2005",
+   "brand": "eazycare",
+   "category": "disinfectants-bleach",
+   "status": "draft",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare 3 in 1 Bleach Liquid, 4 L",
+     "short_description": "A 3-in-1 bleach liquid that deep-cleans, disinfects and whitens, for tiles, toilets and white fabrics around the home.",
+     "description": "<p>EazyCare Bleach Liquid brings three jobs together in one bottle: it cleans, disinfects and whitens. Made in Qatar in a jug with a handle for everyday household use.</p><ul><li><strong>Cleans:</strong> deep cleaning for tiles and hard surfaces.</li><li><strong>Disinfects:</strong> for toilets and bathroom areas.</li><li><strong>Whitens:</strong> for white clothes and fabrics.</li><li><strong>Format:</strong> 3 in 1 bleach liquid.</li><li><strong>Size:</strong> 4 L.</li></ul><p><strong>Safety:</strong> Do not mix with other cleaning products, especially acidic toilet cleaners. Keep out of reach of children.</p><p><strong>By the box:</strong> 4 × 4 L</p>",
+     "search_keywords": "bleach, bleach liquid, 3 in 1 bleach, whitener, disinfectant bleach, toilet bleach, EazyCare"
+    },
+    "ar": {
+     "name": "سائل التبييض إزي كير 3 في 1، 4 لتر",
+     "short_description": "سائل تبييض 3 في 1 ينظّف بعمق ويطهّر ويبيّض، للبلاط والمراحيض والملابس البيضاء في المنزل.",
+     "description": "<p>سائل التبييض من إزي كير يجمع ثلاث مهام في عبوة واحدة: ينظّف ويطهّر ويبيّض. مصنوع في قطر بعبوة ذات مقبض للاستخدام المنزلي اليومي.</p><ul><li><strong>ينظّف بعمق:</strong> للبلاط والأسطح الصلبة.</li><li><strong>يطهّر:</strong> للمراحيض ومرافق الحمام.</li><li><strong>يبيّض:</strong> للملابس والأقمشة البيضاء.</li><li><strong>التركيبة:</strong> سائل مبيّض 3 في 1.</li><li><strong>الحجم:</strong> 4 لتر.</li></ul><p><strong>تنبيه:</strong> لا يُخلط مع منتجات التنظيف الأخرى، وخاصة منظفات المراحيض الحمضية. يُحفظ بعيدًا عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 4 × 4 لتر</p>",
+     "search_keywords": "كلور, مبيض, سائل تبييض, مبيض 3 في 1, مطهر, مبيض ملابس, إزي كير"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "4l",
+     "ml": 4000,
+     "single": {
+      "sku": "ABH-2005-4L",
+      "name_en": "4 L",
+      "name_ar": "4 لتر",
+      "price": "8.00"
+     },
+     "box": {
+      "sku": "ABH-2005-4L-B4",
+      "name_en": "4 L, box of 4",
+      "name_ar": "4 لتر، كرتون 4 حبات",
+      "price": "30.00"
+     },
+     "images": [
+      {
+       "id": "18CLvMdncsHTXAs07z2BXLJ6AcbUQdDiU",
+       "title": "IMG_0027_90deg.png"
+      },
+      {
+       "id": "1prb9zWm_6wmsfYSupvnAq_itsyfOxi6t",
+       "title": "IMG_0028_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Size read as 4 L from the small badge on the side panel of the full-resolution photos (blurred; please confirm on a real bottle). The label warning text is not legible; a standard bleach safety line was added (do not mix with other cleaners; keep away from children)."
+  },
+  {
    "key": "P06",
    "sku": "ABH-2006",
    "brand": "eazycare",
    "category": "car-care",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -459,7 +632,8 @@
    "key": "P07",
    "sku": "ABH-2007",
    "brand": "eazycare",
-   "category": "dishwashing",
+   "category": "kitchen-dishes",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -537,7 +711,8 @@
    "key": "P08",
    "sku": "ABH-2008",
    "brand": "eazycare",
-   "category": "disinfectants",
+   "category": "disinfectants-bleach",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -589,7 +764,8 @@
    "key": "P09",
    "sku": "ABH-2009",
    "brand": "eazycare",
-   "category": "household-cleaners",
+   "category": "surfaces-glass",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -641,7 +817,8 @@
    "key": "P10",
    "sku": "ABH-2010",
    "brand": "eazycare",
-   "category": "hand-soap",
+   "category": "hand-soap-refills",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -693,7 +870,8 @@
    "key": "P11",
    "sku": "ABH-2011",
    "brand": "eazycare",
-   "category": "hand-soap",
+   "category": "liquid-hand-soap",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -745,7 +923,8 @@
    "key": "P12",
    "sku": "ABH-2012",
    "brand": "eazycare",
-   "category": "hand-soap",
+   "category": "liquid-hand-soap",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -823,7 +1002,8 @@
    "key": "P13",
    "sku": "ABH-2013",
    "brand": "eazycare",
-   "category": "hand-soap",
+   "category": "liquid-hand-soap",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -875,7 +1055,8 @@
    "key": "P14",
    "sku": "ABH-2014",
    "brand": "eazycare",
-   "category": "disinfectants",
+   "category": "disinfectants-bleach",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -927,7 +1108,8 @@
    "key": "P15",
    "sku": "ABH-2015",
    "brand": "eazycare",
-   "category": "household-cleaners",
+   "category": "bathroom-toilet",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -979,7 +1161,8 @@
    "key": "P16",
    "sku": "ABH-2016",
    "brand": "eazycare",
-   "category": "household-cleaners",
+   "category": "bathroom-toilet",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1032,6 +1215,7 @@
    "sku": "ABH-2017",
    "brand": "eazycare",
    "category": "car-care",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1083,7 +1267,8 @@
    "key": "P18",
    "sku": "ABH-2018",
    "brand": "hayawi",
-   "category": "laundry",
+   "category": "washing-stain-care",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1161,7 +1346,8 @@
    "key": "P19",
    "sku": "ABH-2019",
    "brand": "hayawi",
-   "category": "air-fresheners",
+   "category": "home-fragrance",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1213,7 +1399,8 @@
    "key": "P20",
    "sku": "ABH-2020",
    "brand": "hayawi",
-   "category": "air-fresheners",
+   "category": "home-fragrance",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1265,7 +1452,8 @@
    "key": "P21",
    "sku": "ABH-2021",
    "brand": "hayawi",
-   "category": "household-cleaners",
+   "category": "surfaces-glass",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1343,7 +1531,8 @@
    "key": "P22",
    "sku": "ABH-2022",
    "brand": "hayawi",
-   "category": "household-cleaners",
+   "category": "surfaces-glass",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1421,7 +1610,8 @@
    "key": "P23",
    "sku": "ABH-2023",
    "brand": "hayawi",
-   "category": "hand-soap",
+   "category": "liquid-hand-soap",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1473,7 +1663,8 @@
    "key": "P24",
    "sku": "ABH-2024",
    "brand": "hayawi",
-   "category": "hand-soap",
+   "category": "liquid-hand-soap",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1525,7 +1716,8 @@
    "key": "P25",
    "sku": "ABH-2025",
    "brand": "hayawi",
-   "category": "hand-soap",
+   "category": "liquid-hand-soap",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1577,7 +1769,8 @@
    "key": "P26",
    "sku": "ABH-2026",
    "brand": "hayawi",
-   "category": "disinfectants",
+   "category": "disinfectants-bleach",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1629,7 +1822,8 @@
    "key": "P27",
    "sku": "ABH-2027",
    "brand": "hayawi",
-   "category": "laundry",
+   "category": "baby-care",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1733,7 +1927,8 @@
    "key": "P28",
    "sku": "ABH-2028",
    "brand": "hayawi",
-   "category": "dishwashing",
+   "category": "baby-care",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1785,7 +1980,8 @@
    "key": "P29",
    "sku": "ABH-2029",
    "brand": "hayawi",
-   "category": "laundry",
+   "category": "baby-care",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1889,7 +2085,8 @@
    "key": "P30",
    "sku": "ABH-2030",
    "brand": "hayawi",
-   "category": "household-cleaners",
+   "category": "bathroom-toilet",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -1941,7 +2138,8 @@
    "key": "P31",
    "sku": "ABH-2031",
    "brand": "hayawi",
-   "category": "dishwashing",
+   "category": "kitchen-dishes",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2019,7 +2217,8 @@
    "key": "P32",
    "sku": "ABH-2032",
    "brand": "hayawi",
-   "category": "dishwashing",
+   "category": "kitchen-dishes",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2097,7 +2296,8 @@
    "key": "P33",
    "sku": "ABH-2033",
    "brand": "hayawi",
-   "category": "laundry",
+   "category": "fabric-softeners",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2175,7 +2375,8 @@
    "key": "P34",
    "sku": "ABH-2034",
    "brand": "hayawi",
-   "category": "laundry",
+   "category": "fabric-softeners",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2253,7 +2454,8 @@
    "key": "P35",
    "sku": "ABH-2035",
    "brand": "hayawi",
-   "category": "laundry",
+   "category": "fabric-softeners",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2331,7 +2533,8 @@
    "key": "P36",
    "sku": "ABH-2036",
    "brand": "hayawi",
-   "category": "hand-soap",
+   "category": "foaming-hand-wash",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2383,7 +2586,8 @@
    "key": "P37",
    "sku": "ABH-2037",
    "brand": "hayawi",
-   "category": "hand-soap",
+   "category": "foaming-hand-wash",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2435,7 +2639,8 @@
    "key": "P38",
    "sku": "ABH-2038",
    "brand": "hayawi",
-   "category": "hand-soap",
+   "category": "foaming-hand-wash",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2487,7 +2692,8 @@
    "key": "P39",
    "sku": "ABH-2039",
    "brand": "hayawi",
-   "category": "household-cleaners",
+   "category": "surfaces-glass",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2539,7 +2745,8 @@
    "key": "P40",
    "sku": "ABH-2040",
    "brand": "hayawi",
-   "category": "household-cleaners",
+   "category": "surfaces-glass",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2591,7 +2798,8 @@
    "key": "P41",
    "sku": "ABH-2041",
    "brand": "hayawi",
-   "category": "household-cleaners",
+   "category": "kitchen-dishes",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2643,7 +2851,8 @@
    "key": "P42",
    "sku": "ABH-2042",
    "brand": "hayawi",
-   "category": "laundry",
+   "category": "washing-stain-care",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2721,7 +2930,8 @@
    "key": "P43",
    "sku": "ABH-2043",
    "brand": "hayawi",
-   "category": "household-cleaners",
+   "category": "kitchen-dishes",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2773,7 +2983,8 @@
    "key": "P44",
    "sku": "ABH-2044",
    "brand": "hayawi",
-   "category": "laundry",
+   "category": "washing-stain-care",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2825,7 +3036,8 @@
    "key": "P45",
    "sku": "ABH-2045",
    "brand": "hayawi",
-   "category": "household-cleaners",
+   "category": "surfaces-glass",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2877,7 +3089,8 @@
    "key": "P46",
    "sku": "ABH-2046",
    "brand": "hayawi",
-   "category": "household-cleaners",
+   "category": "bathroom-toilet",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2929,7 +3142,8 @@
    "key": "P47",
    "sku": "ABH-2047",
    "brand": "hayawi",
-   "category": "household-cleaners",
+   "category": "bathroom-toilet",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -2982,6 +3196,7 @@
    "sku": "ABH-2048",
    "brand": "hayawi",
    "category": "car-care",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -3033,7 +3248,8 @@
    "key": "P49",
    "sku": "ABH-2049",
    "brand": "hayawi",
-   "category": "air-fresheners",
+   "category": "home-fragrance",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -3085,7 +3301,8 @@
    "key": "P50",
    "sku": "ABH-2050",
    "brand": "adchem",
-   "category": "disinfectants",
+   "category": "disinfectants-bleach",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -3137,7 +3354,8 @@
    "key": "P51",
    "sku": "ABH-2051",
    "brand": "adchem",
-   "category": "hand-soap",
+   "category": "hand-soap-refills",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -3189,7 +3407,8 @@
    "key": "P52",
    "sku": "ABH-2052",
    "brand": "adchem",
-   "category": "hand-soap",
+   "category": "hand-soap-refills",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -3241,7 +3460,8 @@
    "key": "P53",
    "sku": "ABH-2053",
    "brand": "adchem",
-   "category": "hand-soap",
+   "category": "hand-soap-refills",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],
@@ -3293,7 +3513,8 @@
    "key": "P54",
    "sku": "ABH-2054",
    "brand": "adchem",
-   "category": "disinfectants",
+   "category": "disinfectants-bleach",
+   "status": "draft",
    "tags": [
     "price-list-2026-12"
    ],

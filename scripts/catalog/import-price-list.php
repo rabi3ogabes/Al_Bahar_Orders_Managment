@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Imports a supplier price list into the catalogue: brands, sub-categories, the Size and Pack options,
+ * Imports a supplier price list into the catalogue: brands, the category tree, the Size and Pack options,
  * products with a Single and a Box option per size, bilingual text, and photos.
  *
  * Photos come from Google Drive (link-shared files, by id). Each photo is centred on a square canvas of
@@ -22,7 +22,6 @@
 use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Catalog\Models\Brand;
 use App\Domain\Catalog\Models\Category;
-use App\Domain\Catalog\Models\CategoryTranslation;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductAttribute;
 use App\Domain\Catalog\Models\ProductAttributeValue;
@@ -234,7 +233,7 @@ $products = app(ProductService::class);
 $media = app(MediaService::class);
 $categories = app(CategoryService::class);
 $audit = app(AuditLogger::class);
-$report = ['created' => [], 'skipped' => [], 'failed' => [], 'photos' => 0];
+$report = ['categories_created' => [], 'created' => [], 'skipped' => [], 'failed' => [], 'photos' => 0];
 $t0 = microtime(true);
 
 DB::beginTransaction();
@@ -266,18 +265,29 @@ try {
         $brands[$br['key']] = $brand;
     }
 
-    // 3. Sub-categories under the existing main categories (found by their English name).
+    // 3. The category tree, parents first. A category whose slug already exists is used as it is (never changed here);
+    //    a new one is created with the payload's status, so a whole new tree can wait hidden until the switch.
     $cats = [];
     foreach ($payload['categories'] as $c) {
-        $parentId = CategoryTranslation::where('locale', 'en')->where('name', $c['parent_en'])->value('category_id');
-        if (! $parentId) {
-            throw new RuntimeException("main category '{$c['parent_en']}' not found");
-        }
         $existing = Category::where('slug', $c['slug'])->first();
-        $cats[$c['key']] = $existing ?? $categories->create([
-            'parent_id' => $parentId, 'slug' => $c['slug'], 'sort_order' => $c['sort_order'], 'status' => 'active',
-            'translations' => ['en' => ['name' => $c['name_en']], 'ar' => ['name' => $c['name_ar']]],
+        if ($existing) {
+            $cats[$c['key']] = $existing;
+
+            continue;
+        }
+        $parent = $c['parent'] ?? null;
+        if ($parent !== null && ! isset($cats[$parent])) {
+            throw new RuntimeException("category '{$c['key']}': parent '{$parent}' must come before it");
+        }
+        $cats[$c['key']] = $categories->create([
+            'parent_id' => $parent === null ? null : $cats[$parent]->id, 'slug' => $c['slug'], 'sort_order' => $c['sort_order'],
+            'status' => $c['status'] ?? 'active',
+            'translations' => [
+                'en' => ['name' => $c['name_en'], 'description' => $c['description_en'] ?? null],
+                'ar' => ['name' => $c['name_ar'], 'description' => $c['description_ar'] ?? null],
+            ],
         ]);
+        $report['categories_created'][] = $c['slug'];
     }
 
     // 4. Products.
@@ -305,7 +315,7 @@ try {
                     }
                 }
                 $product = $products->create([
-                    'sku' => $p['sku'], 'price' => $variants[0]['price'], 'status' => 'active', 'currency' => 'QAR',
+                    'sku' => $p['sku'], 'price' => $variants[0]['price'], 'status' => $p['status'] ?? 'active', 'currency' => 'QAR',
                     'category_id' => $cats[$p['category']]->id, 'brand_id' => $brands[$p['brand']]->id,
                     'available_in_all_branches' => true, 'tags' => $p['tags'] ?? null,
                     'translations' => $p['translations'], 'variants' => $variants,
