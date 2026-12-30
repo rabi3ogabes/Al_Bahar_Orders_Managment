@@ -1,0 +1,17 @@
+{
+ "cleaning-essentials": {"tint": "#E4EEF0", "items": ["P39.webp", "P22.webp", "P46.webp"]},
+ "surfaces-glass": {"tint": "#E5ECF4", "items": ["P21.webp", "P40.webp", "P45.webp"]},
+ "kitchen-dishes": {"tint": "#EBF0E2", "items": ["P31.webp", "P07.webp", "P43.webp"]},
+ "bathroom-toilet": {"tint": "#E2EEEC", "items": ["P30.webp", "P47.webp", "P16.webp"]},
+ "disinfectants-bleach": {"tint": "#E8EBF1", "items": ["P03.webp", "P05.webp", "P26.webp"]},
+ "laundry-care": {"tint": "#EBE8F3", "items": ["P42.webp", "P34.webp", "P18.webp"]},
+ "washing-stain-care": {"tint": "#E8E6F2", "items": ["P44.webp", "P18.webp", "P42.webp"]},
+ "fabric-softeners": {"tint": "#F2E8EF", "items": ["P33.webp", "P35.webp", "P34.webp"]},
+ "hand-care": {"tint": "#F4EAE4", "items": ["P23.webp", "P36.webp", "P13.webp"]},
+ "liquid-hand-soap": {"tint": "#F3EAE2", "items": ["P24.webp", "P25.webp", "P11.webp"]},
+ "foaming-hand-wash": {"tint": "#F2ECE0", "items": ["P36.webp", "P37.webp", "P38.webp"]},
+ "hand-soap-refills": {"tint": "#EEE8DE", "items": ["P51.webp", "P53.webp", "P52.webp"]},
+ "baby-care": {"tint": "#E6EEF6", "items": ["P28.webp", "P29.webp", "P27.webp"]},
+ "home-fragrance": {"tint": "#F1EBE1", "items": ["P19.webp", "P49.webp", "P20.webp"]},
+ "car-care": {"tint": "#E5E9ED", "items": ["P48.webp", "P06.webp", "P17.webp"]}
+}
