@@ -305,6 +305,12 @@ class StaffLive extends Notifier<StaffLiveState> {
   /// Applies one message of the branch channel (public for tests). Driver positions on the same channel are not order messages.
   @visibleForTesting
   void onEvent(PusherEvent e) {
+    // A Fawran transfer reported or decided: the counts and the Fawran lists are read again (the order joins the lists once it is paid).
+    if (e.event == 'fawran.transfer.updated') {
+      _reload(LiveResync.event);
+      _sync.eventArrived();
+      return;
+    }
     if (e.event != 'dispatch.updated') return;
     final patch = PartPatch.fromEvent(e);
     if (patch == null) {

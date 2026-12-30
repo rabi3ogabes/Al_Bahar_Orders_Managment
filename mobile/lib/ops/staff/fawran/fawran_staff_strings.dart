@@ -118,6 +118,35 @@ extension FawranStaffStrings on OpsStrings {
   // ── Orders awaiting a Fawran payment, and the payment actions on an order ─────────────────────────────────────────────────
 
   String get fawranTabAwaiting => _f('Awaiting payment', 'بانتظار الدفع');
+
+  // The note on the orders screen: Fawran orders that are not in the lists yet because their payment is not confirmed.
+  String fawranAwaitingBanner(int n) => n == 1
+      ? _f('1 order is waiting for its Fawran payment', 'طلب واحد بانتظار تأكيد دفع فوران')
+      : _f('$n orders are waiting for their Fawran payment', '$n طلبات بانتظار تأكيد دفع فوران');
+  String fawranAwaitingBannerHint(bool canConfirm) => canConfirm
+      ? _f(
+          'Check the bank account, then confirm the payment or switch the order to cash.',
+          'تحقّق من الحساب البنكي، ثم أكّد الدفع أو حوّل الطلب إلى الدفع نقدًا.',
+        )
+      : _f('They join New as soon as the payment is confirmed.', 'تظهر في «جديد» فور تأكيد الدفع.');
+
+  // After a transfer is marked not received: one question to switch the order to cash.
+  String fawranNotReceivedQ(String number, String method) => method == 'pay_at_pickup'
+      ? _f('Switch order #$number to pay at pickup?', 'تحويل الطلب #$number إلى الدفع في الفرع؟')
+      : _f('Switch order #$number to cash on delivery?', 'تحويل الطلب #$number إلى الدفع عند الاستلام؟');
+  String fawranNotReceivedBody(String method) => method == 'pay_at_pickup'
+      ? _f(
+          'The money did not arrive. Switch now and the order goes to New, to be paid at the counter. Or keep Fawran: the customer was '
+              'told and can still send the transfer.',
+          'لم يصل المبلغ. عند التحويل الآن ينتقل الطلب إلى «جديد» ويُدفع في الفرع. أو أبقِ فوران: تم إبلاغ العميل ويمكنه إرسال التحويل مجددًا.',
+        )
+      : _f(
+          'The money did not arrive. Switch now and the order goes to New, to be paid to the driver. Or keep Fawran: the customer was '
+              'told and can still send the transfer.',
+          'لم يصل المبلغ. عند التحويل الآن ينتقل الطلب إلى «جديد» ويُدفع للسائق عند الاستلام. أو أبقِ فوران: تم إبلاغ العميل ويمكنه إرسال التحويل مجددًا.',
+        );
+  String get fawranKeepFawran => _f('Keep Fawran', 'إبقاء فوران');
+  String get fawranNotReceivedNote => _f('Fawran transfer not received', 'لم يصل تحويل فوران');
   String get fawranEmptyAwaiting => _f('No orders awaiting payment', 'لا توجد طلبات بانتظار الدفع');
   String get fawranEmptyAwaitingBody => _f(
     'Orders paid by Fawran wait here until the money is confirmed or the customer reports the transfer.',

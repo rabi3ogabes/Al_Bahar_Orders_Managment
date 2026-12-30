@@ -4,6 +4,7 @@ import 'package:albahar_customer/core/network/api_exception.dart';
 import 'package:albahar_customer/ops/driver/driver_home.dart';
 import 'package:albahar_customer/ops/ops_models.dart';
 import 'package:albahar_customer/ops/slide_to_confirm.dart';
+import 'package:albahar_customer/ops/staff/fawran/fawran_payment_models.dart';
 import 'package:albahar_customer/ops/staff/fawran/fawran_transfer_models.dart';
 import 'package:albahar_customer/ops/staff/staff_home.dart';
 import 'package:flutter/material.dart';
@@ -448,6 +449,64 @@ void main() {
       expect(find.text('Transfer rejected. The customer was told.'), findsOneWidget);
     });
 
+    testWidgets('not received: one question switches the order to cash on delivery, with the reason as its note', (
+      tester,
+    ) async {
+      final repo = _repo()
+        ..orderPayments['o-t1'] = const OrderPayment(
+          orderId: 'o-t1',
+          number: 'AB100024',
+          paymentMethod: 'fawran',
+          changeTo: [
+            PaymentChangeOption(method: 'cod', available: true),
+            PaymentChangeOption(method: 'pay_at_pickup', reason: 'wrong_kind'),
+          ],
+        );
+      await _home(tester, repo);
+      await _openReport(tester);
+      await _tap(tester, find.byKey(const ValueKey('fawran-open-reject')));
+      await _tap(tester, find.byKey(const ValueKey('fawran-reason-not_received')));
+      await _tap(tester, find.byKey(const ValueKey('fawran-reject-submit')));
+      expect(repo.fawranRejections, hasLength(1));
+      expect(find.text('Switch order #AB100024 to cash on delivery?'), findsOneWidget);
+      await _tap(tester, find.text('Switch to cash on delivery'));
+      expect(repo.methodChanges.single.orderId, 'o-t1');
+      expect(repo.methodChanges.single.method, 'cod');
+      expect(repo.methodChanges.single.note, 'Fawran transfer not received');
+      expect(find.byKey(const ValueKey('fawran-open-reject')), findsNothing, reason: 'the report page closed');
+    });
+
+    testWidgets('not received, "Keep Fawran": nothing is switched', (tester) async {
+      final repo = _repo()
+        ..orderPayments['o-t1'] = const OrderPayment(
+          orderId: 'o-t1',
+          number: 'AB100024',
+          paymentMethod: 'fawran',
+          changeTo: [PaymentChangeOption(method: 'cod', available: true)],
+        );
+      await _home(tester, repo);
+      await _openReport(tester);
+      await _tap(tester, find.byKey(const ValueKey('fawran-open-reject')));
+      await _tap(tester, find.byKey(const ValueKey('fawran-reason-not_received')));
+      await _tap(tester, find.byKey(const ValueKey('fawran-reject-submit')));
+      await _tap(tester, find.text('Keep Fawran'));
+      expect(repo.methodChanges, isEmpty);
+    });
+
+    testWidgets('not received, and the order offers no cash method: the page just closes, as before', (tester) async {
+      final quiet = _repo(
+        waiting: [_t(id: 't2', number: 'AB100025')],
+      );
+      await _home(tester, quiet);
+      await _openReport(tester, id: 't2');
+      await _tap(tester, find.byKey(const ValueKey('fawran-open-reject')));
+      await _tap(tester, find.byKey(const ValueKey('fawran-reason-not_received')));
+      await _tap(tester, find.byKey(const ValueKey('fawran-reject-submit')));
+      expect(quiet.fawranRejections, hasLength(1));
+      expect(find.text('Keep Fawran'), findsNothing);
+      expect(quiet.methodChanges, isEmpty);
+    });
+
     testWidgets('a short transfer starts on "Wrong amount"', (tester) async {
       final repo = _repo(waiting: [_t(reported: '30.00')]);
       await _home(tester, repo);
@@ -455,6 +514,52 @@ void main() {
       await _tap(tester, find.byKey(const ValueKey('fawran-open-reject')));
       await _tap(tester, find.byKey(const ValueKey('fawran-reject-submit')));
       expect(repo.fawranRejections.single.reason, 'wrong_amount');
+    });
+  });
+
+  group('orders waiting for their payment', () {
+    test('the home counts read how many wait, zero from an older server', () {
+      expect(staffOverview(awaitingPayment: 3).awaitingPayment, 3);
+      expect(staffOverview().awaitingPayment, 0);
+    });
+
+    testWidgets('the orders screen says how many wait; a person who may confirm opens the Fawran lists from it', (
+      tester,
+    ) async {
+      final repo = _repo()..overviewData = staffOverview(fresh: 0, ready: 0, awaitingPayment: 2);
+      await _home(tester, repo);
+      expect(find.text('2 orders are waiting for their Fawran payment'), findsOneWidget);
+      expect(
+        find.text('Check the bank account, then confirm the payment or switch the order to cash.'),
+        findsOneWidget,
+      );
+      await _tap(tester, find.byKey(const ValueKey('staff-awaiting-payment')));
+      expect(find.byKey(const ValueKey('fawran-tab-awaiting')), findsOneWidget, reason: 'the Fawran lists opened');
+    });
+
+    testWidgets('a person without the Fawran right reads that the orders come once paid; nothing opens', (
+      tester,
+    ) async {
+      final repo = _repo(perms: const ['orders.view', 'orders.edit'])
+        ..overviewData = staffOverview(fresh: 0, ready: 0, awaitingPayment: 1);
+      await _home(tester, repo);
+      expect(find.text('1 order is waiting for its Fawran payment'), findsOneWidget);
+      expect(find.text('They join New as soon as the payment is confirmed.'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('staff-awaiting-payment')));
+      expect(find.byKey(const ValueKey('fawran-tab-awaiting')), findsNothing);
+    });
+
+    testWidgets('nothing is shown when none wait', (tester) async {
+      final repo = _repo()..overviewData = staffOverview(awaitingPayment: 0);
+      await _home(tester, repo);
+      expect(find.byKey(const ValueKey('staff-awaiting-payment')), findsNothing);
+    });
+
+    testWidgets('Arabic', (tester) async {
+      final repo = _repo()..overviewData = staffOverview(fresh: 0, ready: 0, awaitingPayment: 2);
+      await _home(tester, repo, variant: variants.firstWhere((v) => v.locale == kAr));
+      expect(tester.takeException(), isNull);
+      expect(find.text('2 طلبات بانتظار تأكيد دفع فوران'), findsOneWidget);
     });
   });
 

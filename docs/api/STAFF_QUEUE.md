@@ -77,12 +77,18 @@ Unchanged keys (`branch`, `new`, `preparing`, `ready`, `out_for_delivery`, `fail
 {
   "pickup": { "new": 2, "preparing": 1, "ready": 3 },
   "branches": [ { "id": "…", "name": "Markhiya" }, { "id": "…", "name": "Wakra" } ],
+  "awaiting_payment": 1,
   "can": { "orders.edit": true, "orders.approve": true, "deliveries.assign": true, "deliveries.edit": true,
            "pickup.view": true, "pickup.edit": true, "pickup.approve": true, "payments.create": true }
 }
 ```
 
 - `pickup` counts the branch's pickup parts (an unpaid online order is left out here too). The delivery counts above are deliveries only, as before.
+- `awaiting_payment` (integer, 0 from before it existed) counts the branch's **Fawran orders still waiting for their payment** (`pending_payment`,
+  whether or not the customer reported a transfer; the payment belongs to the branch of the order's first part, as in `docs/api/FAWRAN.md`).
+  They are left out of every list and count above until the money is confirmed or the order is switched to cash, so the app shows a note
+  "N orders are waiting for their Fawran payment" at the top of the orders screen. Everyone who sees the branch's orders gets the number;
+  confirming the payment needs `payments.verify_transfer` (the note then opens the Fawran lists).
 - `branches` is every branch the person may see orders of, by sort order. The app shows its branch picker only when there are **two or more**. It then sends `branch_id` on the queue, the overview, the attention list, the drivers and the fleet.
 - `can` is what the person may do at **this** branch (`branch_id` or the first one): a manager of one branch is not a manager of another. A branch the person does not have is a `403`.
 

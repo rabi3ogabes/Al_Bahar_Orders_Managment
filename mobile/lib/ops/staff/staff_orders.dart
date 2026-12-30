@@ -7,6 +7,7 @@ import 'package:albahar_customer/core/widgets/state_views.dart';
 import 'package:albahar_customer/ops/ops_models.dart';
 import 'package:albahar_customer/ops/ops_strings.dart';
 import 'package:albahar_customer/ops/ops_widgets.dart';
+import 'package:albahar_customer/ops/staff/fawran/staff_fawran.dart';
 import 'package:albahar_customer/ops/staff/fleet_map_tab.dart';
 import 'package:albahar_customer/ops/staff/staff_clock_widgets.dart';
 import 'package:albahar_customer/ops/staff/staff_groups.dart';
@@ -68,14 +69,17 @@ class StaffTodoPage extends ConsumerWidget {
       },
     );
     final lanes = pickup ? const [kPickupLane] : kTodoStages;
+    final awaiting = ref.watch(staffOverviewProvider.select((o) => o.value?.awaitingPayment ?? 0));
     return StageList(
       rows: rows,
       groups: groups,
       rights: rights,
       pickup: pickup,
-      top: canPickup || (rows.ready && total > 0)
+      top: canPickup || (rows.ready && total > 0) || awaiting > 0
           ? Column(
               children: [
+                // Fawran orders waiting for their payment are not in the lists yet: the note says so, above everything else.
+                if (awaiting > 0) const StaffAwaitingPaymentBanner(),
                 if (canPickup) _ModeSwitch(pickup: pickup, rights: rights),
                 if (rows.ready && total > 0)
                   _FilterStrip(

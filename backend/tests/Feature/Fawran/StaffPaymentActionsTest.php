@@ -275,6 +275,26 @@ it('confirms and switches from the dashboard order page, and lists Fawran orders
     $other->call('open', 'payment_method')->assertForbidden();
 });
 
+it('tells the branch home how many Fawran orders wait for their payment, also to a person who cannot confirm it', function () {
+    [$order] = fawranPlace($this->w);
+    $home = fn () => test()->getJson('/api/v1/admin/dispatch/overview?branch_id='.$this->w->a->id)->assertOk();
+    $queue = fn () => collect(test()->getJson('/api/v1/admin/dispatch/queue?stage=new&branch_id='.$this->w->a->id)->assertOk()->json('data'))->pluck('order_id');
+
+    // An order manager sees the number (the order is not in the lists yet) even without the right to confirm the money.
+    actingAsStaff(staffWithRole('order_manager', $this->w->a));
+    $home()->assertJsonPath('data.awaiting_payment', 1)->assertJsonPath('data.new', 0);
+    expect($queue())->not->toContain($order->id);
+    // Another branch's home does not count it.
+    actingAsStaff(staffWithRole('branch_manager', $this->w->b));
+    test()->getJson('/api/v1/admin/dispatch/overview?branch_id='.$this->w->b->id)->assertOk()->assertJsonPath('data.awaiting_payment', 0);
+
+    // Once the branch confirms the payment the order leaves the count and enters the New list.
+    actingAsStaff($this->mgrA);
+    payAction($order, 'fawran-payment', ['received_amount' => (string) $order->fresh()->grand_total, 'confirm_checked_bank' => true])->assertOk();
+    $home()->assertJsonPath('data.awaiting_payment', 0)->assertJsonPath('data.new', 1);
+    expect($queue())->toContain($order->id);
+});
+
 it('has every new word in English and Arabic', function () {
     $en = require lang_path('en/payment_change.php');
     $ar = require lang_path('ar/payment_change.php');

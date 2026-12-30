@@ -96,6 +96,7 @@ StaffOverview staffOverview({
   int pickupReady = 0,
   List<Map<String, Object>> branches = const [],
   Map<String, bool>? can,
+  int? awaitingPayment,
 }) => StaffOverview.fromJson({
   'branch': {'id': id, 'name': name, 'dispatch_mode': 'manual'},
   'new': fresh,
@@ -109,6 +110,7 @@ StaffOverview staffOverview({
   'pickup': {'new': pickupNew, 'preparing': pickupPreparing, 'ready': pickupReady},
   'branches': branches,
   'can': ?can,
+  'awaiting_payment': ?awaitingPayment,
 });
 
 /// A pass that checked out for hand-over.

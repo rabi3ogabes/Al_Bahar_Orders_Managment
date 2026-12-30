@@ -86,6 +86,74 @@ class StaffFawranPill extends ConsumerWidget {
   }
 }
 
+/// At the top of the orders screen: how many Fawran orders of the branch wait for their payment, so nobody thinks an order is missing.
+/// Those orders are not in the lists until the money is confirmed (or the order is switched to cash). A person who may confirm payments
+/// taps it to open the Fawran lists; anyone else reads that the orders join New once paid. Nothing is shown when none wait.
+class StaffAwaitingPaymentBanner extends ConsumerWidget {
+  const StaffAwaitingPaymentBanner({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final n = ref.watch(staffOverviewProvider.select((o) => o.value?.awaitingPayment ?? 0));
+    if (n <= 0) return const SizedBox.shrink();
+    final t = OpsStrings.of(context);
+    final canConfirm = ref.watch(staffCanVerifyFawranProvider);
+    final p = context.palette;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final title = t.fawranAwaitingBanner(n);
+    final hint = t.fawranAwaitingBannerHint(canConfirm);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpace.gutter, AppSpace.sm, AppSpace.gutter, 0),
+      child: Semantics(
+        button: canConfirm,
+        label: '$title. $hint',
+        excludeSemantics: true,
+        child: Material(
+          key: const ValueKey('staff-awaiting-payment'),
+          color: dark ? p.warning.withValues(alpha: 0.16) : AppPalette.warningTint,
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: canConfirm ? () => unawaited(openStaffFawran(context)) : null,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpace.sm),
+              child: Row(
+                children: [
+                  Icon(Icons.hourglass_top_rounded, size: 22, color: p.warning),
+                  const Gap(AppSpace.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          key: const ValueKey('staff-awaiting-payment-title'),
+                          style: context.text.titleSmall?.copyWith(color: p.ink, fontWeight: FontWeight.w700),
+                        ),
+                        const Gap(AppSpace.xxs),
+                        Text(hint, style: context.text.bodySmall?.copyWith(color: p.ink)),
+                      ],
+                    ),
+                  ),
+                  if (canConfirm) ...[
+                    const Gap(AppSpace.xs),
+                    Icon(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? Icons.chevron_left_rounded
+                          : Icons.chevron_right_rounded,
+                      color: p.muted,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Opens the transfer lists (the list of reports to check first).
 Future<void> openStaffFawran(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StaffFawranScreen()));
@@ -427,6 +495,11 @@ class _StaffFawranDetailScreenState extends ConsumerState<StaffFawranDetailScree
       refreshStaff(ref);
       ref.invalidate(staffFawranDetailProvider(tr.id));
       showInfoSnack(context, outcome.message);
+      // Not received: the next step is usually cash, so it is offered here, in one question, before the page closes.
+      if (outcome.decided && !verify) {
+        await offerCashAfterNotReceived(context, orderId: tr.orderId, number: tr.orderNumber);
+        if (!mounted) return;
+      }
       if (outcome.decided && Navigator.of(context).canPop()) Navigator.of(context).pop();
     } finally {
       _deciding = false;

@@ -160,6 +160,42 @@ Future<void> openOrderPayment(
   }
 }
 
+/// After a transfer is marked not received: one question, "Switch order #X to cash on delivery?" (or pay at pickup, as the order's kind
+/// allows; Keep Fawran is the default). Yes switches it at once, with the reason as its note, and the order goes to New. Nothing is asked
+/// when the server offers no cash method for the order (it is paid, closed, or a colleague changed it); the order page still has the switch.
+Future<void> offerCashAfterNotReceived(BuildContext context, {required String orderId, required String number}) async {
+  final t = OpsStrings.of(context);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final repo = container.read(opsRepositoryProvider);
+  final OrderPayment pay;
+  try {
+    pay = await repo.orderPayment(orderId);
+  } catch (_) {
+    return;
+  }
+  final cash = pay.changeTo.where((o) => o.available && (o.method == 'cod' || o.method == 'pay_at_pickup')).firstOrNull;
+  if (cash == null || !context.mounted) return;
+  final n = _plain(pay.number.isEmpty ? number : pay.number);
+  final yes = await opsConfirm(
+    context,
+    title: t.fawranNotReceivedQ(n, cash.method),
+    body: t.fawranNotReceivedBody(cash.method),
+    verb: t.fawranSwitchTo(cash.method),
+    cancel: t.fawranKeepFawran,
+  );
+  if (!yes || !context.mounted) return;
+  try {
+    final change = await repo.changePaymentMethod(orderId, method: cash.method, note: t.fawranNotReceivedNote);
+    Haptics.success();
+    refreshStaffPayments(container, orderId: orderId);
+    if (!context.mounted) return;
+    final name = t.paymentMethodName(change.payment.paymentMethod.isEmpty ? cash.method : change.payment.paymentMethod);
+    showInfoSnack(context, change.changed ? t.fawranSwitched(n, name) : t.fawranAlreadyMethod(n, name));
+  } catch (e) {
+    if (context.mounted) showStaffError(context, e);
+  }
+}
+
 // ── The list of orders awaiting payment ───────────────────────────────────────────────────────────────────────────────────────
 
 /// "Awaiting payment": the orders that wait for a Fawran payment with no transfer reported, oldest first. Each says what is due, how long

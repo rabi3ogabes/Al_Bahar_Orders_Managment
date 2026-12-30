@@ -395,6 +395,7 @@ class StaffOverview {
     this.pickupNew = 0,
     this.pickupPreparing = 0,
     this.pickupReady = 0,
+    this.awaitingPayment = 0,
     this.branches = const [],
     this.can,
     this.driverLed = false,
@@ -431,6 +432,7 @@ class StaffOverview {
       pickupNew: asInt(pickup['new']),
       pickupPreparing: asInt(pickup['preparing']),
       pickupReady: asInt(pickup['ready']),
+      awaitingPayment: asInt(j['awaiting_payment']),
       branches: mapList(j['branches'], StaffBranchRef.fromJson),
       can: can == null ? null : {for (final e in can.entries) e.key: asBool(e.value)},
     );
@@ -452,6 +454,10 @@ class StaffOverview {
   final int pickupNew;
   final int pickupPreparing;
   final int pickupReady;
+
+  /// Fawran orders of this branch still waiting for the money (not in the lists until it is confirmed or the order is switched to cash);
+  /// zero from an older server. Everyone who sees the orders gets the number; confirming needs the Fawran right.
+  final int awaitingPayment;
 
   /// Every branch this person works in (the branch picker shows only when there are two or more); empty from an older server.
   final List<StaffBranchRef> branches;

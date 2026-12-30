@@ -13,9 +13,11 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Kits\Support\KitBlocks;
 use App\Domain\Orders\Enums\FulfillmentStatus as FS;
 use App\Domain\Orders\Enums\OrderStatus;
+use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderFulfillment;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Services\SubstitutionService;
+use App\Domain\Payments\Services\FawranService;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Support\AlternatePhone;
 use App\Support\BluePlate;
@@ -173,6 +175,9 @@ class DispatchController extends ApiController
                 + (clone $f)->where('status', 'ready')->where('type', 'delivery')->whereDoesntHave('deliveries', fn ($q) => $q->whereNotIn('status', ['cancelled', 'failed', 'returned']))->count(),
             'drivers_on_duty' => $drivers->where('on_duty', true)->count(), 'drivers_total' => $drivers->count(),
             'pickup' => ['new' => $pickupCount(['pending']), 'preparing' => $pickupCount(['accepted', 'preparing']), 'ready' => $pickupCount(['pickup_ready'])],
+            // Fawran orders of this branch still waiting for the money: they are not in the lists above until it is confirmed (or the order is
+            // switched to cash), so the home says how many are coming. Everyone who sees the orders sees the number; confirming needs the right.
+            'awaiting_payment' => $this->awaitingPayment($branch),
             'branches' => $staff->branches($this->user()),
             'can' => $staff->can($this->user(), $branch->id),
         ] + $driverLed]);
@@ -253,6 +258,15 @@ class DispatchController extends ApiController
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────
+
+    /** Unpaid Fawran orders whose payment belongs to this branch (the branch of the order's first part, as for the transfers they report). */
+    private function awaitingPayment(Branch $branch): int
+    {
+        return Order::query()->where('payment_method', FawranService::METHOD)->where('status', OrderStatus::PendingPayment->value)
+            ->whereIn('id', OrderFulfillment::query()->select('order_id')->where('branch_id', $branch->id)
+                ->whereRaw('order_fulfillments.number = (select min(f2.number) from order_fulfillments f2 where f2.order_id = order_fulfillments.order_id)'))
+            ->count();
+    }
 
     /**
      * The branch's parts the staff app works on: deliveries (and pickups when asked, or only pickups with `$type = 'pickup'`), leaving out orders still
