@@ -4,6 +4,7 @@ import 'package:albahar_customer/features/cart/presentation/state/cart_controlle
 import 'package:albahar_customer/features/cart/presentation/state/cart_suggestions.dart';
 import 'package:albahar_customer/features/catalog/domain/catalog_models.dart';
 import 'package:albahar_customer/features/catalog/presentation/widgets/upsell_widgets.dart';
+import 'package:albahar_customer/features/public_config/presentation/state/public_config_state.dart';
 import 'package:albahar_customer/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -31,7 +32,12 @@ class _EmptyCart extends CartController {
 Widget _host(Widget child, List<Override> overrides, {Locale locale = const Locale('en'), bool dark = false}) =>
     ProviderScope(
       key: UniqueKey(),
-      overrides: [cartControllerProvider.overrideWith(_EmptyCart.new), ...overrides],
+      // Product tiles read the dashboard's brand switch, which comes from the phone's storage in the real app.
+      overrides: [
+        cartControllerProvider.overrideWith(_EmptyCart.new),
+        showProductBrandProvider.overrideWithValue(false),
+        ...overrides,
+      ],
       child: MaterialApp(
         locale: locale,
         supportedLocales: const [Locale('en'), Locale('ar')],
