@@ -86,8 +86,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
-  assets:
-    - assets/images/
+  # The app icons' 1024px artwork lives in branding/ (the launcher icons are generated from it into android/ and ios/): it is not
+  # bundled, as no screen draws it.
   fonts:
     - family: IBMPlexSansArabic
       fonts:

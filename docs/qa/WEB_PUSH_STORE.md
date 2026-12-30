@@ -17,7 +17,7 @@ Code: `storefront/src/lib/webpush-core.ts` (pure decisions, unit tested), `lib/w
 in `App.tsx`), `components/PushUI.tsx` (settings card, soft prompt, iOS install guide, blocked-browser help). Small hooks elsewhere:
 `lib/api.ts` (`onBeforeLogout`), `lib/auth.tsx` (`logout` runs it first), `lib/realtime.tsx` (toast de-duplication),
 `pages/Account.tsx` (card on Notifications, prompt on Orders), `pages/Order.tsx` (prompt after `?placed=1` / a paid return).
-PWA: `public/manifest.webmanifest`, `public/icons/*` (from the app icon `mobile/assets/images/app_icon_1024.png`), tags in `index.html`.
+PWA: `public/manifest.webmanifest`, `public/icons/*` (from the app icon `mobile/branding/app_icon_1024.png`), tags in `index.html`.
 
 ## States
 

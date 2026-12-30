@@ -5,6 +5,10 @@ name: Android APK
 # `albahar-<app>-<version>-b<build>-<commit>.apk`, notes with the commit and what changed since that app's previous build.
 # The version/build/commit is baked into each app (customer: Settings -> About; driver and staff: sign-in screen footer).
 #
+# Size: each app is built once per phone processor, so a phone downloads only the code it runs: the main APK is for 64-bit phones
+# (arm64, nearly every phone in use) and `-32bit.apk` for older 32-bit phones; emulator (x86_64) code is left out. Both keep the same
+# build number (force update compares it), and the Dart debug symbols are kept apart (artifact `<file>-symbols`) to read crash reports.
+#
 # Runs automatically when the app changes on the development branch, or by hand from the Actions tab.
 # Signing: with the repo secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD set, the apps are
 # signed with the Play Store upload key and an .aab is attached; without them the debug key is used (see docs/operations/PLAY_STORE.md).
@@ -24,7 +28,7 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -53,6 +57,7 @@ jobs:
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "tag=${{ matrix.app }}-$NAME-b$BUILD" >> "$GITHUB_OUTPUT"
           echo "file=albahar-${{ matrix.app }}-$NAME-b$BUILD-$SHA.apk" >> "$GITHUB_OUTPUT"
+          echo "file32=albahar-${{ matrix.app }}-$NAME-b$BUILD-$SHA-32bit.apk" >> "$GITHUB_OUTPUT"
 
       - name: Release signing (Play Store upload key)
         id: sign
@@ -76,28 +81,41 @@ jobs:
             echo "signed=debug" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build APK
-        run: >
-          flutter build apk --release --flavor ${{ matrix.app }}Prod -t ${{ matrix.entry }}
-          --build-name=${{ steps.v.outputs.name }} --build-number=${{ steps.v.outputs.build }}
-          --dart-define=FLAVOR=prod
-          --dart-define=API_BASE_URL=https://albahar.atharqatar.net/api/v1
-          --dart-define=BUILD_SHA=${{ steps.v.outputs.sha }}
+      # One APK per processor, not one with every processor's code (98 MB): not --split-per-abi, which renumbers each build.
+      - name: Build APK (64-bit phones, the main file)
+        run: |
+          flutter build apk --release --flavor ${{ matrix.app }}Prod -t ${{ matrix.entry }} \
+            --target-platform android-arm64 --split-debug-info=build/symbols/arm64 \
+            --build-name=${{ steps.v.outputs.name }} --build-number=${{ steps.v.outputs.build }} \
+            --dart-define=FLAVOR=prod \
+            --dart-define=API_BASE_URL=https://albahar.atharqatar.net/api/v1 \
+            --dart-define=BUILD_SHA=${{ steps.v.outputs.sha }}
+          ls -la build/app/outputs/flutter-apk/
+          cp "$(ls build/app/outputs/flutter-apk/*-release.apk | head -1)" "$RUNNER_TEMP/${{ steps.v.outputs.file }}"
+
+      - name: Build APK (older 32-bit phones)
+        run: |
+          flutter build apk --release --flavor ${{ matrix.app }}Prod -t ${{ matrix.entry }} \
+            --target-platform android-arm --split-debug-info=build/symbols/arm \
+            --build-name=${{ steps.v.outputs.name }} --build-number=${{ steps.v.outputs.build }} \
+            --dart-define=FLAVOR=prod \
+            --dart-define=API_BASE_URL=https://albahar.atharqatar.net/api/v1 \
+            --dart-define=BUILD_SHA=${{ steps.v.outputs.sha }}
+          cp "$(ls build/app/outputs/flutter-apk/*-release.apk | head -1)" "$RUNNER_TEMP/${{ steps.v.outputs.file32 }}"
+          ls -la "$RUNNER_TEMP"/albahar-*
 
       - name: Build app bundle (Play Store)
         if: steps.sign.outputs.signed == 'release'
         run: >
           flutter build appbundle --release --flavor ${{ matrix.app }}Prod -t ${{ matrix.entry }}
+          --split-debug-info=build/symbols/bundle
           --build-name=${{ steps.v.outputs.name }} --build-number=${{ steps.v.outputs.build }}
           --dart-define=FLAVOR=prod
           --dart-define=API_BASE_URL=https://albahar.atharqatar.net/api/v1
           --dart-define=BUILD_SHA=${{ steps.v.outputs.sha }}
 
-      - name: Name the file
+      - name: Name the files
         run: |
-          ls -la build/app/outputs/flutter-apk/
-          APK=$(ls build/app/outputs/flutter-apk/*-release.apk | head -1)
-          cp "$APK" "$RUNNER_TEMP/${{ steps.v.outputs.file }}"
           AAB=$(ls build/app/outputs/bundle/*/*.aab 2>/dev/null | head -1 || true)
           if [ -n "$AAB" ]; then cp "$AAB" "$RUNNER_TEMP/${{ steps.v.outputs.file }}.aab"; fi
           rm -f android/key.properties
@@ -119,15 +137,21 @@ jobs:
             echo "- **Signing:** ${{ steps.sign.outputs.signed }} key$([ '${{ steps.sign.outputs.signed }}' = release ] && echo ' (Play Store upload key; the .aab file is the one to upload)')"
             echo
             echo "Install: download the APK on an Android phone and allow installs from this source. A newer build installs over an older one of the same app. The three apps install side by side."
+            echo
+            echo "Which file: \`${{ steps.v.outputs.file }}\` for nearly every phone (64-bit). \`${{ steps.v.outputs.file32 }}\` only for an older phone that says the app is not compatible."
           } > "$RUNNER_TEMP/notes.md"
 
       - uses: actions/upload-artifact@v4
         with: { name: '${{ steps.v.outputs.file }}', path: '${{ runner.temp }}/albahar-*' }
 
+      # Dart debug symbols, kept apart from the apps to make them smaller: `flutter symbolize` reads a crash report with them.
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ steps.v.outputs.file }}-symbols', path: 'mobile/build/symbols', retention-days: 90 }
+
       - name: Publish release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          FILES=("$RUNNER_TEMP/${{ steps.v.outputs.file }}")
+          FILES=("$RUNNER_TEMP/${{ steps.v.outputs.file }}" "$RUNNER_TEMP/${{ steps.v.outputs.file32 }}")
           [ -f "$RUNNER_TEMP/${{ steps.v.outputs.file }}.aab" ] && FILES+=("$RUNNER_TEMP/${{ steps.v.outputs.file }}.aab")
           gh release create "${{ steps.v.outputs.tag }}" "${FILES[@]}" \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease \
