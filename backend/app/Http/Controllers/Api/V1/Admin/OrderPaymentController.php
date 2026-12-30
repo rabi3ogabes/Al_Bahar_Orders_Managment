@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\ApiController;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -28,7 +29,10 @@ class OrderPaymentController extends ApiController
         $page = $this->presenter->awaitingQuery($this->user(), $data['branch_id'] ?? null)->with('fulfillments:id,order_id,branch_id,number')
             ->paginate($this->perPage($request, 50));
 
-        return response()->json(['data' => $this->presenter->awaitingRows($page->getCollection()),
+        /** @var Collection<int, Order> $orders */
+        $orders = $page->getCollection();
+
+        return response()->json(['data' => $this->presenter->awaitingRows($orders),
             'meta' => ['current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'last_page' => $page->lastPage()]])
             ->header('Cache-Control', 'no-store');
     }

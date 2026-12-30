@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Finance;
 
+use App\Domain\Orders\Models\Order;
 use App\Domain\Payments\Models\FawranTransfer;
 use App\Domain\Payments\Services\FawranPresenter;
 use App\Domain\Payments\Services\FawranService;
@@ -11,6 +12,7 @@ use App\Domain\Settings\Services\Settings;
 use App\Livewire\Admin\Concerns\WithAdminTable;
 use App\Support\BusinessTime;
 use App\Support\Money;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
@@ -222,7 +224,9 @@ class FawranTransferIndex extends Component
             $counts['awaiting'] = (clone $awaitingQuery)->count();
             if ($this->tab === 'awaiting') {
                 $page = $awaitingQuery->with('fulfillments:id,order_id,branch_id,number')->paginate($this->perPage);
-                $rows = $payments->awaitingRows($page->getCollection());
+                /** @var Collection<int, Order> $orders */
+                $orders = $page->getCollection();
+                $rows = $payments->awaitingRows($orders);
             } elseif ($this->tab !== 'settings') {
                 $status = ['waiting' => FawranTransfer::SUBMITTED, 'verified' => FawranTransfer::VERIFIED, 'rejected' => FawranTransfer::REJECTED][$this->tab];
                 $q = $base()->with(['order', 'branch', 'payment:id,attempt', 'reviewer:id,name'])->where('status', $status)
