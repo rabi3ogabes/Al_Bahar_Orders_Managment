@@ -214,13 +214,25 @@ function frameImage(string $bytes, float $fill = 0.74, int $threshold = 22): arr
 }
 
 /** Turn framed JPEG bytes into an upload MediaService accepts. */
+/** Temporary files made for uploads, removed when the script ends. */
+$tempFiles = [];
+
 function asUpload(string $jpeg, string $name): UploadedFile
 {
-    $path = tempnam(sys_get_temp_dir(), 'imp').'.jpg';
+    global $tempFiles;
+    $base = tempnam(sys_get_temp_dir(), 'imp');
+    $path = $base.'.jpg';
     file_put_contents($path, $jpeg);
+    array_push($tempFiles, $base, $path);
 
     return new UploadedFile($path, $name, 'image/jpeg', null, true);
 }
+
+register_shutdown_function(function () use (&$tempFiles) {
+    foreach ($tempFiles as $f) {
+        @unlink($f);
+    }
+});
 
 $actor = User::where('name', $payload['actor_name'] ?? 'Al Bahar Admin')->first();
 if (! $actor) {
