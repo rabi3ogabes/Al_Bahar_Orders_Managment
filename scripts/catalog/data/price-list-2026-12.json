@@ -1,0 +1,3345 @@
+{
+ "source": "Rabia product price list, Dec 2026 (Excel + Drive Edited photos)",
+ "actor_name": "Al Bahar Admin",
+ "attributes": [
+  {
+   "code": "size",
+   "name_en": "Size",
+   "name_ar": "الحجم",
+   "is_filterable": true,
+   "sort_order": 1,
+   "values": [
+    {
+     "code": "350ml",
+     "value_en": "350 ml",
+     "value_ar": "350 مل",
+     "sort_order": 350
+    },
+    {
+     "code": "500ml",
+     "value_en": "500 ml",
+     "value_ar": "500 مل",
+     "sort_order": 500
+    },
+    {
+     "code": "650ml",
+     "value_en": "650 ml",
+     "value_ar": "650 مل",
+     "sort_order": 650
+    },
+    {
+     "code": "750ml",
+     "value_en": "750 ml",
+     "value_ar": "750 مل",
+     "sort_order": 750
+    },
+    {
+     "code": "1l",
+     "value_en": "1 L",
+     "value_ar": "1 لتر",
+     "sort_order": 1000
+    },
+    {
+     "code": "1500ml",
+     "value_en": "1.5 L",
+     "value_ar": "1.5 لتر",
+     "sort_order": 1500
+    },
+    {
+     "code": "2l",
+     "value_en": "2 L",
+     "value_ar": "2 لتر",
+     "sort_order": 2000
+    },
+    {
+     "code": "3l",
+     "value_en": "3 L",
+     "value_ar": "3 لتر",
+     "sort_order": 3000
+    },
+    {
+     "code": "5l",
+     "value_en": "5 L",
+     "value_ar": "5 لتر",
+     "sort_order": 5000
+    }
+   ]
+  },
+  {
+   "code": "pack",
+   "name_en": "Pack",
+   "name_ar": "العبوة",
+   "is_filterable": false,
+   "sort_order": 2,
+   "values": [
+    {
+     "code": "single",
+     "value_en": "Single",
+     "value_ar": "حبة واحدة",
+     "sort_order": 1
+    },
+    {
+     "code": "box",
+     "value_en": "Box",
+     "value_ar": "كرتون",
+     "sort_order": 2
+    }
+   ]
+  }
+ ],
+ "brands": [
+  {
+   "key": "adchem",
+   "slug": "adchem",
+   "name_en": "ADchem",
+   "name_ar": "ادكوم",
+   "sort_order": 10
+  },
+  {
+   "key": "eazycare",
+   "slug": "eazycare",
+   "name_en": "EazyCare",
+   "name_ar": "إزي كير",
+   "sort_order": 11
+  },
+  {
+   "key": "hayawi",
+   "slug": "hayawi",
+   "name_en": "Hayawi",
+   "name_ar": "هياوي",
+   "sort_order": 12
+  }
+ ],
+ "categories": [
+  {
+   "key": "household-cleaners",
+   "parent_en": "Cleaning & Laundry",
+   "slug": "household-cleaners",
+   "name_en": "Household Cleaners",
+   "name_ar": "منظفات المنزل",
+   "sort_order": 1
+  },
+  {
+   "key": "disinfectants",
+   "parent_en": "Cleaning & Laundry",
+   "slug": "disinfectants",
+   "name_en": "Disinfectants",
+   "name_ar": "المطهرات",
+   "sort_order": 2
+  },
+  {
+   "key": "laundry",
+   "parent_en": "Cleaning & Laundry",
+   "slug": "laundry-care",
+   "name_en": "Laundry Care",
+   "name_ar": "العناية بالملابس",
+   "sort_order": 3
+  },
+  {
+   "key": "dishwashing",
+   "parent_en": "Cleaning & Laundry",
+   "slug": "dishwashing",
+   "name_en": "Dishwashing",
+   "name_ar": "غسيل الصحون",
+   "sort_order": 4
+  },
+  {
+   "key": "car-care",
+   "parent_en": "Cleaning & Laundry",
+   "slug": "car-care",
+   "name_en": "Car Care",
+   "name_ar": "العناية بالسيارة",
+   "sort_order": 5
+  },
+  {
+   "key": "hand-soap",
+   "parent_en": "Bath & Personal Care",
+   "slug": "hand-soap-wash",
+   "name_en": "Hand Soap & Hand Wash",
+   "name_ar": "صابون وغسول اليدين",
+   "sort_order": 1
+  },
+  {
+   "key": "air-fresheners",
+   "parent_en": "Home Fragrance",
+   "slug": "air-fresheners",
+   "name_en": "Air Fresheners",
+   "name_ar": "معطرات الجو",
+   "sort_order": 1
+  }
+ ],
+ "products": [
+  {
+   "key": "P01",
+   "sku": "ABH-2001",
+   "brand": "adchem",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "ADchem Activa Wash Room Cleaner, 5 L",
+     "short_description": "An organic acid-based, eco-friendly wash room cleaner for toilet bowls, wash basins, tubs and tiles, in a 5-litre pack.",
+     "description": "<p>Activa Wash Room Cleaner from ADchem is an organic acid-based formula made for everyday bathroom care. It is labelled as an eco-friendly wash room cleaner and is made in Qatar.</p><ul><li><strong>Use on:</strong> toilet bowls, wash basins, tubs, tiles and other wash room areas.</li><li><strong>Formula:</strong> organic acid based and eco-friendly.</li><li><strong>Dilution:</strong> refer to the manufacturer's technical data sheet.</li><li><strong>Size:</strong> 5 L can with carry handle.</li></ul><p><strong>Safety:</strong> Do not mix with other products such as bleach or ammonia. Do not drink. Keep out of reach of children.</p><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "wash room cleaner, bathroom cleaner, toilet cleaner, tile cleaner, basin cleaner, Activa, ADchem"
+    },
+    "ar": {
+     "name": "منظف دورات المياه ادكوم أكتيفا، 5 لتر",
+     "short_description": "منظف لدورات المياه صديق للبيئة بتركيبة أساسها الأحماض العضوية، لتنظيف المراحيض والمغاسل وأحواض الاستحمام والبلاط، بعبوة 5 لتر.",
+     "description": "<p>منظف أكتيفا لدورات المياه من ادكوم بتركيبة أساسها الأحماض العضوية، مخصص للعناية اليومية بالحمامات. منتج صديق للبيئة ومصنوع في قطر.</p><ul><li><strong>الاستخدام:</strong> المراحيض والمغاسل وأحواض الاستحمام والبلاط وسائر مرافق دورات المياه.</li><li><strong>التركيبة:</strong> أساسها الأحماض العضوية وصديقة للبيئة.</li><li><strong>التخفيف:</strong> يُرجى الرجوع إلى نشرة البيانات الفنية الخاصة بالمنتج.</li><li><strong>الحجم:</strong> عبوة 5 لتر بمقبض للحمل.</li></ul><p><strong>تحذير:</strong> لا يُخلط مع منتجات أخرى مثل المبيّض أو الأمونيا. لا يُشرب، ويُحفظ بعيدًا عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "منظف دورات المياه, منظف حمامات, منظف مراحيض, منظف بلاط, منظف مغاسل, أكتيفا, ادكوم"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2001-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "25.00"
+     },
+     "box": {
+      "sku": "ABH-2001-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "100.00"
+     },
+     "images": [
+      {
+       "id": "1ObtRg0SLdVX2mDlnQN3PBAPGELNrAsOa",
+       "title": "IMG_9972_90deg.png"
+      },
+      {
+       "id": "1WAZh5kYI3Ck9IrVWSBOzJUDjldtLyiY4",
+       "title": "IMG_9973_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P02",
+   "sku": "ABH-2002",
+   "brand": "adchem",
+   "category": "disinfectants",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "ADchem Citrapine Citrus Pine Disinfectant, 5 L",
+     "short_description": "A citrus pine disinfectant for bathrooms, toilets, drains and dustbins, diluted for general use or applied neat on drains.",
+     "description": "<p>Citrapine by ADchem is a citrus pine disinfectant that cleans and disinfects with a fresh pine and citrus scent. Made in Qatar in a practical 5-litre pack for homes and busy facilities.</p><ul><li><strong>Use on:</strong> bathrooms, sick rooms, nurseries, hospitals, toilets, drains, dustbins and garbage areas.</li><li><strong>General disinfection:</strong> dilute 1 part with 20 parts of water.</li><li><strong>Drains and similar areas:</strong> use neat.</li><li><strong>Scent and size:</strong> citrus pine, 5 L.</li></ul><p><strong>Safety:</strong> If eye contact occurs, rinse well with clean water; if irritation persists, seek medical aid. Do not drink. Keep out of reach of children.</p><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "pine disinfectant, citrus disinfectant, floor disinfectant, toilet disinfectant, drain cleaner, Citrapine, ADchem"
+    },
+    "ar": {
+     "name": "منظف ومطهر ادكوم سيترابين برائحة الصنوبر والحمضيات، 5 لتر",
+     "short_description": "منظف ومطهر برائحة الصنوبر والحمضيات لتعقيم الحمامات والمراحيض والمصارف وسلال النفايات، يُخفف للاستخدام العام ويُستعمل مركّزًا للمصارف.",
+     "description": "<p>سيترابين من ادكوم منظف ومطهر برائحة الصنوبر والحمضيات، ينظّف ويعقّم ويترك عبيرًا منعشًا. مصنوع في قطر بعبوة عملية سعة 5 لتر تناسب المنازل والمرافق.</p><ul><li><strong>الاستخدام:</strong> الحمامات وغرف المرضى ودور الحضانة والمستشفيات والمراحيض والمصارف وسلال النفايات وأماكن تجميعها.</li><li><strong>للتطهير العام:</strong> يُخفف جزء واحد مع 20 جزءًا من الماء.</li><li><strong>للمصارف والأماكن المشابهة:</strong> يُستخدم دون تخفيف.</li><li><strong>الرائحة والحجم:</strong> صنوبر وحمضيات، 5 لتر.</li></ul><p><strong>تحذير:</strong> في حال ملامسة العين تُشطف جيدًا بماء نظيف، وإذا استمر التهيج يُرجى مراجعة الطبيب. لا يُشرب، ويُحفظ بعيدًا عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "مطهر صنوبر, مطهر حمضيات, مطهر أرضيات, مطهر حمامات, منظف مصارف, سيترابين, ادكوم"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2002-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "18.00"
+     },
+     "box": {
+      "sku": "ABH-2002-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "72.00"
+     },
+     "images": [
+      {
+       "id": "1CSQUIQeUTei7V3R-IPr7pZ1cuTedRQl4",
+       "title": "IMG_9958_90deg.png"
+      },
+      {
+       "id": "1wbCK52ODCfmzYnpAzVI_HEH_BQDVIkWE",
+       "title": "IMG_9959_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P03",
+   "sku": "ABH-2003",
+   "brand": "eazycare",
+   "category": "disinfectants",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Antibacterial Surface Disinfectant, 500 ml",
+     "short_description": "An antibacterial surface disinfectant in a 500 ml trigger spray that kills germs on everyday surfaces around the home.",
+     "description": "<p>EazyCare Antibacterial Surface Disinfectant comes in a trigger spray bottle for quick, targeted hygiene on household surfaces. Made in Qatar, it is labelled to kill germs.</p><ul><li><strong>Use on:</strong> everyday surfaces around the home.</li><li><strong>Key benefit:</strong> antibacterial, kills germs.</li><li><strong>Format:</strong> trigger spray for easy application.</li><li><strong>Size:</strong> 500 ml.</li></ul><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "surface disinfectant, antibacterial spray, disinfectant spray, kills germs, surface cleaner, EazyCare"
+    },
+    "ar": {
+     "name": "مطهر الأسطح ومضاد للبكتيريا إزي كير، 500 مل",
+     "short_description": "مطهر للأسطح ومضاد للبكتيريا بعبوة بخاخ 500 مل، يقضي على الجراثيم على الأسطح اليومية في المنزل.",
+     "description": "<p>مطهر الأسطح ومضاد للبكتيريا من إزي كير بعبوة بخاخ عملية لتطبيق سريع ودقيق على أسطح المنزل. مصنوع في قطر ويقضي على الجراثيم.</p><ul><li><strong>الاستخدام:</strong> الأسطح اليومية في المنزل.</li><li><strong>الفائدة:</strong> مضاد للبكتيريا ويقضي على الجراثيم.</li><li><strong>العبوة:</strong> بخاخ بزناد لسهولة الاستخدام.</li><li><strong>الحجم:</strong> 500 مل.</li></ul><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "مطهر أسطح, بخاخ مطهر, مضاد للبكتيريا, يقتل الجراثيم, معقم أسطح, إزي كير"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2003-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "4.50"
+     },
+     "box": {
+      "sku": "ABH-2003-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "54.00"
+     },
+     "images": [
+      {
+       "id": "1Qnoc-5bnWA6qUJpGnYQQYepW0ojHEB3X",
+       "title": "IMG_9947_90deg.png"
+      },
+      {
+       "id": "1QuQbWlzQu8LwIP3Ga3ih1xjRzqquCqYZ",
+       "title": "IMG_9948_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Only the front label is photographed; no directions or warnings are visible, so the description has no how-to or safety line."
+  },
+  {
+   "key": "P04",
+   "sku": "ABH-2004",
+   "brand": "eazycare",
+   "category": "disinfectants",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Antiseptic Disinfectant Liquid",
+     "short_description": "An antiseptic disinfectant liquid for personal hygiene, laundry and general disinfection of floors, walls, bathrooms, sinks and drains.",
+     "description": "<p>EazyCare Antiseptic Disinfectant Liquid is a versatile antiseptic for the whole household, made in Qatar. Add it to bath water, the laundry or a cleaning bucket to keep everyday hygiene simple.</p><ul><li><strong>Personal hygiene:</strong> add 10–20 ml to a bucket of water for bathing (not recommended for babies).</li><li><strong>Laundry:</strong> add 10–20 ml per wash.</li><li><strong>General disinfection:</strong> dilute in water for floors, walls, bathrooms, sinks and drains.</li><li><strong>Key ingredient:</strong> castor oil soap.</li><li><strong>Sizes:</strong> 500 ml and 1 L.</li></ul><p><strong>Safety:</strong> For external use only. Store in a cool, dark place away from flames and direct sunlight.</p><p><strong>By the box:</strong> 12 × 500 ml · 12 × 1 L</p>",
+     "search_keywords": "antiseptic liquid, disinfectant liquid, antiseptic, bathing disinfectant, laundry disinfectant, floor disinfectant, EazyCare"
+    },
+    "ar": {
+     "name": "سائل مطهر ومعقم إزي كير",
+     "short_description": "سائل مطهر ومعقم للنظافة الشخصية وغسيل الملابس والتطهير العام للأرضيات والجدران والحمامات والمغاسل والمصارف.",
+     "description": "<p>سائل إزي كير المطهر والمعقم متعدد الاستخدامات لنظافة المنزل والعائلة، مصنوع في قطر. يُضاف إلى ماء الاستحمام أو الغسيل أو دلو التنظيف لعناية يومية سهلة.</p><ul><li><strong>النظافة الشخصية:</strong> يُضاف 10–20 مل إلى دلو ماء الاستحمام (لا يُنصح به للرضّع).</li><li><strong>الغسيل:</strong> يُضاف 10–20 مل لكل غسلة.</li><li><strong>التطهير العام:</strong> يُخفف بالماء لتطهير الأرضيات والجدران والحمامات والمغاسل والمصارف.</li><li><strong>المكوّن الأساسي:</strong> صابون زيت الخروع.</li><li><strong>الأحجام:</strong> 500 مل و1 لتر.</li></ul><p><strong>تنبيه:</strong> للاستعمال الخارجي فقط. يُحفظ في مكان بارد ومظلم بعيدًا عن اللهب وأشعة الشمس المباشرة.</p><p><strong>بالكرتون:</strong> 12 × 500 مل · 12 × 1 لتر</p>",
+     "search_keywords": "سائل مطهر, معقم, مطهر ومعقم, مطهر للاستحمام, مطهر غسيل, مطهر أرضيات, إزي كير"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2004-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "4.50"
+     },
+     "box": {
+      "sku": "ABH-2004-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "35.00"
+     },
+     "images": [
+      {
+       "id": "1xmfRdLuhAm8NTc5sE6HhLuPJs7Cg7GSz",
+       "title": "IMG_0015_90deg.png"
+      },
+      {
+       "id": "12qCGnKpXqQXBNKYDLBx-9vKgvWdYCjOJ",
+       "title": "IMG_0016_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "1l",
+     "ml": 1000,
+     "single": {
+      "sku": "ABH-2004-1L",
+      "name_en": "1 L",
+      "name_ar": "1 لتر",
+      "price": "8.00"
+     },
+     "box": {
+      "sku": "ABH-2004-1L-B12",
+      "name_en": "1 L, box of 12",
+      "name_ar": "1 لتر، كرتون 12 حبة",
+      "price": "96.00"
+     },
+     "images": [
+      {
+       "id": "10K0k9SvS6V9xRYwjKO7lY760Igzu5nQ2",
+       "title": "IMG_9988_90deg.png"
+      },
+      {
+       "id": "1UrkMIEpqSmU8ssQDnG7M_c715XBoq1Wz",
+       "title": "IMG_9989_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "The two sizes come from different makers under the EazyCare brand (500 ml: Al-Dohem Trading & Manufacturing; 1 L: Qatar Detergents Co.) and their directions differ slightly (the 1 L uses dilution ratios). The description keeps to what both labels share."
+  },
+  {
+   "key": "P06",
+   "sku": "ABH-2006",
+   "brand": "eazycare",
+   "category": "car-care",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Car Shampoo, 5 L",
+     "short_description": "EazyCare car shampoo for washing your car's bodywork by hand, made in Qatar and supplied in a practical 5-litre pack.",
+     "description": "<p>EazyCare Car Shampoo is made for regular car washing at home or in the garage. The 5-litre pack keeps plenty on hand for repeat washes.</p><ul><li><strong>Use on:</strong> car bodywork and exterior surfaces.</li><li><strong>Made in:</strong> Qatar.</li><li><strong>Size:</strong> 5 L can with handle.</li></ul><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "car shampoo, car wash, car wash soap, car cleaning, vehicle shampoo, car care, EazyCare"
+    },
+    "ar": {
+     "name": "شامبو السيارة إزي كير، 5 لتر",
+     "short_description": "شامبو سيارات من إزي كير لغسل هيكل السيارة يدويًا، مصنوع في قطر ويأتي بعبوة عملية سعة 5 لتر.",
+     "description": "<p>شامبو السيارة من إزي كير مخصص للغسيل المنتظم للسيارة في المنزل أو الكراج. وتوفر عبوة 5 لتر كمية كافية لغسلات متكررة.</p><ul><li><strong>الاستخدام:</strong> هيكل السيارة وأسطحها الخارجية.</li><li><strong>بلد الصنع:</strong> قطر.</li><li><strong>الحجم:</strong> عبوة 5 لتر بمقبض.</li></ul><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "شامبو سيارات, غسيل سيارات, صابون سيارات, تنظيف السيارة, العناية بالسيارة, إزي كير"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2006-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "18.00"
+     },
+     "box": {
+      "sku": "ABH-2006-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "72.00"
+     },
+     "images": [
+      {
+       "id": "135ZNCHo8O6Mr209q63HrH9tNkEuTaVii",
+       "title": "IMG_9976_90deg.png"
+      },
+      {
+       "id": "1tCCvMa_YhOq_WQE6azv8DBSSOGy8bBT7",
+       "title": "IMG_9977_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "The front label has no readable directions or warnings (the small line above the barcode cannot be read), so the description keeps to what is printed."
+  },
+  {
+   "key": "P07",
+   "sku": "ABH-2007",
+   "brand": "eazycare",
+   "category": "dishwashing",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Dishwash Liquid, Lemon",
+     "short_description": "A lemon dishwashing liquid for plates, glasses and cutlery, in an easy-pour bottle with a dispensing cap.",
+     "description": "<p>EazyCare Dishwash Liquid with lemon is made for everyday washing-up. It suits plates, glasses and cutlery alike, and it is made in Qatar.</p><ul><li><strong>Use on:</strong> plates, glasses, cutlery and everyday dishes.</li><li><strong>Scent:</strong> lemon.</li><li><strong>Bottle:</strong> dispensing cap for easy pouring.</li><li><strong>Sizes:</strong> 500 ml and 1 L.</li></ul><p><strong>Safety:</strong> Keep out of reach of children. Store in a cool, dry place away from direct sunlight.</p><p><strong>By the box:</strong> 24 × 500 ml · 12 × 1 L</p>",
+     "search_keywords": "dishwashing liquid, dish soap, washing up liquid, lemon dish soap, dish cleaner, EazyCare"
+    },
+    "ar": {
+     "name": "سائل غسيل الصحون إزي كير، ليمون",
+     "short_description": "سائل غسيل صحون برائحة الليمون لتنظيف الأطباق والأكواب وأدوات المائدة، بعبوة عملية بغطاء سهل الصب.",
+     "description": "<p>سائل غسيل الصحون من إزي كير برائحة الليمون، مخصص لغسيل الأواني اليومي. يناسب الأطباق والأكواب وأدوات المائدة، وهو مصنوع في قطر.</p><ul><li><strong>الاستخدام:</strong> الأطباق والأكواب وأدوات المائدة والأواني اليومية.</li><li><strong>الرائحة:</strong> ليمون.</li><li><strong>العبوة:</strong> غطاء صب سهل الاستخدام.</li><li><strong>الأحجام:</strong> 500 مل و1 لتر.</li></ul><p><strong>تنبيه:</strong> يُحفظ بعيدًا عن متناول الأطفال، وفي مكان بارد وجاف بعيدًا عن أشعة الشمس المباشرة.</p><p><strong>بالكرتون:</strong> 24 × 500 مل · 12 × 1 لتر</p>",
+     "search_keywords": "سائل غسيل الصحون, سائل جلي, صابون صحون, سائل صحون ليمون, منظف أواني, إزي كير"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2007-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "3.33"
+     },
+     "box": {
+      "sku": "ABH-2007-500ML-B24",
+      "name_en": "500 ml, box of 24",
+      "name_ar": "500 مل، كرتون 24 حبة",
+      "price": "80.00"
+     },
+     "images": [
+      {
+       "id": "1JICuQMryHoNcJJcVbZ34qE7vmCPlSAOz",
+       "title": "IMG_9986 2_90deg.png"
+      },
+      {
+       "id": "1hUnHpRQvvgTfgtV6jh5rFfGInfd7QDIu",
+       "title": "IMG_9987 2_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "1l",
+     "ml": 1000,
+     "single": {
+      "sku": "ABH-2007-1L",
+      "name_en": "1 L",
+      "name_ar": "1 لتر",
+      "price": "5.00"
+     },
+     "box": {
+      "sku": "ABH-2007-1L-B12",
+      "name_en": "1 L, box of 12",
+      "name_ar": "1 لتر، كرتون 12 حبة",
+      "price": "60.00"
+     },
+     "images": [
+      {
+       "id": "1P3qWpPPTU-_eiRcr0nvL-uyDC37AK8gq",
+       "title": "IMG_9998_90deg.png"
+      },
+      {
+       "id": "1YW2Koyo4jksZ3CWRtIzueqXl5wKAyvEU",
+       "title": "IMG_9999_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "The volume box on the 500 ml label is blurry (it looks like 500 ml, matching the sheet). The safety line is read from the 1 L label."
+  },
+  {
+   "key": "P08",
+   "sku": "ABH-2008",
+   "brand": "eazycare",
+   "category": "disinfectants",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Floral Disinfectant, 5 L",
+     "short_description": "A multi-purpose floral disinfectant for cleaning and sanitising hard surfaces; it kills germs and helps eliminate bad odours.",
+     "description": "<p>EazyCare Floral Disinfectant is a multi-purpose disinfectant for cleaning and sanitising hard surfaces, with a soft floral scent. Made in Qatar for household and general use.</p><ul><li><strong>Use on:</strong> floors and other hard surfaces.</li><li><strong>Hygiene:</strong> kills germs and helps eliminate bad odours.</li><li><strong>Scent:</strong> floral, pink liquid.</li><li><strong>Size:</strong> 5 L.</li></ul><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "floral disinfectant, floor disinfectant, multi-purpose disinfectant, surface disinfectant, kills germs, pink disinfectant, EazyCare"
+    },
+    "ar": {
+     "name": "مطهر برائحة الزهور إزي كير، 5 لتر",
+     "short_description": "مطهر متعدد الاستخدامات برائحة الزهور لتنظيف وتعقيم الأسطح الصلبة، يقتل الجراثيم ويساعد على إزالة الروائح الكريهة.",
+     "description": "<p>مطهر إزي كير برائحة الزهور، مطهر متعدد الاستخدامات لتنظيف وتعقيم الأسطح الصلبة بعبير زهري ناعم. مصنوع في قطر للاستخدام المنزلي والعام.</p><ul><li><strong>الاستخدام:</strong> الأرضيات وسائر الأسطح الصلبة.</li><li><strong>النظافة:</strong> يقتل الجراثيم ويساعد على إزالة الروائح الكريهة.</li><li><strong>الرائحة:</strong> زهور، سائل وردي اللون.</li><li><strong>الحجم:</strong> 5 لتر.</li></ul><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "مطهر زهور, مطهر أرضيات, مطهر متعدد الاستخدامات, مطهر أسطح, يقتل الجراثيم, مطهر وردي, إزي كير"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2008-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "18.00"
+     },
+     "box": {
+      "sku": "ABH-2008-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "72.00"
+     },
+     "images": [
+      {
+       "id": "1IMUyaRdo8JjzUaOaQyNj5IfUMPLB1-AQ",
+       "title": "IMG_9952_90deg.png"
+      },
+      {
+       "id": "1Ounmaz-78PfTL3ybwtXKoXrTDKQayOsH",
+       "title": "IMG_9953_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "The sheet's variant 'Pink' is just the liquid colour; the label calls it 'Floral Disinfectant', so 'Pink' is not in the title."
+  },
+  {
+   "key": "P09",
+   "sku": "ABH-2009",
+   "brand": "eazycare",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Glass Cleaner, Blue, 750 ml",
+     "short_description": "A blue glass cleaner in a 750 ml trigger spray for windows, mirrors and glass, simply sprayed and wiped dry.",
+     "description": "<p>EazyCare Glass Cleaner is a spray-on formula for glass around the home. Spray, wipe dry with a soft cloth and enjoy clean, clear glass.</p><ul><li><strong>Use on:</strong> windows, mirrors and glass surfaces.</li><li><strong>How to use:</strong> turn the nozzle to \"ON\", spray onto the surface from about 20 cm, then wipe dry with a clean, soft cloth.</li><li><strong>Ingredients:</strong> dipropylene glycol mono methyl ether, sodium laureth sulphate, alcohol, fragrance.</li><li><strong>Size:</strong> 750 ml trigger spray.</li></ul><p><strong>Safety:</strong> Keep out of reach of children. Avoid contact with eyes; in case of contact, flush with cool, clean water and seek medical advice if the condition persists.</p><p><strong>By the box:</strong> 12 × 750 ml</p>",
+     "search_keywords": "glass cleaner, window cleaner, mirror cleaner, glass spray, blue glass cleaner, EazyCare"
+    },
+    "ar": {
+     "name": "منظف الزجاج إزي كير، أزرق، 750 مل",
+     "short_description": "منظف زجاج أزرق بعبوة بخاخ 750 مل للنوافذ والمرايا والأسطح الزجاجية، يُرش ثم يُمسح بقطعة قماش ناعمة.",
+     "description": "<p>منظف الزجاج من إزي كير بتركيبة بخاخ مخصصة لزجاج المنزل. يكفي رشّه ثم مسحه بقطعة قماش ناعمة للحصول على زجاج نظيف وصافٍ.</p><ul><li><strong>الاستخدام:</strong> النوافذ والمرايا والأسطح الزجاجية.</li><li><strong>طريقة الاستخدام:</strong> أدِر الفوهة إلى وضع التشغيل، ورُشّ على السطح من مسافة 20 سم تقريبًا، ثم امسحه بقطعة قماش نظيفة وناعمة حتى يجف.</li><li><strong>المكونات:</strong> ثنائي بروبيلين جلايكول أحادي ميثيل الإيثر، لوريث كبريتات الصوديوم، كحول، عطر.</li><li><strong>الحجم:</strong> بخاخ 750 مل.</li></ul><p><strong>تحذير:</strong> يُحفظ بعيدًا عن متناول الأطفال. تجنّب ملامسة العينين، وعند الملامسة تُغسل بماء بارد ونظيف ويُستشار الطبيب إذا استمرت الحالة.</p><p><strong>بالكرتون:</strong> 12 × 750 مل</p>",
+     "search_keywords": "منظف زجاج, منظف نوافذ, منظف مرايا, بخاخ زجاج, منظف زجاج أزرق, إزي كير"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "750ml",
+     "ml": 750,
+     "single": {
+      "sku": "ABH-2009-750ML",
+      "name_en": "750 ml",
+      "name_ar": "750 مل",
+      "price": "5.00"
+     },
+     "box": {
+      "sku": "ABH-2009-750ML-B12",
+      "name_en": "750 ml, box of 12",
+      "name_ar": "750 مل، كرتون 12 حبة",
+      "price": "60.00"
+     },
+     "images": [
+      {
+       "id": "1MYRsVZ_OzAXHLXMbx_WTAtmKOe4u8fLg",
+       "title": "IMG_0021_90deg.png"
+      },
+      {
+       "id": "1gjHu0VmZPQqerO8_yj7YAbpZOE8SwhCY",
+       "title": "IMG_0022_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P10",
+   "sku": "ABH-2010",
+   "brand": "eazycare",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Hand Soap, Pink, 5 L",
+     "short_description": "A pink hand soap in a 5-litre pack that gives a rich, creamy lather and is made for use in soap dispensers.",
+     "description": "<p>EazyCare Hand Soap by ADchem is specially formulated for places where hygiene is of the utmost importance. It produces a rich, creamy lather, and the 5-litre pack is made for refilling dispensers.</p><ul><li><strong>Rich lather:</strong> produces a rich, creamy lather.</li><li><strong>Dispenser-friendly:</strong> highly viscous and non-leaking for use in dispensers.</li><li><strong>Formula:</strong> the surfactants used are biodegradable.</li><li><strong>Colour and size:</strong> pink, 5 L.</li></ul><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "hand soap, liquid hand soap, hand wash, hand soap refill, dispenser soap, pink hand soap, EazyCare"
+    },
+    "ar": {
+     "name": "صابون اليدين إزي كير، وردي، 5 لتر",
+     "short_description": "صابون يدين وردي بعبوة 5 لتر يمنح رغوة كريمية غنية، ومصمم للاستخدام في موزعات الصابون.",
+     "description": "<p>صابون اليدين من إزي كير، من إنتاج ادكوم، بتركيبة مخصصة للأماكن التي تتطلب أعلى درجات النظافة. يمنح رغوة كريمية غنية، وتأتي عبوة 5 لتر لإعادة تعبئة الموزعات.</p><ul><li><strong>رغوة غنية:</strong> رغوة كريمية كثيفة.</li><li><strong>مناسب للموزعات:</strong> قوام كثيف لا يتسرب.</li><li><strong>التركيبة:</strong> مواد منظفة قابلة للتحلل الحيوي.</li><li><strong>اللون والحجم:</strong> وردي، 5 لتر.</li></ul><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "صابون يدين, صابون سائل, غسول يدين, تعبئة صابون, صابون موزع, صابون وردي, إزي كير"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2010-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "17.00"
+     },
+     "box": {
+      "sku": "ABH-2010-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "68.00"
+     },
+     "images": [
+      {
+       "id": "1mCJaY1ExYdL-eEuCvWmOrnHkTAqdsd42",
+       "title": "IMG_9970_90deg.png"
+      },
+      {
+       "id": "1j4b1rbmP2YSA0Pq4AhhNmKsJLtEc2sp_",
+       "title": "IMG_9971_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "This ADchem-made label prints the brand as 'Eazy Care' (with a space). I used 'EazyCare' to match the rest of the range; change it if you want the label spelling. The label names no scent, so the colour 'Pink' is the variant."
+  },
+  {
+   "key": "P11",
+   "sku": "ABH-2011",
+   "brand": "eazycare",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Hand Soap Liquid, Fruity Herbal, 500 ml",
+     "short_description": "A fruity herbal liquid hand soap in a 500 ml pump bottle, made in Qatar for everyday hand washing at the sink.",
+     "description": "<p>EazyCare Hand Soap Liquid in Fruity Herbal brings a fresh, fruity herbal note to everyday hand washing. The pump bottle sits neatly by the sink, and it is made in Qatar.</p><ul><li><strong>How to use:</strong> apply a small amount to wet hands, lather, then rinse well with water.</li><li><strong>Scent:</strong> fruity herbal.</li><li><strong>Ingredients include:</strong> aqua, sodium laureth sulphate, cocamidopropyl betaine, glycerin and fragrance.</li><li><strong>Size:</strong> 500 ml pump bottle.</li></ul><p><strong>Safety:</strong> Keep out of reach of children.</p><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "hand soap, liquid hand soap, hand wash, fruity herbal hand soap, pump hand soap, EazyCare"
+    },
+    "ar": {
+     "name": "صابون سائل لليدين إزي كير، فواكه وأعشاب، 500 مل",
+     "short_description": "صابون سائل لليدين برائحة الفواكه والأعشاب بعبوة مضخة 500 مل، مصنوع في قطر لغسل اليدين يوميًا.",
+     "description": "<p>صابون إزي كير السائل لليدين برائحة الفواكه والأعشاب، يضفي لمسة منعشة على غسل اليدين اليومي. تأتي عبوة المضخة بتصميم أنيق يناسب المغسلة، وهو مصنوع في قطر.</p><ul><li><strong>طريقة الاستخدام:</strong> ضع كمية قليلة على اليدين المبللتين، ثم افركهما واشطفهما جيدًا بالماء.</li><li><strong>الرائحة:</strong> فواكه وأعشاب.</li><li><strong>من مكوناته:</strong> ماء، لوريث كبريتات الصوديوم، كوكاميدوبروبيل بيتين، جليسرين، عطر.</li><li><strong>الحجم:</strong> عبوة مضخة 500 مل.</li></ul><p><strong>تنبيه:</strong> يُحفظ بعيدًا عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "صابون يدين, صابون سائل, غسول يدين, صابون فواكه وأعشاب, صابون بمضخة, إزي كير"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2011-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "5.00"
+     },
+     "box": {
+      "sku": "ABH-2011-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "60.00"
+     },
+     "images": [
+      {
+       "id": "1Cu573hknQf0RIhbR4DObl528Le32ThS8",
+       "title": "IMG_0031_90deg.png"
+      },
+      {
+       "id": "1SGGAA2enNwdXIOuNDvWLWhVO-_XybDZB",
+       "title": "IMG_0032_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "The scent name 'Fruity Herbal' is printed in English only; the Arabic title uses 'فواكه وأعشاب'."
+  },
+  {
+   "key": "P12",
+   "sku": "ABH-2012",
+   "brand": "eazycare",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Hand Soap Liquid, Peach",
+     "short_description": "A peach-scented liquid hand soap with a rich, creamy lather, in a 500 ml pump bottle or a 5-litre dispenser refill.",
+     "description": "<p>EazyCare Hand Soap Liquid in Peach brings a soft fruity scent to everyday hand washing. Choose the 500 ml pump bottle for the sink or the 5-litre pack to refill dispensers.</p><ul><li><strong>How to use:</strong> apply to wet hands, lather and rinse thoroughly.</li><li><strong>Rich lather:</strong> produces a rich, creamy lather; specially formulated for places where hygiene matters most.</li><li><strong>Dispenser-friendly:</strong> highly viscous and non-leaking, with biodegradable surfactants (5 L label).</li><li><strong>Scent and sizes:</strong> peach, 500 ml and 5 L.</li></ul><p><strong>Safety:</strong> Avoid contact with eyes; if contact occurs, rinse immediately with water. Keep out of reach of children.</p><p><strong>By the box:</strong> 12 × 500 ml · 4 × 5 L</p>",
+     "search_keywords": "hand soap, liquid hand soap, peach hand soap, hand wash, hand soap refill, pump hand soap, EazyCare"
+    },
+    "ar": {
+     "name": "صابون سائل لليدين إزي كير، خوخ",
+     "short_description": "صابون سائل لليدين برائحة الخوخ يمنح رغوة كريمية غنية، بعبوة مضخة 500 مل أو عبوة 5 لتر لتعبئة الموزعات.",
+     "description": "<p>صابون إزي كير السائل لليدين برائحة الخوخ، يمنح غسل اليدين اليومي عبيرًا فاكهيًا ناعمًا. اختر عبوة المضخة 500 مل للمغسلة أو عبوة 5 لتر لتعبئة الموزعات.</p><ul><li><strong>طريقة الاستخدام:</strong> يوضع على اليدين المبللتين ثم يُفرك ويُشطف جيدًا.</li><li><strong>رغوة غنية:</strong> رغوة كريمية كثيفة بتركيبة مخصصة للأماكن التي تتطلب أعلى درجات النظافة.</li><li><strong>مناسب للموزعات:</strong> قوام كثيف لا يتسرب ومواد منظفة قابلة للتحلل الحيوي (عبوة 5 لتر).</li><li><strong>الرائحة والأحجام:</strong> خوخ، 500 مل و5 لتر.</li></ul><p><strong>تنبيه:</strong> تجنّب ملامسة العينين، وعند الملامسة تُشطف فورًا بالماء. يُحفظ بعيدًا عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 12 × 500 مل · 4 × 5 لتر</p>",
+     "search_keywords": "صابون يدين, صابون سائل, صابون خوخ, غسول يدين, تعبئة صابون, صابون بمضخة, إزي كير"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2012-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "5.00"
+     },
+     "box": {
+      "sku": "ABH-2012-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "60.00"
+     },
+     "images": [
+      {
+       "id": "1Ap_yBwcXKowuuTFCktQA5FqmJBUW_PKo",
+       "title": "IMG_0033_90deg.png"
+      },
+      {
+       "id": "18_PVzrNZ3caY7A5j6MrDemKQiD8Vjwjz",
+       "title": "IMG_0034_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2012-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "17.00"
+     },
+     "box": {
+      "sku": "ABH-2012-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "68.00"
+     },
+     "images": [
+      {
+       "id": "1VI03tY7qaesH-BZsYG_vjbnFf29nR8-z",
+       "title": "IMG_9968_90deg.png"
+      },
+      {
+       "id": "1RmR0wMejMFzZPFf00ppaDLd0XLl3s-qX",
+       "title": "IMG_9969_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "The two sizes come from different makers under the EazyCare brand (500 ml: Al Delem Detergents Factory; 5 L: ADchem), and their label texts differ. The description combines both."
+  },
+  {
+   "key": "P13",
+   "sku": "ABH-2013",
+   "brand": "eazycare",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Hand Soap Liquid, Rose, 500 ml",
+     "short_description": "A rose liquid hand soap in a 500 ml pump bottle that rubs into a rich lather for everyday hand hygiene.",
+     "description": "<p>EazyCare Hand Soap Liquid in Rose pairs everyday hand hygiene with a delicate floral touch. The pump bottle is made in Qatar and fits neatly by any sink.</p><ul><li><strong>How to use:</strong> apply to wet hands and rub into a rich lather, then rinse with water.</li><li><strong>Scent:</strong> rose.</li><li><strong>Ingredients include:</strong> aqua, sodium laureth sulfate, cocoamidopropyl betaine, sodium chloride and fragrance.</li><li><strong>Size:</strong> 500 ml pump bottle.</li></ul><p><strong>Safety:</strong> For external use only. If you are allergic to any of the ingredients, stop using the product.</p><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "hand soap, liquid hand soap, rose hand soap, hand wash, pump hand soap, pink hand soap, EazyCare"
+    },
+    "ar": {
+     "name": "صابون سائل لليدين إزي كير، ورد، 500 مل",
+     "short_description": "صابون سائل لليدين برائحة الورد بعبوة مضخة 500 مل، يمنح رغوة غنية لنظافة اليدين اليومية.",
+     "description": "<p>صابون إزي كير السائل لليدين برائحة الورد، يجمع بين النظافة اليومية ولمسة زهرية رقيقة. عبوة المضخة مصنوعة في قطر وتناسب أي مغسلة.</p><ul><li><strong>طريقة الاستخدام:</strong> يوضع على اليدين المبللتين ويُفرك حتى تتكون رغوة غنية، ثم يُشطف بالماء.</li><li><strong>الرائحة:</strong> ورد.</li><li><strong>من مكوناته:</strong> ماء، لوريث كبريتات الصوديوم، كوكواميدوبروبيل بيتين، كلوريد الصوديوم، عطر.</li><li><strong>الحجم:</strong> عبوة مضخة 500 مل.</li></ul><p><strong>تنبيه:</strong> للاستعمال الخارجي فقط. في حال الحساسية من أي من المكونات يُرجى التوقف عن استخدام المنتج.</p><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "صابون يدين, صابون سائل, صابون ورد, غسول يدين, صابون بمضخة, صابون وردي, إزي كير"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2013-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "5.00"
+     },
+     "box": {
+      "sku": "ABH-2013-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "60.00"
+     },
+     "images": [
+      {
+       "id": "1_NG0E5Wb8m3KiYJJA6iTHBXOH273PQrA",
+       "title": "IMG_0035_90deg.png"
+      },
+      {
+       "id": "1kQhqUaFdsr9XVKUnQPv9iY3L2jCexYKB",
+       "title": "IMG_0036_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "The label prints no scent name, only a rose picture (pink liquid), so 'Rose' comes from the sheet."
+  },
+  {
+   "key": "P14",
+   "sku": "ABH-2014",
+   "brand": "eazycare",
+   "category": "disinfectants",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Pine Disinfectant, 5 L",
+     "short_description": "A pine disinfectant for bathrooms, toilets, drains and dustbins, diluted for general use or applied neat on drains.",
+     "description": "<p>EazyCare Pine Disinfectant brings the fresh scent of pine to everyday disinfection. Made in Qatar in a 5-litre pack for homes and busy facilities alike.</p><ul><li><strong>Use on:</strong> bathrooms, sick rooms, nurseries, hospitals, toilets, drains, dustbins and garbage areas.</li><li><strong>General disinfection:</strong> dilute 1 part with 30 parts of water.</li><li><strong>Drains and similar areas:</strong> use neat.</li><li><strong>Scent and size:</strong> pine, 5 L.</li></ul><p><strong>Safety:</strong> If eye contact occurs, rinse well with clean water; if irritation persists, seek medical aid.</p><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "pine disinfectant, floor disinfectant, toilet disinfectant, drain disinfectant, green disinfectant, EazyCare"
+    },
+    "ar": {
+     "name": "مطهر الصنوبر إزي كير، 5 لتر",
+     "short_description": "مطهر برائحة الصنوبر لتعقيم الحمامات والمراحيض والمصارف وسلال النفايات، يُخفف للاستخدام العام ويُستعمل مركّزًا للمصارف.",
+     "description": "<p>مطهر الصنوبر من إزي كير يضفي على التطهير اليومي عبير الصنوبر المنعش. مصنوع في قطر بعبوة 5 لتر تناسب المنازل والمرافق على حد سواء.</p><ul><li><strong>الاستخدام:</strong> الحمامات وغرف المرضى ودور الحضانة والمستشفيات والمراحيض والمصارف وسلال النفايات وأماكن تجميعها.</li><li><strong>للتطهير العام:</strong> يُخفف جزء واحد مع 30 جزءًا من الماء.</li><li><strong>للمصارف والأماكن المشابهة:</strong> يُستخدم دون تخفيف.</li><li><strong>الرائحة والحجم:</strong> صنوبر، 5 لتر.</li></ul><p><strong>تحذير:</strong> في حال ملامسة العين تُشطف جيدًا بماء نظيف، وإذا استمر التهيج يُرجى مراجعة الطبيب.</p><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "مطهر صنوبر, مطهر أرضيات, مطهر حمامات, مطهر مصارف, مطهر أخضر, إزي كير"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2014-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "18.00"
+     },
+     "box": {
+      "sku": "ABH-2014-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "72.00"
+     },
+     "images": [
+      {
+       "id": "1c8aiZEYrLqNEPMOyVAGfTG9BPHIZ-Fks",
+       "title": "IMG_9950_90deg.png"
+      },
+      {
+       "id": "1j2RNRq5r4iM9n1wA1OwlE0espyzKQqNF",
+       "title": "IMG_9951_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "The sheet's variant 'Green' is the liquid colour; the label calls it 'Pine Disinfectant', so 'Green' is not in the title. The dilution reads 1:30 on this label (the ADchem Citrapine label reads 1:20)."
+  },
+  {
+   "key": "P15",
+   "sku": "ABH-2015",
+   "brand": "eazycare",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Toilet Acid Cleaner, 5 L",
+     "short_description": "A powerful acid-based toilet cleaner that cleans and disinfects toilet bowls, reaching under the rim for a sparkling clean finish.",
+     "description": "<p>EazyCare Toilet Acid Cleaner is made to clean and disinfect toilet bowls, including the hard-to-reach area under the rim. The generous 5-litre jerrycan suits busy homes, offices and facilities. Made in Qatar.</p><ul><li><strong>Use on:</strong> toilet bowls, including under the rim</li><li><strong>Action:</strong> cleans and disinfects</li><li><strong>How to use:</strong> apply to the toilet bowl surface, leave for a few minutes, then brush and rinse clean</li><li><strong>Size:</strong> 5 L</li></ul><p><strong>Safety:</strong> Corrosive, handle with care. Do not drink. Keep out of reach of children.</p><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "toilet cleaner, toilet acid cleaner, toilet bowl cleaner, bathroom cleaner, toilet disinfectant, eazycare, 5 litre"
+    },
+    "ar": {
+     "name": "منظف المراحيض الحمضي إزي كير، 5 لتر",
+     "short_description": "منظف حمضي فعّال يُنظّف أحواض المراحيض ويطهّرها بعمق، ويصل إلى ما تحت الحافة ليمنحك نظافة لامعة.",
+     "description": "<p>منظف حمض الحمام من إزي كير مخصص لتنظيف أحواض المراحيض وتطهيرها، بما في ذلك المنطقة التي يصعب الوصول إليها أسفل الحافة. عبوته الكبيرة سعة 5 لترات مثالية للمنازل والمكاتب والمرافق ذات الاستخدام الكثيف. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> أحواض المراحيض بما فيها ما تحت الحافة</li><li><strong>الفعالية:</strong> يُنظّف ويطهّر</li><li><strong>طريقة الاستخدام:</strong> يوضع على سطح حوض المرحاض ويُترك بضع دقائق، ثم يُفرك بالفرشاة ويُشطف جيدًا</li><li><strong>الحجم:</strong> 5 لتر</li></ul><p><strong>تحذير:</strong> مادة أكّالة، يُرجى الحذر عند الاستخدام. لا يُشرب، ويُحفظ بعيدًا عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "منظف حمام, منظف حمض الحمام, منظف مراحيض, منظف المرحاض, مطهر حمام, إزي كير, 5 لتر"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2015-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "18.00"
+     },
+     "box": {
+      "sku": "ABH-2015-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "72.00"
+     },
+     "images": [
+      {
+       "id": "1Fv4evGAGVQpDRJAQMAIISaCJsrHhhLSq",
+       "title": "IMG_9956_90deg.png"
+      },
+      {
+       "id": "1QuDjNUYnxpgXwN8zBizLtCCrTWM1Y3aQ",
+       "title": "IMG_9957_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P16",
+   "sku": "ABH-2016",
+   "brand": "eazycare",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Hi-Power Flash Toilet Cleaner, 750 ml",
+     "short_description": "A hi-power flash toilet cleaner that cleans, disinfects and refreshes the toilet bowl, with an angled nozzle for easy application.",
+     "description": "<p>EazyCare Toilet Cleaner is a hi-power flash formula that cleans, disinfects and refreshes in one step. The angled bottle neck makes it easy to direct the liquid around the bowl. Made in Qatar.</p><ul><li><strong>Use on:</strong> toilet bowls</li><li><strong>Action:</strong> cleans, disinfects and refreshes</li><li><strong>Kills germs</strong></li><li><strong>Formula:</strong> Hi-Power Flash Cleaner</li><li><strong>Size:</strong> 750 ml</li></ul><p><strong>By the box:</strong> 12 × 750 ml</p>",
+     "search_keywords": "toilet cleaner, toilet bowl cleaner, bathroom cleaner, toilet disinfectant, kills germs, eazycare, 750 ml"
+    },
+    "ar": {
+     "name": "منظف المراحيض إزي كير عالي القوة، 750 مل",
+     "short_description": "منظف مراحيض عالي القوة يُنظّف حوض المرحاض ويطهّره وينعشه، بعبوة ذات فوهة مائلة تسهّل الاستخدام.",
+     "description": "<p>منظف المراحيض من إزي كير بتركيبة عالية القوة تُنظّف وتطهّر وتنعش في خطوة واحدة. تساعدك فوهة العبوة المائلة على توجيه السائل حول الحوض بسهولة. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> أحواض المراحيض</li><li><strong>الفعالية:</strong> يُنظّف ويطهّر وينعش</li><li><strong>يقتل الجراثيم</strong></li><li><strong>التركيبة:</strong> منظف فلاش عالي القوة</li><li><strong>الحجم:</strong> 750 مل</li></ul><p><strong>بالكرتون:</strong> 12 × 750 مل</p>",
+     "search_keywords": "منظف مراحيض, منظف المرحاض, منظف حمام, مطهر مرحاض, يقتل الجراثيم, إزي كير, 750 مل"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "750ml",
+     "ml": 750,
+     "single": {
+      "sku": "ABH-2016-750ML",
+      "name_en": "750 ml",
+      "name_ar": "750 مل",
+      "price": "8.00"
+     },
+     "box": {
+      "sku": "ABH-2016-750ML-B12",
+      "name_en": "750 ml, box of 12",
+      "name_ar": "750 مل، كرتون 12 حبة",
+      "price": "96.00"
+     },
+     "images": [
+      {
+       "id": "1nBnUKUX0TUdw8G_oirgwea_koUbDWENi",
+       "title": "IMG_0029_90deg.png"
+      },
+      {
+       "id": "1ZwYHQEkvu6HHdro8XnrHCU2TnuQ3dwDn",
+       "title": "IMG_0030_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Only the front label is photographed; no directions or warnings are visible, so no safety line was added."
+  },
+  {
+   "key": "P17",
+   "sku": "ABH-2017",
+   "brand": "eazycare",
+   "category": "car-care",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "EazyCare Tyre Shine, 5 L",
+     "short_description": "A tyre shine liquid that gives car tyres a superior shine, supplied in a 5-litre jerrycan for regular car care.",
+     "description": "<p>EazyCare Tyre Shine brings a superior shine to car tyres, giving your vehicle a smart, well-kept look. The 5-litre jerrycan suits car owners, car wash services and fleets. Made in Qatar.</p><ul><li><strong>Use on:</strong> car tyres</li><li><strong>Finish:</strong> superior shine</li><li><strong>Size:</strong> 5 L jerrycan</li></ul><p><strong>Safety:</strong> Do not drink. Keep out of reach of children.</p><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "tyre shine, tire shine, tyre polish, tyre dressing, car care, tyre gloss, eazycare, 5 litre"
+    },
+    "ar": {
+     "name": "ملمع الإطارات إزي كير، 5 لتر",
+     "short_description": "سائل لتلميع إطارات السيارات يمنحها لمعانًا فائقًا، في عبوة اقتصادية سعة 5 لترات للعناية المنتظمة بسيارتك.",
+     "description": "<p>تلميع الإطارات من إزي كير يمنح إطارات سيارتك لمعانًا فائقًا ومظهرًا أنيقًا ومعتنى به. عبوته سعة 5 لترات مناسبة لأصحاب السيارات ومغاسل السيارات وأساطيل المركبات. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> إطارات السيارات</li><li><strong>النتيجة:</strong> لمعان فائق</li><li><strong>الحجم:</strong> عبوة 5 لتر</li></ul><p><strong>تحذير:</strong> لا يُشرب، ويُحفظ بعيدًا عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "تلميع إطارات, ملمع إطارات, ملمع كفرات, العناية بالسيارة, لمعان الإطارات, إزي كير, 5 لتر"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2017-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "45.00"
+     },
+     "box": {
+      "sku": "ABH-2017-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "180.00"
+     },
+     "images": [
+      {
+       "id": "1zCiyDsv_DGFIB9XTOOyuVF5VnjhW2lKS",
+       "title": "IMG_9974_90deg.png"
+      },
+      {
+       "id": "1NoWv6JYpmjNkBihJ0TcdZJ5E1WjVlpm4",
+       "title": "IMG_9975_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P18",
+   "sku": "ABH-2018",
+   "brand": "hayawi",
+   "category": "laundry",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Abaya Shampoo",
+     "short_description": "A dedicated abaya shampoo that removes dirt while protecting colour and fabric, leaving a long-lasting perfume after every wash.",
+     "description": "<p>Hayawi Abaya Shampoo is made especially for abayas, lifting dirt gently while helping to protect their colour and fabric. Every wash leaves a long-lasting perfume. Made in Qatar.</p><ul><li><strong>Use for:</strong> washing abayas</li><li><strong>Removes dirt</strong> and protects colour and fabric</li><li><strong>Long-lasting perfume</strong></li><li><strong>Sizes:</strong> 2 L and 3 L</li><li><strong>Tip:</strong> shake well before use and store at room temperature</li></ul><p><strong>Safety:</strong> Keep out of reach of children.</p><p><strong>By the box:</strong> 8 × 2 L · 4 × 3 L</p>",
+     "search_keywords": "abaya shampoo, abaya wash, abaya detergent, black clothes detergent, laundry liquid, colour protection, hayawi"
+    },
+    "ar": {
+     "name": "شامبو العباية هياوي",
+     "short_description": "شامبو مخصص للعبايات يزيل الأوساخ ويحافظ على اللون والقماش، ويترك عطرًا يدوم طويلًا بعد كل غسلة.",
+     "description": "<p>شامبو العباية من هياوي مصمم خصيصًا للعبايات، يزيل الأوساخ بلطف ويساعد على الحفاظ على لونها ونسيجها، ويترك عطرًا يدوم طويلًا بعد كل غسلة. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> غسل العبايات</li><li><strong>يزيل الأوساخ</strong> ويحافظ على اللون والقماش</li><li><strong>عطر طويل الأمد</strong></li><li><strong>الأحجام:</strong> 2 لتر و3 لتر</li><li><strong>نصيحة:</strong> رجّ العبوة جيدًا قبل الاستخدام، واحفظها في درجة حرارة الغرفة</li></ul><p><strong>تحذير:</strong> يُحفظ بعيدًا عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 8 × 2 لتر · 4 × 3 لتر</p>",
+     "search_keywords": "شامبو عباية, شامبو العباية, منظف عبايات, سائل غسيل, غسيل الملابس السوداء, حماية اللون, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "2l",
+     "ml": 2000,
+     "single": {
+      "sku": "ABH-2018-2L",
+      "name_en": "2 L",
+      "name_ar": "2 لتر",
+      "price": "15.00"
+     },
+     "box": {
+      "sku": "ABH-2018-2L-B8",
+      "name_en": "2 L, box of 8",
+      "name_ar": "2 لتر، كرتون 8 حبات",
+      "price": "120.00"
+     },
+     "images": [
+      {
+       "id": "1HHGMJFmoiGH5ZHQ5Kd0KPfnz23XBJMQc",
+       "title": "IMG_9909_90deg.png"
+      },
+      {
+       "id": "1mfk1Wy6P-5KqhOaK04FnHFL_u2alCadS",
+       "title": "IMG_9910_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "3l",
+     "ml": 3000,
+     "single": {
+      "sku": "ABH-2018-3L",
+      "name_en": "3 L",
+      "name_ar": "3 لتر",
+      "price": "20.00"
+     },
+     "box": {
+      "sku": "ABH-2018-3L-B4",
+      "name_en": "3 L, box of 4",
+      "name_ar": "3 لتر، كرتون 4 حبات",
+      "price": "80.00"
+     },
+     "images": [
+      {
+       "id": "1XxcVOLZcHiBgRCbdrJ9hPhUCvCotBmfS",
+       "title": "IMG_9915_90deg.png"
+      },
+      {
+       "id": "1KjmOYAspZtIdpOG7O5m2qC9TVcz8bbPS",
+       "title": "IMG_9916_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "The 2 L and 3 L labels are slightly different versions (2 L Arabic: 'يحمي اللون والملابس'; 3 L Arabic: 'يحافظ على لون العباءة'); the storage tip and safety line come from the 3 L label."
+  },
+  {
+   "key": "P19",
+   "sku": "ABH-2019",
+   "brand": "hayawi",
+   "category": "air-fresheners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Air Freshener, Morning Dew, 650 ml",
+     "short_description": "A refreshing trigger-spray air freshener with a fresh Morning Dew fragrance that eliminates bad odours and lifts any room.",
+     "description": "<p>Hayawi Air Freshener in Morning Dew brings a fresh fragrance to your home with a quick press of the trigger. It eliminates bad odours and leaves rooms feeling refreshed. Made in Qatar.</p><ul><li><strong>Use in:</strong> rooms around the home</li><li><strong>Fragrance:</strong> Morning Dew, fresh fragrance</li><li><strong>Benefit:</strong> eliminates bad odours</li><li><strong>Format:</strong> trigger spray bottle, 650 ml</li></ul><p><strong>By the box:</strong> 12 × 650 ml</p>",
+     "search_keywords": "air freshener, room spray, room freshener, odour eliminator, morning dew, home fragrance, hayawi, 650 ml"
+    },
+    "ar": {
+     "name": "معطر جو هياوي، ندى الصباح، 650 مل",
+     "short_description": "معطر جو بخاخ بعطر ندى الصباح المنعش، يزيل الروائح الكريهة ويضفي على المكان إحساسًا بالانتعاش.",
+     "description": "<p>معطر الجو من هياوي بعطر ندى الصباح يملأ منزلك برائحة منعشة بضغطة واحدة على الرذاذ، ويزيل الروائح الكريهة ليترك المكان منتعشًا. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> غرف المنزل المختلفة</li><li><strong>العطر:</strong> ندى الصباح، عطر منعش</li><li><strong>الفائدة:</strong> يزيل الروائح الكريهة</li><li><strong>العبوة:</strong> بخاخ رذاذ، 650 مل</li></ul><p><strong>بالكرتون:</strong> 12 × 650 مل</p>",
+     "search_keywords": "معطر جو, معطر غرف, بخاخ معطر, مزيل الروائح, ندى الصباح, هياوي, 650 مل"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "650ml",
+     "ml": 650,
+     "single": {
+      "sku": "ABH-2019-650ML",
+      "name_en": "650 ml",
+      "name_ar": "650 مل",
+      "price": "15.00"
+     },
+     "box": {
+      "sku": "ABH-2019-650ML-B12",
+      "name_en": "650 ml, box of 12",
+      "name_ar": "650 مل، كرتون 12 حبة",
+      "price": "180.00"
+     },
+     "images": [
+      {
+       "id": "1Ds2Mk-Crh8e9XjAe4963nsfdRoqxBYcq",
+       "title": "IMG_0013_90deg.png"
+      },
+      {
+       "id": "1cQTPr7z64PStcrSCziWrN_JYbBH_TOft",
+       "title": "IMG_0014_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Label small print (directions/warnings) is too blurry to read in the photos, so no safety line was added. The Orchid variant (P20) carries 'avoid contact with skin and eyes, keep out of reach of children'; this label likely does too, but it could not be confirmed."
+  },
+  {
+   "key": "P20",
+   "sku": "ABH-2020",
+   "brand": "hayawi",
+   "category": "air-fresheners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Air Freshener, Orchid, 650 ml",
+     "short_description": "A refreshing trigger-spray air freshener with a fresh Orchid fragrance that eliminates bad odours and lifts any room.",
+     "description": "<p>Hayawi Air Freshener in Orchid brings a fresh fragrance to your home with a quick press of the trigger. It eliminates bad odours and leaves rooms feeling refreshed. Made in Qatar.</p><ul><li><strong>Use in:</strong> rooms around the home</li><li><strong>Fragrance:</strong> Orchid, fresh and long-lasting</li><li><strong>Benefit:</strong> eliminates bad odours</li><li><strong>Format:</strong> trigger spray bottle, 650 ml</li></ul><p><strong>Safety:</strong> Avoid direct contact with skin and eyes; if contact occurs, wash immediately. Keep out of reach of children.</p><p><strong>By the box:</strong> 12 × 650 ml</p>",
+     "search_keywords": "air freshener, room spray, room freshener, odour eliminator, orchid, home fragrance, hayawi, 650 ml"
+    },
+    "ar": {
+     "name": "معطر جو هياوي، أوركيد، 650 مل",
+     "short_description": "معطر جو بخاخ بعطر أوركيد المنعش، يزيل الروائح الكريهة ويضفي على المكان إحساسًا بالانتعاش.",
+     "description": "<p>معطر الجو من هياوي بعطر أوركيد يملأ منزلك برائحة منعشة بضغطة واحدة على الرذاذ، ويزيل الروائح الكريهة ليترك المكان منتعشًا. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> غرف المنزل المختلفة</li><li><strong>العطر:</strong> أوركيد، منعش ويدوم طويلًا</li><li><strong>الفائدة:</strong> يزيل الروائح الكريهة</li><li><strong>العبوة:</strong> بخاخ رذاذ، 650 مل</li></ul><p><strong>تحذير:</strong> تجنّب ملامسة الجلد والعينين، وفي حال الملامسة اغسلها فورًا بالماء. يُحفظ بعيدًا عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 12 × 650 مل</p>",
+     "search_keywords": "معطر جو, معطر غرف, بخاخ معطر, مزيل الروائح, أوركيد, هياوي, 650 مل"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "650ml",
+     "ml": 650,
+     "single": {
+      "sku": "ABH-2020-650ML",
+      "name_en": "650 ml",
+      "name_ar": "650 مل",
+      "price": "15.00"
+     },
+     "box": {
+      "sku": "ABH-2020-650ML-B12",
+      "name_en": "650 ml, box of 12",
+      "name_ar": "650 مل، كرتون 12 حبة",
+      "price": "180.00"
+     },
+     "images": [
+      {
+       "id": "1xwH13RNyAUInWgoS1A1y9m8I6Gol6fOm",
+       "title": "IMG_0011_90deg.png"
+      },
+      {
+       "id": "1rRUwm46578LLfdDsQxlwvSdYxbsxARWV",
+       "title": "IMG_0012_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P21",
+   "sku": "ABH-2021",
+   "brand": "hayawi",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi All Purpose Cleaner, Herbal",
+     "short_description": "A versatile all-purpose cleaner with a fresh herbal scent that cleans, disinfects and shines surfaces while killing germs around the home.",
+     "description": "<p>Hayawi All Purpose Cleaner brings cleaning, disinfecting and shining together in one easy formula. Its herbal fragrance leaves the home smelling fresh after every clean. Made in Qatar.</p><ul><li><strong>Use on:</strong> floors and everyday household surfaces</li><li><strong>Cleans, disinfects and shines</strong></li><li><strong>Kills germs</strong></li><li><strong>Scent:</strong> Herbal</li><li><strong>Sizes:</strong> 1.5 L and 3 L</li></ul><p><strong>By the box:</strong> 8 × 1.5 L · 4 × 3 L</p>",
+     "search_keywords": "all purpose cleaner, floor cleaner, multi surface cleaner, disinfectant cleaner, herbal, kills germs, hayawi"
+    },
+    "ar": {
+     "name": "منظف لجميع الاستعمالات هياوي، عشبي",
+     "short_description": "منظف لجميع الاستعمالات برائحة عشبية منعشة، يُنظّف الأسطح ويطهّرها ويلمّعها ويقتل الجراثيم في أرجاء المنزل.",
+     "description": "<p>منظف هياوي لجميع الاستعمالات يجمع التنظيف والتطهير والتلميع في تركيبة واحدة سهلة الاستخدام، ويترك منزلك برائحة عشبية منعشة بعد كل تنظيف. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> الأرضيات والأسطح المنزلية اليومية</li><li><strong>يُنظّف ويطهّر ويلمّع</strong></li><li><strong>يقتل الجراثيم</strong></li><li><strong>الرائحة:</strong> عشبي</li><li><strong>الأحجام:</strong> 1.5 لتر و3 لتر</li></ul><p><strong>بالكرتون:</strong> 8 × 1.5 لتر · 4 × 3 لتر</p>",
+     "search_keywords": "منظف متعدد الاستعمالات, منظف لجميع الاستعمالات, منظف أرضيات, منظف مطهر, عشبي, يقتل الجراثيم, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "1500ml",
+     "ml": 1500,
+     "single": {
+      "sku": "ABH-2021-1500ML",
+      "name_en": "1.5 L",
+      "name_ar": "1.5 لتر",
+      "price": "8.00"
+     },
+     "box": {
+      "sku": "ABH-2021-1500ML-B8",
+      "name_en": "1.5 L, box of 8",
+      "name_ar": "1.5 لتر، كرتون 8 حبات",
+      "price": "64.00"
+     },
+     "images": [
+      {
+       "id": "1yY_3DGbvglh9K83_xxxSOIXjVQ2ZP7FL",
+       "title": "IMG_0009_90deg.png"
+      },
+      {
+       "id": "1xcbb26P_ptYs-9JVfWRosYUQEsja3lqr",
+       "title": "IMG_0010_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "3l",
+     "ml": 3000,
+     "single": {
+      "sku": "ABH-2021-3L",
+      "name_en": "3 L",
+      "name_ar": "3 لتر",
+      "price": "15.00"
+     },
+     "box": {
+      "sku": "ABH-2021-3L-B4",
+      "name_en": "3 L, box of 4",
+      "name_ar": "3 لتر، كرتون 4 حبات",
+      "price": "60.00"
+     },
+     "images": [
+      {
+       "id": "15Ct9ZYciN3W7inagzdBA0ct1znkH-Ygx",
+       "title": "IMG_9980_90deg.png"
+      },
+      {
+       "id": "1NSvfaXwNYlUsLyxBaAKfYs7hOfRrmQ9C",
+       "title": "IMG_9981_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Directions and warnings in the label small print are too small to read in the photos, so no usage or safety line was added; check the back label if needed."
+  },
+  {
+   "key": "P22",
+   "sku": "ABH-2022",
+   "brand": "hayawi",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi All Purpose Cleaner, Lavender",
+     "short_description": "A versatile all-purpose cleaner with a fresh lavender scent that cleans, disinfects and shines surfaces while killing germs around the home.",
+     "description": "<p>Hayawi All Purpose Cleaner brings cleaning, disinfecting and shining together in one easy formula. Its lavender fragrance leaves the home smelling fresh after every clean. Made in Qatar.</p><ul><li><strong>Use on:</strong> floors and everyday household surfaces</li><li><strong>Cleans, disinfects and shines</strong></li><li><strong>Kills germs</strong></li><li><strong>Scent:</strong> Lavender</li><li><strong>Sizes:</strong> 1.5 L and 3 L</li></ul><p><strong>By the box:</strong> 8 × 1.5 L · 4 × 3 L</p>",
+     "search_keywords": "all purpose cleaner, floor cleaner, multi surface cleaner, disinfectant cleaner, lavender, kills germs, hayawi"
+    },
+    "ar": {
+     "name": "منظف لجميع الاستعمالات هياوي، لافندر",
+     "short_description": "منظف لجميع الاستعمالات برائحة اللافندر منعشة، يُنظّف الأسطح ويطهّرها ويلمّعها ويقتل الجراثيم في أرجاء المنزل.",
+     "description": "<p>منظف هياوي لجميع الاستعمالات يجمع التنظيف والتطهير والتلميع في تركيبة واحدة سهلة الاستخدام، ويترك منزلك برائحة اللافندر منعشة بعد كل تنظيف. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> الأرضيات والأسطح المنزلية اليومية</li><li><strong>يُنظّف ويطهّر ويلمّع</strong></li><li><strong>يقتل الجراثيم</strong></li><li><strong>الرائحة:</strong> لافندر</li><li><strong>الأحجام:</strong> 1.5 لتر و3 لتر</li></ul><p><strong>بالكرتون:</strong> 8 × 1.5 لتر · 4 × 3 لتر</p>",
+     "search_keywords": "منظف متعدد الاستعمالات, منظف لجميع الاستعمالات, منظف أرضيات, منظف مطهر, لافندر, يقتل الجراثيم, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "1500ml",
+     "ml": 1500,
+     "single": {
+      "sku": "ABH-2022-1500ML",
+      "name_en": "1.5 L",
+      "name_ar": "1.5 لتر",
+      "price": "8.00"
+     },
+     "box": {
+      "sku": "ABH-2022-1500ML-B8",
+      "name_en": "1.5 L, box of 8",
+      "name_ar": "1.5 لتر، كرتون 8 حبات",
+      "price": "64.00"
+     },
+     "images": [
+      {
+       "id": "1_pIvoLnY7khCENJpl0R5E9UGWfUrsR1w",
+       "title": "IMG_0007_90deg.png"
+      },
+      {
+       "id": "13A2R5IWEfOAvt9n8PhQAG7HBLFYqss5Q",
+       "title": "IMG_0008_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "3l",
+     "ml": 3000,
+     "single": {
+      "sku": "ABH-2022-3L",
+      "name_en": "3 L",
+      "name_ar": "3 لتر",
+      "price": "15.00"
+     },
+     "box": {
+      "sku": "ABH-2022-3L-B4",
+      "name_en": "3 L, box of 4",
+      "name_ar": "3 لتر، كرتون 4 حبات",
+      "price": "60.00"
+     },
+     "images": [
+      {
+       "id": "15Uno6FIuvrdARjrUNYq8L4OexW71HwVD",
+       "title": "IMG_9978_90deg.png"
+      },
+      {
+       "id": "1rQmCK99IxZfgTTu7d7vfCm6k7aAFg7u6",
+       "title": "IMG_9979_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Directions and warnings in the label small print are too small to read in the photos, so no usage or safety line was added; check the back label if needed."
+  },
+  {
+   "key": "P23",
+   "sku": "ABH-2023",
+   "brand": "hayawi",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Antibacterial Hand Soap, Almond, Extra Protection, 500 ml",
+     "short_description": "An antibacterial liquid hand soap with a soft almond scent that kills germs and gives your hands extra protection at every wash.",
+     "description": "<p>Hayawi Antibacterial Hand Soap in Almond pairs a gentle almond scent with an antibacterial formula that kills germs. The convenient pump bottle makes it easy to keep by the kitchen or bathroom sink. Made in Qatar.</p><ul><li><strong>Use for:</strong> everyday hand washing</li><li><strong>Antibacterial:</strong> kills germs</li><li><strong>Scent:</strong> Almond, Extra Protection</li><li><strong>Size:</strong> 500 ml pump bottle</li></ul><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "hand soap, antibacterial hand soap, liquid hand wash, almond hand soap, hand wash, kills germs, hayawi, 500 ml"
+    },
+    "ar": {
+     "name": "صابون سائل لليدين مضاد للبكتيريا هياوي، لوز، الحماية الإضافية، 500 مل",
+     "short_description": "صابون سائل لليدين مضاد للبكتيريا بعطر اللوز، يقتل الجراثيم ويمنح يديك حماية إضافية مع كل غسلة.",
+     "description": "<p>صابون هياوي السائل لليدين المضاد للبكتيريا بعطر اللوز يجمع بين رائحة لطيفة وتركيبة تقتل الجراثيم، ليمنح يديك حماية إضافية. عبوته بالمضخة عملية بجانب مغسلة المطبخ أو الحمام. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> غسل اليدين اليومي</li><li><strong>مضاد للبكتيريا:</strong> يقتل الجراثيم</li><li><strong>العطر:</strong> لوز، الحماية الإضافية</li><li><strong>الحجم:</strong> عبوة بمضخة 500 مل</li></ul><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "صابون يدين, صابون سائل, صابون مضاد للبكتيريا, غسول اليدين, صابون باللوز, يقتل الجراثيم, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2023-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "10.00"
+     },
+     "box": {
+      "sku": "ABH-2023-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "120.00"
+     },
+     "images": [
+      {
+       "id": "1eO2zW-nqk7JWwFKkp3-bew5u-zvyiGxO",
+       "title": "IMG_0039_90deg.png"
+      },
+      {
+       "id": "1rgm7-Qf8HtdsREfi4jklV8czUIYmnVCr",
+       "title": "IMG_0040_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P24",
+   "sku": "ABH-2024",
+   "brand": "hayawi",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Antibacterial Hand Soap, Herbs, Natural Care, 500 ml",
+     "short_description": "An antibacterial liquid hand soap with a fresh herbal scent that kills germs while caring for your hands naturally at every wash.",
+     "description": "<p>Hayawi Antibacterial Hand Soap in Herbs combines a fresh herbal scent with an antibacterial formula that kills germs, for natural care at every wash. The pump bottle keeps hand washing quick and easy. Made in Qatar.</p><ul><li><strong>Use for:</strong> everyday hand washing</li><li><strong>Antibacterial:</strong> kills germs</li><li><strong>Scent:</strong> Herbs, Natural Care</li><li><strong>Size:</strong> 500 ml pump bottle</li></ul><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "hand soap, antibacterial hand soap, liquid hand wash, herbal hand soap, hand wash, kills germs, hayawi, 500 ml"
+    },
+    "ar": {
+     "name": "صابون سائل لليدين مضاد للبكتيريا هياوي، أعشاب، العناية الطبيعية، 500 مل",
+     "short_description": "صابون سائل لليدين مضاد للبكتيريا برائحة الأعشاب المنعشة، يقتل الجراثيم ويمنح يديك عناية طبيعية مع كل غسلة.",
+     "description": "<p>صابون هياوي السائل لليدين المضاد للبكتيريا برائحة الأعشاب يجمع بين الانتعاش وتركيبة تقتل الجراثيم، ليمنح يديك عناية طبيعية مع كل غسلة. عبوته بالمضخة تجعل غسل اليدين سريعًا وسهلًا. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> غسل اليدين اليومي</li><li><strong>مضاد للبكتيريا:</strong> يقتل الجراثيم</li><li><strong>العطر:</strong> أعشاب، العناية الطبيعية</li><li><strong>الحجم:</strong> عبوة بمضخة 500 مل</li></ul><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "صابون يدين, صابون سائل, صابون مضاد للبكتيريا, غسول اليدين, صابون بالأعشاب, يقتل الجراثيم, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2024-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "10.00"
+     },
+     "box": {
+      "sku": "ABH-2024-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "120.00"
+     },
+     "images": [
+      {
+       "id": "1DB3qy3xEleJkigUrinxfPLQuYnf07NrF",
+       "title": "IMG_0037_90deg.png"
+      },
+      {
+       "id": "1CJ6dTfTwkkcKdKEYqnX1lDeFTcKgpOhM",
+       "title": "IMG_0038_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P25",
+   "sku": "ABH-2025",
+   "brand": "hayawi",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Antibacterial Hand Soap, Total Protection, 500 ml",
+     "short_description": "An antibacterial liquid hand soap that kills germs and offers total protection for your hands, in a convenient 500 ml pump bottle.",
+     "description": "<p>Hayawi Antibacterial Hand Soap Total Protection is an antibacterial formula that kills germs, giving your hands total protection at every wash. The pump bottle is ideal beside any sink at home. Made in Qatar.</p><ul><li><strong>Use for:</strong> everyday hand washing</li><li><strong>Antibacterial:</strong> kills germs</li><li><strong>Variant:</strong> Total Protection</li><li><strong>Size:</strong> 500 ml pump bottle</li></ul><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "hand soap, antibacterial hand soap, liquid hand wash, total protection, hand wash, kills germs, hayawi, 500 ml"
+    },
+    "ar": {
+     "name": "صابون سائل لليدين مضاد للبكتيريا هياوي، حماية كاملة، 500 مل",
+     "short_description": "صابون سائل لليدين مضاد للبكتيريا يقتل الجراثيم ويوفر حماية كاملة ليديك، في عبوة عملية بمضخة سعة 500 مل.",
+     "description": "<p>صابون هياوي السائل لليدين المضاد للبكتيريا بتركيبة الحماية الكاملة يقتل الجراثيم ويحمي يديك مع كل غسلة. عبوته بالمضخة مثالية بجانب أي مغسلة في المنزل. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> غسل اليدين اليومي</li><li><strong>مضاد للبكتيريا:</strong> يقتل الجراثيم</li><li><strong>النوع:</strong> حماية كاملة</li><li><strong>الحجم:</strong> عبوة بمضخة 500 مل</li></ul><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "صابون يدين, صابون سائل, صابون مضاد للبكتيريا, غسول اليدين, حماية كاملة, يقتل الجراثيم, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2025-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "10.00"
+     },
+     "box": {
+      "sku": "ABH-2025-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "120.00"
+     },
+     "images": [
+      {
+       "id": "1BTUwuvbqwWjQzgOJbhcTr_71TLC3J6ub",
+       "title": "IMG_0041_90deg.png"
+      },
+      {
+       "id": "1CZJ6PkU8x3zb5EmSEpEosfcHqe3QizMx",
+       "title": "IMG_0042_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Sheet variant 'Red' is the liquid colour only; the label names no scent, just 'Total Protection', so the title uses that."
+  },
+  {
+   "key": "P26",
+   "sku": "ABH-2026",
+   "brand": "hayawi",
+   "category": "disinfectants",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Antiseptic Disinfectant Liquid, 1 L",
+     "short_description": "An antiseptic disinfectant liquid that offers protection against germs, a household essential for a cleaner, more hygienic home.",
+     "description": "<p>Hayawi Antiseptic Disinfectant Liquid combines antiseptic and disinfectant action in one bottle, giving you protection against germs. Keep it at home as part of your everyday hygiene routine. Made in Qatar.</p><ul><li><strong>Type:</strong> antiseptic disinfectant liquid</li><li><strong>Benefit:</strong> protection against germs</li><li><strong>Size:</strong> 1 L bottle</li></ul><p><strong>By the box:</strong> 12 × 1 L</p>",
+     "search_keywords": "antiseptic liquid, disinfectant liquid, antiseptic disinfectant, germ protection, hygiene, hayawi, 1 litre"
+    },
+    "ar": {
+     "name": "سائل مطهر ومعقم هياوي، 1 لتر",
+     "short_description": "سائل مطهر ومعقم يوفر الحماية ضد الجراثيم، وهو من أساسيات كل منزل لبيئة أنظف وأكثر صحة.",
+     "description": "<p>سائل هياوي المطهر والمعقم يجمع بين التعقيم والتطهير في عبوة واحدة، ليمنحك الحماية ضد الجراثيم. احرص على وجوده في منزلك ضمن روتين النظافة اليومي. صُنع في قطر.</p><ul><li><strong>النوع:</strong> سائل مطهر ومعقم</li><li><strong>الفائدة:</strong> حماية ضد الجراثيم</li><li><strong>الحجم:</strong> عبوة 1 لتر</li></ul><p><strong>بالكرتون:</strong> 12 × 1 لتر</p>",
+     "search_keywords": "سائل مطهر, معقم, مطهر ومعقم, حماية من الجراثيم, نظافة, هياوي, 1 لتر"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "1l",
+     "ml": 1000,
+     "single": {
+      "sku": "ABH-2026-1L",
+      "name_en": "1 L",
+      "name_ar": "1 لتر",
+      "price": "15.00"
+     },
+     "box": {
+      "sku": "ABH-2026-1L-B12",
+      "name_en": "1 L, box of 12",
+      "name_ar": "1 لتر، كرتون 12 حبة",
+      "price": "180.00"
+     },
+     "images": [
+      {
+       "id": "1ZDfyTMtxnCla5l4NERAkBOgsjY_r7avL",
+       "title": "IMG_9990_90deg.png"
+      },
+      {
+       "id": "1ok67N9uvjYp99l_alaEdj87AIQ2LxwWk",
+       "title": "IMG_9991_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Only the front label is photographed; it gives no directions, dilution or warnings, so none were added. Worth checking the back label before publishing."
+  },
+  {
+   "key": "P27",
+   "sku": "ABH-2027",
+   "brand": "hayawi",
+   "category": "laundry",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Baby Fabric Softener, Pink",
+     "short_description": "A dermatologically tested baby fabric softener that leaves your little one's clothes with an ultra soft feel, wash after wash.",
+     "description": "<p>Hayawi Baby Fabric Softener gives baby clothes an ultra soft feel, wash after wash. It is dermatologically tested, so you can care for your little one's laundry with confidence. Made in Qatar.</p><ul><li><strong>Use for:</strong> baby clothes and laundry</li><li><strong>Ultra soft feel</strong></li><li><strong>Dermatologically tested</strong></li><li><strong>Sizes:</strong> 1 L, 2 L and 3 L</li></ul><p><strong>By the box:</strong> 12 × 1 L · 8 × 2 L · 4 × 3 L</p>",
+     "search_keywords": "baby fabric softener, baby softener, fabric conditioner, baby laundry, ultra soft, pink, hayawi"
+    },
+    "ar": {
+     "name": "منعم أقمشة الأطفال هياوي، وردي",
+     "short_description": "منعم أقمشة للأطفال مختبر جلديًا، يمنح ملابس صغيرك ملمسًا فائق النعومة بعد كل غسلة.",
+     "description": "<p>منعم أقمشة الأطفال من هياوي يمنح ملابس طفلك ملمسًا فائق النعومة بعد كل غسلة، وهو مختبر جلديًا لتعتني بغسيل صغيرك بكل ثقة. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> ملابس الأطفال وغسيلهم</li><li><strong>نعومة فائقة</strong></li><li><strong>مختبر جلديًا</strong></li><li><strong>الأحجام:</strong> 1 لتر و2 لتر و3 لتر</li></ul><p><strong>بالكرتون:</strong> 12 × 1 لتر · 8 × 2 لتر · 4 × 3 لتر</p>",
+     "search_keywords": "منعم أقمشة الأطفال, منعم ملابس الأطفال, منعم أقمشة, غسيل الأطفال, نعومة فائقة, وردي, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "1l",
+     "ml": 1000,
+     "single": {
+      "sku": "ABH-2027-1L",
+      "name_en": "1 L",
+      "name_ar": "1 لتر",
+      "price": "15.00"
+     },
+     "box": {
+      "sku": "ABH-2027-1L-B12",
+      "name_en": "1 L, box of 12",
+      "name_ar": "1 لتر، كرتون 12 حبة",
+      "price": "180.00"
+     },
+     "images": [
+      {
+       "id": "1XQoBuVRaPsQRiXf-ce6s6-6xReeG1fnY",
+       "title": "IMG_9929_90deg.png"
+      },
+      {
+       "id": "1FqW6GT83GxOSiNvKYY9Y7zB0or1gz-_1",
+       "title": "IMG_9930_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "2l",
+     "ml": 2000,
+     "single": {
+      "sku": "ABH-2027-2L",
+      "name_en": "2 L",
+      "name_ar": "2 لتر",
+      "price": "25.00"
+     },
+     "box": {
+      "sku": "ABH-2027-2L-B8",
+      "name_en": "2 L, box of 8",
+      "name_ar": "2 لتر، كرتون 8 حبات",
+      "price": "200.00"
+     },
+     "images": [
+      {
+       "id": "10Lmi1HsqoLDFJ-TSdYfLalwBOtCddwga",
+       "title": "IMG_9923_90deg.png"
+      },
+      {
+       "id": "1iD4-ruY3CZsfSyRLW9ARDztZKgULwS77",
+       "title": "IMG_9924_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "3l",
+     "ml": 3000,
+     "single": {
+      "sku": "ABH-2027-3L",
+      "name_en": "3 L",
+      "name_ar": "3 لتر",
+      "price": "35.00"
+     },
+     "box": {
+      "sku": "ABH-2027-3L-B4",
+      "name_en": "3 L, box of 4",
+      "name_ar": "3 لتر، كرتون 4 حبات",
+      "price": "140.00"
+     },
+     "images": [
+      {
+       "id": "1CHGKimVwAXQS-JtKNmhfhy3WlhdyDwSB",
+       "title": "IMG_9917_90deg.png"
+      },
+      {
+       "id": "1YyWSSxxeI7vFjmjo8zhYvxXC9esye1c8",
+       "title": "IMG_9918_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "The label names no scent; 'Pink' (the sheet's colour) is kept as the variant name. No directions or warnings visible on the front label."
+  },
+  {
+   "key": "P28",
+   "sku": "ABH-2028",
+   "brand": "hayawi",
+   "category": "dishwashing",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Baby Gentle Bottle & Toy Accessories Cleaner, 500 ml",
+     "short_description": "A gentle cleaner for baby bottles, feeding accessories and toys, dermatologically tested and supplied in a handy pump bottle.",
+     "description": "<p>Hayawi Baby Gentle Cleaner is made for washing baby bottles, feeding accessories and toys. Its gentle, dermatologically tested formula comes in an easy pump bottle for quick everyday use. Made in Qatar.</p><ul><li><strong>Use on:</strong> baby bottles, feeding accessories and toys</li><li><strong>Gentle formula:</strong> dermatologically tested</li><li><strong>Format:</strong> pump bottle</li><li><strong>Size:</strong> 500 ml</li></ul><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "baby bottle cleaner, bottle wash, baby toy cleaner, feeding accessories cleaner, baby dish soap, gentle cleaner, hayawi, 500 ml"
+    },
+    "ar": {
+     "name": "منظف هياوي اللطيف لأدوات الرضاعة والألعاب، 500 مل",
+     "short_description": "منظف لطيف لرضّاعات الأطفال وأدوات الرضاعة والألعاب، مختبر جلديًا ويأتي في عبوة عملية بمضخة.",
+     "description": "<p>منظف هياوي اللطيف مخصص لغسل رضّاعات الأطفال وأدوات الرضاعة والألعاب. تركيبته اللطيفة المختبرة جلديًا تأتي في عبوة بمضخة سهلة الاستخدام للتنظيف اليومي السريع. صُنع في قطر.</p><ul><li><strong>الاستخدام:</strong> الرضّاعات وأدوات الرضاعة وألعاب الأطفال</li><li><strong>تركيبة لطيفة:</strong> مختبرة جلديًا</li><li><strong>العبوة:</strong> بمضخة</li><li><strong>الحجم:</strong> 500 مل</li></ul><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "منظف رضاعات, منظف أدوات الرضاعة, منظف ألعاب الأطفال, غسول الرضاعات, منظف لطيف, هياوي, 500 مل"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2028-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "14.00"
+     },
+     "box": {
+      "sku": "ABH-2028-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "168.00"
+     },
+     "images": [
+      {
+       "id": "1INhVi50zvmA8H6Z5Gkkcg_U4u3tYu7Vj",
+       "title": "IMG_9992_90deg.png"
+      },
+      {
+       "id": "1iOxbLaHl_6ng4yMc82YKLMI-GoBwU3Ah",
+       "title": "IMG_9993_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Sheet size was 'Unclear'; the label reads 500 ml. On this label the Arabic logo is printed as 'حياوي' (likely a misprint of هياوي); brand_ar is kept as هياوي to match the rest of the range. The label's Arabic product line ends in a garbled word ('...ومنتهظفات الأطفال'), so the Arabic title is written in natural Arabic instead."
+  },
+  {
+   "key": "P29",
+   "sku": "ABH-2029",
+   "brand": "hayawi",
+   "category": "laundry",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Baby Laundry Detergent, Blue",
+     "short_description": "A gentle, dermatologically tested liquid detergent made in Qatar for washing babies' and children's clothes in the machine or by hand.",
+     "description": "<p>Hayawi Baby Laundry Detergent is a liquid detergent made especially for little ones' clothes. Dermatologically tested and made in Qatar, it lets you care for your baby's everyday wear with confidence.</p><ul><li><strong>Use for:</strong> babies' and children's clothes, bodysuits and everyday wear</li><li><strong>Dermatologically tested</strong> formula</li><li><strong>Machine or hand wash:</strong> label icons show top-loading and front-loading machines and hand washing</li><li><strong>Sizes:</strong> 1 L, 2 L and 3 L bottles with an easy-grip handle</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 12 × 1 L · 8 × 2 L · 4 × 3 L</p>",
+     "search_keywords": "baby laundry detergent, baby clothes wash, kids laundry liquid, gentle detergent, dermatologically tested, liquid detergent, Hayawi"
+    },
+    "ar": {
+     "name": "منظف لغسيل ملابس الأطفال هياوي، أزرق",
+     "short_description": "منظف سائل لطيف مُختبَر جلديًا ومصنوع في قطر، مخصص لغسيل ملابس الرضّع والأطفال في الغسالة أو باليد.",
+     "description": "<p>منظف هياوي لغسيل ملابس الأطفال سائل مخصص لملابس الصغار. تركيبته مُختبَرة جلديًا ومصنوعة في قطر، لتعتني بملابس طفلك اليومية بثقة واطمئنان.</p><ul><li><strong>الاستخدام:</strong> ملابس الرضّع والأطفال والملابس اليومية</li><li><strong>مُختبَر جلديًا</strong></li><li><strong>للغسالة أو الغسيل اليدوي:</strong> كما توضح رموز العبوة للغسالات العلوية والأمامية والغسيل باليد</li><li><strong>الأحجام:</strong> 1 لتر و2 لتر و3 لتر في عبوة بمقبض سهل الحمل</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 12 × 1 لتر · 8 × 2 لتر · 4 × 3 لتر</p>",
+     "search_keywords": "منظف ملابس الأطفال, غسيل ملابس الرضع, منظف سائل للأطفال, منظف لطيف, مختبر جلديا, سائل غسيل, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "1l",
+     "ml": 1000,
+     "single": {
+      "sku": "ABH-2029-1L",
+      "name_en": "1 L",
+      "name_ar": "1 لتر",
+      "price": "15.00"
+     },
+     "box": {
+      "sku": "ABH-2029-1L-B12",
+      "name_en": "1 L, box of 12",
+      "name_ar": "1 لتر، كرتون 12 حبة",
+      "price": "180.00"
+     },
+     "images": [
+      {
+       "id": "1v9XfqgXAR8orIADvaqdiq6aEhTQw4FeN",
+       "title": "IMG_9931_90deg.png"
+      },
+      {
+       "id": "1Y-EpnmaQKR9m8NXFqAi4fVI7qEhsrxxb",
+       "title": "IMG_9932_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "2l",
+     "ml": 2000,
+     "single": {
+      "sku": "ABH-2029-2L",
+      "name_en": "2 L",
+      "name_ar": "2 لتر",
+      "price": "25.00"
+     },
+     "box": {
+      "sku": "ABH-2029-2L-B8",
+      "name_en": "2 L, box of 8",
+      "name_ar": "2 لتر، كرتون 8 حبات",
+      "price": "200.00"
+     },
+     "images": [
+      {
+       "id": "13mXe0K0hOJ2MGpMjQZgWPggRpqyCYPhl",
+       "title": "IMG_9925_90deg.png"
+      },
+      {
+       "id": "12SKyJ2ggMobw0NxmngtWQsnrKyMeqQHx",
+       "title": "IMG_9926_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "3l",
+     "ml": 3000,
+     "single": {
+      "sku": "ABH-2029-3L",
+      "name_en": "3 L",
+      "name_ar": "3 لتر",
+      "price": "35.00"
+     },
+     "box": {
+      "sku": "ABH-2029-3L-B4",
+      "name_en": "3 L, box of 4",
+      "name_ar": "3 لتر، كرتون 4 حبات",
+      "price": "140.00"
+     },
+     "images": [
+      {
+       "id": "1K67wblMOZ-hM8KhRItdhCSnG1HeLrpC0",
+       "title": "IMG_9919_90deg.png"
+      },
+      {
+       "id": "1IrfMSkInmfWOImNQWbSVI2QqYqD1sPWs",
+       "title": "IMG_9920_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Label prints no scent or colour name; 'Blue' comes from the sheet (liquid is aqua/teal, label is blue). Sizes on labels match the sheet (1, 2, 3 LTR)."
+  },
+  {
+   "key": "P30",
+   "sku": "ABH-2030",
+   "brand": "hayawi",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Bathroom Cleaner, 500 ml",
+     "short_description": "A ready-to-use bathroom spray that cleans, shines and disinfects toilets, basins and taps, and kills germs for a fresh bathroom.",
+     "description": "<p>Hayawi Bathroom Cleaner is a ready-to-use trigger spray for everyday bathroom care. It cleans, shines and disinfects in one step, leaving your bathroom fresh and sparkling.</p><ul><li><strong>Use on:</strong> toilets, wash basins, taps and shower fittings</li><li><strong>Three-in-one action:</strong> cleans, shines and disinfects</li><li><strong>Kills germs</strong> on bathroom surfaces</li><li><strong>Size:</strong> 500 ml trigger spray bottle</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "bathroom cleaner, bathroom spray, toilet cleaner, disinfectant spray, kills germs, tap cleaner, Hayawi"
+    },
+    "ar": {
+     "name": "منظف للحمامات هياوي، 500 مل",
+     "short_description": "بخاخ جاهز لتنظيف الحمامات ينظف ويلمّع ويعقّم المراحيض والأحواض والصنابير، ويقتل الجراثيم لحمّام نظيف ومنتعش.",
+     "description": "<p>منظف هياوي للحمامات بخاخ جاهز للاستخدام اليومي. ينظف ويلمّع ويعقّم بخطوة واحدة، ليمنح حمّامك نظافة ولمعانًا وانتعاشًا.</p><ul><li><strong>الاستخدام:</strong> المراحيض والمغاسل والصنابير وتجهيزات الدش</li><li><strong>ثلاثة في واحد:</strong> ينظف، يلمّع، يعقّم</li><li><strong>يقتل الجراثيم</strong> على أسطح الحمّام</li><li><strong>الحجم:</strong> عبوة بخاخ 500 مل</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "منظف الحمامات, بخاخ الحمام, منظف المرحاض, بخاخ معقم, يقتل الجراثيم, منظف الصنابير, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2030-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "10.00"
+     },
+     "box": {
+      "sku": "ABH-2030-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "120.00"
+     },
+     "images": [
+      {
+       "id": "1iovyE7OaOJZPiYgGxzNrWM9k062zG67f",
+       "title": "IMG_0049_90deg.png"
+      },
+      {
+       "id": "1iBId9pfUTtEKyzMLPYTGyCHfcPBK6WOI",
+       "title": "IMG_0050_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P31",
+   "sku": "ABH-2031",
+   "brand": "hayawi",
+   "category": "dishwashing",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Dishwash Liquid, Green Apple",
+     "short_description": "Green apple dishwashing liquid from Hayawi for washing dishes, glasses and cutlery by hand, in an easy push-pull cap bottle.",
+     "description": "<p>Hayawi Dishwash Liquid makes everyday washing-up simple, with a fresh green apple theme. The push-pull cap lets you pour just the amount you need for dishes, glasses and cutlery.</p><ul><li><strong>Use on:</strong> plates, glasses, jugs and cutlery</li><li><strong>Scent:</strong> green apple</li><li><strong>Push-pull cap</strong> for easy, controlled pouring</li><li><strong>Sizes:</strong> 500 ml and 1 L</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 24 × 500 ml · 12 × 1 L</p>",
+     "search_keywords": "dishwashing liquid, dish soap, washing up liquid, green apple dish soap, kitchen cleaning, Hayawi"
+    },
+    "ar": {
+     "name": "سائل غسيل الصحون هياوي، التفاح الأخضر",
+     "short_description": "سائل هياوي لغسيل الصحون بلمسة التفاح الأخضر، لغسل الأطباق والأكواب وأدوات المائدة يدويًا، في عبوة بغطاء سهل الفتح والإغلاق.",
+     "description": "<p>سائل هياوي لغسيل الصحون يجعل غسل الأواني اليومي أسهل، بلمسة التفاح الأخضر المنعشة. يتيح الغطاء سهل الفتح سكب الكمية التي تحتاجها فقط للأطباق والأكواب وأدوات المائدة.</p><ul><li><strong>الاستخدام:</strong> الأطباق والأكواب والأباريق وأدوات المائدة</li><li><strong>الرائحة:</strong> التفاح الأخضر</li><li><strong>غطاء دفع وسحب</strong> لسكب سهل ومحكم</li><li><strong>الأحجام:</strong> 500 مل و1 لتر</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 24 × 500 مل · 12 × 1 لتر</p>",
+     "search_keywords": "سائل غسيل الصحون, صابون الصحون, سائل الجلي, التفاح الأخضر, تنظيف المطبخ, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2031-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "5.00"
+     },
+     "box": {
+      "sku": "ABH-2031-500ML-B24",
+      "name_en": "500 ml, box of 24",
+      "name_ar": "500 مل، كرتون 24 حبة",
+      "price": "120.00"
+     },
+     "images": [
+      {
+       "id": "18T4j2deF54sl6jTjOqojZ-csgPIJmXnC",
+       "title": "IMG_9984_90deg.png"
+      },
+      {
+       "id": "1TnJ2M2sr8yMGKmE8K8yYOCcuaXXQfQtT",
+       "title": "IMG_9985_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "1l",
+     "ml": 1000,
+     "single": {
+      "sku": "ABH-2031-1L",
+      "name_en": "1 L",
+      "name_ar": "1 لتر",
+      "price": "8.00"
+     },
+     "box": {
+      "sku": "ABH-2031-1L-B12",
+      "name_en": "1 L, box of 12",
+      "name_ar": "1 لتر، كرتون 12 حبة",
+      "price": "96.00"
+     },
+     "images": [
+      {
+       "id": "1W0OptxeW6G7bMYnVnZ1HB47sJWgYE999",
+       "title": "IMG_9994_90deg.png"
+      },
+      {
+       "id": "1BV76khD6kgvNYwfO1qB9yhRV0lxrya-5",
+       "title": "IMG_9995_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Label prints no scent wording; green apple is shown by the apple pictures on the label, matching the sheet. Sizes match (500 ml, 1 Ltr)."
+  },
+  {
+   "key": "P32",
+   "sku": "ABH-2032",
+   "brand": "hayawi",
+   "category": "dishwashing",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Dishwash Liquid, Lemon",
+     "short_description": "Lemon dishwashing liquid from Hayawi for washing dishes, glasses and cutlery by hand, in an easy push-pull cap bottle.",
+     "description": "<p>Hayawi Dishwash Liquid makes everyday washing-up simple, with a fresh lemon theme. The push-pull cap lets you pour just the amount you need for dishes, glasses and cutlery.</p><ul><li><strong>Use on:</strong> plates, glasses, jugs and cutlery</li><li><strong>Scent:</strong> lemon</li><li><strong>Push-pull cap</strong> for easy, controlled pouring</li><li><strong>Sizes:</strong> 500 ml and 1 L</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 24 × 500 ml · 12 × 1 L</p>",
+     "search_keywords": "dishwashing liquid, dish soap, washing up liquid, lemon dish soap, kitchen cleaning, Hayawi"
+    },
+    "ar": {
+     "name": "سائل غسيل الصحون هياوي، الليمون",
+     "short_description": "سائل هياوي لغسيل الصحون بلمسة الليمون، لغسل الأطباق والأكواب وأدوات المائدة يدويًا، في عبوة بغطاء سهل الفتح والإغلاق.",
+     "description": "<p>سائل هياوي لغسيل الصحون يجعل غسل الأواني اليومي أسهل، بلمسة الليمون المنعشة. يتيح الغطاء سهل الفتح سكب الكمية التي تحتاجها فقط للأطباق والأكواب وأدوات المائدة.</p><ul><li><strong>الاستخدام:</strong> الأطباق والأكواب والأباريق وأدوات المائدة</li><li><strong>الرائحة:</strong> الليمون</li><li><strong>غطاء دفع وسحب</strong> لسكب سهل ومحكم</li><li><strong>الأحجام:</strong> 500 مل و1 لتر</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 24 × 500 مل · 12 × 1 لتر</p>",
+     "search_keywords": "سائل غسيل الصحون, صابون الصحون, سائل الجلي, الليمون, تنظيف المطبخ, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2032-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "5.00"
+     },
+     "box": {
+      "sku": "ABH-2032-500ML-B24",
+      "name_en": "500 ml, box of 24",
+      "name_ar": "500 مل، كرتون 24 حبة",
+      "price": "120.00"
+     },
+     "images": [
+      {
+       "id": "1LckqbZ2lXm_yl4E31PjU0XDMOnCxWXI8",
+       "title": "IMG_9982_90deg.png"
+      },
+      {
+       "id": "1BerjpHCQYs9O1bVeOm7awie4LgohAhb1",
+       "title": "IMG_9983_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "1l",
+     "ml": 1000,
+     "single": {
+      "sku": "ABH-2032-1L",
+      "name_en": "1 L",
+      "name_ar": "1 لتر",
+      "price": "8.00"
+     },
+     "box": {
+      "sku": "ABH-2032-1L-B12",
+      "name_en": "1 L, box of 12",
+      "name_ar": "1 لتر، كرتون 12 حبة",
+      "price": "96.00"
+     },
+     "images": [
+      {
+       "id": "1AK_flEKjvVQpw7MrkOkHQQy-GLVL-mxc",
+       "title": "IMG_9996_90deg.png"
+      },
+      {
+       "id": "1yaOQbcZsjOedSYdPPvYX9skB6CEDqief",
+       "title": "IMG_9997_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Label prints no scent wording; lemon is shown by the lemon pictures on the label, matching the sheet. Sizes match (500 ml, 1 Ltr)."
+  },
+  {
+   "key": "P33",
+   "sku": "ABH-2033",
+   "brand": "hayawi",
+   "category": "laundry",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Fabric Softener, Blossom Burst",
+     "short_description": "Hayawi fabric softener in Blossom Burst leaves laundry soft with a long-lasting perfume, made in Qatar for everyday washes.",
+     "description": "<p>Hayawi Fabric Softener adds a soft finishing touch to every wash. The Blossom Burst fragrance leaves clothes and linens feeling soft and smelling fresh, with a long-lasting perfume.</p><ul><li><strong>Use for:</strong> everyday clothes, towels and bed linen</li><li><strong>Long-lasting perfume</strong> in the Blossom Burst scent</li><li><strong>Sizes:</strong> 2 L and 3 L bottles with an easy-grip handle</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 8 × 2 L · 4 × 3 L</p>",
+     "search_keywords": "fabric softener, fabric conditioner, laundry softener, long lasting perfume, blossom burst, clothes softener, Hayawi"
+    },
+    "ar": {
+     "name": "مطري الأقمشة هياوي، بلوسوم بيرست",
+     "short_description": "مطري الأقمشة هياوي برائحة بلوسوم بيرست يمنح ملابسك نعومة وعطرًا يدوم طويلًا، وهو مصنوع في قطر للغسيل اليومي.",
+     "description": "<p>مطري الأقمشة هياوي لمسة نهائية ناعمة لكل غسلة، يترك ملابسك ومفارشك ناعمة الملمس مع رائحة بلوسوم بيرست المنعشة وعطر طويل الأمد.</p><ul><li><strong>الاستخدام:</strong> الملابس اليومية والمناشف ومفارش السرير</li><li><strong>عطر طويل الأمد</strong> برائحة بلوسوم بيرست</li><li><strong>الأحجام:</strong> 2 لتر و3 لتر في عبوة بمقبض سهل الحمل</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 8 × 2 لتر · 4 × 3 لتر</p>",
+     "search_keywords": "مطري الأقمشة, منعم الملابس, ملطف الغسيل, عطر طويل الأمد, بلوسوم بيرست, معطر الملابس, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "2l",
+     "ml": 2000,
+     "single": {
+      "sku": "ABH-2033-2L",
+      "name_en": "2 L",
+      "name_ar": "2 لتر",
+      "price": "13.00"
+     },
+     "box": {
+      "sku": "ABH-2033-2L-B8",
+      "name_en": "2 L, box of 8",
+      "name_ar": "2 لتر، كرتون 8 حبات",
+      "price": "104.00"
+     },
+     "images": [
+      {
+       "id": "1JkJMY6Rv4WFzqigHeKynXJphLGJYSls3",
+       "title": "IMG_9911_90deg.png"
+      },
+      {
+       "id": "1n5h3cI-oiL6loeHl9nLJOwD8u5evQ1Ee",
+       "title": "IMG_9912_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "3l",
+     "ml": 3000,
+     "single": {
+      "sku": "ABH-2033-3L",
+      "name_en": "3 L",
+      "name_ar": "3 لتر",
+      "price": "18.00"
+     },
+     "box": {
+      "sku": "ABH-2033-3L-B4",
+      "name_en": "3 L, box of 4",
+      "name_ar": "3 لتر، كرتون 4 حبات",
+      "price": "72.00"
+     },
+     "images": [
+      {
+       "id": "1FdE6FFRKVJfegnt5KVee8ssl0pHz0wY1",
+       "title": "IMG_9913_90deg.png"
+      },
+      {
+       "id": "1P4ELuPJCf0KpUaEtpyMUWqeGz4Ob57E2",
+       "title": "IMG_9914_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P34",
+   "sku": "ABH-2034",
+   "brand": "hayawi",
+   "category": "laundry",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Fabric Softener, Gold Burst",
+     "short_description": "Hayawi fabric softener in Gold Burst leaves laundry soft with a long-lasting perfume, made in Qatar for everyday washes.",
+     "description": "<p>Hayawi Fabric Softener adds a soft finishing touch to every wash. The Gold Burst fragrance leaves clothes and linens feeling soft and smelling fresh, with a long-lasting perfume.</p><ul><li><strong>Use for:</strong> everyday clothes, towels and bed linen</li><li><strong>Long-lasting perfume</strong> in the Gold Burst scent</li><li><strong>Sizes:</strong> 2 L and 3 L bottles with an easy-grip handle</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 8 × 2 L · 4 × 3 L</p>",
+     "search_keywords": "fabric softener, fabric conditioner, laundry softener, long lasting perfume, gold burst, clothes softener, Hayawi"
+    },
+    "ar": {
+     "name": "مطري الأقمشة هياوي، جولد بيرست",
+     "short_description": "مطري الأقمشة هياوي برائحة جولد بيرست يمنح ملابسك نعومة وعطرًا يدوم طويلًا، وهو مصنوع في قطر للغسيل اليومي.",
+     "description": "<p>مطري الأقمشة هياوي لمسة نهائية ناعمة لكل غسلة، يترك ملابسك ومفارشك ناعمة الملمس مع رائحة جولد بيرست المنعشة وعطر طويل الأمد.</p><ul><li><strong>الاستخدام:</strong> الملابس اليومية والمناشف ومفارش السرير</li><li><strong>عطر طويل الأمد</strong> برائحة جولد بيرست</li><li><strong>الأحجام:</strong> 2 لتر و3 لتر في عبوة بمقبض سهل الحمل</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 8 × 2 لتر · 4 × 3 لتر</p>",
+     "search_keywords": "مطري الأقمشة, منعم الملابس, ملطف الغسيل, عطر طويل الأمد, جولد بيرست, معطر الملابس, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "2l",
+     "ml": 2000,
+     "single": {
+      "sku": "ABH-2034-2L",
+      "name_en": "2 L",
+      "name_ar": "2 لتر",
+      "price": "13.00"
+     },
+     "box": {
+      "sku": "ABH-2034-2L-B8",
+      "name_en": "2 L, box of 8",
+      "name_ar": "2 لتر، كرتون 8 حبات",
+      "price": "104.00"
+     },
+     "images": [
+      {
+       "id": "16Z4Mo_qivc4JtJLiW4hRb9FP1ozw0G37",
+       "title": "IMG_9935_90deg.png"
+      },
+      {
+       "id": "1Wjsg8B1TCnsGqBJKHXIC_2-PurDpDgHe",
+       "title": "IMG_9936_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "3l",
+     "ml": 3000,
+     "single": {
+      "sku": "ABH-2034-3L",
+      "name_en": "3 L",
+      "name_ar": "3 لتر",
+      "price": "18.00"
+     },
+     "box": {
+      "sku": "ABH-2034-3L-B4",
+      "name_en": "3 L, box of 4",
+      "name_ar": "3 لتر، كرتون 4 حبات",
+      "price": "72.00"
+     },
+     "images": [
+      {
+       "id": "15m4l5T-nZh2HEdOaTDWctOk2qGNmoo82",
+       "title": "IMG_9939_90deg.png"
+      },
+      {
+       "id": "1DNI9NLUw2Eeu4NbcG0AY-PX9AiY1jR3P",
+       "title": "IMG_9940_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "The 2 L label reads 'Long lasting freshness' while the 3 L label reads 'Long lasting perfume'; copy uses 'long-lasting perfume'. Sizes match the sheet."
+  },
+  {
+   "key": "P35",
+   "sku": "ABH-2035",
+   "brand": "hayawi",
+   "category": "laundry",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Fabric Softener, Sensorial Burst",
+     "short_description": "Hayawi fabric softener in Sensorial Burst leaves laundry soft with a long-lasting perfume, made in Qatar for everyday washes.",
+     "description": "<p>Hayawi Fabric Softener adds a soft finishing touch to every wash. The Sensorial Burst fragrance leaves clothes and linens feeling soft and smelling fresh, with a long-lasting perfume.</p><ul><li><strong>Use for:</strong> everyday clothes, towels and bed linen</li><li><strong>Long-lasting perfume</strong> in the Sensorial Burst scent</li><li><strong>Sizes:</strong> 2 L and 3 L bottles with an easy-grip handle</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 8 × 2 L · 4 × 3 L</p>",
+     "search_keywords": "fabric softener, fabric conditioner, laundry softener, long lasting perfume, sensorial burst, clothes softener, Hayawi"
+    },
+    "ar": {
+     "name": "مطري الأقمشة هياوي، سنسوريال بيرست",
+     "short_description": "مطري الأقمشة هياوي برائحة سنسوريال بيرست يمنح ملابسك نعومة وعطرًا يدوم طويلًا، وهو مصنوع في قطر للغسيل اليومي.",
+     "description": "<p>مطري الأقمشة هياوي لمسة نهائية ناعمة لكل غسلة، يترك ملابسك ومفارشك ناعمة الملمس مع رائحة سنسوريال بيرست المنعشة وعطر طويل الأمد.</p><ul><li><strong>الاستخدام:</strong> الملابس اليومية والمناشف ومفارش السرير</li><li><strong>عطر طويل الأمد</strong> برائحة سنسوريال بيرست</li><li><strong>الأحجام:</strong> 2 لتر و3 لتر في عبوة بمقبض سهل الحمل</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 8 × 2 لتر · 4 × 3 لتر</p>",
+     "search_keywords": "مطري الأقمشة, منعم الملابس, ملطف الغسيل, عطر طويل الأمد, سنسوريال بيرست, معطر الملابس, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "2l",
+     "ml": 2000,
+     "single": {
+      "sku": "ABH-2035-2L",
+      "name_en": "2 L",
+      "name_ar": "2 لتر",
+      "price": "13.00"
+     },
+     "box": {
+      "sku": "ABH-2035-2L-B8",
+      "name_en": "2 L, box of 8",
+      "name_ar": "2 لتر، كرتون 8 حبات",
+      "price": "104.00"
+     },
+     "images": [
+      {
+       "id": "1SUq-DZTx3qzxep_-SOFM5m3Wc4B1rYvz",
+       "title": "IMG_9933_90deg.png"
+      },
+      {
+       "id": "1F3isA_m_MIG5qu3fO7IUkr8B0eaP6aVH",
+       "title": "IMG_9934_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "3l",
+     "ml": 3000,
+     "single": {
+      "sku": "ABH-2035-3L",
+      "name_en": "3 L",
+      "name_ar": "3 لتر",
+      "price": "18.00"
+     },
+     "box": {
+      "sku": "ABH-2035-3L-B4",
+      "name_en": "3 L, box of 4",
+      "name_ar": "3 لتر، كرتون 4 حبات",
+      "price": "72.00"
+     },
+     "images": [
+      {
+       "id": "1_M9dpBTyMIpujbhlLbds8cMu2PJmGdHN",
+       "title": "IMG_9937_90deg.png"
+      },
+      {
+       "id": "1NnvvvDIPuhu2zJdMrRXHLPPtQ4TlEmzG",
+       "title": "IMG_9938_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P36",
+   "sku": "ABH-2036",
+   "brand": "hayawi",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Foaming Hand Wash, Golden Peach, 350 ml",
+     "short_description": "Hayawi foaming hand wash in Golden Peach dispenses a soft, ready-made foam from its pump for quick, pleasant everyday hand washing.",
+     "description": "<p>Hayawi Foaming Hand Wash delivers a light, ready-made foam with every press of the pump, so washing your hands feels quick and easy. The Golden Peach fragrance adds a pleasant touch at the sink.</p><ul><li><strong>Use for:</strong> everyday hand washing in the kitchen, bathroom or guest washroom</li><li><strong>Foaming pump</strong> dispenses ready-to-use foam</li><li><strong>Scent:</strong> Golden Peach</li><li><strong>Size:</strong> 350 ml pump bottle</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 12 × 350 ml</p>",
+     "search_keywords": "foaming hand wash, hand soap, foam soap, liquid hand wash, pump soap, golden peach, Hayawi"
+    },
+    "ar": {
+     "name": "صابون سائل لغسيل اليدين بالرغوة هياوي، الخوخ الذهبي، 350 مل",
+     "short_description": "صابون هياوي الرغوي لغسيل اليدين برائحة الخوخ الذهبي، تمنحك مضخته رغوة ناعمة جاهزة لغسل يدين سريع ومنعش كل يوم.",
+     "description": "<p>صابون هياوي الرغوي لغسيل اليدين يمنحك رغوة خفيفة جاهزة مع كل ضغطة على المضخة، لغسل يدين سهل وسريع. وتضيف رائحة الخوخ الذهبي لمسة لطيفة عند المغسلة.</p><ul><li><strong>الاستخدام:</strong> غسل اليدين اليومي في المطبخ أو الحمّام أو مغسلة الضيوف</li><li><strong>مضخة رغوية</strong> تمنح رغوة جاهزة للاستخدام</li><li><strong>الرائحة:</strong> الخوخ الذهبي</li><li><strong>الحجم:</strong> عبوة بمضخة 350 مل</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 12 × 350 مل</p>",
+     "search_keywords": "صابون اليدين الرغوي, صابون اليدين, غسول اليدين, صابون سائل, صابون بمضخة, الخوخ الذهبي, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "350ml",
+     "ml": 350,
+     "single": {
+      "sku": "ABH-2036-350ML",
+      "name_en": "350 ml",
+      "name_ar": "350 مل",
+      "price": "7.00"
+     },
+     "box": {
+      "sku": "ABH-2036-350ML-B12",
+      "name_en": "350 ml, box of 12",
+      "name_ar": "350 مل، كرتون 12 حبة",
+      "price": "84.00"
+     },
+     "images": [
+      {
+       "id": "1Z2EI_DlZZgWLdD_-uvB0vjjzXWvgGG4X",
+       "title": "IMG_9941_90deg.png"
+      },
+      {
+       "id": "12E3gIepnN-VLMFSfb8n3_0G6lpE0KPex",
+       "title": "IMG_9942_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Label prints the scent in English only ('GOLDEN PEACH'); Arabic scent name is a translation."
+  },
+  {
+   "key": "P37",
+   "sku": "ABH-2037",
+   "brand": "hayawi",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Foaming Hand Wash, Green Velvet, 350 ml",
+     "short_description": "Hayawi foaming hand wash in Green Velvet dispenses a soft, ready-made foam from its pump for quick, pleasant everyday hand washing.",
+     "description": "<p>Hayawi Foaming Hand Wash delivers a light, ready-made foam with every press of the pump, so washing your hands feels quick and easy. The Green Velvet fragrance adds a pleasant touch at the sink.</p><ul><li><strong>Use for:</strong> everyday hand washing in the kitchen, bathroom or guest washroom</li><li><strong>Foaming pump</strong> dispenses ready-to-use foam</li><li><strong>Scent:</strong> Green Velvet</li><li><strong>Size:</strong> 350 ml pump bottle</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 12 × 350 ml</p>",
+     "search_keywords": "foaming hand wash, hand soap, foam soap, liquid hand wash, pump soap, green velvet, Hayawi"
+    },
+    "ar": {
+     "name": "صابون سائل لغسيل اليدين بالرغوة هياوي، جرين فيلفت، 350 مل",
+     "short_description": "صابون هياوي الرغوي لغسيل اليدين برائحة جرين فيلفت، تمنحك مضخته رغوة ناعمة جاهزة لغسل يدين سريع ومنعش كل يوم.",
+     "description": "<p>صابون هياوي الرغوي لغسيل اليدين يمنحك رغوة خفيفة جاهزة مع كل ضغطة على المضخة، لغسل يدين سهل وسريع. وتضيف رائحة جرين فيلفت لمسة لطيفة عند المغسلة.</p><ul><li><strong>الاستخدام:</strong> غسل اليدين اليومي في المطبخ أو الحمّام أو مغسلة الضيوف</li><li><strong>مضخة رغوية</strong> تمنح رغوة جاهزة للاستخدام</li><li><strong>الرائحة:</strong> جرين فيلفت</li><li><strong>الحجم:</strong> عبوة بمضخة 350 مل</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 12 × 350 مل</p>",
+     "search_keywords": "صابون اليدين الرغوي, صابون اليدين, غسول اليدين, صابون سائل, صابون بمضخة, جرين فيلفت, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "350ml",
+     "ml": 350,
+     "single": {
+      "sku": "ABH-2037-350ML",
+      "name_en": "350 ml",
+      "name_ar": "350 مل",
+      "price": "7.00"
+     },
+     "box": {
+      "sku": "ABH-2037-350ML-B12",
+      "name_en": "350 ml, box of 12",
+      "name_ar": "350 مل، كرتون 12 حبة",
+      "price": "84.00"
+     },
+     "images": [
+      {
+       "id": "1NYumT3yV7x7wy13CaTaZ_ijUmxHvOQUp",
+       "title": "IMG_9943_90deg.png"
+      },
+      {
+       "id": "1Nr9o9240dIPcNMa1cfMH9Zh7SIygcWBn",
+       "title": "IMG_9944_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Label prints the scent in English only ('GREEN VELVET'); Arabic scent name is a transliteration."
+  },
+  {
+   "key": "P38",
+   "sku": "ABH-2038",
+   "brand": "hayawi",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Foaming Hand Wash, Imperial Valley, 350 ml",
+     "short_description": "Hayawi foaming hand wash in Imperial Valley dispenses a soft, ready-made foam from its pump for quick, pleasant everyday hand washing.",
+     "description": "<p>Hayawi Foaming Hand Wash delivers a light, ready-made foam with every press of the pump, so washing your hands feels quick and easy. The Imperial Valley fragrance adds a pleasant touch at the sink.</p><ul><li><strong>Use for:</strong> everyday hand washing in the kitchen, bathroom or guest washroom</li><li><strong>Foaming pump</strong> dispenses ready-to-use foam</li><li><strong>Scent:</strong> Imperial Valley</li><li><strong>Size:</strong> 350 ml pump bottle</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 12 × 350 ml</p>",
+     "search_keywords": "foaming hand wash, hand soap, foam soap, liquid hand wash, pump soap, imperial valley, Hayawi"
+    },
+    "ar": {
+     "name": "صابون سائل لغسيل اليدين بالرغوة هياوي، إمبريال فالي، 350 مل",
+     "short_description": "صابون هياوي الرغوي لغسيل اليدين برائحة إمبريال فالي، تمنحك مضخته رغوة ناعمة جاهزة لغسل يدين سريع ومنعش كل يوم.",
+     "description": "<p>صابون هياوي الرغوي لغسيل اليدين يمنحك رغوة خفيفة جاهزة مع كل ضغطة على المضخة، لغسل يدين سهل وسريع. وتضيف رائحة إمبريال فالي لمسة لطيفة عند المغسلة.</p><ul><li><strong>الاستخدام:</strong> غسل اليدين اليومي في المطبخ أو الحمّام أو مغسلة الضيوف</li><li><strong>مضخة رغوية</strong> تمنح رغوة جاهزة للاستخدام</li><li><strong>الرائحة:</strong> إمبريال فالي</li><li><strong>الحجم:</strong> عبوة بمضخة 350 مل</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 12 × 350 مل</p>",
+     "search_keywords": "صابون اليدين الرغوي, صابون اليدين, غسول اليدين, صابون سائل, صابون بمضخة, إمبريال فالي, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "350ml",
+     "ml": 350,
+     "single": {
+      "sku": "ABH-2038-350ML",
+      "name_en": "350 ml",
+      "name_ar": "350 مل",
+      "price": "7.00"
+     },
+     "box": {
+      "sku": "ABH-2038-350ML-B12",
+      "name_en": "350 ml, box of 12",
+      "name_ar": "350 مل، كرتون 12 حبة",
+      "price": "84.00"
+     },
+     "images": [
+      {
+       "id": "1ogSfCro9CTa79pia_7UFlkE2ItuHLdFP",
+       "title": "IMG_9945_90deg.png"
+      },
+      {
+       "id": "1sz7QwEp-y3Ya2wunxnITJeIrzCTuWMzq",
+       "title": "IMG_9946_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Label prints the scent in English only ('IMPERIAL VALLEY'); Arabic scent name is a transliteration."
+  },
+  {
+   "key": "P39",
+   "sku": "ABH-2039",
+   "brand": "hayawi",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Glass Cleaner, Blue, 750 ml",
+     "short_description": "Hayawi glass cleaner trigger spray with anti-static and anti-fogging action, for clear windows, mirrors and glass surfaces around the home.",
+     "description": "<p>Hayawi Glass Cleaner is a ready-to-use trigger spray for crystal-clear glass. Its anti-static and anti-fogging action helps keep windows and mirrors looking clean and bright.</p><ul><li><strong>Use on:</strong> windows, mirrors, glass doors and glass tabletops</li><li><strong>Anti-static:</strong> helps prevent hand prints</li><li><strong>Anti-fogging:</strong> helps prevent fogging on glass</li><li><strong>Size:</strong> 750 ml trigger spray bottle</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 12 × 750 ml</p>",
+     "search_keywords": "glass cleaner, window cleaner, mirror cleaner, glass spray, anti fog, blue glass cleaner, Hayawi"
+    },
+    "ar": {
+     "name": "منظف الزجاج هياوي، أزرق، 750 مل",
+     "short_description": "بخاخ هياوي لتنظيف الزجاج بخاصية مقاومة بصمات اليد وتكوّن الضباب، لنوافذ ومرايا وأسطح زجاجية صافية في كل أرجاء المنزل.",
+     "description": "<p>منظف هياوي للزجاج بخاخ جاهز للاستخدام يمنح الزجاج صفاءً ولمعانًا. خاصيته المقاومة للكهرباء الساكنة والضباب تساعد على بقاء النوافذ والمرايا نظيفة ومشرقة.</p><ul><li><strong>الاستخدام:</strong> النوافذ والمرايا والأبواب الزجاجية وأسطح الطاولات الزجاجية</li><li><strong>مضاد للكهرباء الساكنة:</strong> يمنع بصمات اليد</li><li><strong>مضاد للضباب:</strong> يمنع تكوّن الضباب على الزجاج</li><li><strong>الحجم:</strong> عبوة بخاخ 750 مل</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 12 × 750 مل</p>",
+     "search_keywords": "منظف الزجاج, منظف النوافذ, منظف المرايا, بخاخ الزجاج, مضاد للضباب, منظف زجاج أزرق, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "750ml",
+     "ml": 750,
+     "single": {
+      "sku": "ABH-2039-750ML",
+      "name_en": "750 ml",
+      "name_ar": "750 مل",
+      "price": "8.00"
+     },
+     "box": {
+      "sku": "ABH-2039-750ML-B12",
+      "name_en": "750 ml, box of 12",
+      "name_ar": "750 مل، كرتون 12 حبة",
+      "price": "96.00"
+     },
+     "images": [
+      {
+       "id": "1EtHgm0uCeRIF1XOGdgd2N7YbcGD3_7N_",
+       "title": "IMG_0019_90deg.png"
+      },
+      {
+       "id": "1rvCCAovcT4Vn3NJAJZUdmDDbk_gy2GhX",
+       "title": "IMG_0020_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Size badge on the blue label is small and blurred in the photos; it looks like '710 ml' or '730 ml' rather than 750 ml. Kept 750 ml from the sheet (the pink version of the same bottle clearly reads 750 ml) - worth checking the physical bottle."
+  },
+  {
+   "key": "P40",
+   "sku": "ABH-2040",
+   "brand": "hayawi",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Glass Cleaner, Pink, 750 ml",
+     "short_description": "Hayawi glass cleaner trigger spray with anti-static and anti-fogging action, for clear windows, mirrors and glass surfaces around the home.",
+     "description": "<p>Hayawi Glass Cleaner is a ready-to-use trigger spray for crystal-clear glass. Its anti-static and anti-fogging action helps keep windows and mirrors looking clean and bright.</p><ul><li><strong>Use on:</strong> windows, mirrors, glass doors and glass tabletops</li><li><strong>Anti-static:</strong> helps prevent hand prints</li><li><strong>Anti-fogging:</strong> helps prevent fogging on glass</li><li><strong>Size:</strong> 750 ml trigger spray bottle</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 12 × 750 ml</p>",
+     "search_keywords": "glass cleaner, window cleaner, mirror cleaner, glass spray, anti fog, pink glass cleaner, Hayawi"
+    },
+    "ar": {
+     "name": "منظف الزجاج هياوي، وردي، 750 مل",
+     "short_description": "بخاخ هياوي لتنظيف الزجاج بخاصية مقاومة بصمات اليد وتكوّن الضباب، لنوافذ ومرايا وأسطح زجاجية صافية في كل أرجاء المنزل.",
+     "description": "<p>منظف هياوي للزجاج بخاخ جاهز للاستخدام يمنح الزجاج صفاءً ولمعانًا. خاصيته المقاومة للكهرباء الساكنة والضباب تساعد على بقاء النوافذ والمرايا نظيفة ومشرقة.</p><ul><li><strong>الاستخدام:</strong> النوافذ والمرايا والأبواب الزجاجية وأسطح الطاولات الزجاجية</li><li><strong>مضاد للكهرباء الساكنة:</strong> يمنع بصمات اليد</li><li><strong>مضاد للضباب:</strong> يمنع تكوّن الضباب على الزجاج</li><li><strong>الحجم:</strong> عبوة بخاخ 750 مل</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 12 × 750 مل</p>",
+     "search_keywords": "منظف الزجاج, منظف النوافذ, منظف المرايا, بخاخ الزجاج, مضاد للضباب, منظف زجاج وردي, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "750ml",
+     "ml": 750,
+     "single": {
+      "sku": "ABH-2040-750ML",
+      "name_en": "750 ml",
+      "name_ar": "750 مل",
+      "price": "8.00"
+     },
+     "box": {
+      "sku": "ABH-2040-750ML-B12",
+      "name_en": "750 ml, box of 12",
+      "name_ar": "750 مل، كرتون 12 حبة",
+      "price": "96.00"
+     },
+     "images": [
+      {
+       "id": "1mf89jipwNTfMV1ssBozxK4Ufd6vi86U4",
+       "title": "IMG_0017_90deg.png"
+      },
+      {
+       "id": "1wc6eNQf783sGNILqSxW-1oroh0BpMLCb",
+       "title": "IMG_0018_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P41",
+   "sku": "ABH-2041",
+   "brand": "hayawi",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Kitchen Cleaner, 500 ml",
+     "short_description": "A ready-to-use kitchen spray that cleans, degreases, shines and disinfects worktops, cabinets and appliances, and kills germs in one step.",
+     "description": "<p>Hayawi Kitchen Cleaner is a ready-to-use trigger spray made for the busiest room in the home. It cuts through grease, cleans and disinfects, and leaves kitchen surfaces with a fresh shine.</p><ul><li><strong>Use on:</strong> worktops, cabinets, hobs and kitchen appliances</li><li><strong>Four actions:</strong> cleans, degreases, shines and disinfects</li><li><strong>Kills germs</strong> on kitchen surfaces</li><li><strong>Size:</strong> 500 ml trigger spray bottle</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "kitchen cleaner, kitchen spray, degreaser, grease remover, disinfectant spray, countertop cleaner, kills germs, Hayawi"
+    },
+    "ar": {
+     "name": "منظف للمطبخ هياوي، 500 مل",
+     "short_description": "بخاخ جاهز للمطبخ ينظف ويزيل الدهون ويلمّع ويعقّم الأسطح والخزائن والأجهزة، ويقتل الجراثيم بخطوة واحدة.",
+     "description": "<p>منظف هياوي للمطبخ بخاخ جاهز للاستخدام صُمم لأكثر غرف المنزل حركة. يزيل الدهون وينظف ويعقّم، ويترك أسطح المطبخ بلمعان منعش.</p><ul><li><strong>الاستخدام:</strong> أسطح العمل والخزائن والمواقد وأجهزة المطبخ</li><li><strong>أربع مزايا:</strong> ينظف، يزيل الدهون، يلمّع، يعقّم</li><li><strong>يقتل الجراثيم</strong> على أسطح المطبخ</li><li><strong>الحجم:</strong> عبوة بخاخ 500 مل</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "منظف المطبخ, بخاخ المطبخ, مزيل الدهون, منظف الشحوم, بخاخ معقم, منظف الأسطح, يقتل الجراثيم, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2041-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "10.00"
+     },
+     "box": {
+      "sku": "ABH-2041-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "120.00"
+     },
+     "images": [
+      {
+       "id": "1vPBUKssNjIFf8drWZG92o_yGT7pzhCsl",
+       "title": "IMG_0043_90deg.png"
+      },
+      {
+       "id": "1Ujp4_GVbs7mWhzhXeJKaQ_Zd9Dlc3byI",
+       "title": "IMG_0044_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P42",
+   "sku": "ABH-2042",
+   "brand": "hayawi",
+   "category": "laundry",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Laundry Detergent Power Gel, Violet",
+     "short_description": "Hayawi Power Gel liquid laundry detergent for everyday clothes, suitable for top-loading and front-loading machines and hand washing.",
+     "description": "<p>Hayawi Laundry Detergent Power Gel is a liquid gel detergent for your everyday wash. It pours easily from the handled bottle and suits both machine and hand washing, for fresh, clean clothes.</p><ul><li><strong>Use for:</strong> everyday whites and colours</li><li><strong>Power gel</strong> liquid formula</li><li><strong>Machine or hand wash:</strong> label icons show top-loading and front-loading machines and hand washing</li><li><strong>Sizes:</strong> 1 L and 2 L bottles with an easy-grip handle</li><li><strong>Made in Qatar</strong></li></ul><p><strong>By the box:</strong> 12 × 1 L · 8 × 2 L</p>",
+     "search_keywords": "laundry detergent, liquid detergent, power gel, washing gel, laundry liquid, clothes detergent, Hayawi"
+    },
+    "ar": {
+     "name": "صابون سائل للملابس باور جل هياوي، بنفسجي",
+     "short_description": "صابون هياوي السائل للملابس باور جل للغسيل اليومي، مناسب للغسالات العلوية والأمامية وللغسيل اليدوي.",
+     "description": "<p>صابون هياوي السائل للملابس باور جل منظف جل سائل لغسيلك اليومي. يُسكب بسهولة من العبوة ذات المقبض، ويناسب الغسالة والغسيل اليدوي لملابس نظيفة ومنتعشة.</p><ul><li><strong>الاستخدام:</strong> الملابس البيضاء والملونة اليومية</li><li><strong>تركيبة باور جل</strong> سائلة</li><li><strong>للغسالة أو الغسيل اليدوي:</strong> كما توضح رموز العبوة للغسالات العلوية والأمامية والغسيل باليد</li><li><strong>الأحجام:</strong> 1 لتر و2 لتر في عبوة بمقبض سهل الحمل</li><li><strong>صُنع في قطر</strong></li></ul><p><strong>بالكرتون:</strong> 12 × 1 لتر · 8 × 2 لتر</p>",
+     "search_keywords": "صابون سائل للملابس, منظف الغسيل, باور جل, جل الغسيل, سائل الغسيل, منظف الملابس, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "1l",
+     "ml": 1000,
+     "single": {
+      "sku": "ABH-2042-1L",
+      "name_en": "1 L",
+      "name_ar": "1 لتر",
+      "price": "11.00"
+     },
+     "box": {
+      "sku": "ABH-2042-1L-B12",
+      "name_en": "1 L, box of 12",
+      "name_ar": "1 لتر، كرتون 12 حبة",
+      "price": "132.00"
+     },
+     "images": [
+      {
+       "id": "1rqv0y9wJOxj1L0GjQZxUQGmlr39BpXXj",
+       "title": "IMG_9927_90deg.png"
+      },
+      {
+       "id": "1ExAuJFPxW3WQiVhhyPiDlx95AX_TRmQ-",
+       "title": "IMG_9928_45deg.png"
+      }
+     ]
+    },
+    {
+     "size_code": "2l",
+     "ml": 2000,
+     "single": {
+      "sku": "ABH-2042-2L",
+      "name_en": "2 L",
+      "name_ar": "2 لتر",
+      "price": "20.00"
+     },
+     "box": {
+      "sku": "ABH-2042-2L-B8",
+      "name_en": "2 L, box of 8",
+      "name_ar": "2 لتر، كرتون 8 حبات",
+      "price": "160.00"
+     },
+     "images": [
+      {
+       "id": "1p9UaPMjJk9k1e6r9oGEw6gr1VvkGaLRO",
+       "title": "IMG_9921_90deg.png"
+      },
+      {
+       "id": "1Utf4vy_gvKo1oyuaBcFX4uBisGVILsR8",
+       "title": "IMG_9922_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Label prints no scent or colour name; 'Violet' comes from the sheet (bottle is violet). Sizes match (1 LTR, 2 LTR)."
+  },
+  {
+   "key": "P43",
+   "sku": "ABH-2043",
+   "brand": "hayawi",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Oven & Grill Cleaner, 500 ml",
+     "short_description": "A fast-acting, heavy-duty trigger spray from Hayawi, made in Qatar to give ovens and grills a thorough, effective clean.",
+     "description": "<p>Hayawi Oven &amp; Grill Cleaner is a heavy-duty formula made for the toughest cleaning jobs in the kitchen. Its fast-acting spray brings ovens and grills back to a clean finish with less effort.</p><ul><li><strong>Use on:</strong> ovens and grills</li><li><strong>Fast acting formula</strong> for quicker results</li><li><strong>Heavy duty</strong> cleaning power</li><li><strong>Size:</strong> 500 ml trigger spray bottle</li><li>Made in Qatar</li></ul><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "oven cleaner, grill cleaner, bbq cleaner, kitchen degreaser, heavy duty cleaner, oven spray, Hayawi"
+    },
+    "ar": {
+     "name": "منظف للأفران والشوايات هياوي، 500 مل",
+     "short_description": "بخاخ قوي وسريع المفعول من هياوي، مصنوع في قطر لتنظيف الأفران والشوايات بعمق وفعالية.",
+     "description": "<p>منظف هياوي للأفران والشوايات بتركيبة قوية صُممت لأصعب مهام التنظيف في المطبخ. يعمل بسرعة ليعيد إلى الفرن والشواية نظافتهما بجهد أقل.</p><ul><li><strong>الاستخدام:</strong> الأفران والشوايات</li><li><strong>تركيبة سريعة المفعول</strong> لنتائج أسرع</li><li><strong>منظف قوي</strong> للاستخدام الشاق</li><li><strong>الحجم:</strong> 500 مل في عبوة رذاذ</li><li>صُنع في قطر</li></ul><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "منظف أفران, منظف شوايات, منظف مطبخ, مزيل دهون, منظف قوي, بخاخ فرن, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2043-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "15.00"
+     },
+     "box": {
+      "sku": "ABH-2043-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "180.00"
+     },
+     "images": [
+      {
+       "id": "11CnQj44IRwCQkQ4LOGU98HONRlvM7ixV",
+       "title": "IMG_0001_90deg.png"
+      },
+      {
+       "id": "1t0lZspVax4OWLfcAPGJG-KOYHihL0GFN",
+       "title": "IMG_0002_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P44",
+   "sku": "ABH-2044",
+   "brand": "hayawi",
+   "category": "laundry",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Pre Wash Stain Remover, 500 ml",
+     "short_description": "An ultra-power, colour-safe pre-wash spray from Hayawi that helps lift stains like coffee, lipstick and blood before laundering.",
+     "description": "<p>Hayawi Pre Wash Stain Remover is a targeted spray for treating marks on clothes before they go into the wash. Its ultra-power formula helps remove several kinds of stains while staying safe on colours.</p><ul><li><strong>Use on:</strong> clothes and fabrics before washing</li><li>Helps remove stains such as coffee, lipstick and blood</li><li><strong>Ultra power</strong> and <strong>colour safe</strong></li><li><strong>Size:</strong> 500 ml trigger spray bottle</li><li>Made in Qatar</li></ul><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "stain remover, pre wash spray, laundry stain spray, colour safe stain remover, coffee stain, blood stain, Hayawi"
+    },
+    "ar": {
+     "name": "مزيل البقع قبل الغسيل هياوي، 500 مل",
+     "short_description": "بخاخ هياوي لإزالة البقع قبل الغسيل، بقوة فائقة وآمن على الألوان، يساعد على التخلص من بقع القهوة وأحمر الشفاه والدم.",
+     "description": "<p>مزيل البقع قبل الغسيل من هياوي بخاخ موجّه لمعالجة البقع على الملابس قبل وضعها في الغسالة. تركيبته فائقة القوة تساعد على إزالة أنواع عديدة من البقع مع الحفاظ على الألوان.</p><ul><li><strong>الاستخدام:</strong> الملابس والأقمشة قبل الغسيل</li><li>يساعد على إزالة بقع مثل الدهون والقهوة وأحمر الشفاه والدم وغيرها</li><li><strong>قوة فائقة</strong> و<strong>آمن على الألوان</strong></li><li><strong>الحجم:</strong> 500 مل في عبوة رذاذ</li><li>صُنع في قطر</li></ul><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "مزيل البقع, بخاخ قبل الغسيل, مزيل بقع الملابس, آمن على الألوان, بقع القهوة, بقع الدم, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2044-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "15.00"
+     },
+     "box": {
+      "sku": "ABH-2044-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "180.00"
+     },
+     "images": [
+      {
+       "id": "1HGXg2OvXLo53GpnMr-c8u93gixwxTncK",
+       "title": "IMG_0003_90deg.png"
+      },
+      {
+       "id": "1zvhRJrV0ubP4uGKFT_Fiq0yJhIpLUuBt",
+       "title": "IMG_0004_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P45",
+   "sku": "ABH-2045",
+   "brand": "hayawi",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Stainless Steel Cleaner & Polish, 500 ml",
+     "short_description": "A two-in-one Hayawi spray that cleans and polishes stainless steel surfaces and appliances, leaving a brilliant shine.",
+     "description": "<p>Hayawi Stainless Steel Cleaner &amp; Polish cleans and polishes in one step, restoring the bright look of stainless steel. It is ideal for keeping kitchen appliances and steel surfaces looking their best.</p><ul><li><strong>Use on:</strong> stainless steel appliances, worktops and fittings</li><li>Cleans and polishes in one step</li><li><strong>Brilliant shine</strong> finish</li><li><strong>Size:</strong> 500 ml trigger spray bottle</li><li>Made in Qatar</li></ul><p>Store away from direct sun.</p><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "stainless steel cleaner, steel polish, appliance cleaner, metal polish, kitchen cleaner, shine spray, Hayawi"
+    },
+    "ar": {
+     "name": "منظف وملمع للستانلس ستيل هياوي، 500 مل",
+     "short_description": "بخاخ هياوي ينظف ويلمّع أسطح وأجهزة الستانلس ستيل في المطبخ والمنزل في خطوة واحدة، ويمنحها لمعاناً براقاً.",
+     "description": "<p>منظف وملمع الستانلس ستيل من هياوي ينظف ويلمّع في خطوة واحدة، ليعيد للأسطح الفولاذية بريقها. خيار مثالي للحفاظ على أجهزة المطبخ والأسطح المعدنية بمظهر أنيق.</p><ul><li><strong>الاستخدام:</strong> أجهزة وأسطح وتجهيزات الستانلس ستيل</li><li>ينظف ويلمّع في خطوة واحدة</li><li><strong>لمعان فائق</strong></li><li><strong>الحجم:</strong> 500 مل في عبوة رذاذ</li><li>صُنع في قطر</li></ul><p>يُحفظ بعيداً عن أشعة الشمس المباشرة.</p><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "منظف ستانلس ستيل, ملمع ستانلس, منظف أجهزة المطبخ, ملمع معادن, منظف مطبخ, بخاخ تلميع, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2045-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "17.00"
+     },
+     "box": {
+      "sku": "ABH-2045-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "204.00"
+     },
+     "images": [
+      {
+       "id": "1uPHsNx4sK1Pr3cYZT3i8n83rhghjs3Vd",
+       "title": "IMG_0045_90deg.png"
+      },
+      {
+       "id": "1WDq7TuzEfV0OUC1qDjWDnq8C__Io7eUt",
+       "title": "IMG_0046_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P46",
+   "sku": "ABH-2046",
+   "brand": "hayawi",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Toilet Cleaner, Lemon, 750 ml",
+     "short_description": "A Hayawi toilet cleaner with organic acid that removes stains, kills germs and removes odours, leaving a fresh lemon fragrance.",
+     "description": "<p>Hayawi Toilet Cleaner keeps the toilet bowl hygienic and fresh. Its organic acid formula removes stains, kills germs and removes odour, while a perfumed lemon fragrance leaves the bathroom smelling clean.</p><ul><li><strong>Use on:</strong> toilet bowls</li><li>Removes stains, kills germs and removes odour</li><li>Formulated with <strong>organic acid</strong></li><li><strong>Scent:</strong> perfumed lemon fragrance</li><li><strong>Size:</strong> 750 ml angled-neck bottle, made in Qatar</li></ul><p><strong>By the box:</strong> 12 × 750 ml</p>",
+     "search_keywords": "toilet cleaner, toilet bowl cleaner, bathroom cleaner, lemon toilet cleaner, germ killer, stain remover, Hayawi"
+    },
+    "ar": {
+     "name": "منظف المراحيض هياوي، ليمون، 750 مل",
+     "short_description": "منظف مراحيض من هياوي بالحمض العضوي، يزيل البقع ويقتل الجراثيم ويقضي على الروائح، مع رائحة الليمون المنعشة.",
+     "description": "<p>منظف المراحيض من هياوي يحافظ على نظافة المرحاض وانتعاشه. تركيبته بالحمض العضوي تزيل البقع وتقتل الجراثيم وتزيل الروائح، فيما تترك رائحة الليمون الحمام نظيفاً منعشاً.</p><ul><li><strong>الاستخدام:</strong> أحواض المراحيض</li><li>يزيل البقع، يقتل الجراثيم، يزيل الرائحة</li><li>بتركيبة <strong>الحمض العضوي</strong></li><li><strong>الرائحة:</strong> رائحة الليمون</li><li><strong>الحجم:</strong> 750 مل في عبوة بعنق مائل، صُنع في قطر</li></ul><p><strong>بالكرتون:</strong> 12 × 750 مل</p>",
+     "search_keywords": "منظف مراحيض, منظف حمام, منظف المرحاض, برائحة الليمون, قاتل الجراثيم, مزيل البقع, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "750ml",
+     "ml": 750,
+     "single": {
+      "sku": "ABH-2046-750ML",
+      "name_en": "750 ml",
+      "name_ar": "750 مل",
+      "price": "10.00"
+     },
+     "box": {
+      "sku": "ABH-2046-750ML-B12",
+      "name_en": "750 ml, box of 12",
+      "name_ar": "750 مل، كرتون 12 حبة",
+      "price": "120.00"
+     },
+     "images": [
+      {
+       "id": "1uDqIFyxVGR7_1-X5T-_dt7fgCwSxWwJD",
+       "title": "IMG_0023_90deg.png"
+      },
+      {
+       "id": "1VaYDpm_eT1etONWFIfpNgQ-s9apQbO2P",
+       "title": "IMG_0024_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P47",
+   "sku": "ABH-2047",
+   "brand": "hayawi",
+   "category": "household-cleaners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Toilet Cleaner, Pine, 750 ml",
+     "short_description": "A Hayawi toilet cleaner with organic acid that removes stains, kills germs and removes odours, leaving a fresh pine fragrance.",
+     "description": "<p>Hayawi Toilet Cleaner keeps the toilet bowl hygienic and fresh. Its organic acid formula removes stains, kills germs and removes odour, while a perfumed pine fragrance leaves the bathroom smelling clean.</p><ul><li><strong>Use on:</strong> toilet bowls</li><li>Removes stains, kills germs and removes odour</li><li>Formulated with <strong>organic acid</strong></li><li><strong>Scent:</strong> perfumed pine fragrance</li><li><strong>Size:</strong> 750 ml angled-neck bottle, made in Qatar</li></ul><p><strong>By the box:</strong> 12 × 750 ml</p>",
+     "search_keywords": "toilet cleaner, toilet bowl cleaner, bathroom cleaner, pine toilet cleaner, germ killer, stain remover, Hayawi"
+    },
+    "ar": {
+     "name": "منظف المراحيض هياوي، صنوبر، 750 مل",
+     "short_description": "منظف مراحيض من هياوي بالحمض العضوي، يزيل البقع ويقتل الجراثيم ويقضي على الروائح، مع رائحة الصنوبر المنعشة.",
+     "description": "<p>منظف المراحيض من هياوي يحافظ على نظافة المرحاض وانتعاشه. تركيبته بالحمض العضوي تزيل البقع وتقتل الجراثيم وتزيل الروائح، فيما تترك رائحة الصنوبر الحمام نظيفاً منعشاً.</p><ul><li><strong>الاستخدام:</strong> أحواض المراحيض</li><li>يزيل البقع، يقتل الجراثيم، يزيل الرائحة</li><li>بتركيبة <strong>الحمض العضوي</strong></li><li><strong>الرائحة:</strong> رائحة الصنوبر</li><li><strong>الحجم:</strong> 750 مل في عبوة بعنق مائل، صُنع في قطر</li></ul><p><strong>بالكرتون:</strong> 12 × 750 مل</p>",
+     "search_keywords": "منظف مراحيض, منظف حمام, منظف المرحاض, برائحة الصنوبر, قاتل الجراثيم, مزيل البقع, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "750ml",
+     "ml": 750,
+     "single": {
+      "sku": "ABH-2047-750ML",
+      "name_en": "750 ml",
+      "name_ar": "750 مل",
+      "price": "10.00"
+     },
+     "box": {
+      "sku": "ABH-2047-750ML-B12",
+      "name_en": "750 ml, box of 12",
+      "name_ar": "750 مل، كرتون 12 حبة",
+      "price": "120.00"
+     },
+     "images": [
+      {
+       "id": "1QpkFSBC4D5HQPL58iLDtQ1-rR9b9PmUp",
+       "title": "IMG_0025_90deg.png"
+      },
+      {
+       "id": "1maG_KQmuzIe5dKeANVYR5HoqKWNv-C0t",
+       "title": "IMG_0026_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Label prints the scent in English only (Perfumed Pine Fragrance); Arabic scent 'صنوبر' is our translation."
+  },
+  {
+   "key": "P48",
+   "sku": "ABH-2048",
+   "brand": "hayawi",
+   "category": "car-care",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Tyre Shine, 500 ml",
+     "short_description": "A Hayawi trigger spray that gives car tyres a superior shine and a neat, freshly detailed finish after every wash.",
+     "description": "<p>Hayawi Tyre Shine brings back the dark, glossy look of your car's tyres. A quick spray completes your car wash with a superior shine.</p><ul><li><strong>Use on:</strong> car tyres</li><li><strong>Superior shine</strong> finish</li><li>Easy trigger spray application</li><li><strong>Size:</strong> 500 ml</li><li>Made in Qatar</li></ul><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "tyre shine, tire shine, tyre polish, car care, tyre spray, car detailing, Hayawi"
+    },
+    "ar": {
+     "name": "ملمع الإطارات هياوي، 500 مل",
+     "short_description": "بخاخ هياوي لتلميع إطارات السيارات، يمنحها لمعاناً فائقاً ومظهراً أنيقاً بعد كل غسيل للسيارة.",
+     "description": "<p>تلميع الإطارات من هياوي يعيد لإطارات سيارتك مظهرها الداكن اللامع. رشة سريعة تكمل غسيل السيارة بلمعان فائق.</p><ul><li><strong>الاستخدام:</strong> إطارات السيارات</li><li><strong>لمعان فائق</strong></li><li>سهل الاستخدام بعبوة رذاذ</li><li><strong>الحجم:</strong> 500 مل</li><li>صُنع في قطر</li></ul><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "تلميع الإطارات, ملمع إطارات, ملمع كفرات, العناية بالسيارة, بخاخ إطارات, تلميع السيارة, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2048-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "17.00"
+     },
+     "box": {
+      "sku": "ABH-2048-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "204.00"
+     },
+     "images": [
+      {
+       "id": "1qmNreQbCTJ-dGRoR-cAa1i02kFARlFjJ",
+       "title": "IMG_0047_90deg.png"
+      },
+      {
+       "id": "1QldcLUzLCnSNrRV9nuO2I_VsDmW328qh",
+       "title": "IMG_0048_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P49",
+   "sku": "ABH-2049",
+   "brand": "hayawi",
+   "category": "air-fresheners",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "Hayawi Zorbit Smoke & Malodor Neutraliser, 500 ml",
+     "short_description": "A refreshing Hayawi spray that neutralises smoke and unpleasant odours, ideal for kitchens, bathrooms and smoking areas.",
+     "description": "<p>Hayawi Zorbit Smoke &amp; Malodor Neutraliser is a refreshing spray made to neutralise smoke and unpleasant odours. A few sprays help leave rooms feeling fresh and inviting.</p><ul><li><strong>Use in:</strong> kitchens, bathrooms and areas affected by cigarette smoke</li><li>Neutralises smoke and malodour</li><li><strong>Refreshing spray</strong></li><li><strong>Size:</strong> 500 ml trigger spray bottle</li><li>Made in Qatar</li></ul><p><strong>By the box:</strong> 12 × 500 ml</p>",
+     "search_keywords": "odour neutraliser, smoke odour remover, air freshener, room spray, malodour spray, bathroom freshener, Zorbit, Hayawi"
+    },
+    "ar": {
+     "name": "زوربيت هياوي مزيل الدخان والروائح الكريهة، 500 مل",
+     "short_description": "بخاخ زوربيت المنعش من هياوي لإزالة رائحة الدخان والروائح الكريهة، مثالي للمطبخ والحمام وأماكن التدخين.",
+     "description": "<p>زوربيت من هياوي بخاخ منعش صُمم لإزالة رائحة الدخان والروائح الكريهة. بضع رشات تكفي ليعود الجو منعشاً ومريحاً.</p><ul><li><strong>الاستخدام:</strong> المطابخ والحمامات والأماكن المتأثرة بدخان السجائر</li><li>يزيل رائحة الدخان والروائح الكريهة</li><li><strong>بخاخ منعش</strong></li><li><strong>الحجم:</strong> 500 مل في عبوة رذاذ</li><li>صُنع في قطر</li></ul><p><strong>بالكرتون:</strong> 12 × 500 مل</p>",
+     "search_keywords": "مزيل الروائح, مزيل رائحة الدخان, معطر جو, بخاخ منعش, مزيل الروائح الكريهة, معطر حمام, زوربيت, هياوي"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "500ml",
+     "ml": 500,
+     "single": {
+      "sku": "ABH-2049-500ML",
+      "name_en": "500 ml",
+      "name_ar": "500 مل",
+      "price": "15.00"
+     },
+     "box": {
+      "sku": "ABH-2049-500ML-B12",
+      "name_en": "500 ml, box of 12",
+      "name_ar": "500 مل، كرتون 12 حبة",
+      "price": "180.00"
+     },
+     "images": [
+      {
+       "id": "1YbD2Eu7x1rQbgnfUUHip9VjdCOvfjWRR",
+       "title": "IMG_0005_90deg.png"
+      },
+      {
+       "id": "1hBtDhOqD4UM8F5O88W9PBliGSlyP2WD6",
+       "title": "IMG_0006_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Arabic tagline on the label is misspelt ('ازالت الرائحة الكريهة'); our Arabic text uses the correct wording."
+  },
+  {
+   "key": "P50",
+   "sku": "ABH-2050",
+   "brand": "adchem",
+   "category": "disinfectants",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "ADchem Lavisol Lavender Cleaner, Disinfectant & Deodoriser, 5 L",
+     "short_description": "A lavender-perfumed 3-in-1 cleaner, disinfectant and deodoriser from ADchem for floors, bathrooms and more, in a 5-litre pack.",
+     "description": "<p>ADchem Lavisol combines cleaning, disinfecting and deodorising in one lavender-perfumed formula. Diluted in water, it cleans floors, bathrooms and other areas while removing odours and germs.</p><ul><li><strong>Use on:</strong> floors, bathrooms and similar areas</li><li><strong>3 in 1:</strong> cleaner, disinfectant and deodoriser</li><li><strong>Scent:</strong> lavender perfumed</li><li><strong>How to use:</strong> dilute 1 part with 30 to 50 parts of water and apply with a mop bucket, or spray and wipe</li><li><strong>Size:</strong> 5 L, made in Qatar</li></ul><p>Do not drink. Keep out of reach of children.</p><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "disinfectant cleaner, floor cleaner, lavender disinfectant, bathroom cleaner, deodoriser, 5 litre cleaner, Lavisol, ADchem"
+    },
+    "ar": {
+     "name": "لافيسول من ادكوم منظف ومطهر ومزيل للروائح، لافندر، 5 لتر",
+     "short_description": "منظف ومبيد للجراثيم ومزيل للروائح 3 في 1 من ادكوم بعطر اللافندر، للأرضيات والحمامات وغيرها، في عبوة 5 لتر.",
+     "description": "<p>لافيسول من ادكوم يجمع التنظيف والتعقيم وإزالة الروائح في تركيبة واحدة بعطر اللافندر. يُخفف بالماء لتنظيف الأرضيات والحمامات وغيرها، مع إزالة الروائح والجراثيم.</p><ul><li><strong>الاستخدام:</strong> الأرضيات والحمامات وغيرها</li><li><strong>3 في 1:</strong> منظف، مبيد للجراثيم، مزيل للروائح الكريهة</li><li><strong>الرائحة:</strong> لافندر</li><li><strong>طريقة الاستخدام:</strong> يُخفف جزء واحد من المنتج مع 30 إلى 50 جزءاً من الماء، ويُستخدم مع دلو الممسحة أو بالرش والمسح</li><li><strong>الحجم:</strong> 5 لتر، صُنع في قطر</li></ul><p>لا يُشرب. يُحفظ بعيداً عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "منظف مطهر, منظف أرضيات, مطهر لافندر, منظف حمامات, مزيل روائح, منظف 5 لتر, لافيسول, ادكوم"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2050-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "18.00"
+     },
+     "box": {
+      "sku": "ABH-2050-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "72.00"
+     },
+     "images": [
+      {
+       "id": "1aTO3yEgbvp_HO8BrvBGEzfa3MdZuPrvD",
+       "title": "IMG_9960_90deg.png"
+      },
+      {
+       "id": "1D-4JIHLpGl5PG5mbXAGd9s5D8MPWeHJY",
+       "title": "IMG_9961_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P51",
+   "sku": "ABH-2051",
+   "brand": "adchem",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "ADchem Paradise Perfumed Hand Soap, Blue, 5 L",
+     "short_description": "ADchem Paradise perfumed hand soap with a rich creamy lather, made for dispensers in places where hygiene matters most.",
+     "description": "<p>ADchem Paradise Perfumed Hand Soap is specially formulated for places where hygiene is of the utmost importance. It produces a rich, creamy lather and is highly viscous and non-leaking, making it ideal for refilling dispensers.</p><ul><li><strong>Use for:</strong> everyday handwashing and refilling soap dispensers</li><li>Produces a <strong>rich creamy lather</strong></li><li><strong>Highly viscous and non-leaking</strong> for use in dispensers</li><li>Surfactants used are <strong>biodegradable</strong></li><li><strong>Size:</strong> 5 L, Blue</li></ul><p>Do not drink. Keep out of reach of children.</p><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "hand soap, liquid hand soap, hand wash refill, soap dispenser refill, perfumed hand soap, 5 litre hand soap, Paradise, ADchem"
+    },
+    "ar": {
+     "name": "صابون اليدين المعطر بارادايس من ادكوم، أزرق، 5 لتر",
+     "short_description": "صابون بارادايس المعطر لليد من ادكوم برغوة كريمية غنية، مثالي لموزعات الصابون في الأماكن التي تتطلب أعلى معايير النظافة.",
+     "description": "<p>صابون بارادايس المعطر لليد من ادكوم بتركيبة خاصة للأماكن التي تكون فيها النظافة أولوية قصوى. يمنح رغوة كريمية غنية، وقوامه كثيف لا يتسرب، ما يجعله مثالياً لتعبئة موزعات الصابون.</p><ul><li><strong>الاستخدام:</strong> غسل اليدين يومياً وتعبئة موزعات الصابون</li><li><strong>رغوة كريمية غنية</strong></li><li><strong>قوام كثيف لا يتسرب</strong> مناسب للموزعات</li><li>مواد منظفة <strong>قابلة للتحلل الحيوي</strong></li><li><strong>الحجم:</strong> 5 لتر، أزرق</li></ul><p>لا يُشرب. يُحفظ بعيداً عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "صابون يد, صابون سائل, تعبئة صابون اليدين, صابون للموزعات, صابون معطر, صابون 5 لتر, بارادايس, ادكوم"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2051-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "17.00"
+     },
+     "box": {
+      "sku": "ABH-2051-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "68.00"
+     },
+     "images": [
+      {
+       "id": "1UBOjhweA0maCm8PBmi25elrtl0eR_tEV",
+       "title": "IMG_9962_90deg.png"
+      },
+      {
+       "id": "1KgtED-IX5DPCybpsWhGRdqkqnGrwS3Ry",
+       "title": "IMG_9963_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Label names no scent; the sheet colour 'Blue' is kept as the variant."
+  },
+  {
+   "key": "P52",
+   "sku": "ABH-2052",
+   "brand": "adchem",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "ADchem Paradise Perfumed Hand Soap, Lemon, 5 L",
+     "short_description": "ADchem Paradise perfumed hand soap with a fresh lemon scent and rich creamy lather, made for soap dispensers where hygiene matters.",
+     "description": "<p>ADchem Paradise Perfumed Hand Soap is specially formulated for places where hygiene is of the utmost importance. Its fresh lemon scent and rich, creamy lather make every wash a pleasure, and its thick, non-leaking texture suits soap dispensers.</p><ul><li><strong>Use for:</strong> everyday handwashing and refilling soap dispensers</li><li>Produces a <strong>rich creamy lather</strong></li><li><strong>Highly viscous and non-leaking</strong> for dispensers, with biodegradable surfactants</li><li><strong>Scent:</strong> lemon</li><li><strong>Size:</strong> 5 L</li></ul><p>Do not drink. Keep out of reach of children.</p><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "hand soap, liquid hand soap, hand wash refill, soap dispenser refill, lemon hand soap, 5 litre hand soap, Paradise, ADchem"
+    },
+    "ar": {
+     "name": "صابون اليدين المعطر بارادايس من ادكوم، ليمون، 5 لتر",
+     "short_description": "صابون بارادايس المعطر لليد من ادكوم برائحة الليمون ورغوة كريمية غنية، مثالي لموزعات الصابون في الأماكن التي تتطلب نظافة عالية.",
+     "description": "<p>صابون بارادايس المعطر لليد من ادكوم بتركيبة خاصة للأماكن التي تكون فيها النظافة أولوية قصوى. رائحة الليمون المنعشة ورغوته الكريمية الغنية تجعلان غسل اليدين أكثر متعة، وقوامه الكثيف الذي لا يتسرب يناسب موزعات الصابون.</p><ul><li><strong>الاستخدام:</strong> غسل اليدين يومياً وتعبئة موزعات الصابون</li><li><strong>رغوة كريمية غنية</strong></li><li><strong>قوام كثيف لا يتسرب</strong> مناسب للموزعات، بمواد منظفة قابلة للتحلل الحيوي</li><li><strong>الرائحة:</strong> ليمون</li><li><strong>الحجم:</strong> 5 لتر</li></ul><p>لا يُشرب. يُحفظ بعيداً عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "صابون يد, صابون سائل, تعبئة صابون اليدين, صابون للموزعات, صابون برائحة الليمون, صابون 5 لتر, بارادايس, ادكوم"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2052-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "17.00"
+     },
+     "box": {
+      "sku": "ABH-2052-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "68.00"
+     },
+     "images": [
+      {
+       "id": "1aaGIZKi4Kbiq0kAHoxk4lJwhx13x5R9j",
+       "title": "IMG_9966_90deg.png"
+      },
+      {
+       "id": "1up6dGLbLs3JmANKPgqDixSliV--TW320",
+       "title": "IMG_9967_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "key": "P53",
+   "sku": "ABH-2053",
+   "brand": "adchem",
+   "category": "hand-soap",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "ADchem Paradise Perfumed Hand Soap, White, 5 L",
+     "short_description": "ADchem Paradise perfumed hand soap with a rich creamy lather, made for dispensers in places where hygiene matters most.",
+     "description": "<p>ADchem Paradise Perfumed Hand Soap is specially formulated for places where hygiene is of the utmost importance. It produces a rich, creamy lather with a neutral feel and is highly viscous, making it ideal for soap dispensers.</p><ul><li><strong>Use for:</strong> handwashing and refilling soap dispensers; rinse hands with clean drinking water after use</li><li>Produces a <strong>rich creamy lather</strong> with a neutral feel</li><li>Highly viscous for dispensers, with <strong>biodegradable</strong> surfactants</li><li><strong>NSF</strong> registered, Nonfood Compounds category E1</li><li><strong>Size:</strong> 5 L, White</li></ul><p>Do not drink. Keep out of reach of children.</p><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "hand soap, liquid hand soap, hand wash refill, soap dispenser refill, perfumed hand soap, 5 litre hand soap, Paradise, ADchem"
+    },
+    "ar": {
+     "name": "صابون اليدين المعطر بارادايس من ادكوم، أبيض، 5 لتر",
+     "short_description": "صابون بارادايس المعطر لليد من ادكوم برغوة كريمية غنية، مثالي لموزعات الصابون في الأماكن التي تتطلب أعلى معايير النظافة.",
+     "description": "<p>صابون بارادايس المعطر لليد من ادكوم بتركيبة خاصة للأماكن التي تكون فيها النظافة أولوية قصوى. يمنح رغوة كريمية غنية بإحساس لطيف، وقوامه كثيف ما يجعله مثالياً لموزعات الصابون.</p><ul><li><strong>الاستخدام:</strong> غسل اليدين وتعبئة موزعات الصابون، مع شطف اليدين بماء صالح للشرب بعد الاستخدام</li><li><strong>رغوة كريمية غنية</strong> بإحساس لطيف ومحايد</li><li>قوام كثيف مناسب للموزعات، بمواد منظفة <strong>قابلة للتحلل الحيوي</strong></li><li>مسجّل لدى <strong>NSF</strong> ضمن المركبات غير الغذائية، فئة E1</li><li><strong>الحجم:</strong> 5 لتر، أبيض</li></ul><p>لا يُشرب. يُحفظ بعيداً عن متناول الأطفال.</p><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "صابون يد, صابون سائل, تعبئة صابون اليدين, صابون للموزعات, صابون معطر, صابون 5 لتر, بارادايس, ادكوم"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2053-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "17.00"
+     },
+     "box": {
+      "sku": "ABH-2053-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "68.00"
+     },
+     "images": [
+      {
+       "id": "1ecuoX86z7dziTKyuS7wXdZayyMQK112b",
+       "title": "IMG_9964_90deg.png"
+      },
+      {
+       "id": "17Rmo31_XE1WPtSVr7R6oFurioTVv_MkQ",
+       "title": "IMG_9965_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": "Label names no scent; the sheet colour 'White' is kept as the variant. This label differs from the Blue/Lemon ones: it carries the NSF Nonfood Compounds E1 mark, an ingredients list, 'A potable water rinse is required after use' and 'Not registered for use in the United States of America'."
+  },
+  {
+   "key": "P54",
+   "sku": "ABH-2054",
+   "brand": "adchem",
+   "category": "disinfectants",
+   "tags": [
+    "price-list-2026-12"
+   ],
+   "translations": {
+    "en": {
+     "name": "ADchem Pinol Plus Pine Disinfectant Cleaner, 5 L",
+     "short_description": "ADchem Pinol Plus is a pine-scented disinfectant cleaner for bathrooms, toilets, drains, dustbins and other hygiene-sensitive areas.",
+     "description": "<p>ADchem Pinol Plus is a pine disinfectant cleaner that cleans and disinfects in one step, leaving a fresh pine scent. It is made for spaces where hygiene matters, from bathrooms and toilets to nurseries, sick rooms and hospitals.</p><ul><li><strong>Use on:</strong> bathrooms, toilets, sick rooms, nurseries, hospitals, drains, dustbins and garbage areas</li><li>Cleans and disinfects with a fresh <strong>pine scent</strong></li><li><strong>How to use:</strong> for general disinfection, dilute 1 part with 20 parts of water; use neat for drains and similar areas</li><li><strong>Size:</strong> 5 L, made in Qatar</li></ul><p>Do not drink. Keep out of reach of children. If eye contact occurs, rinse well with clean water; if irritation persists, seek medical aid.</p><p><strong>By the box:</strong> 4 × 5 L</p>",
+     "search_keywords": "pine disinfectant, disinfectant cleaner, floor disinfectant, bathroom disinfectant, toilet cleaner, drain cleaner, Pinol Plus, ADchem"
+    },
+    "ar": {
+     "name": "منظف ومطهر برائحة الصنوبر بينول بلس من ادكوم، 5 لتر",
+     "short_description": "منظف ومطهر بينول بلس من ادكوم برائحة الصنوبر، للحمامات والمراحيض والمصارف وسلال النفايات وكل الأماكن التي تتطلب نظافة عالية.",
+     "description": "<p>بينول بلس من ادكوم منظف ومطهر برائحة الصنوبر، ينظف ويطهّر في خطوة واحدة. صُمم للأماكن التي تتطلب عناية خاصة بالنظافة، من الحمامات والمراحيض إلى غرف المرضى والحضانات والمستشفيات.</p><ul><li><strong>الاستخدام:</strong> الحمامات والمراحيض وغرف المرضى والحضانات والمستشفيات والمصارف وسلال النفايات وأماكن تجميع القمامة</li><li>ينظف ويطهّر مع <strong>رائحة الصنوبر</strong> المنعشة</li><li><strong>طريقة الاستخدام:</strong> للتطهير العام يُخفف جزء واحد مع 20 جزءاً من الماء، ويُستخدم مركّزاً للمصارف والأماكن المشابهة</li><li><strong>الحجم:</strong> 5 لتر، صُنع في قطر</li></ul><p>لا يُشرب. يُحفظ بعيداً عن متناول الأطفال. في حال ملامسة العينين، اغسلهما جيداً بالماء النظيف، وإذا استمر التهيج فاطلب المساعدة الطبية.</p><p><strong>بالكرتون:</strong> 4 × 5 لتر</p>",
+     "search_keywords": "مطهر الصنوبر, منظف مطهر, مطهر أرضيات, مطهر حمامات, منظف مراحيض, منظف مصارف, بينول بلس, ادكوم"
+    }
+   },
+   "sizes": [
+    {
+     "size_code": "5l",
+     "ml": 5000,
+     "single": {
+      "sku": "ABH-2054-5L",
+      "name_en": "5 L",
+      "name_ar": "5 لتر",
+      "price": "18.00"
+     },
+     "box": {
+      "sku": "ABH-2054-5L-B4",
+      "name_en": "5 L, box of 4",
+      "name_ar": "5 لتر، كرتون 4 حبات",
+      "price": "72.00"
+     },
+     "images": [
+      {
+       "id": "19cCM3B_rCix8gpvU5nR-PZ2KkLcE8fU9",
+       "title": "IMG_9954_90deg.png"
+      },
+      {
+       "id": "1J0rSnF324H5BHw90uH_PUtu4cxpujv4S",
+       "title": "IMG_9955_45deg.png"
+      }
+     ]
+    }
+   ],
+   "notes": ""
+  }
+ ]
+}
