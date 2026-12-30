@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:albahar_customer/core/models/paginated.dart';
 import 'package:albahar_customer/core/network/api_exception.dart';
 import 'package:albahar_customer/core/providers.dart';
 import 'package:albahar_customer/core/realtime/pusher_client.dart';
@@ -15,6 +16,7 @@ import 'package:albahar_customer/ops/ops_repository.dart';
 import 'package:albahar_customer/ops/ops_session.dart';
 import 'package:albahar_customer/ops/ops_staff_models.dart';
 import 'package:albahar_customer/ops/ops_widgets.dart';
+import 'package:albahar_customer/ops/staff/fawran/fawran_payment_models.dart';
 import 'package:albahar_customer/ops/staff/fawran/fawran_transfer_models.dart';
 import 'package:albahar_customer/ops/staff/staff_home.dart';
 import 'package:flutter/material.dart';
@@ -530,6 +532,68 @@ class FakeOps implements OpsRepository {
   Future<void> rejectFawranTransfer(String id, {required String reason, String? note}) async {
     fawranRejections.add((id: id, reason: reason, note: note));
     if (fawranDecideError != null) throw fawranDecideError!;
+  }
+
+  /// Orders awaiting a Fawran payment (none unless a test sets them), served [fawranOrdersPerPage] at a time, and what was asked.
+  List<FawranAwaitingOrder> fawranOrderRows = [];
+  int fawranOrdersPerPage = 50;
+  Object? fawranOrdersError;
+  final fawranOrderReads = <({String? branch, int page})>[];
+
+  @override
+  Future<Paginated<FawranAwaitingOrder>> fawranOrders({String? branchId, int page = 1, int perPage = 50}) async {
+    fawranOrderReads.add((branch: branchId, page: page));
+    if (fawranOrdersError != null) throw fawranOrdersError!;
+    final size = fawranOrdersPerPage;
+    final from = (page - 1) * size;
+    final items = from >= fawranOrderRows.length
+        ? const <FawranAwaitingOrder>[]
+        : fawranOrderRows.sublist(from, (from + size).clamp(0, fawranOrderRows.length));
+    final last = fawranOrderRows.isEmpty ? 1 : (fawranOrderRows.length / size).ceil();
+    return Paginated(items: items, currentPage: page, lastPage: last, perPage: size, total: fawranOrderRows.length);
+  }
+
+  /// Each order's payment by order id (a test sets them), and what the payment actions sent.
+  final orderPayments = <String, OrderPayment>{};
+  Object? orderPaymentError;
+  int orderPaymentLoads = 0;
+  final fawranPayments = <({String orderId, String received, String? note, String? reference})>[];
+  Object? fawranPaymentError;
+  final methodChanges = <({String orderId, String method, String? note})>[];
+  Object? methodChangeError;
+  bool methodChanged = true;
+
+  @override
+  Future<OrderPayment> orderPayment(String orderId) async {
+    orderPaymentLoads++;
+    if (orderPaymentError != null) throw orderPaymentError!;
+    final pay = orderPayments[orderId];
+    if (pay == null) throw const ApiException(kind: ApiErrorKind.notFound, statusCode: 404);
+    return pay;
+  }
+
+  @override
+  Future<OrderPayment> confirmFawranPayment(
+    String orderId, {
+    required String receivedAmount,
+    String? note,
+    String? bankReference,
+    String? senderName,
+  }) async {
+    fawranPayments.add((orderId: orderId, received: receivedAmount, note: note, reference: bankReference));
+    if (fawranPaymentError != null) throw fawranPaymentError!;
+    return orderPayments[orderId] ??
+        OrderPayment(orderId: orderId, number: '', paymentMethod: 'fawran', paymentStatus: 'paid');
+  }
+
+  @override
+  Future<PaymentChange> changePaymentMethod(String orderId, {required String method, String? note}) async {
+    methodChanges.add((orderId: orderId, method: method, note: note));
+    if (methodChangeError != null) throw methodChangeError!;
+    return PaymentChange(
+      payment: OrderPayment(orderId: orderId, number: orderPayments[orderId]?.number ?? '', paymentMethod: method),
+      changed: methodChanged,
+    );
   }
 
   @override

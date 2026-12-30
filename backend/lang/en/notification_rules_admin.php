@@ -136,6 +136,7 @@ return [
         'order_fawran_verified' => ['name' => 'Fawran transfer confirmed', 'when' => 'When the team has checked the bank account and confirmed the customer\'s Fawran transfer. The order is paid and goes to the branch.'],
         'order_fawran_rejected' => ['name' => 'Fawran transfer not confirmed', 'when' => 'When the team could not confirm the customer\'s Fawran transfer, with the reason. The customer can report it again or choose another way to pay.'],
         'payment_fawran_reminder' => ['name' => 'Fawran transfer reminder', 'when' => 'A few minutes before a Fawran order is released, when the customer has not reported a transfer yet. Once per order.'],
+        'order_payment_method_changed' => ['name' => 'Payment method changed by the team', 'when' => 'When a branch employee or an admin changes how an unpaid order is paid (Fawran bank transfer or cash). For Fawran it says how much to send, where and by when.'],
         'refund_processed' => ['name' => 'Refund processed', 'when' => 'When money is refunded to the customer.'],
         'wallet_credited' => ['name' => 'Money added to the wallet', 'when' => 'When a refund, a reward or a goodwill credit lands in the customer\'s Al Bahar wallet.'],
         'wallet_debited' => ['name' => 'Money taken from the wallet', 'when' => 'When staff correct the wallet or wallet credit expires (never for the customer\'s own order payment).'],

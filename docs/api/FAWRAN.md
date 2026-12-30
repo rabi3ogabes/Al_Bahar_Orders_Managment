@@ -296,3 +296,89 @@ Decided with the web store and app builders; every client follows this file:
 14. Added with bank statement matching: staff items carry `source` (`customer` | `statement`). A `statement` transfer was recorded by finance
     from the bank statement: no receipt (`receipt_url` null), `sender_account_hint` may be `""`, and it is already `verified`. Nothing else in
     the customer or staff API changes.
+
+## Staff payment actions on the order (approved by the owner on 30 Dec 2026)
+
+The owner's words: a customer who chooses Fawran places the order; the admin or the branch staff confirm it as paid by Fawran; the admin or the
+branch staff can change the payment between Fawran and cash on delivery. Approved choice: **a Fawran order still waits for its payment before it is
+prepared** (rule 1 above is unchanged).
+
+Who: the same people who verify transfers (permission `payments.verify_transfer`, the staff feature `fawran_verify`), scoped to their branches; admins
+see every branch. An order outside the person's branches answers `404`; without the permission `403`.
+
+### 1. Confirm a Fawran payment from the order (no customer report needed)
+
+The person checked the bank account and the money is there, whether or not the customer pressed "I've sent the transfer". The server records the
+report on the customer's behalf with `source` = `staff` (new value next to `customer` and `statement`; no receipt) and confirms it in the same
+transaction, with the same rules as `verify`: less than what is due is refused (`fawran_amount_short`, 422, context `expected`), more is confirmed for
+the order's amount and the difference goes to the wallet or to finance (`fawran_overpaid`). The time to report does not apply. When the customer has
+already reported a transfer that waits, that report is the one to decide: `409 fawran_report_waiting` with context `transfer_id`. The order goes on
+like after `verify`: paid, confirmed, the branch is told, the customer gets `order.fawran_verified`.
+
+It also works for an order that is already being prepared or on its way (one that staff switched from cash to Fawran, section 2): it is then paid and
+carries on where it is.
+
+### 2. Change the payment method
+
+Between `fawran` and cash: `cod` for a delivery order, `pay_at_pickup` for a pickup order. Only while nothing is paid and nothing collected:
+
+| Reason code | When the change is refused |
+|---|---|
+| `already_paid` | the order's payment is settled, or an attempt for it was paid (Fawran, SADAD, cash). A wallet part alone does not count: the rest is still due and moves with the new method |
+| `order_closed` | the order is cancelled, completed, returned, partly handed over, or a cancellation waits for a manager |
+| `method_not_changeable` | the current method is not `fawran`, `cod` or `pay_at_pickup` (card, wallet, company account) |
+| `current_method` | the order already pays this way |
+| `transfer_awaiting_verification` | to cash: the customer reported a Fawran transfer that waits (confirm or reject it first: the money may be with us) |
+| `cash_collected` | to Fawran: a driver or the branch already collected cash on the order |
+| `auction_order` | an auction win keeps its own payment rules |
+| `fawran_unavailable` | to Fawran: Fawran is switched off or not configured (Finance → Fawran) |
+| `outside_limits` | to Fawran: the order is outside the Fawran minimum / maximum |
+| `delivery_only` / `not_offered_in_area` / `outside_cod_limits` / `not_offered_at_branch` | to cash: the same rules as at checkout |
+| `pickup_order` / `delivery_order` | `cod` asked for a pickup order, or `pay_at_pickup` for a delivery order |
+
+What happens:
+- **Fawran → cash**: open Fawran attempts are cancelled, a new cash attempt is created, the order is confirmed like a cash order at checkout (the branch
+  is told), the stock is held until delivery, the drivers' cash amounts are worked out again.
+- **Cash → Fawran**: open cash attempts are cancelled and a new Fawran attempt is created; delivery cash amounts go to zero.
+  - When no part has started (accepted / preparing / later): the order goes back to **waiting for payment** (`pending_payment`), so nothing is prepared
+    before the money arrives. The customer has `retry_window_hours` (default 24 h) to pay, else it is cancelled like any unpaid Fawran order; the stock
+    is held until then. A driver-led delivery that has not left the branch is cancelled (a new one is offered when the payment is confirmed).
+  - When a part is already being prepared or on its way: the order stays where it is (no automatic cancellation), and the goods are **not handed
+    over** (delivery or pickup) until the Fawran payment is confirmed: `409 order_awaiting_payment`. The driver's job says so too:
+    `payment_pending` = true and the payment note reads "Not paid yet (Fawran transfer). Do not hand it over until the branch confirms the payment.
+    Collect no cash."
+- Every change: order history (`payment_method` from → to, who; reason `changed_by_staff`, shown to the customer as "Changed by the team"; the
+  note stays with the team, in the history metadata and the audit), audit `order.payment_method_changed` (actor, from, to, note), and the
+  customer is told with the new event `order.payment_method_changed` (push and inbox, controlled on the dashboard like the other events). The text
+  says the new method and, for Fawran, how much to send, to whom and by when.
+- A repeat of the same change (a double tap) answers `200` with `meta.changed` = false.
+
+### Staff API (`/api/v1/admin`)
+
+- `GET orders/{order}/payment` → `data`: the order's payment picture and what this person may do:
+  ```
+  { order: {id, number, status, payment_status, payment_method, fulfillment_type, customer_name, customer_phone, branch: {id, code, name}},
+    amount_due: money, paid_total: money,
+    fawran: { confirm: {allowed: bool, reason: string|null, reason_label: string|null}, waiting_transfer_id: string|null,
+              pay_to: {mobile: string|null, iban: string|null, account_name: string|null, bank_name: string|null} | null },
+    change_to: [ {method: "fawran"|"cod"|"pay_at_pickup", label: string, available: bool, reason: string|null, reason_label: string|null} ] }
+  ```
+  `change_to` lists the methods other than the current one that make sense for the order type (Fawran plus `cod` for delivery, Fawran plus
+  `pay_at_pickup` for pickup); `reason_label` is in the request's language. Confirm reasons: `not_fawran`, `already_paid`, `order_closed`,
+  `fawran_report_waiting`.
+- `POST orders/{order}/fawran-payment` {`received_amount` (required, decimal string, up to 2 decimals), `confirm_checked_bank`: true (required),
+  `note`? (≤ 500), `bank_reference`? (≤ 64), `sender_name`? (≤ 120)} → `200` with the same `data` as `GET orders/{order}/payment`, fresh.
+  Errors: `fawran_amount_short` (422, context `expected`), `fawran_order_closed` (409), `fawran_report_waiting` (409, context `transfer_id`),
+  validation (422).
+- `POST orders/{order}/payment-method` {`method`: `fawran` | `cod` | `pay_at_pickup` (required), `note`? (≤ 300)} → `200` with the same `data`
+  and `meta.changed` (bool). Refused: `409 payment_change_not_allowed`, context `reason` and `reason_label`.
+- `GET fawran-orders?branch_id=&per_page=` → orders waiting for a Fawran payment with no report waiting (pending payment, or switched to Fawran while
+  being prepared), oldest first, 50 a page. Each item: `id`, `number`, `status`, `payment_status`, `fulfillment_type`, `customer_name`,
+  `customer_phone`, `branch` {id, code, name}, `amount_due` (money), `placed_at`, `payment_due_at` (ISO-8601 | null), `waiting_minutes`,
+  `last_rejection` {reason, reason_label, at} | null. `meta`: `current_page`, `per_page`, `total`, `last_page`.
+- Money objects are {amount, currency, formatted} as everywhere in this file.
+- Realtime: a confirmation sends `fawran.transfer.updated` on the branch channel as `verify` does; a method change changes the order's status or
+  payment, which the apps already hear (`dispatch.updated` / the order channel).
+
+The dashboard has the same two actions on the order page (Payment panel: "Confirm Fawran payment", "Change payment method") and a tab "Awaiting
+payment" on Finance → Fawran transfers with the same list. The staff app has the same tab on its Fawran screen and the two actions on an order.

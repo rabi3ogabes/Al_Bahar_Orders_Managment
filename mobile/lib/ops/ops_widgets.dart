@@ -335,6 +335,7 @@ class OpsAsyncList<T> extends StatelessWidget {
     required this.emptyIcon,
     required this.emptyTitle,
     this.emptyMessage = '',
+    this.footer,
   });
 
   final AsyncValue<List<T>> value;
@@ -344,6 +345,9 @@ class OpsAsyncList<T> extends StatelessWidget {
   final IconData emptyIcon;
   final String emptyTitle;
   final String emptyMessage;
+
+  /// Drawn after the last row of a list that is not empty ("Load more").
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -370,9 +374,9 @@ class OpsAsyncList<T> extends StatelessWidget {
                   : ListView.separated(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(AppSpace.gutter),
-                      itemCount: list.length,
+                      itemCount: list.length + (footer == null ? 0 : 1),
                       separatorBuilder: (_, _) => const Gap(AppSpace.sm),
-                      itemBuilder: (c, i) => itemBuilder(c, list[i]),
+                      itemBuilder: (c, i) => i < list.length ? itemBuilder(c, list[i]) : footer!,
                     ),
             ),
           ),

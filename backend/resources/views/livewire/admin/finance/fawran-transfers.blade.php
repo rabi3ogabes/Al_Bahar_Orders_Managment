@@ -1,4 +1,4 @@
-<div @if ($tab === 'waiting' && $mayVerify) wire:poll.30s @endif>
+<div @if (in_array($tab, ['waiting', 'awaiting'], true) && $mayVerify) wire:poll.30s @endif>
     <x-admin.page-header :title="__('fawran.title')" :eyebrow="__('nav.finance')" :description="__('fawran.hint')">
         @if ($mayVerify)
             <x-slot:actions>
@@ -19,6 +19,7 @@
         $tabs = [];
         if ($mayVerify) {
             $tabs['waiting'] = ['clock', __('fawran.tab_waiting'), $counts['waiting'] ?: null];
+            $tabs['awaiting'] = ['wallet', __('payment_change.ui.tab_awaiting'), $counts['awaiting'] ?: null];
             $tabs['verified'] = ['check', __('fawran.tab_verified')];
             $tabs['rejected'] = ['x', __('fawran.tab_rejected')];
         }
@@ -30,16 +31,54 @@
 
     @if ($tab !== 'settings')
         <div class="card">
-            <x-admin.toolbar>
-                @if ($branches->count() > 1)
+            {{-- The branch filter only when there is a choice (no empty bar for a person with one branch). --}}
+            @if ($branches->count() > 1)
+                <x-admin.toolbar>
                     <select wire:model.live="branch" class="input w-auto" aria-label="{{ __('fawran.filter_branch') }}">
                         <option value="">{{ __('fawran.all_branches') }}</option>
                         @foreach ($branches as $b)<option value="{{ $b->id }}">{{ $b->localized('name') }}</option>@endforeach
                     </select>
-                @endif
-            </x-admin.toolbar>
+                </x-admin.toolbar>
+            @endif
 
-            @if ($rows === [])
+            @if ($tab === 'awaiting')
+                <p class="border-b border-sand-100 px-5 py-3 text-xs text-ink-500 dark:border-ink-800">{{ __('payment_change.ui.awaiting_hint') }}</p>
+                @if ($rows === [])
+                    <x-admin.empty :title="__('payment_change.ui.awaiting_empty')" icon="check" />
+                @else
+                    <div class="table-wrap"><table class="table">
+                        <thead><tr>
+                            <th>{{ __('fawran.col_order') }}</th>
+                            <th class="!text-end">{{ __('fawran.expected') }}</th>
+                            <th>{{ __('payment_change.ui.col_waiting') }}</th>
+                            <th>{{ __('payment_change.ui.col_due_by') }}</th>
+                            <th class="!text-end">{{ __('payment_change.ui.col_actions') }}</th>
+                        </tr></thead>
+                        <tbody>@foreach ($rows as $r)
+                            @php
+                                $mins = $r['waiting_minutes'];
+                                $waited = $mins >= 60 ? __('fawran.hours', ['h' => intdiv($mins, 60), 'm' => $mins % 60]) : __('fawran.minutes', ['n' => $mins]);
+                            @endphp
+                            <tr wire:key="aw-{{ $r['id'] }}">
+                                <td>
+                                    <a href="{{ route('admin.orders.show', $r['id']) }}" wire:navigate class="font-semibold text-brass-700 hover:underline dark:text-brass-300">{{ $r['number'] }}</a>
+                                    <span class="block text-xs text-ink-500">{{ $r['customer_name'] }} · <span dir="ltr">{{ $r['customer_phone'] }}</span></span>
+                                    <span class="mt-1 flex flex-wrap gap-1"><span class="badge">{{ $r['status_label'] }}</span>@if ($r['branch'])<span class="badge-neutral">{{ $r['branch']['code'] }}</span>@endif</span>
+                                    @if ($r['last_rejection'])<span class="mt-1 block text-xs text-ruby-soft">{{ __('payment_change.ui.last_rejected', ['reason' => $r['last_rejection']['reason_label']]) }}</span>@endif
+                                </td>
+                                <td class="text-end font-semibold tabular-nums">{{ $r['amount_due']['formatted'] }}</td>
+                                <td class="whitespace-nowrap"><span class="badge tabular-nums">{{ $waited }}</span><span class="block text-xs text-ink-500">{{ \App\Support\BusinessTime::display($r['placed_at']) }}</span></td>
+                                <td class="whitespace-nowrap text-sm">{{ $r['payment_due_at'] ? \App\Support\BusinessTime::display($r['payment_due_at']) : '—' }}</td>
+                                <td class="text-end whitespace-nowrap">
+                                    <a href="{{ route('admin.orders.show', ['order' => $r['id'], 'pay' => 'confirm']) }}" wire:navigate class="btn-primary btn-sm">{{ __('payment_change.ui.confirm_btn') }}</a>
+                                    <a href="{{ route('admin.orders.show', ['order' => $r['id'], 'pay' => 'method']) }}" wire:navigate class="btn-secondary btn-sm">{{ __('payment_change.ui.switch_cash') }}</a>
+                                </td>
+                            </tr>
+                        @endforeach</tbody>
+                    </table></div>
+                    @if ($page && $page->hasPages())<div class="border-t border-sand-100 px-4 py-3 dark:border-ink-800">{{ $page->links('components.admin.pagination') }}</div>@endif
+                @endif
+            @elseif ($rows === [])
                 <x-admin.empty :title="$tab === 'waiting' ? __('fawran.empty_waiting') : __('fawran.empty')" :description="$tab === 'waiting' ? __('fawran.empty_waiting_hint') : null" icon="check" />
             @else
                 <div class="table-wrap"><table class="table">

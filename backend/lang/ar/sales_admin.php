@@ -345,6 +345,8 @@ return [
     'tier_platinum' => 'بلاتيني',
     'hr_placed' => 'أُنشئ من التطبيق',
     'hr_payment_received' => 'تم استلام الدفعة',
+    'hr_changed_by_staff' => 'غيّره الفريق',
+    'hr_payment_method_changed' => 'تم تغيير طريقة الدفع',
     'hr_cancellation_rejected' => 'رُفض طلب الإلغاء',
     'hr_returned_to_branch' => 'أُعيد إلى الفرع',
     'hr_auction_win' => 'فوز بمزاد',

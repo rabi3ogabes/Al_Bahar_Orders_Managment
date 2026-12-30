@@ -184,6 +184,7 @@ return [
     'ev_order_fawran_verified' => 'تأكيد تحويل فوران',
     'ev_order_fawran_rejected' => 'لم يتم تأكيد تحويل فوران',
     'ev_payment_fawran_reminder' => 'تذكير بتحويل فوران',
+    'ev_order_payment_method_changed' => 'تغيير طريقة الدفع من قبل الفريق',
     'ev_refund_processed' => 'تمت معالجة الاسترداد',
     'ev_wallet_credited' => 'إضافة رصيد إلى المحفظة',
     'ev_wallet_debited' => 'خصم من رصيد المحفظة',

@@ -276,6 +276,25 @@
                         @endif
                     </div>
                 @endif
+                @if ($payActions && ($payActions['confirm']['allowed'] || $payActions['canChange'] || $payActions['waitingTransferId']))
+                    {{-- The team's payment actions (docs/api/FAWRAN.md, "Staff payment actions on the order"): confirm a Fawran payment found in the bank
+                         account, or change the way of paying while nothing is paid. --}}
+                    <div class="border-t border-sand-100 px-5 py-4 sm:px-6 dark:border-ink-800">
+                        <p class="text-sm font-semibold text-ink-900 dark:text-ivory"><x-icon name="wallet" class="me-1 inline size-4" />{{ __('payment_change.ui.title') }}</p>
+                        <p class="mt-0.5 text-xs text-ink-500">{{ __('payment_change.ui.hint') }}</p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            @if ($payActions['confirm']['allowed'])
+                                <button type="button" wire:click="open('fawran_confirm')" wire:loading.attr="disabled" class="btn-primary btn-sm min-h-11"><x-icon name="check" class="size-4" />{{ __('payment_change.ui.confirm_btn') }}</button>
+                            @elseif ($payActions['waitingTransferId'])
+                                <a href="{{ route('admin.fawran.index', ['transfer' => $payActions['waitingTransferId'], 'act' => 'verify']) }}" wire:navigate class="btn-primary btn-sm min-h-11"><x-icon name="check" class="size-4" />{{ __('payment_change.ui.open_report') }}</a>
+                            @endif
+                            @if ($payActions['canChange'])
+                                <button type="button" wire:click="open('payment_method')" wire:loading.attr="disabled" class="btn-secondary btn-sm min-h-11"><x-icon name="refresh" class="size-4" />{{ __('payment_change.ui.change_btn') }}</button>
+                            @endif
+                        </div>
+                        @if ($payActions['waitingTransferId'])<p class="mt-2 text-xs text-amber-700 dark:text-amber-300"><x-icon name="clock" class="me-1 inline size-3.5" />{{ __('payment_change.ui.report_waiting') }}</p>@endif
+                    </div>
+                @endif
                 @if ($payLinkAvailable)
                     {{-- The order still waits for its card payment: a link the customer (or someone for them) can pay from, on any device. --}}
                     <div class="border-t border-sand-100 px-5 py-4 sm:px-6 dark:border-ink-800" x-data="{ copied: false }">
@@ -443,8 +462,8 @@
     </div>
 
     {{-- Decisions (cancel, return) are centred modals; the delivery form is a side window on the page and a modal when it opens over an order window. --}}
-    <x-admin.dialog wire:model="showDialog" :variant="$drawer || $dialog !== 'delivery' ? 'modal' : 'drawer'" max-width="max-w-lg" :title="match ($dialog) { 'cancel_order' => __('drawer_sales.q_cancel_order'), 'cancel_fulfillment' => __('drawer_sales.q_cancel_part'), 'return_fulfillment' => __('drawer_sales.q_return_part'), 'delivery' => __('sales_admin.act_arrange_delivery'), 'pickup_manual' => __('ops_integrity.ui.manual_handover'), default => '' }"
-                    :description="match ($dialog) { 'cancel_order' => __('sales_admin.cancel_order_hint'), 'cancel_fulfillment' => __('ops_integrity.ui.cancel_part_hint'), 'return_fulfillment' => __('sales_admin.return_fulfillment_hint'), 'delivery' => __('sales_admin.arrange_delivery_hint'), 'pickup_manual' => __('ops_integrity.ui.manual_hint'), default => null }">
+    <x-admin.dialog wire:model="showDialog" :variant="$drawer || $dialog !== 'delivery' ? 'modal' : 'drawer'" max-width="max-w-lg" :title="match ($dialog) { 'fawran_confirm' => __('payment_change.ui.q_confirm', ['number' => $o->number]), 'payment_method' => __('payment_change.ui.q_change', ['number' => $o->number]), 'cancel_order' => __('drawer_sales.q_cancel_order'), 'cancel_fulfillment' => __('drawer_sales.q_cancel_part'), 'return_fulfillment' => __('drawer_sales.q_return_part'), 'delivery' => __('sales_admin.act_arrange_delivery'), 'pickup_manual' => __('ops_integrity.ui.manual_handover'), default => '' }"
+                    :description="match ($dialog) { 'fawran_confirm' => __('payment_change.ui.confirm_hint'), 'payment_method' => __('payment_change.ui.change_hint'), 'cancel_order' => __('sales_admin.cancel_order_hint'), 'cancel_fulfillment' => __('ops_integrity.ui.cancel_part_hint'), 'return_fulfillment' => __('sales_admin.return_fulfillment_hint'), 'delivery' => __('sales_admin.arrange_delivery_hint'), 'pickup_manual' => __('ops_integrity.ui.manual_hint'), default => null }">
         <form wire:submit="confirmDialog" class="space-y-5">
             @if ($dialog === 'delivery')
                 <div class="grid grid-cols-2 gap-2" role="radiogroup">
@@ -465,6 +484,49 @@
                     </x-admin.field>
                 @endif
                 <x-admin.field :label="__('sales_admin.scheduled_for')" for="form.scheduled_for"><input id="form.scheduled_for" type="datetime-local" wire:model="form.scheduled_for" class="input"></x-admin.field>
+            @elseif ($dialog === 'fawran_confirm' && $payActions)
+                <p class="rounded-xl bg-sand-50 p-3 text-sm dark:bg-ink-800">{{ __('payment_change.ui.amount_due', ['amount' => $payActions['due']['formatted']]) }}</p>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <x-admin.field :label="__('payment_change.ui.amount_received')" for="form.amount" required>
+                        <input id="form.amount" wire:model="form.amount" type="text" inputmode="decimal" autocomplete="off" dir="ltr" class="input tabular-nums" autofocus>
+                    </x-admin.field>
+                    <x-admin.field :label="__('payment_change.ui.reference')" for="form.reference"><input id="form.reference" wire:model="form.reference" type="text" maxlength="64" autocomplete="off" dir="ltr" class="input font-mono"></x-admin.field>
+                </div>
+                <x-admin.field :label="__('payment_change.ui.note')" for="form.note"><textarea id="form.note" wire:model="form.note" rows="2" maxlength="500" class="input"></textarea></x-admin.field>
+                <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-sand-200 p-3 text-sm dark:border-ink-700">
+                    <input type="checkbox" wire:model="form.checked" class="mt-0.5 size-5 rounded">
+                    <span>{{ __('payment_change.ui.checked') }}</span>
+                </label>
+                @error('form.checked')<p class="text-xs text-ruby-soft">{{ $message }}</p>@enderror
+            @elseif ($dialog === 'payment_method' && $payActions)
+                <p class="text-xs text-ink-500">{{ __('payment_change.ui.current', ['method' => __('status.'.$o->payment_method)]) }}</p>
+                @php $started = $o->fulfillments->contains(fn ($f) => ! in_array($f->status->value, ['pending', 'cancelled'], true)); @endphp
+                <div class="space-y-2" role="radiogroup" aria-label="{{ __('payment_change.ui.change_btn') }}">
+                    @foreach ($payActions['options'] as $opt)
+                        <label @class(['flex min-h-11 items-start gap-3 rounded-xl border p-3 text-sm transition', 'cursor-pointer' => $opt['available'], 'cursor-not-allowed opacity-60' => ! $opt['available'],
+                            'border-brass-500 bg-brass-50 dark:bg-brass-500/10' => ($form['method'] ?? '') === $opt['method'], 'border-sand-200 dark:border-ink-700' => ($form['method'] ?? '') !== $opt['method']])>
+                            <input type="radio" wire:model.live="form.method" value="{{ $opt['method'] }}" class="mt-0.5 size-5" @disabled(! $opt['available'])>
+                            <span class="min-w-0">
+                                <span class="block font-semibold">{{ $opt['label'] }}</span>
+                                @if (! $opt['available'])
+                                    <span class="block text-xs text-ink-500">{{ $opt['reason_label'] }}</span>
+                                @elseif ($opt['method'] === 'fawran')
+                                    <span class="block text-xs text-ink-500">{{ $started ? __('payment_change.ui.to_fawran_started') : __('payment_change.ui.to_fawran_waits', ['hours' => app(\App\Domain\Payments\Services\FawranSettings::class)->retryWindowHours()]) }}</span>
+                                @else
+                                    <span class="block text-xs text-ink-500">{{ __('payment_change.ui.to_cash') }}</span>
+                                @endif
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+                @unless (collect($payActions['options'])->contains('available', true))
+                    {{-- Nothing can be chosen now: say so plainly; the window then only offers to go back. --}}
+                    <p class="rounded-xl bg-sand-100 p-3 text-sm text-ink-600 dark:bg-ink-800 dark:text-ink-300"><x-icon name="info" class="me-1 inline size-4" />{{ __('payment_change.ui.none_available') }}</p>
+                @endunless
+                @error('form.method')<p class="text-xs text-ruby-soft">{{ $message }}</p>@enderror
+                @if (collect($payActions['options'])->contains('available', true))
+                    <x-admin.field :label="__('payment_change.ui.note')" for="form.note"><textarea id="form.note" wire:model="form.note" rows="2" maxlength="300" class="input" placeholder="{{ __('payment_change.ui.note_ph') }}"></textarea></x-admin.field>
+                @endif
             @elseif ($dialog === 'pickup_manual')
                 <x-admin.field :label="__('ops_integrity.ui.manual_phone')" for="form.phone_last4" required>
                     <input id="form.phone_last4" wire:model="form.phone_last4" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" dir="ltr" class="input tabular-nums tracking-widest" autofocus>
@@ -487,13 +549,16 @@
                 @if ($dialog === 'cancel_order' && $o->payment_status->isSettled())<p class="rounded-xl bg-sky-soft/5 p-3 text-xs text-sky-soft dark:text-sky-300"><x-icon name="info" class="me-1 inline size-3.5" />{{ __('sales_admin.cancel_refund_notice') }}</p>@endif
             @endif
             @php
-                $verb = match ($dialog) { 'cancel_order' => __('sales_admin.cancel_order'), 'cancel_fulfillment' => __('sales_admin.cancel_branch_part'), 'return_fulfillment' => __('sales_admin.mark_returned'), 'delivery' => __('sales_admin.act_arrange_delivery'), 'pickup_manual' => __('ops_integrity.ui.manual_handover'), default => __('admin.confirm') };
+                $verb = match ($dialog) { 'fawran_confirm' => __('payment_change.ui.confirm_btn'), 'payment_method' => ($form['method'] ?? '') !== '' ? __('payment_change.ui.change_to', ['method' => __('status.'.$form['method'])]) : __('payment_change.ui.change_btn'), 'cancel_order' => __('sales_admin.cancel_order'), 'cancel_fulfillment' => __('sales_admin.cancel_branch_part'), 'return_fulfillment' => __('sales_admin.mark_returned'), 'delivery' => __('sales_admin.act_arrange_delivery'), 'pickup_manual' => __('ops_integrity.ui.manual_handover'), default => __('admin.confirm') };
                 $verbClass = in_array($dialog, ['cancel_order', 'cancel_fulfillment'], true) ? 'btn-danger' : 'btn-primary';
+                $noChoice = $dialog === 'payment_method' && ! collect($payActions['options'] ?? [])->contains('available', true);
             @endphp
             {{-- The last row of the arrange-delivery form (a side window) is pinned to the bottom; a decision modal's row is not (resources/css/app.css excludes [role=alertdialog]). --}}
             <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <button type="button" class="btn-secondary min-h-11" @click="open = false">{{ __('admin.back') }}</button>
-                <button class="{{ $verbClass }} min-h-11" wire:loading.attr="disabled" wire:target="confirmDialog">{{ $verb }}</button>
+                @unless ($noChoice)
+                    <button class="{{ $verbClass }} min-h-11" wire:loading.attr="disabled" wire:target="confirmDialog">{{ $verb }}</button>
+                @endunless
             </div>
         </form>
     </x-admin.dialog>

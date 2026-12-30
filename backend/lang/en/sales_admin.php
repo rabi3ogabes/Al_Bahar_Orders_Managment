@@ -345,6 +345,8 @@ return [
     'tier_platinum' => 'Platinum',
     'hr_placed' => 'Placed in the app',
     'hr_payment_received' => 'Payment received',
+    'hr_changed_by_staff' => 'Changed by the team',
+    'hr_payment_method_changed' => 'Payment method changed',
     'hr_cancellation_rejected' => 'Cancellation request declined',
     'hr_returned_to_branch' => 'Returned to branch',
     'hr_auction_win' => 'Auction win',

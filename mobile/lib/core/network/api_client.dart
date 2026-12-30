@@ -89,6 +89,10 @@ class ApiClient {
   Future<dynamic> post(String path, {Object? data, Map<String, dynamic>? query, Options? options}) =>
       _guard(() => dio.post<dynamic>(path, data: data, queryParameters: _clean(query), options: options));
 
+  /// POST returning the raw decoded body (used when the answer's `meta` is needed besides its `data`).
+  Future<dynamic> postRaw(String path, {Object? data, Options? options}) =>
+      _guardRaw(() => dio.post<dynamic>(path, data: data, options: options));
+
   Future<dynamic> put(String path, {Object? data, Options? options}) =>
       _guard(() => dio.put<dynamic>(path, data: data, options: options));
 

@@ -13,6 +13,8 @@ import 'package:albahar_customer/ops/ops_strings.dart';
 import 'package:albahar_customer/ops/ops_widgets.dart';
 import 'package:albahar_customer/ops/slide_to_confirm.dart';
 import 'package:albahar_customer/ops/staff/adjust_flow.dart';
+import 'package:albahar_customer/ops/staff/fawran/fawran_staff_strings.dart';
+import 'package:albahar_customer/ops/staff/fawran/staff_fawran_payment.dart';
 import 'package:albahar_customer/ops/staff/fleet_map_tab.dart';
 import 'package:albahar_customer/ops/staff/staff_cancellation.dart';
 import 'package:albahar_customer/ops/staff/staff_clock_widgets.dart';
@@ -434,10 +436,18 @@ class _OrderDetails extends ConsumerWidget {
           children: [
             PanelRow(
               label: t.payment,
-              value: cod ? t.paymentCash : (o.paymentMethod == 'pay_at_pickup' ? t.paymentAtPickup : t.paymentOnline),
+              value: cod
+                  ? t.paymentCash
+                  : switch (o.paymentMethod) {
+                      'pay_at_pickup' => t.paymentAtPickup,
+                      'fawran' => t.fawranMethod,
+                      _ => t.paymentOnline,
+                    },
             ),
             PanelRow(label: t.total, value: t.money(o.total), emphasize: true),
             if (pickup && o.dueAmount > 0) PanelRow(label: t.toCollect, value: t.money(o.amountDue), emphasize: true),
+            // Confirm a Fawran payment or switch between Fawran and cash: for those who may confirm Fawran payments.
+            if (StaffPaymentEntry.appliesTo(o)) StaffPaymentEntry(order: o),
           ],
         ),
         if (showDelivery)

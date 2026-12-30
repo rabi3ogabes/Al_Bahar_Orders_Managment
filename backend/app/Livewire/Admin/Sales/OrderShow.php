@@ -28,16 +28,21 @@ use App\Domain\Payments\Models\FawranTransfer;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Services\FawranPresenter;
 use App\Domain\Payments\Services\FawranService;
+use App\Domain\Payments\Services\OrderPaymentPresenter;
 use App\Domain\Payments\Services\PaymentLinks;
+use App\Domain\Payments\Services\StaffPaymentChange;
 use App\Livewire\Admin\Concerns\InteractsWithAdmin;
 use App\Support\BusinessTime;
 use App\Support\Geo;
 use App\Support\MapConfig;
 use App\Support\Money;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
@@ -62,6 +67,10 @@ class OrderShow extends Component
     /** Dialog state: cancel_order | cancel_fulfillment | return_fulfillment | delivery | decide_cancellation | pickup_manual */
     public ?string $dialog = null;
 
+    /** Open a payment action at once (the buttons of Finance → Fawran transfers → Awaiting payment): confirm | method. Read once on load. */
+    #[Url(as: 'pay', except: '')]
+    public string $pay = '';
+
     #[Locked]
     public ?string $target = null;
 
@@ -77,6 +86,15 @@ class OrderShow extends Component
         abort_unless(self::viewableBy(auth()->user(), $order), 403);
         $this->orderId = $order->id;
         $this->drawer = $drawer;
+        $ask = $this->pay;
+        $this->pay = '';
+        if (! $drawer && ($act = $this->payActions($order)) !== null) {
+            if ($ask === 'confirm' && $act['confirm']['allowed']) {
+                $this->open('fawran_confirm');
+            } elseif ($ask === 'method' && $act['canChange']) {
+                $this->open('payment_method');
+            }
+        }
     }
 
     /** The page's own gate, shared with the side windows: orders.view at any branch the order touches. */
@@ -126,7 +144,10 @@ class OrderShow extends Component
 
     public function open(string $dialog, ?string $target = null): void
     {
-        abort_unless(in_array($dialog, ['cancel_order', 'cancel_fulfillment', 'return_fulfillment', 'delivery', 'decide_cancellation', 'pickup_manual'], true), 422);
+        abort_unless(in_array($dialog, ['cancel_order', 'cancel_fulfillment', 'return_fulfillment', 'delivery', 'decide_cancellation', 'pickup_manual', 'fawran_confirm', 'payment_method'], true), 422);
+        if (in_array($dialog, ['fawran_confirm', 'payment_method'], true)) {
+            abort_unless($this->payActions($this->order()) !== null, 403);
+        }
         $this->resetValidation();
         $this->dialog = $dialog;
         $this->target = $target;
@@ -136,6 +157,10 @@ class OrderShow extends Component
             'decide_cancellation' => ['note' => ''],
             'pickup_manual' => ['phone_last4' => '', 'reason' => '', 'collector' => (string) $o?->customer_name, 'tender' => 'cash',
                 'amount' => Money::of($o?->grand_total)->minus(Money::of($o?->paid_total))->toDecimal(), 'receipt' => ''],
+            // The amount that arrived starts at what is due: the person checks it against the bank account and corrects it if it differs.
+            'fawran_confirm' => ['amount' => Money::of($this->order()->grand_total)->minus(Money::of((string) ($this->order()->paid_total ?? '0')))->max(Money::zero())->toDecimal(),
+                'reference' => '', 'note' => '', 'checked' => false],
+            'payment_method' => ['method' => collect(app(StaffPaymentChange::class)->options($this->order()))->firstWhere('available', true)['method'] ?? '', 'note' => ''],
             default => ['reason_code' => 'customer_request', 'reason' => ''],
         };
         $this->showDialog = true;
@@ -148,8 +173,67 @@ class OrderShow extends Component
             'cancel_fulfillment', 'return_fulfillment' => $this->closeFulfillment($orders),
             'delivery' => $this->arrangeDelivery($deliveries),
             'pickup_manual' => $this->handOverWithoutPass($pickup),
+            'fawran_confirm' => $this->confirmFawranPayment(),
+            'payment_method' => $this->changePaymentMethod(),
             default => abort(422),
         };
+    }
+
+    /**
+     * The team's payment actions on this order (docs/api/FAWRAN.md, "Staff payment actions on the order"), for a person who verifies Fawran payments at
+     * the order's branch: confirm a Fawran payment after checking the bank account, and change the way of paying (Fawran <-> cash). Null otherwise.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function payActions(Order $o): ?array
+    {
+        $branch = $o->fulfillments()->orderBy('number')->value('branch_id');
+        if (! app(FawranService::class)->scope(auth()->user())->contains($branch)) {
+            return null;
+        }
+        $detail = app(OrderPaymentPresenter::class)->detail($o);
+        $blocker = app(StaffPaymentChange::class)->blocker($o);
+
+        return [
+            'confirm' => $detail['fawran']['confirm'],
+            'waitingTransferId' => $detail['fawran']['waiting_transfer_id'],
+            'options' => $detail['change_to'],
+            // The change button shows while the method could still change (it explains in the window why an option is not offered).
+            'canChange' => $blocker === null && $detail['change_to'] !== [],
+            'due' => $detail['amount_due'],
+        ];
+    }
+
+    private function confirmFawranPayment(): void
+    {
+        $o = $this->order();
+        abort_unless($this->payActions($o) !== null, 403);
+        $this->validate([
+            'form.amount' => ['required', 'regex:/^\d{1,9}(\.\d{1,2})?$/'],
+            'form.checked' => 'accepted',
+            'form.reference' => 'nullable|string|max:64',
+            'form.note' => 'nullable|string|max:500',
+        ], ['form.checked.accepted' => __('fawran.confirm_required')],
+            ['form.amount' => __('fawran.field.received_amount'), 'form.reference' => __('fawran.col_reference'), 'form.note' => __('fawran.field.note')]);
+        $done = $this->attempt(fn () => app(FawranService::class)->confirmOnOrder($o, auth()->user(), (string) $this->form['amount'],
+            ['bank_reference' => $this->form['reference'] ?: null, 'sent_at' => CarbonImmutable::now()], $this->form['note'] ?: null),
+            __('payment_change.ui.confirmed', ['number' => $o->number]));
+        if ($done !== null) {
+            $this->showDialog = false;
+        }
+    }
+
+    private function changePaymentMethod(): void
+    {
+        $o = $this->order();
+        abort_unless($this->payActions($o) !== null, 403);
+        $this->validate(['form.method' => ['required', Rule::in(StaffPaymentChange::METHODS)], 'form.note' => 'nullable|string|max:300'],
+            ['form.method.required' => __('payment_change.ui.choose_method')], ['form.note' => __('payment_change.ui.note')]);
+        $done = $this->attempt(fn () => app(StaffPaymentChange::class)->change($o, auth()->user(), $this->form['method'], $this->form['note'] ?: null),
+            __('payment_change.ui.changed', ['method' => __('status.'.$this->form['method'])]));
+        if ($done !== null) {
+            $this->showDialog = false;
+        }
     }
 
     /** A new pass for a part ready for pickup (the old one stops working, the customer is told): the way out of an expired or lost pass. */
@@ -396,6 +480,7 @@ class OrderShow extends Component
             'canPayments' => $this->can('payments.view'),
             'payLinkAvailable' => $this->can('payments.view') && app(PaymentLinks::class)->available($o),
             'fawran' => $this->fawranPanel($o),
+            'payActions' => $this->payActions($o),
             'canCustomer' => $o->user_id && $this->can('customers.view'),
         ])->title($o->number);
     }

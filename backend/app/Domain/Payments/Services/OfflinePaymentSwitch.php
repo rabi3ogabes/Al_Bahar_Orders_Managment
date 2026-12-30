@@ -54,6 +54,19 @@ final class OfflinePaymentSwitch
         if ($order->auction_winner_id) {
             return ['method' => null, 'reason' => 'auction_order'];
         }
+
+        return $this->offlineFor($order);
+    }
+
+    /**
+     * The cash way of paying the order's branches and area allow, by the checkout rules: `pay_at_pickup` for a pickup order (when every branch offers it),
+     * `cod` for a delivery order (the branch and the delivery area offer it, the order is inside the branch's cash limits). Used by the customer's switch
+     * above and by staff changing the method ({@see StaffPaymentChange}).
+     *
+     * @return array{method: ?string, reason: ?string}
+     */
+    public function offlineFor(Order $order): array
+    {
         $fulfillments = $order->fulfillments()->where('status', '!=', FS::Cancelled->value)->get();
         $branches = Branch::whereIn('id', $fulfillments->pluck('branch_id'))->get();
         if ($branches->isEmpty()) {

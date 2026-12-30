@@ -358,6 +358,10 @@ class DeliveryService
             if ($answersAssembly && $f->assembly_status === null && app(DeliveryFollowUpSettings::class)->assemblyAnswerRequired() && AssemblyFacts::ordered($f)) {
                 throw FollowUpError::make('assembly_answer_required', 422);
             }
+            if ($order->awaitsPrepayment()) {
+                // Paid before handing over (a Fawran order staff switched from cash on the way): the goods wait for the confirmed payment.
+                throw DomainException::make('order_awaiting_payment', 409);
+            }
             // A photo of a failed attempt (or a bare position) is not proof that the order was handed over.
             if ($d->requires_proof && ! $proof && ! $d->proofs()->whereNotIn('type', self::NOT_A_PROOF)->exists()) {
                 throw DomainException::make('delivery_proof_required', 422);
@@ -744,17 +748,18 @@ class DeliveryService
      * The parcel was cancelled: its delivery that has not left the branch (waiting, assigned or accepted) is cancelled with it, in the same
      * transaction, with history and an audit row; the driver who had it is told after the commit, and a courier's booking is released (a courier
      * that cannot be reached never blocks the cancellation: the delivery says so and staff call the courier). A delivery already on the road is
-     * left to the failed / returned flow.
+     * left to the failed / returned flow. $why / $code say why in the history and the audit row (default: the order was cancelled; staff switching an
+     * order that has not started to Fawran pass "waiting for Fawran payment": a new delivery is offered once the payment is confirmed).
      */
-    public function cancelForFulfillment(OrderFulfillment $f, ?User $actor, string $reason): void
+    public function cancelForFulfillment(OrderFulfillment $f, ?User $actor, string $reason, string $why = 'order cancelled', string $code = 'fulfillment_cancelled'): void
     {
         $number = (string) $f->order()->value('number');
         foreach (Delivery::where('order_fulfillment_id', $f->id)->whereIn('status', [DS::Pending->value, DS::Assigned->value, DS::Accepted->value])->lockForUpdate()->get() as $d) {
             $driverId = $d->driver_id;
             $from = $d->status;
-            $this->transition($d, DS::Cancelled, $actor, $actor ? 'staff' : 'system', 'order cancelled'.($reason !== '' ? ': '.$reason : ''), system: $actor === null);
+            $this->transition($d, DS::Cancelled, $actor, $actor ? 'staff' : 'system', $why.($reason !== '' ? ': '.$reason : ''), system: $actor === null);
             $this->audit->log('delivery.cancelled', $d, ['status' => $from->value, 'driver_id' => $driverId], ['status' => DS::Cancelled->value],
-                ['reason' => 'fulfillment_cancelled', 'detail' => $reason, 'order' => $number], branchId: $d->branch_id, actor: $actor);
+                ['reason' => $code, 'detail' => $reason, 'order' => $number], branchId: $d->branch_id, actor: $actor);
             $this->tellDriverCancelled($driverId, $number);
             if ($d->mode === 'provider' && $d->provider_reference) {
                 $id = $d->id;

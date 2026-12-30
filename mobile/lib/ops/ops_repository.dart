@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:albahar_customer/core/models/paginated.dart';
 import 'package:albahar_customer/core/network/api_client.dart';
 import 'package:albahar_customer/core/network/api_exception.dart';
 import 'package:albahar_customer/core/network/interceptors.dart';
@@ -11,6 +12,7 @@ import 'package:albahar_customer/ops/ops_account.dart';
 import 'package:albahar_customer/ops/ops_models.dart';
 import 'package:albahar_customer/ops/ops_read_cache.dart';
 import 'package:albahar_customer/ops/ops_staff_models.dart';
+import 'package:albahar_customer/ops/staff/fawran/fawran_payment_models.dart';
 import 'package:albahar_customer/ops/staff/fawran/fawran_transfer_models.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
@@ -566,6 +568,65 @@ class OpsRepository {
   Future<void> rejectFawranTransfer(String id, {required String reason, String? note}) async {
     final text = note?.trim() ?? '';
     await _api.post('/admin/fawran-transfers/$id/reject', data: {'reason': reason, if (text.isNotEmpty) 'note': text});
+  }
+
+  // The payment actions on an order (docs/api/FAWRAN.md, "Staff payment actions on the order"; needs payments.verify_transfer)
+
+  /// One page of the orders that wait for a Fawran payment with no transfer report waiting, oldest first, for the chosen branch or all of
+  /// this person's branches.
+  Future<Paginated<FawranAwaitingOrder>> fawranOrders({String? branchId, int page = 1, int perPage = 50}) =>
+      _api.getPage(
+        '/admin/fawran-orders',
+        FawranAwaitingOrder.fromJson,
+        query: {'branch_id': ?branchId, 'page': page, 'per_page': perPage},
+      );
+
+  /// The order's payment and what this person may do with it (confirm a Fawran payment, switch the method).
+  Future<OrderPayment> orderPayment(String orderId) =>
+      _api.getObject('/admin/orders/$orderId/payment', OrderPayment.fromJson);
+
+  /// "The money is in the bank account": records the Fawran payment on the customer's behalf and confirms it at once. Always sent with the
+  /// person's confirmation that they checked the bank account (`confirm_checked_bank`), which the form asks for. Less than due is refused
+  /// (`fawran_amount_short`), a transfer the customer reported is decided on its own (`fawran_report_waiting`), an order that no longer
+  /// waits for payment is refused (`fawran_order_closed`). Answers the order's payment as it is now.
+  Future<OrderPayment> confirmFawranPayment(
+    String orderId, {
+    required String receivedAmount,
+    String? note,
+    String? bankReference,
+    String? senderName,
+  }) async {
+    final text = note?.trim() ?? '';
+    final reference = bankReference?.trim() ?? '';
+    final sender = senderName?.trim() ?? '';
+    final data = await _api.post(
+      '/admin/orders/$orderId/fawran-payment',
+      data: {
+        'received_amount': receivedAmount,
+        'confirm_checked_bank': true,
+        if (text.isNotEmpty) 'note': text,
+        if (reference.isNotEmpty) 'bank_reference': reference,
+        if (sender.isNotEmpty) 'sender_name': sender,
+      },
+    );
+    return OrderPayment.fromJson(asMap(data));
+  }
+
+  /// Switches how the order pays (`fawran` | `cod` | `pay_at_pickup`). A repeat of the same change answers `changed: false`; a change that
+  /// is not allowed is `409 payment_change_not_allowed` with the reason.
+  Future<PaymentChange> changePaymentMethod(String orderId, {required String method, String? note}) async {
+    final text = note?.trim() ?? '';
+    final body = asMap(
+      await _api.postRaw(
+        '/admin/orders/$orderId/payment-method',
+        data: {'method': method, if (text.isNotEmpty) 'note': text},
+      ),
+    );
+    final meta = asMap(body['meta']);
+    return PaymentChange(
+      payment: OrderPayment.fromJson(asMap(body['data'] is Map ? body['data'] : body)),
+      changed: asBoolOrNull(meta['changed']) ?? true,
+    );
   }
 
   // Missing items found while preparing (see docs/api/ORDER_ADJUSTMENTS.md)

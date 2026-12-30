@@ -178,10 +178,16 @@ it('writes the cash note in Arabic when the app asks in Arabic', function () {
 
 it('says nothing is to be collected for an order that is already paid, or whose part has no cash left', function () {
     $x = contextJob();
-    $x->order->update(['payment_method' => 'sadad']);
+    $x->order->update(['payment_method' => 'sadad', 'payment_status' => 'paid']);
     DB::table('deliveries')->where('id', $x->delivery->id)->update(['cod_amount' => '0.00']);
 
-    expect(theJob($x)['payment_note'])->toBe('Already paid online. Nothing to collect.')->and(theJob($x)['cod']['due'])->toBeFalse();
+    expect(theJob($x)['payment_note'])->toBe('Already paid online. Nothing to collect.')->and(theJob($x)['cod']['due'])->toBeFalse()
+        ->and(theJob($x)['payment_pending'])->toBeFalse();
+
+    // Switched to Fawran by the branch while on its way and not paid yet: the driver knows not to hand it over and to collect nothing.
+    $x->order->update(['payment_method' => 'fawran', 'payment_status' => 'pending']);
+    expect(theJob($x)['payment_note'])->toBe('Not paid yet (Fawran transfer). Do not hand it over until the branch confirms the payment. Collect no cash.')
+        ->and(theJob($x)['payment_pending'])->toBeTrue()->and(theJob($x)['cod']['due'])->toBeFalse();
 
     $x->order->update(['payment_method' => 'cod']);
     expect(theJob($x)['payment_note'])->toBe('Nothing to collect at the door.');

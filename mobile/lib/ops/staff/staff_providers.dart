@@ -14,11 +14,13 @@ import 'package:albahar_customer/ops/ops_live.dart';
 import 'package:albahar_customer/ops/ops_models.dart';
 import 'package:albahar_customer/ops/ops_repository.dart';
 import 'package:albahar_customer/ops/ops_staff_models.dart';
+import 'package:albahar_customer/ops/staff/fawran/fawran_payment_models.dart';
 import 'package:albahar_customer/ops/staff/fawran/fawran_transfer_models.dart';
 import 'package:albahar_customer/ops/staff/staff_groups.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 // ── What this phone remembers: the branch a manager of several chose, and the chime ───────────────────────────────────────────
 
@@ -128,7 +130,8 @@ class StaffTicker extends Notifier<DateTime> {
       ref
         ..invalidate(staffAttentionProvider)
         // Fawran reports send no real-time message to the branch: the lists are read again with the attention list.
-        ..invalidate(staffFawranProvider);
+        ..invalidate(staffFawranProvider)
+        ..invalidate(staffFawranOrdersProvider);
     }
     if (_ticks % 10 == 0) {
       for (final s in [...kStaffStages, kPickupLane]) {
@@ -379,7 +382,8 @@ class StaffLive extends Notifier<StaffLiveState> {
     }
     ref
       ..invalidate(staffAttentionProvider)
-      ..invalidate(staffFawranProvider);
+      ..invalidate(staffFawranProvider)
+      ..invalidate(staffFawranOrdersProvider);
     // Drivers change with assignments, reconnects and polls; a plain "an order moved" message does not need the driver list again.
     if (reason != LiveResync.event) ref.invalidate(staffDriversProvider);
   }
@@ -599,15 +603,21 @@ bool staffMay(String key, {required List<String> perms, StaffOverview? overview}
     overview?.allows(key) ?? hasPermission(perms, key);
 
 /// Reads everything of the branch again (the refresh button, and after every step): the counts, every list, the needs-attention list, the drivers.
-void refreshStaff(WidgetRef ref, {bool drivers = true}) {
-  ref.invalidate(staffOverviewProvider);
+void refreshStaff(WidgetRef ref, {bool drivers = true}) => _refreshStaffWith(ref.invalidate, drivers: drivers);
+
+/// [refreshStaff] from the app's provider container, for a flow that can outlive the card that opened it.
+void refreshStaffIn(ProviderContainer container, {bool drivers = true}) =>
+    _refreshStaffWith(container.invalidate, drivers: drivers);
+
+void _refreshStaffWith(void Function(ProviderOrFamily provider) invalidate, {required bool drivers}) {
+  invalidate(staffOverviewProvider);
   for (final s in [...kStaffStages, kPickupLane]) {
-    ref.invalidate(staffQueueProvider(s));
+    invalidate(staffQueueProvider(s));
   }
-  ref
-    ..invalidate(staffAttentionProvider)
-    ..invalidate(staffFawranProvider);
-  if (drivers) ref.invalidate(staffDriversProvider);
+  invalidate(staffAttentionProvider);
+  invalidate(staffFawranProvider);
+  invalidate(staffFawranOrdersProvider);
+  if (drivers) invalidate(staffDriversProvider);
 }
 
 /// Whether a parcel can still be corrected ("Missing an item?"), read from the server when its window opens. The window hides the
@@ -652,3 +662,48 @@ final staffFawranWaitingProvider = Provider.autoDispose<int?>((ref) {
   if (!ref.watch(staffCanVerifyFawranProvider)) return null;
   return ref.watch(staffFawranProvider(FawranTransferStatus.submitted)).value?.length;
 });
+
+/// How many pages of the orders awaiting a Fawran payment are open ("Load more" opens the next one).
+final staffFawranOrdersDepthProvider = NotifierProvider.autoDispose<StaffLaneDepth, int>(
+  () => StaffLaneDepth('fawran-orders'),
+);
+
+/// The orders that wait for a Fawran payment with no transfer report waiting, for the branch on screen (all of this person's branches until
+/// it is known), oldest first. Every open page is read again, so the list never shrinks under a finger.
+final staffFawranOrdersProvider = FutureProvider.autoDispose<List<FawranAwaitingOrder>>((ref) async {
+  final repo = ref.watch(opsRepositoryProvider);
+  final branch = ref.watch(staffBranchIdProvider);
+  final depth = ref.watch(staffFawranOrdersDepthProvider);
+  final rows = <FawranAwaitingOrder>[];
+  final seen = <String>{};
+  var more = false;
+  var total = 0;
+  for (var page = 1; page <= depth; page++) {
+    final read = await repo.fawranOrders(branchId: branch, page: page, perPage: kStaffPageSize);
+    // An order that slid onto the next page while the list was read is shown once.
+    rows.addAll(read.items.where((o) => seen.add(o.id)));
+    more = read.hasMore;
+    total = read.total;
+    if (!more) break;
+  }
+  return FawranOrderRows(rows, hasMore: more, total: total);
+});
+
+/// Whether more pages of the orders awaiting payment exist, and how many there are in all, from the last read.
+({bool more, int? total}) fawranOrdersPaging(AsyncValue<List<FawranAwaitingOrder>> read) {
+  final rows = read.value;
+  return rows is FawranOrderRows ? (more: rows.hasMore, total: rows.total) : (more: false, total: rows?.length);
+}
+
+/// An order's payment and what this person may do with it (confirm a Fawran payment, switch the method), read when its payment window
+/// opens.
+final staffOrderPaymentProvider = FutureProvider.autoDispose.family<OrderPayment, String>(
+  (ref, orderId) => ref.watch(opsRepositoryProvider).orderPayment(orderId),
+);
+
+/// Reads again everything a payment action changes: the order's payment, the orders awaiting payment, the transfer lists, the branch's
+/// queue and counts. From the container, because the card that opened the action may be gone by the time it ends.
+void refreshStaffPayments(ProviderContainer container, {required String orderId}) {
+  refreshStaffIn(container, drivers: false);
+  container.invalidate(staffOrderPaymentProvider(orderId));
+}

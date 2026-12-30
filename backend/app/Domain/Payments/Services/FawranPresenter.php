@@ -38,7 +38,8 @@ final class FawranPresenter
         return [
             'id' => $t->id,
             'status' => $t->status,
-            // customer (the app or the web store) | statement (finance found the money in the bank statement and recorded the report: no receipt).
+            // customer (the app or the web store) | statement (finance found the money in the bank statement and recorded the report: no receipt)
+            // | staff (the branch or an admin checked the bank account and confirmed it from the order itself: no receipt).
             'source' => $t->source,
             'attempt' => $t->payment?->attempt,
             'order' => $o === null ? null : ['id' => $o->id, 'number' => $o->number, 'customer_name' => $o->customer_name, 'customer_phone' => $o->customer_phone,

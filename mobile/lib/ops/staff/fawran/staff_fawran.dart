@@ -17,6 +17,7 @@ import 'package:albahar_customer/ops/ops_widgets.dart';
 import 'package:albahar_customer/ops/slide_to_confirm.dart';
 import 'package:albahar_customer/ops/staff/fawran/fawran_staff_strings.dart';
 import 'package:albahar_customer/ops/staff/fawran/fawran_transfer_models.dart';
+import 'package:albahar_customer/ops/staff/fawran/staff_fawran_payment.dart';
 import 'package:albahar_customer/ops/staff/staff_errors.dart';
 import 'package:albahar_customer/ops/staff/staff_offline.dart';
 import 'package:albahar_customer/ops/staff/staff_providers.dart';
@@ -89,8 +90,9 @@ class StaffFawranPill extends ConsumerWidget {
 Future<void> openStaffFawran(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StaffFawranScreen()));
 
-/// The Fawran transfers of the branch in three lists: to check (oldest first, with how long each has waited), confirmed, not confirmed.
-/// Each report opens its page: the amounts, the sender, the receipt, and "Confirm payment" / "Reject transfer".
+/// The Fawran payments of the branch in four lists: transfers to check (oldest first, with how long each has waited), orders awaiting
+/// payment (no transfer reported yet: confirm the payment or switch to cash), confirmed, not confirmed. Each report opens its page: the
+/// amounts, the sender, the receipt, and "Confirm payment" / "Reject transfer".
 class StaffFawranScreen extends ConsumerWidget {
   const StaffFawranScreen({super.key});
 
@@ -98,10 +100,12 @@ class StaffFawranScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = OpsStrings.of(context);
     final waiting = ref.watch(staffFawranWaitingProvider);
+    final awaiting = fawranOrdersPaging(ref.watch(staffFawranOrdersProvider)).total;
     // The ages move on with the staff clock, which also reads the lists again every two minutes.
     ref.watch(staffTickProvider);
+    String counted(String label, int? n) => n == null || n == 0 ? label : '$label ($n)';
     return DefaultTabController(
-      length: FawranTransferStatus.values.length,
+      length: FawranTransferStatus.values.length + 1,
       child: Scaffold(
         appBar: AppBar(
           title: Text(t.fawranTransfers),
@@ -109,22 +113,31 @@ class StaffFawranScreen extends ConsumerWidget {
             IconButton(
               tooltip: t.refresh,
               icon: const Icon(Icons.refresh_rounded),
-              onPressed: () => ref.invalidate(staffFawranProvider),
+              onPressed: () => ref
+                ..invalidate(staffFawranProvider)
+                ..invalidate(staffFawranOrdersProvider),
             ),
           ],
           bottom: TabBar(
-            isScrollable: false,
+            // Four lists do not fit side by side on a phone in every language: the bar scrolls, starting at the first.
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
-              Tab(
-                key: const ValueKey('fawran-tab-submitted'),
-                text: waiting == null || waiting == 0 ? t.fawranTabWaiting : '${t.fawranTabWaiting} ($waiting)',
-              ),
+              Tab(key: const ValueKey('fawran-tab-submitted'), text: counted(t.fawranTabWaiting, waiting)),
+              Tab(key: const ValueKey('fawran-tab-awaiting'), text: counted(t.fawranTabAwaiting, awaiting)),
               Tab(key: const ValueKey('fawran-tab-verified'), text: t.fawranTabVerified),
               Tab(key: const ValueKey('fawran-tab-rejected'), text: t.fawranTabRejected),
             ],
           ),
         ),
-        body: TabBarView(children: [for (final s in FawranTransferStatus.values) _TransferList(status: s)]),
+        body: const TabBarView(
+          children: [
+            _TransferList(status: FawranTransferStatus.submitted),
+            FawranAwaitingList(),
+            _TransferList(status: FawranTransferStatus.verified),
+            _TransferList(status: FawranTransferStatus.rejected),
+          ],
+        ),
       ),
     );
   }
@@ -285,8 +298,8 @@ class FawranTransferCard extends StatelessWidget {
             runSpacing: AppSpace.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              _Amount(label: t.fawranExpected, amount: tr.expectedAmount),
-              _Amount(label: t.fawranReported, amount: tr.reportedAmount, strong: true),
+              FawranAmountText(label: t.fawranExpected, amount: tr.expectedAmount),
+              FawranAmountText(label: t.fawranReported, amount: tr.reportedAmount, strong: true),
               FawranMatchChip(transfer: tr),
             ],
           ),
@@ -310,8 +323,9 @@ class FawranTransferCard extends StatelessWidget {
   }
 }
 
-class _Amount extends StatelessWidget {
-  const _Amount({required this.label, required this.amount, this.strong = false});
+/// A small label over an amount ("Order total" / "QAR 39.00"); [strong] for the one that matters most.
+class FawranAmountText extends StatelessWidget {
+  const FawranAmountText({super.key, required this.label, required this.amount, this.strong = false});
   final String label;
   final String? amount;
   final bool strong;
@@ -448,10 +462,10 @@ class _StaffFawranDetailScreenState extends ConsumerState<StaffFawranDetailScree
                   Row(
                     children: [
                       Expanded(
-                        child: _Amount(label: t.fawranExpected, amount: tr.expectedAmount),
+                        child: FawranAmountText(label: t.fawranExpected, amount: tr.expectedAmount),
                       ),
                       Expanded(
-                        child: _Amount(label: t.fawranReported, amount: tr.reportedAmount, strong: true),
+                        child: FawranAmountText(label: t.fawranReported, amount: tr.reportedAmount, strong: true),
                       ),
                     ],
                   ),
@@ -921,31 +935,18 @@ class _FawranVerifyFormState extends ConsumerState<FawranVerifyForm> {
           Row(
             children: [
               Expanded(
-                child: _Amount(label: t.fawranExpected, amount: expected, strong: true),
+                child: FawranAmountText(label: t.fawranExpected, amount: expected, strong: true),
               ),
               Expanded(
-                child: _Amount(label: t.fawranReported, amount: widget.transfer.reportedAmount),
+                child: FawranAmountText(label: t.fawranReported, amount: widget.transfer.reportedAmount),
               ),
             ],
           ),
           const Gap(AppSpace.md),
-          Material(
-            color: _checked ? p.success.withValues(alpha: 0.1) : p.surfaceMuted,
-            borderRadius: AppRadius.inputAll,
-            child: CheckboxListTile(
-              key: const ValueKey('fawran-checked-bank'),
-              value: _checked,
-              onChanged: _busy
-                  ? null
-                  : (v) {
-                      Haptics.tap();
-                      setState(() => _checked = v ?? false);
-                    },
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(t.fawranCheckedBank, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-              subtitle: _checked ? null : Text(t.fawranCheckedBankNeeded),
-              shape: const RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
-            ),
+          FawranCheckedBankBox(
+            key: const ValueKey('fawran-checked-bank'),
+            checked: _checked,
+            onChanged: _busy ? null : (v) => setState(() => _checked = v),
           ),
           const Gap(AppSpace.md),
           TextField(
@@ -976,6 +977,40 @@ class _FawranVerifyFormState extends ConsumerState<FawranVerifyForm> {
             decoration: InputDecoration(labelText: t.fawranNoteOptional),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "I checked the bank account and the money arrived": the safety catch of every confirmation of a Fawran payment (nothing can be sent
+/// before it is ticked). Tinted green once ticked; until then it says when to tick it.
+class FawranCheckedBankBox extends StatelessWidget {
+  const FawranCheckedBankBox({super.key, required this.checked, required this.onChanged});
+  final bool checked;
+
+  /// Null while the form is sending.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = OpsStrings.of(context);
+    final p = context.palette;
+    final change = onChanged;
+    return Material(
+      color: checked ? p.success.withValues(alpha: 0.1) : p.surfaceMuted,
+      borderRadius: AppRadius.inputAll,
+      child: CheckboxListTile(
+        value: checked,
+        onChanged: change == null
+            ? null
+            : (v) {
+                Haptics.tap();
+                change(v ?? false);
+              },
+        controlAffinity: ListTileControlAffinity.leading,
+        title: Text(t.fawranCheckedBank, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+        subtitle: checked ? null : Text(t.fawranCheckedBankNeeded),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
       ),
     );
   }

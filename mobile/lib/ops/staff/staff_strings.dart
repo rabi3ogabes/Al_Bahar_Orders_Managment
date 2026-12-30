@@ -392,11 +392,27 @@ extension StaffStrings on OpsStrings {
         'A colleague already decided this transfer. The list was refreshed.',
         'قرّر زميل بشأن هذا التحويل بالفعل. تم تحديث القائمة.',
       ),
+      'fawran_order_closed' => _s(
+        'This order no longer waits for payment (it was cancelled or paid meanwhile), so nothing was recorded.',
+        'هذا الطلب لم يعد بانتظار الدفع (أُلغي أو دُفع في الأثناء)، فلم يُسجَّل شيء.',
+      ),
+      'fawran_report_waiting' => _s(
+        'The customer already reported a transfer for this order. Check it in the "To check" list.',
+        'أبلغ العميل بالفعل عن تحويل لهذا الطلب. راجعه في قائمة «للتحقق».',
+      ),
+      'payment_change_not_allowed' =>
+        _reasonLabel(error) ?? _s('The payment method cannot be changed now.', 'لا يمكن تغيير طريقة الدفع الآن.'),
       _ when error.kind == ApiErrorKind.notFound => _s(
         'This order was not found. It may have been removed. Pull down to refresh.',
         'لم يُعثر على هذا الطلب. ربما أُزيل. اسحب للأسفل للتحديث.',
       ),
       _ => null,
     };
+  }
+
+  /// The server's words for why it refused (`context.reason_label`, in the app's language), when it sent them.
+  static String? _reasonLabel(ApiException error) {
+    final label = error.context['reason_label']?.toString().trim();
+    return label == null || label.isEmpty ? null : label;
   }
 }

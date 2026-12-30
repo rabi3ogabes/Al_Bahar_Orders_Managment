@@ -160,9 +160,12 @@ final class DriverJobPresenter
             // the delivery can be confirmed before he answers (Settings > Checkout & fees).
             'assembly' => ($assembly = AssemblyFacts::state($d->fulfillment)) === null ? null : $assembly + ['required' => $this->followUps->assemblyAnswerRequired()],
             'cod' => ['due' => $cod, 'amount' => Money::of($d->cod_amount)->toDecimal(), 'currency' => 'QAR'],
+            // A prepaid order not paid yet (a Fawran order the branch switched while it was on its way): the goods wait for the confirmed payment.
+            'payment_pending' => $o->awaitsPrepayment(),
             'payment_note' => match (true) {
                 $cod => __('driver_day.payment.cash', ['amount' => Money::of($d->cod_amount)->format()]),
                 $o->payment_method === 'cod' => __('driver_day.payment.nothing'),
+                $o->awaitsPrepayment() => __('driver_day.payment.awaiting'),
                 default => __('driver_day.payment.paid'),
             },
         ];

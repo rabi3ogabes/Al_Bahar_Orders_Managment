@@ -27,6 +27,8 @@ return [
     'order.fawran_verified.body' => 'استلمنا تحويل فوران بمبلغ {{total}} لطلبكم من البحار رقم {{order_number}}. تم تأكيد طلبكم ونعمل على تجهيزه، شكرًا لكم.',
     'order.fawran_rejected.title' => 'لم يتم تأكيد التحويل',
     'order.fawran_rejected.body' => 'لم نتمكن من تأكيد تحويل فوران للطلب {{order_number}}: {{reason}}. تفضّلوا بالإبلاغ عنه مجددًا أو اختيار طريقة دفع أخرى قبل {{until}}.',
+    'order.payment_method_changed.title' => 'تم تحديث طريقة الدفع',
+    'order.payment_method_changed.body' => 'أصبحت طريقة الدفع لطلبكم من البحار رقم {{order_number}}: {{method}} ({{total}}). {{detail}}',
     'payment.fawran_reminder.title' => 'أرسلوا تحويل فوران',
     'payment.fawran_reminder.body' => 'مرحباً {{name}}، طلبكم من البحار رقم {{order_number}} بانتظار تحويل فوران بمبلغ {{total}}. يرجى إرساله والإبلاغ عنه خلال {{minutes_left}} دقيقة، وإلا سيُلغى الطلب.',
     'refund.processed.title' => 'تمت معالجة الاسترداد',

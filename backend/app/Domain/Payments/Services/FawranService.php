@@ -101,6 +101,8 @@ final class FawranService
         return match (true) {
             $order->payment_status->isSettled() => 'verified',
             $latest?->status === FawranTransfer::SUBMITTED => 'awaiting_verification',
+            // Switched from cash by staff while it was being prepared: it still waits for the transfer (staff confirm it), it has not run out.
+            $order->status !== OrderStatus::PendingPayment && $this->awaitsPayment($order) => 'awaiting_transfer',
             $order->status !== OrderStatus::PendingPayment || ($order->payment_due_at?->isPast() ?? false) => 'expired',
             $latest?->status === FawranTransfer::REJECTED => 'rejected',
             default => 'awaiting_transfer',
@@ -350,25 +352,58 @@ final class FawranService
      */
     public function recordFromStatement(Order $order, User $staff, array $data, string $received, ?string $note = null, ?Closure $within = null): FawranTransfer
     {
+        return $this->recordAndSettle($order, $staff, $data, $received, $note, $within, FawranTransfer::SOURCE_STATEMENT);
+    }
+
+    /**
+     * The branch or an admin checked the bank account and the money is there (docs/api/FAWRAN.md, "Staff payment actions on the order"): the payment is
+     * recorded on the customer's behalf (`source` staff, no receipt) and confirmed, whether or not the customer reported the transfer, with the same rules
+     * and locks as {@see self::recordFromStatement()}. It also works for an order staff switched from cash to Fawran while it was being prepared: the order
+     * is then paid and carries on where it is. A report the customer sent that still waits is the one to decide: `fawran_report_waiting` (409).
+     *
+     * @param  array{sender_name?: ?string, sender_account_hint?: ?string, sender_bank?: ?string, bank_reference?: ?string, sent_at?: ?CarbonImmutable}  $data
+     *
+     * @throws DomainException fawran_amount_short (422), fawran_order_closed | fawran_report_waiting (409), branch_forbidden (403)
+     */
+    public function confirmOnOrder(Order $order, User $staff, string $received, array $data = [], ?string $note = null): FawranTransfer
+    {
+        return $this->recordAndSettle($order, $staff, $data, $received, $note, null, FawranTransfer::SOURCE_STAFF);
+    }
+
+    /**
+     * The order waits for its Fawran payment: paid by Fawran, nothing settled, and either waiting for payment or (switched from cash by staff) already
+     * being prepared or on its way. A cancelled, finished or returned order never does.
+     */
+    public function awaitsPayment(Order $order): bool
+    {
+        return $order->payment_method === self::METHOD && ! $order->payment_status->isSettled()
+            && in_array($order->status, [OrderStatus::PendingPayment, OrderStatus::Confirmed, OrderStatus::Processing, OrderStatus::ReadyForPickup, OrderStatus::OutForDelivery], true);
+    }
+
+    /** @param  (Closure(FawranTransfer): void)|null  $within */
+    private function recordAndSettle(Order $order, User $staff, array $data, string $received, ?string $note, ?Closure $within, string $source): FawranTransfer
+    {
         $got = $this->money($received, 'received_amount');
         $note = $this->plain($note, 500);
         $raise = [];
 
-        $result = DB::transaction(function () use ($order, $staff, $data, $got, $note, $within, &$raise) {
+        $result = DB::transaction(function () use ($order, $staff, $data, $got, $note, $within, $source, &$raise) {
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
             $branchId = $order->fulfillments()->orderBy('number')->value('branch_id');
             if (! $this->scope($staff)->contains($branchId)) {
                 throw DomainException::make('branch_forbidden', 403);
             }
-            if ($order->payment_method !== self::METHOD || $order->status !== OrderStatus::PendingPayment || $order->payment_status->isSettled()) {
+            if (! $this->awaitsPayment($order)) {
                 throw DomainException::make('fawran_order_closed', 409);
             }
             $payment = Payment::where('order_id', $order->id)->orderByDesc('attempt')->lockForUpdate()->first();
             if ($payment === null || $payment->method !== self::METHOD) {
                 throw DomainException::make('fawran_order_closed', 409);
             }
-            if (FawranTransfer::where('order_id', $order->id)->where('status', FawranTransfer::SUBMITTED)->exists()) {
-                throw DomainException::make('fawran_report_not_allowed', 409);
+            if ($waiting = FawranTransfer::where('order_id', $order->id)->where('status', FawranTransfer::SUBMITTED)->value('id')) {
+                throw $source === FawranTransfer::SOURCE_STAFF
+                    ? DomainException::make('fawran_report_waiting', 409, ['transfer_id' => $waiting])
+                    : DomainException::make('fawran_report_not_allowed', 409);
             }
             if ($payment->status === PS::Failed) {
                 // The customer's last report was turned down: this one is a new attempt, as when the customer reports again.
@@ -389,13 +424,13 @@ final class FawranService
                 'expected_amount' => $expected->toDecimal(), 'reported_amount' => $got->toDecimal(),
                 'sender_name' => $sender, 'sender_account_hint' => substr($hint, -4), 'sender_bank' => $this->plain(isset($data['sender_bank']) ? (string) $data['sender_bank'] : null, 60),
                 'bank_reference' => $ref !== null ? strtoupper($ref) : null, 'sent_at' => $data['sent_at'] ?? null,
-                'status' => FawranTransfer::SUBMITTED, 'source' => FawranTransfer::SOURCE_STATEMENT,
+                'status' => FawranTransfer::SUBMITTED, 'source' => $source,
             ]);
-            // Staff steps: the customer's timeline shows the payment itself, not how finance found it.
+            // Staff steps: the customer's timeline shows the payment itself, not how the team found it.
             $this->payments->setStatus($payment, PS::Processing, 'fawran_recorded', visible: false);
-            app(OrderService::class)->history($order, null, 'fawran', null, 'fawran_recorded', $staff, null, ['transfer_id' => $t->id, 'source' => FawranTransfer::SOURCE_STATEMENT], visible: false);
+            app(OrderService::class)->history($order, null, 'fawran', null, 'fawran_recorded', $staff, null, ['transfer_id' => $t->id, 'source' => $source], visible: false);
             $this->audit->log('payment.fawran_recorded', $t, [], [
-                'source' => FawranTransfer::SOURCE_STATEMENT, 'order' => $order->number, 'received_amount' => $got->toDecimal(), 'expected_amount' => $expected->toDecimal(),
+                'source' => $source, 'order' => $order->number, 'received_amount' => $got->toDecimal(), 'expected_amount' => $expected->toDecimal(),
                 'attempt' => $payment->attempt, 'bank_reference' => $t->bank_reference,
             ], ['note' => $note], branchId: $branchId, actor: $staff);
             $raise = $this->settle($order, $payment, $t, $staff, $got, $note);
@@ -430,7 +465,7 @@ final class FawranService
         $t->forceFill(['status' => FawranTransfer::VERIFIED, 'received_amount' => $got->toDecimal(), 'reviewed_by' => $staff->id, 'reviewed_at' => now(),
             'review_note' => $note, 'lock_version' => $t->lock_version + 1])->save();
         $facts = ['transfer_id' => $t->id, 'bank_reference' => $t->bank_reference, 'received' => $got->toDecimal(), 'verified_by' => $staff->id, 'at' => now()->toIso8601String()]
-            + ($t->source === FawranTransfer::SOURCE_STATEMENT ? ['source' => FawranTransfer::SOURCE_STATEMENT] : []);
+            + ($t->source !== FawranTransfer::SOURCE_CUSTOMER ? ['source' => $t->source] : []);
         $payment->forceFill(['metadata' => array_merge($payment->metadata ?? [], ['fawran' => $facts]
             + ($over->isPositive() ? ['fawran_overpaid' => ['expected' => $expected->toDecimal(), 'received' => $got->toDecimal(), 'difference' => $over->toDecimal()]] : []))]);
         $this->ledger($payment, 'capture', 'paid', $t, $got->toDecimal(), ['expected' => $expected->toDecimal(), 'note' => $note]);
@@ -744,8 +779,8 @@ final class FawranService
         }
     }
 
-    /** Holds the order's stock: with no end while a report waits ($until null), or until the new time to report after a rejection. */
-    private function holdStock(Order $order, ?CarbonImmutable $until): void
+    /** Holds the order's stock: with no end while a report waits ($until null), or until the new time to pay (after a rejection, or a switch to Fawran). */
+    public function holdStock(Order $order, ?CarbonImmutable $until): void
     {
         StockReservation::where('reference_type', 'order_item')->whereIn('reference_id', $order->items()->pluck('id'))
             ->where('status', 'active')->update(['expires_at' => $until]);

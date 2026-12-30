@@ -117,6 +117,15 @@ Route::controller(V1\Admin\FawranTransferController::class)->prefix('fawran-tran
     Route::get('{transfer}/receipt', 'receipt')->middleware('signed')->name('receipt');
 });
 
+// The team's payment actions on an order: confirm a Fawran payment from the order, change the way of paying (Fawran <-> cash), and the orders waiting
+// for a Fawran payment (docs/api/FAWRAN.md, "Staff payment actions on the order"). Branch-scoped in the controller.
+Route::controller(V1\Admin\OrderPaymentController::class)->middleware('permission:payments.verify_transfer')->group(function () {
+    Route::get('fawran-orders', 'awaiting')->name('fawran-orders.index');
+    Route::get('orders/{order}/payment', 'show')->name('orders.payment.show');
+    Route::post('orders/{order}/fawran-payment', 'confirmFawran')->middleware('throttle:60,1')->name('orders.payment.fawran');
+    Route::post('orders/{order}/payment-method', 'changeMethod')->middleware('throttle:60,1')->name('orders.payment.method');
+});
+
 Route::controller(V1\Admin\ReportAdminController::class)->group(function () {
     Route::get('reports/{report}', 'run')->middleware('permission:reports.view')->name('reports.run');
     Route::post('exports', 'export')->middleware(['permission:reports.export', 'throttle:exports'])->name('exports.store');

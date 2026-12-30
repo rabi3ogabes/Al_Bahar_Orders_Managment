@@ -6,6 +6,7 @@ use App\Domain\Payments\Models\FawranTransfer;
 use App\Domain\Payments\Services\FawranPresenter;
 use App\Domain\Payments\Services\FawranService;
 use App\Domain\Payments\Services\FawranSettings;
+use App\Domain\Payments\Services\OrderPaymentPresenter;
 use App\Domain\Settings\Services\Settings;
 use App\Livewire\Admin\Concerns\WithAdminTable;
 use App\Support\BusinessTime;
@@ -26,7 +27,7 @@ class FawranTransferIndex extends Component
 {
     use WithAdminTable;
 
-    public const TABS = ['waiting', 'verified', 'rejected', 'settings'];
+    public const TABS = ['waiting', 'awaiting', 'verified', 'rejected', 'settings'];
 
     #[Url(except: 'waiting')]
     public string $tab = 'waiting';
@@ -202,12 +203,12 @@ class FawranTransferIndex extends Component
 
     // ── View ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    public function render(FawranService $fawran, FawranPresenter $presenter, FawranSettings $settings)
+    public function render(FawranService $fawran, FawranPresenter $presenter, FawranSettings $settings, OrderPaymentPresenter $payments)
     {
         $mayVerify = $this->mayVerify();
         $rows = [];
         $page = null;
-        $counts = ['waiting' => 0, 'late' => 0, 'verified_today' => 0];
+        $counts = ['waiting' => 0, 'late' => 0, 'verified_today' => 0, 'awaiting' => 0];
         if ($mayVerify) {
             $scope = $this->branchScope(FawranService::PERMISSION);
             $base = fn () => tap(FawranTransfer::query(), fn ($q) => $scope->apply($q->getQuery(), 'branch_id'));
@@ -216,7 +217,13 @@ class FawranTransferIndex extends Component
                 'late' => $base()->where('status', FawranTransfer::SUBMITTED)->where('created_at', '<=', now()->subMinutes($settings->staffAlertMinutes()))->count(),
                 'verified_today' => $base()->where('status', FawranTransfer::VERIFIED)->where('reviewed_at', '>=', BusinessTime::local(now())?->startOfDay()->utc())->count(),
             ];
-            if ($this->tab !== 'settings') {
+            // Fawran orders with no transfer reported yet (docs/api/FAWRAN.md, "Staff payment actions on the order"): confirm or switch from the order.
+            $awaitingQuery = $payments->awaitingQuery(auth()->user(), $this->branch ?: null);
+            $counts['awaiting'] = (clone $awaitingQuery)->count();
+            if ($this->tab === 'awaiting') {
+                $page = $awaitingQuery->with('fulfillments:id,order_id,branch_id,number')->paginate($this->perPage);
+                $rows = $payments->awaitingRows($page->getCollection());
+            } elseif ($this->tab !== 'settings') {
                 $status = ['waiting' => FawranTransfer::SUBMITTED, 'verified' => FawranTransfer::VERIFIED, 'rejected' => FawranTransfer::REJECTED][$this->tab];
                 $q = $base()->with(['order', 'branch', 'payment:id,attempt', 'reviewer:id,name'])->where('status', $status)
                     ->when($this->focus !== '' && Str::isUuid($this->focus), fn ($x) => $x->orderByRaw('CASE WHEN id = ? THEN 0 ELSE 1 END', [$this->focus]))

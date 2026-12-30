@@ -16,6 +16,7 @@ return [
         'cash' => 'Collect :amount in cash at the door.',
         'nothing' => 'Nothing to collect at the door.',
         'paid' => 'Already paid online. Nothing to collect.',
+        'awaiting' => 'Not paid yet (Fawran transfer). Do not hand it over until the branch confirms the payment. Collect no cash.',
     ],
 
     // Why a driver handed a job back, as the branch reads it ("Omar cannot take it (:reason)").

@@ -55,10 +55,13 @@ class FawranTransfer extends Model
 
     public const STATUSES = [self::SUBMITTED, self::VERIFIED, self::REJECTED];
 
-    /** Who wrote the report: the customer (app or web store), or finance from the bank statement (docs/api/FAWRAN.md, "Bank statement matching"). */
+    /** Who wrote the report: the customer (app or web store), finance from the bank statement (docs/api/FAWRAN.md, "Bank statement matching"), or the
+     *  branch / an admin from the order itself after checking the bank account ("Staff payment actions on the order"). */
     public const SOURCE_CUSTOMER = 'customer';
 
     public const SOURCE_STATEMENT = 'statement';
+
+    public const SOURCE_STAFF = 'staff';
 
     /** Why staff could not confirm a transfer: the customer sees the reason (in their language) and may report again. */
     public const REJECT_REASONS = ['not_received', 'wrong_amount', 'wrong_reference', 'unreadable_receipt', 'other'];
