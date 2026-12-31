@@ -41,6 +41,19 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         resValue("string", "app_link_host", "albahar.qa")
+
+        // Plugins' own native libraries (the barcode scanner's alone is 3-6 MB per CPU type) are packed for every CPU type
+        // unless filtered. Keep only the ones Flutter is building for (--target-platform), so the 64-bit APK carries no
+        // 32-bit or x86 copies and the 32-bit APK no 64-bit ones. Without --target-platform nothing changes.
+        val abiOf = mapOf(
+            "android-arm" to "armeabi-v7a", "android-arm64" to "arm64-v8a",
+            "android-x64" to "x86_64", "android-x86" to "x86",
+        )
+        val abis = (project.findProperty("target-platform") as String?)
+            ?.split(",")?.mapNotNull { abiOf[it.trim()] }.orEmpty()
+        if (abis.isNotEmpty()) {
+            ndk { abiFilters.addAll(abis) }
+        }
     }
 
     // Three apps from one codebase: customer, driver and branch staff (each with its own id, name and icon),
