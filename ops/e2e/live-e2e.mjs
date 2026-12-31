@@ -417,6 +417,43 @@ async function flows(ctx) {
   ctx.audit = audit;
 }
 
+// The branch's order hours as a customer meets them (docs/api/BRANCH_ORDER_RULES.md): what the quote says now, in both languages, and that
+// placing follows it. Places nothing while the branch refuses orders; the customer's cart is put back as it was.
+async function hours(ctx) {
+  const C = ctx.customer.token; const B = ctx.branch_id;
+  const br = (await call('GET', `/api/v1/branches/${B}`, { headers: { 'Accept-Language': 'en' } })).data?.data;
+  log('branch now:', JSON.stringify(br?.opening ?? null));
+  const cart0 = (await call('GET', '/api/v1/cart', { token: C })).data?.data;
+  const keep = (cart0?.items ?? []).map((i) => ({ variant_id: i.variant_id ?? i.variant?.id, quantity: i.quantity })).filter((i) => i.variant_id);
+  const clearCart = async () => {
+    const cur = (await call('GET', '/api/v1/cart', { token: C })).data?.data;
+    for (const i of cur?.items ?? []) await call('DELETE', `/api/v1/cart/items/${i.id}`, { token: C });
+  };
+  await clearCart();
+  for (const v of ctx.variants) {
+    const r = await call('POST', '/api/v1/cart/items', { token: C, json: { variant_id: v, quantity: 1 } });
+    if (r.status === 201 || r.status === 200) break;
+  }
+  const opts = { address_id: ctx.address_id, payment_method: 'cod' };
+  let quote = null;
+  for (const lang of ['en', 'ar']) {
+    const q = await call('POST', '/api/v1/checkout/quote', { token: C, json: opts, headers: { 'Accept-Language': lang } });
+    quote = q.data?.data;
+    const rule = (quote?.errors ?? []).concat(quote?.warnings ?? []).find((e) => ['branch_closed_now', 'preorder_notice', 'branch_daily_limit'].includes(e.code));
+    log(`quote (${lang}): HTTP ${q.status}, can place: ${quote?.can_place_order}, ${rule ? `${rule.code}: ${rule.message}` : 'no order-hours message'}`);
+  }
+  const closed = br?.opening && br.opening.is_open === false;
+  check('the quote follows the branch hours (no order while closed, orders while open)', closed ? quote?.can_place_order === false : quote?.can_place_order !== false,
+    `branch ${closed ? 'closed' : 'open'}, can place ${quote?.can_place_order}`);
+  if (closed && quote?.quote_hash) {
+    const r = await call('POST', '/api/v1/checkout/orders', { token: C, json: { ...opts, quote_hash: quote.quote_hash }, headers: { 'Idempotency-Key': crypto.randomUUID() } });
+    check('placing an order while closed is refused (422) and creates nothing', r.status === 422, `HTTP ${r.status} ${r.data?.code ?? ''}`);
+    if (r.status === 201 || r.status === 200) ctx.orders.push(r.data?.data?.order?.number);
+  }
+  await clearCart();
+  for (const i of keep) await call('POST', '/api/v1/cart/items', { token: C, json: i });
+}
+
 async function speed() {
   const pub = ['/api/v1/health', '/api/v1/home', '/api/v1/categories', '/api/v1/products?per_page=20', '/api/v1/products/search?q=%D9%85', '/api/v1/branches', '/api/v1/delivery-zones', '/'];
   for (const p of pub) for (let i = 0; i < 12; i++) await call('GET', p, { label: `GET ${p.split('?')[0]}` });
@@ -457,6 +494,10 @@ const mode = process.argv[2] ?? 'flows';
 const ctx = { orders: [] };
 try {
   if (mode === 'speed') await speed();
+  else if (mode === 'hours') {
+    Object.assign(ctx, setup(), { minted: true });
+    await hours(ctx);
+  }
   else if (mode === 'cancel') {
     Object.assign(ctx, setup(), { minted: true });
     const ids = php(`echo 'E2E_JSON:', json_encode(DB::table('orders')->whereIn('number', json_decode('${JSON.stringify(process.argv.slice(3))}', true))->pluck('id', 'number'));`);
