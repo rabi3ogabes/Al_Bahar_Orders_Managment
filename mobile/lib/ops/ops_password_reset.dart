@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:albahar_customer/core/l10n/l10n.dart';
 import 'package:albahar_customer/core/network/api_exception.dart';
 import 'package:albahar_customer/core/theme/tokens.dart';
-import 'package:albahar_customer/core/utils/validators.dart';
+import 'package:albahar_customer/core/widgets/otp_code_input.dart';
 import 'package:albahar_customer/ops/ops_account.dart';
 import 'package:albahar_customer/ops/ops_account_screens.dart';
 import 'package:albahar_customer/ops/ops_repository.dart';
@@ -309,28 +309,17 @@ class _OpsPasswordResetScreenState extends ConsumerState<OpsPasswordResetScreen>
           const Gap(AppSpace.xs),
           Text(t.resetCodeSent(phone), textAlign: TextAlign.center, style: context.text.bodyMedium),
           const Gap(AppSpace.md),
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: TextField(
-              key: const ValueKey('reset-code'),
-              controller: _code,
-              enabled: !_busy,
-              autofocus: true,
-              maxLength: 6,
-              textAlign: TextAlign.center,
-              keyboardType: TextInputType.number,
-              autofillHints: const [AutofillHints.oneTimeCode],
-              textInputAction: TextInputAction.done,
-              style: context.text.headlineSmall?.copyWith(letterSpacing: 8),
-              inputFormatters: [const AsciiDigitsFormatter(), FilteringTextInputFormatter.digitsOnly],
-              onChanged: (v) {
-                setState(() => _error = null);
-                // Six digits: checked at once (a pasted or auto-filled code needs no extra tap).
-                if (v.length == 6) unawaited(_verify());
-              },
-              onSubmitted: (_) => unawaited(_verify()),
-              decoration: InputDecoration(labelText: t.resetCodeLabel, counterText: ''),
-            ),
+          OtpCodeInput(
+            key: const ValueKey('reset-code'),
+            controller: _code,
+            label: t.resetCodeLabel,
+            pasteLabel: t.resetPasteCode,
+            pasteEmptyText: t.resetPasteEmpty,
+            onChanged: (_) => setState(() => _error = null),
+            // Six digits: checked at once (a pasted or auto-filled code needs no extra tap).
+            onCompleted: (_) {
+              if (!_busy) unawaited(_verify());
+            },
           ),
           ..._messages(),
           const Gap(AppSpace.lg),

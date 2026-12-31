@@ -27,6 +27,11 @@ extension OpsResetStrings on OpsStrings {
     'إذا كان الرقم \u2066$phone\u2069 لحساب موظف، فسيصلك رمز من 6 أرقام عبر واتساب أو رسالة نصية.',
   );
   String get resetCodeLabel => _r('6-digit code', 'الرمز من 6 أرقام');
+  String get resetPasteCode => _r('Paste code', 'لصق الرمز');
+  String get resetPasteEmpty => _r(
+    'No 6-digit code is copied yet. Copy it from the message, or type it.',
+    'لم يُنسخ رمز من 6 أرقام بعد. انسخه من الرسالة أو اكتبه.',
+  );
   String get resetCheckCode => _r('Check code', 'تحقّق من الرمز');
   String get resetCodeIncomplete => _r('Enter the 6 digits of the code.', 'أدخل أرقام الرمز الستة.');
   String get resetCodeInvalid => _r(

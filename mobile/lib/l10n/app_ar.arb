@@ -77,6 +77,8 @@
   "otpTitle": "تأكيد رقم الجوال",
   "otpSubtitle": "أدخل الرمز المكوّن من 6 أرقام المُرسل إلى {phone}",
   "otpCodeLabel": "رمز التحقق",
+  "otpPasteCode": "لصق الرمز",
+  "otpPasteEmpty": "لم يُنسخ رمز من 6 أرقام بعد. انسخه من الرسالة أو اكتبه.",
   "verify": "تحقّق",
   "resendCode": "إعادة إرسال الرمز",
   "resendIn": "إعادة الإرسال بعد {seconds} ث",

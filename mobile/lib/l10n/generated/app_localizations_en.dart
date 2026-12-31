@@ -250,6 +250,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otpCodeLabel => 'Verification code';
 
   @override
+  String get otpPasteCode => 'Paste code';
+
+  @override
+  String get otpPasteEmpty => 'No 6-digit code is copied yet. Copy it from the message, or type it.';
+
+  @override
   String get verify => 'Verify';
 
   @override

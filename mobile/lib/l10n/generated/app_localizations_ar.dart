@@ -250,6 +250,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get otpCodeLabel => 'رمز التحقق';
 
   @override
+  String get otpPasteCode => 'لصق الرمز';
+
+  @override
+  String get otpPasteEmpty => 'لم يُنسخ رمز من 6 أرقام بعد. انسخه من الرسالة أو اكتبه.';
+
+  @override
   String get verify => 'تحقّق';
 
   @override

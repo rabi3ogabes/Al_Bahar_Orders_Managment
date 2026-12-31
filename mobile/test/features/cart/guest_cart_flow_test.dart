@@ -441,7 +441,8 @@ void main() {
         await t.enterText(find.byType(AppTextField).first, '55123456');
         await t.tap(find.text(en.sendCode));
         await settle(t);
-        await t.enterText(find.byType(AppTextField).first, '123456');
+        // The code goes into the six boxes (one real field under them).
+        await t.enterText(find.byKey(const ValueKey('otp-input-field')), '123456');
         for (var i = 0; i < 14; i++) {
           await t.pump(const Duration(milliseconds: 150));
         }

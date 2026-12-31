@@ -554,6 +554,18 @@ abstract class AppLocalizations {
   /// **'Verification code'**
   String get otpCodeLabel;
 
+  /// No description provided for @otpPasteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste code'**
+  String get otpPasteCode;
+
+  /// Under the six code boxes when the person tapped Paste code and the clipboard holds no code.
+  ///
+  /// In en, this message translates to:
+  /// **'No 6-digit code is copied yet. Copy it from the message, or type it.'**
+  String get otpPasteEmpty;
+
   /// No description provided for @verify.
   ///
   /// In en, this message translates to:

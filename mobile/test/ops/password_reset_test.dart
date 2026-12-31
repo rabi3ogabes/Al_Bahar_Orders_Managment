@@ -425,7 +425,12 @@ void main() {
       await _tapText(tester, 'متابعة');
       expect(find.text('أدخل الرمز'), findsOneWidget);
       expect(find.text('رمز جديد بعد 1:00'), findsOneWidget);
-      expect(Directionality.of(tester.element(find.byKey(const ValueKey('reset-code')))), TextDirection.ltr);
+      // The digits run left to right in Arabic too: the boxes and the real field under them.
+      final codeField = find.descendant(
+        of: find.byKey(const ValueKey('reset-code')),
+        matching: find.byType(EditableText),
+      );
+      expect(tester.widget<EditableText>(codeField).textDirection, TextDirection.ltr);
       await _enterCode(tester, _goodCode);
       expect(find.text('اختر كلمة مرور جديدة'), findsOneWidget);
       expect(tester.takeException(), isNull);

@@ -12,6 +12,7 @@ import 'package:albahar_customer/core/widgets/app_text_field.dart';
 import 'package:albahar_customer/core/widgets/common.dart';
 import 'package:albahar_customer/core/widgets/dirty_form_guard.dart';
 import 'package:albahar_customer/core/widgets/language_switch.dart';
+import 'package:albahar_customer/core/widgets/otp_code_input.dart';
 import 'package:albahar_customer/core/widgets/state_views.dart';
 import 'package:albahar_customer/features/auth/data/auth_repository.dart';
 import 'package:albahar_customer/features/auth/domain/auth_models.dart';
@@ -405,6 +406,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with ClearsOnLanguageChan
       if (!mounted) return;
       Haptics.warning();
       setState(() => _error = e.fieldError('code') ?? describeError(l10n, e));
+      // A wrong code is typed again from the first box (the message stays until the next digit).
+      if (e.fieldError('code') != null) _code.clear();
       if (e.retryAfter != null) {
         setState(() => _resendIn = e.retryAfter!.inSeconds);
         _startTimer();
@@ -454,22 +457,19 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with ClearsOnLanguageChan
       children: [
         _CodeChannelNote(whatsApp: _viaWhatsApp),
         const Gap(AppSpace.md),
-        AppTextField(
+        OtpCodeInput(
+          key: const ValueKey('otp-code'),
           controller: _code,
           label: l10n.otpCodeLabel,
-          forceLtr: true,
-          keyboardType: TextInputType.number,
-          autofillHints: const [AutofillHints.oneTimeCode],
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩]')),
-            LengthLimitingTextInputFormatter(6),
-          ],
+          pasteLabel: l10n.otpPasteCode,
+          pasteEmptyText: l10n.otpPasteEmpty,
           errorText: _error,
-          autofocus: true,
-          onChanged: (v) {
-            if (QatarPhone.normalizeDigits(v).length == 6 && !_busy) _verify();
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
           },
-          onSubmitted: (_) => _verify(),
+          onCompleted: (_) {
+            if (!_busy) unawaited(_verify());
+          },
         ),
         if (showDebug) ...[
           const Gap(AppSpace.xs),
@@ -932,18 +932,15 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
           const Gap(AppSpace.md),
           _CodeChannelNote(whatsApp: _viaWhatsApp),
           const Gap(AppSpace.sm),
-          AppTextField(
+          OtpCodeInput(
+            key: const ValueKey('reset-otp-code'),
             controller: _code,
             label: l10n.otpCodeLabel,
-            forceLtr: true,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.oneTimeCode],
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩]')),
-              LengthLimitingTextInputFormatter(6),
-            ],
+            showLabel: true,
+            pasteLabel: l10n.otpPasteCode,
+            pasteEmptyText: l10n.otpPasteEmpty,
             errorText: _error?.fieldError('code'),
+            onCompleted: (_) => FocusScope.of(context).nextFocus(),
           ),
           if (_debugCode != null && kDebugMode) Text(l10n.debugCodeHint(_debugCode!), style: context.text.bodySmall),
           Row(

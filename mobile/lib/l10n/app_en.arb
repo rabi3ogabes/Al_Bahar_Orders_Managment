@@ -171,6 +171,9 @@
     }
   },
   "otpCodeLabel": "Verification code",
+  "otpPasteCode": "Paste code",
+  "otpPasteEmpty": "No 6-digit code is copied yet. Copy it from the message, or type it.",
+  "@otpPasteEmpty": {"description": "Under the six code boxes when the person tapped Paste code and the clipboard holds no code."},
   "@otpCodeLabel": {},
   "verify": "Verify",
   "@verify": {},

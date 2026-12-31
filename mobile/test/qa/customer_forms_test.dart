@@ -60,7 +60,8 @@ Future<void> settle(WidgetTester t, [int frames = 4]) async {
 Finder field(String label) => find.widgetWithText(TextFormField, label);
 
 Future<void> type(WidgetTester t, String label, String text) async {
-  await t.enterText(field(label), text);
+  // The sign-in / reset code is typed into the six boxes (one real field under them), not a labelled form field.
+  await t.enterText(label == en.otpCodeLabel ? find.byKey(const ValueKey('otp-input-field')) : field(label), text);
   await t.pump();
 }
 
@@ -359,6 +360,7 @@ void main() {
       expect(find.text(en.otpSendFailed), findsOneWidget);
       await tapText(t, en.otpSendBySmsInstead);
       expect(find.byKey(smsNote), findsOneWidget);
+      expect(find.byKey(const ValueKey('reset-otp-code')), findsOneWidget);
       expect(find.text(en.otpCodeLabel), findsOneWidget);
       await teardown(t);
     });
