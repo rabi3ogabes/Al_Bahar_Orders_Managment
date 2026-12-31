@@ -20,7 +20,6 @@ import 'package:albahar_customer/features/auth/presentation/require_auth.dart';
 import 'package:albahar_customer/features/auth/presentation/state/session_controller.dart';
 import 'package:albahar_customer/features/profile/presentation/state/profile_providers.dart';
 import 'package:albahar_customer/features/support/presentation/cms_page_screen.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -341,6 +340,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with ClearsOnLanguageChan
   late int _resendIn = widget.args.result.resendIn;
   late bool _viaWhatsApp = widget.args.result.viaWhatsApp;
   late bool _canUseSms = widget.args.result.canUseSms;
+
+  /// The owner paused code messages: the server names the default code to type, and nothing was sent.
+  late String? _defaultCode = widget.args.result.debugCode;
   String? _error;
   bool _busy = false;
   bool _resending = false;
@@ -429,9 +431,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with ClearsOnLanguageChan
         _resendIn = r.resendIn;
         _viaWhatsApp = r.viaWhatsApp;
         _canUseSms = r.canUseSms;
+        _defaultCode = r.debugCode;
       });
       _startTimer();
-      showInfoSnack(context, r.viaWhatsApp ? context.l10n.codeSent : context.l10n.codeSentBySms);
+      if (r.debugCode == null)
+        showInfoSnack(context, r.viaWhatsApp ? context.l10n.codeSent : context.l10n.codeSentBySms);
     } on ApiException catch (e) {
       if (!mounted) return;
       if (canAskForSms(e)) setState(() => _canUseSms = true);
@@ -448,15 +452,17 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with ClearsOnLanguageChan
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final debug = widget.args.result.debugCode;
-    final showDebug = debug != null && kDebugMode && !ref.watch(appConfigProvider).isProd;
+    final defaultCode = _defaultCode;
     final phone = '\u2066${QatarPhone.display(widget.args.phone)}\u2069';
     return _AuthScaffold(
       title: l10n.otpTitle,
-      subtitle: _viaWhatsApp ? l10n.otpSubtitleWhatsApp(phone) : l10n.otpSubtitle(phone),
+      subtitle: defaultCode != null
+          ? l10n.debugCodeHint(defaultCode)
+          : _viaWhatsApp
+          ? l10n.otpSubtitleWhatsApp(phone)
+          : l10n.otpSubtitle(phone),
       children: [
-        _CodeChannelNote(whatsApp: _viaWhatsApp),
-        const Gap(AppSpace.md),
+        if (defaultCode == null) ...[_CodeChannelNote(whatsApp: _viaWhatsApp), const Gap(AppSpace.md)],
         OtpCodeInput(
           key: const ValueKey('otp-code'),
           controller: _code,
@@ -471,10 +477,6 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with ClearsOnLanguageChan
             if (!_busy) unawaited(_verify());
           },
         ),
-        if (showDebug) ...[
-          const Gap(AppSpace.xs),
-          Text(l10n.debugCodeHint(debug), style: context.text.bodySmall?.copyWith(color: context.palette.info)),
-        ],
         const Gap(AppSpace.lg),
         AppButton(label: l10n.verify, loading: _busy, onPressed: _verify),
         const Gap(AppSpace.sm),
@@ -847,7 +849,7 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
         _canUseSms = r.canUseSms;
       });
       _startTimer(r.resendIn);
-      if (resend) showInfoSnack(context, r.viaWhatsApp ? l10n.codeSent : l10n.codeSentBySms);
+      if (resend && r.debugCode == null) showInfoSnack(context, r.viaWhatsApp ? l10n.codeSent : l10n.codeSentBySms);
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -930,7 +932,10 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
         ),
         if (step2) ...[
           const Gap(AppSpace.md),
-          _CodeChannelNote(whatsApp: _viaWhatsApp),
+          if (_debugCode case final code?)
+            Text(l10n.debugCodeHint(code), key: const ValueKey('reset-default-code'), style: context.text.bodyMedium)
+          else
+            _CodeChannelNote(whatsApp: _viaWhatsApp),
           const Gap(AppSpace.sm),
           OtpCodeInput(
             key: const ValueKey('reset-otp-code'),
@@ -942,7 +947,6 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
             errorText: _error?.fieldError('code'),
             onCompleted: (_) => FocusScope.of(context).nextFocus(),
           ),
-          if (_debugCode != null && kDebugMode) Text(l10n.debugCodeHint(_debugCode!), style: context.text.bodySmall),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

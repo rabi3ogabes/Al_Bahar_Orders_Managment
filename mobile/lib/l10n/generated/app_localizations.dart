@@ -755,7 +755,7 @@ abstract class AppLocalizations {
   /// No description provided for @debugCodeHint.
   ///
   /// In en, this message translates to:
-  /// **'Dev code: {code}'**
+  /// **'Codes by message are paused for now. Your default sign-in code is {code}.'**
   String debugCodeHint(String code);
 
   /// No description provided for @sendResetCode.

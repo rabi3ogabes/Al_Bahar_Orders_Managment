@@ -110,7 +110,7 @@
   "continueAsGuest": "تصفّح كضيف",
   "welcomeBack": "أهلًا بعودتك يا {name}",
   "emailInvalid": "يُرجى إدخال بريد إلكتروني صحيح.",
-  "debugCodeHint": "رمز التطوير: {code}",
+  "debugCodeHint": "إرسال الرموز بالرسائل متوقف حالياً. رمز الدخول الافتراضي هو {code}.",
   "sendResetCode": "إرسال رمز الاستعادة",
   "homeGreeting": "سعداء برؤيتك",
   "homeGreetingNamed": "مرحبًا {name}",

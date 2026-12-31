@@ -275,6 +275,25 @@ void main() {
       await teardown(t);
     });
 
+    for (final locale in ['en', 'ar']) {
+      testWidgets(
+        'while code messages are paused the screen names the default code and says nothing was sent ($locale)',
+        (t) async {
+          final l10n = locale == 'ar' ? ar : en;
+          await toCode(
+            t,
+            (_) => ok({'sent': true, 'resend_in': 60, 'channel': 'sms', 'can_use_sms': false, 'debug_code': '123456'}),
+            locale: locale,
+          );
+          expect(find.text(l10n.debugCodeHint('123456')), findsOneWidget);
+          expect(l10n.debugCodeHint('123456'), contains('123456'));
+          expect(find.byKey(smsNote), findsNothing);
+          expect(find.byKey(whatsAppNote), findsNothing);
+          await teardown(t);
+        },
+      );
+    }
+
     testWidgets('WhatsApp without SMS set up offers no SMS button', (t) async {
       await toCode(t, (_) => ok({'sent': true, 'resend_in': 60, 'channel': 'whatsapp', 'can_use_sms': false}));
       await t.pump(const Duration(seconds: 61));

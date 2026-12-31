@@ -407,7 +407,7 @@ export const ar: Record<string, string> = {
   "auth.change_phone": "تغيير الرقم",
   "auth.resend": "إعادة إرسال الرمز",
   "auth.resend_in": "إعادة الإرسال خلال {s} ث",
-  "auth.dev_code": "رمز تجريبي",
+  "auth.default_code": "إرسال الرموز بالرسائل متوقف حالياً. رمز الدخول الافتراضي هو {code}.",
   "auth.welcome_new": "تشرفنا بك! عرّفنا بنفسك قليلاً.",
   "auth.name": "الاسم الكامل",
   "auth.email_optional": "البريد الإلكتروني (اختياري)",
