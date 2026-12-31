@@ -49,6 +49,7 @@ class RepeatOrderQuoter
             'coupon_code' => '',            // never the coupon of the customer's live cart
             'loyalty_points' => 0,          // points are the customer's to spend by hand
             'apply_deals' => false,         // limited deal prices are for orders the customer places themselves
+            'skip_branch_rules' => true,    // booked ahead by the customer: the branch's order hours and daily limit do not refuse it
             'allow_split' => true,
             'delivery_slot_id' => ! $pickup ? ($slot['id'] ?? null) : null,
             'delivery_date' => ! $pickup ? ($slot['date'] ?? null) : null,

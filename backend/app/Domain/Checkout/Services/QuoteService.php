@@ -4,6 +4,7 @@ namespace App\Domain\Checkout\Services;
 
 use App\Domain\Branches\Models\Branch;
 use App\Domain\Branches\Models\BranchDeliveryZone;
+use App\Domain\Branches\Services\BranchOrderRules;
 use App\Domain\Branches\Services\DeliveryZoneResolver;
 use App\Domain\Branches\Services\SlotService;
 use App\Domain\Checkout\Data\FulfillmentPlan;
@@ -44,6 +45,8 @@ use Illuminate\Support\Collection;
  *    client's allow_split is ignored (no split). The same setting decides whether clients show the switch (quote.split_choice).
  *  - A delivery order may carry the customer's second number for the driver (alternate_phone / no_alternate_phone, see alternatePhone()),
  *    unless the dashboard switch (AlternatePhone::enabled) is off.
+ *  - The branch's order rules (BranchOrderRules: no orders or pre-orders only while it is closed, and its daily limit of open orders) apply
+ *    to customers; staff-made and scheduled repeat orders pass `skip_branch_rules`, a server-only option no controller forwards.
  */
 class QuoteService
 {
@@ -58,12 +61,13 @@ class QuoteService
         private readonly DealEngine $deals,
         private readonly DeliveryPromise $promise,
         private readonly KitQuoter $kits,
+        private readonly BranchOrderRules $orderRules,
     ) {}
 
     /**
      * @param  array{fulfillment_type?: string, address_id?: ?string, branch_id?: ?string, payment_method?: ?string, coupon_code?: ?string,
      *               loyalty_points?: int, allow_split?: bool, express?: bool, pickup_slot_id?: ?string, pickup_date?: ?string,
-     *               delivery_slot_id?: ?string, delivery_date?: ?string, latitude?: ?float, longitude?: ?float, restrict_branch_ids?: list<string>,
+     *               delivery_slot_id?: ?string, delivery_date?: ?string, latitude?: ?float, longitude?: ?float, restrict_branch_ids?: list<string>, skip_branch_rules?: bool,
      *               alternate_phone?: ?string, no_alternate_phone?: bool, apply_deals?: bool, with_promise?: bool, repeat_discount_percent?: int, for_company?: bool, po_number?: ?string}  $o
      */
     public function quote(User $user, Cart $cart, array $o): Quote
@@ -173,6 +177,10 @@ class QuoteService
         foreach ($q->plans as $plan) {
             $this->applyFulfillmentFees($plan, $q);
             $this->validateSlot($plan, $q);
+            // 6b. When the branch takes customer orders: closed hours (refused or a pre-order) and its daily limit of open orders.
+            if (! ($o['skip_branch_rules'] ?? false)) {
+                $this->orderRules->apply($plan, $q);
+            }
         }
         if ($this->promise->enabled() && ($o['with_promise'] ?? true)) {
             $this->promiseDates($q);

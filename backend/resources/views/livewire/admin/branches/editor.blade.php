@@ -115,6 +115,41 @@
             </table></div>
             @if ($canEdit)<div class="flex justify-end border-t border-sand-100 p-4 dark:border-ink-800"><button class="btn-primary">{{ __('branches.save_hours') }}</button></div>@endif
         </form>
+
+        {{-- When the branch takes customer orders (BranchOrderRules). Staff-made and repeat orders are never refused. --}}
+        <form wire:submit="saveOrderRules" class="card mt-6 overflow-hidden">
+            <div class="p-5 sm:p-6">
+                <h2 class="font-display text-xl font-semibold">{{ __('branches.order_rules.title') }}</h2>
+                <p class="mt-1 text-sm text-ink-500">{{ __('branches.order_rules.hint') }}</p>
+            </div>
+            <div class="space-y-6 border-t border-sand-100 p-5 sm:p-6 dark:border-ink-800">
+                <fieldset>
+                    <legend class="field-label">{{ __('branches.order_rules.outside_hours') }}</legend>
+                    @error('orderRules.mode')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+                    <div class="mt-1 grid gap-2 lg:grid-cols-3" role="radiogroup">
+                        @foreach (\App\Domain\Branches\Services\BranchOrderRules::MODES as $mode)
+                            <label class="block cursor-pointer" wire:key="order-mode-{{ $mode }}">
+                                <input type="radio" name="order-mode" value="{{ $mode }}" wire:model="orderRules.mode" class="peer sr-only" @disabled(! $canEdit)>
+                                <span class="block h-full min-h-11 rounded-xl border border-sand-200 p-3 transition peer-checked:border-brass-500 peer-checked:bg-brass-50 peer-focus-visible:outline-2 peer-focus-visible:outline-brass-500 dark:border-ink-700 dark:peer-checked:bg-brass-500/10">
+                                    <span class="block text-sm font-medium">{{ __('branches.order_rules.mode_'.$mode) }}</span>
+                                    <span class="mt-0.5 block text-xs text-ink-500">{{ __('branches.order_rules.mode_'.$mode.'_hint') }}</span>
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+                <x-admin.field :label="__('branches.order_rules.limit')" for="orderRules.limit" :hint="__('branches.order_rules.limit_hint')" class="sm:w-1/2">
+                    <input id="orderRules.limit" type="number" min="1" max="10000" step="1" wire:model="orderRules.limit" class="input tabular-nums" dir="ltr" inputmode="numeric"
+                           placeholder="{{ __('branches.order_rules.no_limit') }}" autocomplete="off" @disabled(! $canEdit)>
+                </x-admin.field>
+                @if ($openToday !== null)
+                    <p class="text-sm text-ink-600 dark:text-ink-300" wire:key="open-today">
+                        {{ $orderRules['limit'] !== '' ? __('branches.order_rules.open_today_of', ['count' => $openToday, 'limit' => $orderRules['limit']]) : trans_choice('branches.order_rules.open_today', $openToday, ['count' => $openToday]) }}
+                    </p>
+                @endif
+            </div>
+            @if ($canEdit)<div class="flex justify-end border-t border-sand-100 p-4 dark:border-ink-800"><button class="btn-primary" wire:loading.attr="disabled" wire:target="saveOrderRules">{{ __('branches.order_rules.save') }}</button></div>@endif
+        </form>
     @elseif ($tab === 'holidays')
         <div class="grid gap-6 {{ $wide ? 'lg:grid-cols-3' : '' }}">
             <div class="card {{ $wide ? 'lg:col-span-2' : '' }}">

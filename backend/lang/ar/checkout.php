@@ -47,6 +47,12 @@ return [
     'returns_disabled' => 'خدمة الإرجاع غير متاحة حالياً. تواصل مع الدعم وسنساعدك.',
     'return_not_allowed' => 'لا يمكن إرجاع هذه المنتجات.',
     'slot_too_soon' => 'تحتاج هذه المنتجات إلى وقت أطول. أقرب موعد لها من :branch هو :date. يرجى اختيار موعد لاحق.',
+    // قواعد استقبال الطلبات في الفرع (BranchOrderRules). :day هي «اليوم» أو «غداً» أو «يوم السبت 2 يناير»، و:time مثل «1 م».
+    'branch_closed_now' => ':branch لا يستقبل الطلبات الآن. يبدأ استقبال الطلبات :day الساعة :time.',
+    'branch_closed_unknown' => ':branch لا يستقبل الطلبات الآن. يرجى المحاولة لاحقاً.',
+    'preorder_notice' => ':branch مغلق الآن، ويمكنك الطلب مسبقاً: سيُجهَّز طلبك عند الفتح :day الساعة :time.',
+    'branch_daily_limit' => 'وصل :branch إلى الحد الأقصى لطلبات اليوم. يرجى المحاولة بعد قليل أو الطلب غداً.',
+    'on_day' => ':date', // the date already reads «يوم السبت 28 نوفمبر» (promise.on_date)
     'assembly_unavailable' => 'لم تعد خدمة التركيب متاحة لـ :name، لذا لم تُضَف إلى إجمالي طلبك.',
     // بعد فشل الدفع بالبطاقة: الدفع عند الاستلام أو في المعرض بدلًا منه (POST orders/{id}/payment-method).
     'offline_switch' => [

@@ -47,6 +47,12 @@ return [
     'returns_disabled' => 'Returns are not available right now. Please contact support and we will help.',
     'return_not_allowed' => 'These items can\'t be returned.',
     'slot_too_soon' => 'These items need more time. The earliest date for them from :branch is :date. Please pick a later one.',
+    // The branch's order rules (BranchOrderRules). :day is "today", "tomorrow" or "on Sat 2 Jan"; :time is "1 pm".
+    'branch_closed_now' => ':branch isn\'t taking orders right now. Ordering opens again :day at :time.',
+    'branch_closed_unknown' => ':branch isn\'t taking orders right now. Please try again later.',
+    'preorder_notice' => ':branch is closed now, but you can order ahead: your order will be prepared when it opens :day at :time.',
+    'branch_daily_limit' => ':branch has reached its order limit for today. Please try again a little later, or order tomorrow.',
+    'on_day' => 'on :date',
     'assembly_unavailable' => 'Assembly is no longer offered for :name, so it was not added to your total.',
     // After a failed card payment: paying on delivery / at the showroom instead (POST orders/{id}/payment-method).
     'offline_switch' => [

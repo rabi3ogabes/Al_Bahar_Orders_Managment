@@ -3,6 +3,7 @@
 namespace App\Domain\Checkout\Services;
 
 use App\Domain\Audit\Services\AuditLogger;
+use App\Domain\Branches\Services\BranchOrderRules;
 use App\Domain\Branches\Services\SlotService;
 use App\Domain\Checkout\Data\Quote;
 use App\Domain\Checkout\Data\QuoteLine;
@@ -160,6 +161,14 @@ class CheckoutService
                     throw new DomainException('deal_changed', __('errors.deal_changed'), 409, array_filter(['deal_id' => $line?->deal?->deal->id, 'product_id' => $line?->productId()]) + ['quote' => $quote->toArray()]);
                 }
                 throw new DomainException('quote_changed', __('checkout.quote_changed'), 409, ['quote' => $quote->toArray()]);
+            }
+
+            // The branch's daily limit of open orders (BranchOrderRules), counted again under the branch's lock: the quote above counted
+            // without one, so two customers in the same second could both have seen the last place free. Staff and repeat orders are exempt.
+            if (! ($options['skip_branch_rules'] ?? false)) {
+                foreach (collect($quote->plans)->sortBy(fn ($p) => $p->branch->id) as $plan) { // one lock order everywhere: no deadlock
+                    app(BranchOrderRules::class)->claimPlace($plan->branch);
+                }
             }
 
             // Paid before it is prepared (card, or a Fawran transfer a person verifies): the order waits in pending_payment and its stock is held

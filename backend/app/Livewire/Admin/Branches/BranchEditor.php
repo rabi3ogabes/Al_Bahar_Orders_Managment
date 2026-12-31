@@ -10,6 +10,7 @@ use App\Domain\Branches\Models\BranchHoliday;
 use App\Domain\Branches\Models\DeliverySlot;
 use App\Domain\Branches\Models\DeliveryZone;
 use App\Domain\Branches\Services\BranchHoursService;
+use App\Domain\Branches\Services\BranchOrderRules;
 use App\Domain\Branches\Services\BranchService;
 use App\Domain\Branches\Services\EmployeeService;
 use App\Domain\Identity\Models\Role;
@@ -41,6 +42,9 @@ class BranchEditor extends Component
 
     public array $week = [];
 
+    /** When the branch takes customer orders (BranchOrderRules): mode outside the hours, and the daily limit of open orders ('' = none). */
+    public array $orderRules = ['mode' => BranchOrderRules::ALLOW, 'limit' => ''];
+
     public array $holiday = ['type' => 'holiday', 'name_en' => '', 'name_ar' => '', 'starts_at' => '', 'ends_at' => '', 'reason' => ''];
 
     public array $zone = ['delivery_zone_id' => '', 'delivery_fee' => '15.00', 'max_order_amount' => '', 'cod_enabled' => true, 'estimated_minutes' => 180, 'priority' => 100];
@@ -59,6 +63,8 @@ class BranchEditor extends Component
             $this->form['latitude'] = $branch->latitude !== null ? (string) $branch->latitude : null;
             $this->form['longitude'] = $branch->longitude !== null ? (string) $branch->longitude : null;
             $this->form['pay_at_pickup_tenders'] = $branch->pay_at_pickup_tenders ?? ['cash', 'card_terminal'];
+            $rules = app(BranchOrderRules::class);
+            $this->orderRules = ['mode' => $rules->mode($branch), 'limit' => (string) ($rules->dailyLimit($branch) ?? '')];
             foreach ($branch->hours as $h) {
                 $this->week[$h->day_of_week] = ['is_closed' => $h->is_closed, 'opens_at' => substr((string) $h->opens_at, 0, 5), 'closes_at' => substr((string) $h->closes_at, 0, 5),
                     'break_starts_at' => substr((string) $h->break_starts_at, 0, 5), 'break_ends_at' => substr((string) $h->break_ends_at, 0, 5)];
@@ -113,6 +119,26 @@ class BranchEditor extends Component
         ]);
         $svc->setWeeklyHours($this->branch, $this->week);
         $this->toast(__('branches.hours_saved'));
+    }
+
+    public function saveOrderRules(BranchService $svc, BranchOrderRules $rules): void
+    {
+        $this->authorizeBranch('branches.edit', $this->branch->id);
+        $data = $this->validate([
+            'orderRules.mode' => 'required|in:'.implode(',', BranchOrderRules::MODES),
+            'orderRules.limit' => 'nullable|integer|min:1|max:10000',
+        ], [], ['orderRules.mode' => __('branches.order_rules.outside_hours'), 'orderRules.limit' => __('branches.order_rules.limit')])['orderRules'];
+        $limit = filled($data['limit'] ?? null) ? (int) $data['limit'] : null; // empty = no limit
+        // Only what changed is written (and audited as branch.setting_updated).
+        if ($data['mode'] !== $rules->mode($this->branch)) {
+            $svc->setSetting($this->branch, BranchOrderRules::KEY_MODE, $data['mode']);
+        }
+        if ($limit !== $rules->dailyLimit($this->branch)) {
+            $svc->setSetting($this->branch, BranchOrderRules::KEY_LIMIT, $limit);
+        }
+        $this->branch->unsetRelation('settings');
+        $this->orderRules = ['mode' => $data['mode'], 'limit' => (string) ($limit ?? '')];
+        $this->toast(__('branches.order_rules.saved'));
     }
 
     public function copyHoursToAll(int $from): void
@@ -207,6 +233,7 @@ class BranchEditor extends Component
                 'employeeAssignments.user.roleAssignments' => fn ($q) => $q->where('branch_id', $this->branch->id)->with('role')]);
             $data += [
                 'status' => app(BranchHoursService::class)->status($this->branch->load('hours')),
+                'openToday' => $this->tab === 'hours' ? app(BranchOrderRules::class)->openToday($this->branch->id) : null,
                 'zones' => DeliveryZone::where('is_active', true)->orderBy('name_en')->get(),
                 'roles' => Role::shared()->where('scope', 'branch')->orderBy('name_en')->get(),
                 'staff' => User::where('type', 'staff')->where('status', 'active')->whereNotIn('id', $this->branch->employeeAssignments->pluck('user_id'))->orderBy('name')->limit(200)->get(['id', 'name', 'email']),

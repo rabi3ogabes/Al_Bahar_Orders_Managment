@@ -73,6 +73,7 @@ return [
     'sale_window_invalid' => 'The sale end date must be after the start date.',
     'slot_unavailable' => 'This time slot is no longer available.',
     'slot_full' => 'This time slot is fully booked. Please choose another.',
+    'branch_daily_limit' => ':branch has reached its order limit for today. Please try again a little later, or order tomorrow.',
     'sku_taken' => 'This SKU is already in use.',
     'invalid_extra_delivery_fee' => 'The extra delivery fee must be between 0 and 100,000 QAR, with at most two decimals, and be charged per unit or once.',
     'invalid_assembly_fee' => 'The assembly fee must be between 0 and 100,000 QAR, with at most two decimals. Leave it empty when assembly is not offered.',

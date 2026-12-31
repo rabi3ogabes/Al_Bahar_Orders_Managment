@@ -2,6 +2,7 @@
 
 namespace App\Domain\Operations\Services;
 
+use App\Domain\Branches\Services\BranchOrderRules;
 use App\Domain\Operations\Support\OpsAge;
 use App\Domain\Orders\Enums\FulfillmentStatus;
 use App\Domain\Orders\Enums\OrderStatus;
@@ -20,6 +21,8 @@ use Throwable;
  *    on delivery and pay at pickup, and for an online order only after its payment succeeded (an unpaid one never alerts anybody).
  *  - {@see remindUnaccepted}: "this order is still waiting" (staff.order_reminder), once when a new order turns amber and once when it turns
  *    red, to the branch managers (orders.approve) and the staff who can accept (orders.edit); quiet while the branch is closed.
+ *  - A pre-order placed while its branch is closed (BranchOrderRules::PREORDER) is not announced at night: it is marked `held` and
+ *    {@see announceHeld} (every minute, with the reminders) sends its "new order" alert once the branch is open.
  *
  * Every alert is claimed first in `ops_reminders` (unique per part and level), so a replayed event, a retried queue job or two overlapping
  * scheduler runs send it once. If sending fails the claim is taken back, so the retry sends it.
@@ -28,7 +31,9 @@ final class OrderAlerts
 {
     public const NEW = 'new';
 
-    public function __construct(private readonly OpsClock $clock, private readonly StaffAlerts $alerts) {}
+    public const HELD = 'held';
+
+    public function __construct(private readonly OpsClock $clock, private readonly StaffAlerts $alerts, private readonly BranchOrderRules $rules) {}
 
     /** @return int how many people were alerted (over all the branch parts of the order) */
     public function announceNew(string $orderId): int
@@ -46,15 +51,59 @@ final class OrderAlerts
 
         $reached = 0;
         foreach ($parts as $f) {
-            $units = max(1, (int) ($items[$f->id] ?? 1));
-            $reached += $this->once($f->id, self::NEW, fn () => $this->alerts->send(
-                $this->alerts->recipients($f->branch_id, ['orders.edit']), 'staff.order_new',
-                fn (string $locale) => ['title' => __('ops_live.push.new_title', ['number' => $order->number], $locale), 'body' => trans_choice('ops_live.push.new_body', $units, ['count' => $units], $locale)],
-                self::data($order, $f), self::deepLink($order),
-            )) ?? 0;
+            if ($this->rules->holdsAlerts($f->branch_id, $this->clock->branchOpen($f->branch_id))) {
+                $this->claim($f->id, self::HELD); // a pre-order at night: announced when the branch opens (announceHeld)
+
+                continue;
+            }
+            $reached += $this->announcePart($order, $f, max(1, (int) ($items[$f->id] ?? 1)));
         }
 
         return $reached;
+    }
+
+    /**
+     * The pre-orders held while their branch was closed, announced now that it is open: still new (nobody accepted or cancelled them) and not
+     * announced yet. Returns how many people were alerted.
+     */
+    public function announceHeld(?CarbonInterface $now = null): int
+    {
+        $now = CarbonImmutable::instance($now ?? CarbonImmutable::now());
+        $held = DB::table('ops_reminders')->where('level', self::HELD)->where('sent_at', '>=', $now->subDays(14))
+            ->whereNotExists(fn ($q) => $q->from('ops_reminders as sent')->whereColumn('sent.fulfillment_id', 'ops_reminders.fulfillment_id')->where('sent.level', self::NEW))
+            ->limit(500)->pluck('fulfillment_id');
+        if ($held->isEmpty()) {
+            return 0;
+        }
+        $parts = OrderFulfillment::query()->whereIn('id', $held)->where('status', 'pending')
+            ->whereHas('order', fn ($o) => $o->whereNotIn('status', ['pending_payment', 'cancellation_requested']))
+            ->with('order:id,number,status')->get();
+        $this->clock->preload($parts->pluck('branch_id')->all());
+        $items = OrderItem::query()->whereIn('order_fulfillment_id', $parts->pluck('id'))->groupBy('order_fulfillment_id')
+            ->selectRaw('order_fulfillment_id, sum(quantity - quantity_cancelled) as units')->pluck('units', 'order_fulfillment_id');
+
+        $reached = 0;
+        foreach ($parts as $f) {
+            if ($f->order === null || ! $this->clock->branchOpen($f->branch_id, $now)) {
+                continue;
+            }
+            try {
+                $reached += $this->announcePart($f->order, $f, max(1, (int) ($items[$f->id] ?? 1)));
+            } catch (Throwable $e) {
+                report($e); // the claim was given back: the next run tries this part again
+            }
+        }
+
+        return $reached;
+    }
+
+    private function announcePart(Order $order, OrderFulfillment $f, int $units): int
+    {
+        return $this->once($f->id, self::NEW, fn () => $this->alerts->send(
+            $this->alerts->recipients($f->branch_id, ['orders.edit']), 'staff.order_new',
+            fn (string $locale) => ['title' => __('ops_live.push.new_title', ['number' => $order->number], $locale), 'body' => trans_choice('ops_live.push.new_body', $units, ['count' => $units], $locale)],
+            self::data($order, $f), self::deepLink($order),
+        )) ?? 0;
     }
 
     /**
