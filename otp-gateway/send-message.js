@@ -42,7 +42,9 @@ export async function sendMessageHandler(req, res) {
     const result = await entry.promise;
     return res.json({ ok: true, success: true, id: result.id });
   } catch (err) {
-    return res.status(err?.status || 502).json({ ok: false, success: false, error: err?.message || 'Failed to send.' });
+    // 503, not 502: Cloudflare replaces the body of a 502, which would hide the reason from Al Bahar's admin.
+    const status = err?.status && err.status !== 502 ? err.status : 503;
+    return res.status(status).json({ ok: false, success: false, error: err?.message || 'Failed to send.' });
   }
 }
 
