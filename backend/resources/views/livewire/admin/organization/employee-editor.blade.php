@@ -70,10 +70,11 @@
             @endif
 
             @if ($wide)
-                <div class="sticky bottom-4 z-20 flex justify-end">
-                    <div class="card flex items-center gap-3 p-2 shadow-[var(--shadow-lift)]">
+                {{-- On a phone the button stays at the end of the form: floating, it covered the password buttons. --}}
+                <div class="z-20 flex justify-end sm:sticky sm:bottom-4">
+                    <div class="card flex w-full items-center gap-3 p-2 shadow-[var(--shadow-lift)] sm:w-auto">
                         <span class="hidden px-3 text-sm text-ink-500 sm:inline">{{ __('org_admin.changes_audited') }}</span>
-                        <button class="btn-primary min-h-11" wire:loading.attr="disabled" wire:target="create"><x-icon name="check" class="size-4" />{{ __('branch_access.create_button') }}</button>
+                        <button class="btn-primary min-h-11 w-full sm:w-auto" wire:loading.attr="disabled" wire:target="create"><x-icon name="check" class="size-4" />{{ __('branch_access.create_button') }}</button>
                     </div>
                 </div>
             @else

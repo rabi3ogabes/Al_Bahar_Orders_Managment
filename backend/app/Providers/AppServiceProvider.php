@@ -16,6 +16,7 @@ use App\Http\Middleware\RequirePermission;
 use App\Support\BranchOf;
 use App\Support\InvalidMoney;
 use App\Support\Phone;
+use App\Support\ReadableValidator;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +26,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use RuntimeException;
@@ -63,6 +65,9 @@ class AppServiceProvider extends ServiceProvider
                 $stop();
             }
         });
+
+        // A form field is named by its label ("English name"), not by where the page keeps it ("form.name_en").
+        Validator::resolver(fn (...$arguments) => new ReadableValidator(...$arguments));
 
         // N+1 protection and mass-assignment safety in dev/test. (Missing-attribute strictness is not enabled:
         // freshly created models legitimately omit nullable columns until refreshed.)

@@ -818,6 +818,18 @@ class _AddressBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // An order the customer collects has no address, only the branch it waits at.
+    final pickupBranch = asStringOrNull(address['pickup_branch']);
+    if (pickupBranch != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.pickupBranch, style: context.text.titleLarge),
+          const Gap(AppSpace.xs),
+          Text(pickupBranch, style: context.text.titleSmall),
+        ],
+      );
+    }
     // The blue plate on its own blue chip, as the driver reads it (docs/api/BLUE_PLATE.md); nothing for a pin-only address.
     final plate = BluePlate.fromAddress(address);
     return Column(

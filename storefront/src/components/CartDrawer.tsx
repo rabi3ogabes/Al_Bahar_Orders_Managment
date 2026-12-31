@@ -146,9 +146,9 @@ function CartLine({ l, size, onRemove }: { l: Line; size: 'focus' | 'regular' | 
         {l.issue && <p className="mt-1 text-[12px] font-medium text-danger">{t(`cart.issue.${l.issue}`)}</p>}
         <p className="mt-0.5 text-[14px] text-ink-soft tabular-nums" lang={locale}>{l.unit.formatted}</p>
         <CartDealNote deal={l.deal} qty={l.qty} className="mt-1.5" />
-        <div className="mt-2 flex items-center justify-between gap-2">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <PanelQty l={l} onRemove={onRemove} />
-          <span className="shrink-0 whitespace-nowrap text-[15px] font-semibold tabular-nums" lang={locale}>{l.total.formatted}</span>
+          <span className="ms-auto shrink-0 whitespace-nowrap text-[15px] font-semibold tabular-nums" lang={locale}>{l.total.formatted}</span>
         </div>
       </div>
     </li>

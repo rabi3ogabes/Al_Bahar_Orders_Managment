@@ -117,7 +117,11 @@ class AppConfig {
 
   /// Laravel broadcasting auth endpoint for private channels.
   /// Assumption: served under the API prefix (see docs/API_ASSUMPTIONS.md).
-  String get broadcastingAuthUrl => '$apiBaseUrl/broadcasting/auth';
+  ///
+  /// The web build names its API by path only (`/api/v1`). The HTTP client puts its base address before any address without a host, so the
+  /// path alone is returned then: the full one would be asked for as `/api/v1/api/v1/broadcasting/auth`.
+  String get broadcastingAuthUrl =>
+      (Uri.tryParse(apiBaseUrl)?.hasAuthority ?? false) ? '$apiBaseUrl/broadcasting/auth' : '/broadcasting/auth';
 
   Uri get reverbUri => Uri(
     scheme: reverbUseTls ? 'wss' : 'ws',

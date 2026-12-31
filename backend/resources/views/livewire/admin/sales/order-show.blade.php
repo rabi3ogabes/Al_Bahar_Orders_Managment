@@ -545,7 +545,7 @@
                         @foreach (['customer_request', 'out_of_stock', 'payment_issue', 'fraud_suspected', 'duplicate_order', 'damaged', 'customer_no_show', 'other'] as $rc)<option value="{{ $rc }}">{{ __('sales_admin.rc_'.$rc) }}</option>@endforeach
                     </select>
                 </x-admin.field>
-                <x-admin.field :label="__('admin.reason')" for="form.reason" required><textarea id="form.reason" wire:model="form.reason" rows="3" class="input" placeholder="{{ __('sales_admin.reason_ph') }}" autofocus></textarea></x-admin.field>
+                <x-admin.field :label="__('admin.details')" for="form.reason" required><textarea id="form.reason" wire:model="form.reason" rows="3" class="input" placeholder="{{ __('sales_admin.reason_ph') }}" autofocus></textarea></x-admin.field>
                 @if ($dialog === 'cancel_order' && $o->payment_status->isSettled())<p class="rounded-xl bg-sky-soft/5 p-3 text-xs text-sky-soft dark:text-sky-300"><x-icon name="info" class="me-1 inline size-3.5" />{{ __('sales_admin.cancel_refund_notice') }}</p>@endif
             @endif
             @php

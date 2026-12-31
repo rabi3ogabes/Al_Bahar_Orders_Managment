@@ -54,7 +54,7 @@ export function KitCard({ k }: { k: Kit }) {
         </div>
         <div className="flex flex-1 flex-col px-1.5 pt-3">
           <h3 className="line-clamp-2 min-h-[2.5em] text-[15px] font-semibold leading-[1.25]">{k.name}</h3>
-          <p className="mt-0.5 text-[12px] text-muted">{t('kits.items', { n: k.items_count })}</p>
+          <p className="mt-0.5 text-[12px] text-muted">{k.items_count === 1 ? t('kits.items_one') : t('kits.items', { n: k.items_count })}</p>
           {thumbs.length > 1 && (
             <ul className="mt-2 flex -space-x-2 rtl:space-x-reverse" aria-label={t('kits.in_kit')}>
               {thumbs.map((i) => <li key={i.variant_id} className="h-9 w-9 overflow-hidden rounded-full border-2 border-paper bg-sand" title={i.name}><Pic src={i.image_url} alt={i.name} ratio="1/1" /></li>)}

@@ -155,7 +155,7 @@ class OpsStrings {
     'لا يوجد سائقون في هذا الفرع بعد. أضفهم من لوحة الإدارة.',
   );
   String openJobs(int n) => _t('$n open', '$n مفتوحة');
-  String items(int n) => _t('$n items', '$n قطعة');
+  String items(int n) => n == 1 ? _t('1 item', 'قطعة واحدة') : _t('$n items', '$n قطعة');
   String assignedTo(String name) => _t('Driver: $name', 'السائق: $name');
   String get offDutyTag => _t('Off duty', 'غير متواجد');
   String get done => _t('Done', 'تم');

@@ -49,7 +49,7 @@ export function Showrooms() {
               <Badge tone={b.opening.is_open ? 'success' : 'sand'}>{b.opening.is_open ? t('branch.open') : t('branch.closed')}</Badge>
             </div>
             {b.opening.is_open && b.opening.closes_at && <p className="mt-1 text-sm text-muted">{t('branch.closes_at', { d: date(b.opening.closes_at, { timeStyle: 'short', timeZone: 'Asia/Qatar' }) })}</p>}
-            {!b.opening.is_open && b.opening.next_open_at && <p className="mt-1 text-sm text-muted">{t('branch.opens_at', { d: date(b.opening.next_open_at, { weekday: 'short', timeStyle: 'short', timeZone: 'Asia/Qatar' }) })}</p>}
+            {!b.opening.is_open && b.opening.next_open_at && <p className="mt-1 text-sm text-muted">{t('branch.opens_at', { d: date(b.opening.next_open_at, { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Qatar' }) })}</p>}
             <ul className="mt-5 space-y-2.5 text-sm text-ink-soft">
               {b.address && <li className="flex gap-3"><MapPin size={17} className="mt-0.5 shrink-0 text-brass" />{b.address}</li>}
               {b.phone && <li><a href={telHref(b.phone)} className="flex min-h-11 items-center gap-3 hover:text-brass-deep"><Phone size={17} className="mt-0.5 shrink-0 text-brass" /><bdi>{b.phone}</bdi></a></li>}
