@@ -295,12 +295,16 @@ class DriverOutbox {
   /// A fresh press: saved first, then sent at once when nothing of the same job is waiting before it. A refusal of a fresh press is thrown (the
   /// form is still open and shows it, as before) and the update is not kept; no signal keeps it and answers [OutboxSubmit.queued].
   Future<OutboxSubmit> submit(OutboxItem item) async {
-    await _write([..._items.where((i) => i.key != item.key), item]);
-    if (_flushing || waitingForSignIn || _items.any((i) => i.deliveryId == item.deliveryId && i.key != item.key)) {
+    final others = _items.where((i) => i.key != item.key).toList();
+    if (_flushing || waitingForSignIn || others.any((i) => i.deliveryId == item.deliveryId)) {
+      await _write([...others, item]);
       return OutboxSubmit.queued;
     }
+    // The press claims its own send before it is written: writing tells the app the list changed, and the send that change starts (its timer,
+    // while the phone's storage is still writing) must not take this update over and leave the driver told "no signal" for a step that went.
     _flushing = true;
     try {
+      await _write([...others, item]);
       final outcome = await _try(item, fresh: true);
       return outcome == _Outcome.sent ? OutboxSubmit.sent : OutboxSubmit.queued;
     } finally {

@@ -128,6 +128,65 @@ void main() {
     });
   });
 
+  group('a press with signal', () {
+    // The real app: the phone's storage answers a moment later, and the controller starts a send at once whenever the list changes (its
+    // timer). A press with signal must still be told "sent" and go once, never "no signal".
+    test(
+      'is sent once and answered "sent" even when the change timer starts a send during the storage write',
+      () async {
+        final wire = Wire();
+        late DriverOutbox box;
+        final timers = <Timer>[];
+        box = DriverOutbox(
+          store: _SlowStore(),
+          send: wire.call,
+          onChanged: (_) => timers.add(Timer(Duration.zero, () => unawaited(box.flush()))),
+        );
+
+        expect(await box.submit(item('a1', 'A', 'out-for-delivery')), OutboxSubmit.sent);
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+
+        expect(wire.sent, ['a1']);
+        expect(box.items, isEmpty);
+        for (final t in timers) {
+          t.cancel();
+        }
+      },
+    );
+
+    test('three steps in a row with signal are each answered "sent"', () async {
+      final wire = Wire();
+      late DriverOutbox box;
+      box = DriverOutbox(
+        store: _SlowStore(),
+        send: wire.call,
+        onChanged: (_) => Timer(Duration.zero, () => unawaited(box.flush())),
+      );
+
+      for (final (key, action) in [('k1', 'accept'), ('k2', 'pickup'), ('k3', 'out-for-delivery')]) {
+        expect(await box.submit(item(key, 'A', action)), OutboxSubmit.sent, reason: action);
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(wire.sent, ['k1', 'k2', 'k3']);
+    });
+
+    test('without signal it is still kept and answered "queued", and the timer sends it later', () async {
+      final wire = Wire()..failures['a1'] = [offline];
+      late DriverOutbox box;
+      box = DriverOutbox(
+        store: _SlowStore(),
+        send: wire.call,
+        onChanged: (_) => Timer(Duration.zero, () => unawaited(box.flush())),
+      );
+
+      expect(await box.submit(item('a1', 'A', 'out-for-delivery')), OutboxSubmit.queued);
+      expect(box.items.single.attempts, 1);
+      await box.flush(force: true);
+      expect(wire.sent, ['a1', 'a1']);
+      expect(box.items, isEmpty);
+    });
+  });
+
   group('refusals', () {
     test('a refusal (4xx) stops only that job, keeps the reason, and the job goes on once it is discarded', () async {
       final deleted = <String>[];
@@ -455,4 +514,18 @@ void main() {
       await expectLater(r.overview(branchId: 'b1'), throwsA(isA<ApiException>()));
     });
   });
+}
+
+/// The phone's storage: a write is answered a moment later (as SharedPreferences does over the platform channel).
+class _SlowStore implements OutboxStore {
+  String? raw;
+
+  @override
+  Future<List<OutboxItem>> load() async => decodeOutbox(raw);
+
+  @override
+  Future<void> save(List<OutboxItem> items) async {
+    await Future<void>.delayed(const Duration(milliseconds: 3));
+    raw = items.isEmpty ? null : encodeOutbox(items);
+  }
 }
