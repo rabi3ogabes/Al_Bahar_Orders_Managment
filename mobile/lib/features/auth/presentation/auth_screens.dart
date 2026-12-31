@@ -434,8 +434,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with ClearsOnLanguageChan
         _defaultCode = r.debugCode;
       });
       _startTimer();
-      if (r.debugCode == null)
+      if (r.debugCode == null) {
         showInfoSnack(context, r.viaWhatsApp ? context.l10n.codeSent : context.l10n.codeSentBySms);
+      }
     } on ApiException catch (e) {
       if (!mounted) return;
       if (canAskForSms(e)) setState(() => _canUseSms = true);
