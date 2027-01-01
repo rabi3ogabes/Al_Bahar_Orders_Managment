@@ -8,12 +8,13 @@ use Illuminate\Testing\TestResponse;
 
 // Fixtures for the Fawran tests (docs/api/FAWRAN.md). require_once keeps them defined once per run.
 
-/** Switches Fawran on with an account name, a Fawran mobile and an IBAN (a valid Qatar test IBAN), plus any other settings given. */
+/** Switches Fawran on with an account name, a Fawran mobile and an IBAN (a valid Qatar test IBAN), with the settings given on top. */
 function fawranOn(array $settings = []): void
 {
     $s = app(Settings::class);
-    foreach (['enabled' => true, 'account_name' => 'Al Bahar Home & Living', 'alias_mobile' => '55551234', 'iban' => 'QA58DOHB00001234567890ABCDEFG',
-        'bank_name' => 'Doha Bank'] + $settings as $key => $value) {
+    // The settings given win over the defaults ('iban' => null leaves no IBAN).
+    foreach ($settings + ['enabled' => true, 'account_name' => 'Al Bahar Home & Living', 'alias_mobile' => '55551234', 'iban' => 'QA58DOHB00001234567890ABCDEFG',
+        'bank_name' => 'Doha Bank'] as $key => $value) {
         $s->set('payments.fawran.'.$key, $value);
     }
 }

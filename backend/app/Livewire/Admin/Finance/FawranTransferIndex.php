@@ -146,6 +146,15 @@ class FawranTransferIndex extends Component
         $limits = FawranSettings::LIMITS;
         $this->validate([
             's.enabled' => 'boolean',
+            's.account_type' => ['required', 'in:'.implode(',', FawranSettings::TYPES)],
+            's.alias' => ['nullable', 'string', 'max:60', function ($attr, $v, $fail) {
+                if (trim((string) $v) !== '' && FawranSettings::normalizeAlias((string) $v) === null) {
+                    $fail(__('fawran.invalid_alias'));
+                }
+            }],
+            's.cr_number' => ['nullable', 'string', 'max:40', $this->registrationRule('CR')],
+            's.er_number' => ['nullable', 'string', 'max:40', $this->registrationRule('ER')],
+            's.cl_number' => ['nullable', 'string', 'max:40', $this->registrationRule('CL')],
             's.alias_mobile' => ['nullable', 'string', 'max:20', function ($attr, $v, $fail) {
                 if (trim((string) $v) !== '' && FawranSettings::normalizeMobile((string) $v) === null) {
                     $fail(__('fawran.invalid_mobile'));
@@ -172,17 +181,25 @@ class FawranTransferIndex extends Component
 
             return;
         }
+        $type = (string) $this->s['account_type'];
         $mobile = trim((string) ($this->s['alias_mobile'] ?? '')) !== '' ? FawranSettings::normalizeMobile((string) $this->s['alias_mobile']) : null;
         $iban = FawranSettings::normalizeIban((string) ($this->s['iban'] ?? ''));
+        $alias = FawranSettings::normalizeAlias((string) ($this->s['alias'] ?? ''));
+        $cr = FawranSettings::normalizeRegistration((string) ($this->s['cr_number'] ?? ''), 'CR');
+        $er = FawranSettings::normalizeRegistration((string) ($this->s['er_number'] ?? ''), 'ER');
+        $cl = FawranSettings::normalizeRegistration((string) ($this->s['cl_number'] ?? ''), 'CL');
         $name = trim((string) ($this->s['account_name'] ?? ''));
-        if (! empty($this->s['enabled']) && ($name === '' || ($mobile === null && $iban === ''))) {
+        // Only the ways of the chosen type count: a corporate account cannot be reached by the mobile number kept from before.
+        $ways = FawranSettings::describe($type, ['mobile' => $mobile, 'alias' => $alias, 'iban' => $iban !== '' ? $iban : null, 'cr' => $cr, 'er' => $er, 'cl' => $cl]);
+        if (! empty($this->s['enabled']) && ($name === '' || $ways === [])) {
             $this->addError('s.enabled', __('fawran.not_configured'));
 
             return;
         }
 
         $new = [
-            'enabled' => (bool) ($this->s['enabled'] ?? false), 'alias_mobile' => $mobile, 'iban' => $iban !== '' ? $iban : null,
+            'enabled' => (bool) ($this->s['enabled'] ?? false), 'account_type' => $type, 'alias_mobile' => $mobile, 'alias' => $alias,
+            'iban' => $iban !== '' ? $iban : null, 'cr_number' => $cr, 'er_number' => $er, 'cl_number' => $cl,
             'account_name' => $name !== '' ? $name : null, 'bank_name' => trim((string) ($this->s['bank_name'] ?? '')) ?: null,
             'report_window_minutes' => (int) $this->s['report_window_minutes'], 'require_receipt' => (bool) ($this->s['require_receipt'] ?? true),
             'retry_window_hours' => (int) $this->s['retry_window_hours'], 'staff_alert_minutes' => (int) $this->s['staff_alert_minutes'],
@@ -256,13 +273,18 @@ class FawranTransferIndex extends Component
     /** What the customer would see with the settings as typed (before saving). */
     private function preview(): array
     {
-        $mobile = FawranSettings::normalizeMobile((string) ($this->s['alias_mobile'] ?? ''));
         $iban = FawranSettings::normalizeIban((string) ($this->s['iban'] ?? ''));
 
         return [
             'on' => ! empty($this->s['enabled']),
-            'mobile' => $mobile !== null ? FawranSettings::displayMobile($mobile) : null,
-            'iban' => $iban !== '' && FawranSettings::validIban($iban) ? FawranSettings::groupIban($iban) : null,
+            'ways' => FawranSettings::describe((string) ($this->s['account_type'] ?? FawranSettings::INDIVIDUAL), [
+                'mobile' => FawranSettings::normalizeMobile((string) ($this->s['alias_mobile'] ?? '')),
+                'alias' => FawranSettings::normalizeAlias((string) ($this->s['alias'] ?? '')),
+                'iban' => $iban !== '' && FawranSettings::validIban($iban) ? $iban : null,
+                'cr' => FawranSettings::normalizeRegistration((string) ($this->s['cr_number'] ?? ''), 'CR'),
+                'er' => FawranSettings::normalizeRegistration((string) ($this->s['er_number'] ?? ''), 'ER'),
+                'cl' => FawranSettings::normalizeRegistration((string) ($this->s['cl_number'] ?? ''), 'CL'),
+            ]),
             'name' => trim((string) ($this->s['account_name'] ?? '')),
             'bank' => trim((string) ($this->s['bank_name'] ?? '')),
             'minutes' => (int) ($this->s['report_window_minutes'] ?? 30),
@@ -282,6 +304,11 @@ class FawranTransferIndex extends Component
         $mobile = $settings->aliasMobile();
         $this->s = [
             'enabled' => $settings->switchedOn(),
+            'account_type' => $settings->accountType(),
+            'alias' => $settings->alias() ?? (string) $settings->get('alias'),
+            'cr_number' => $settings->crNumber() ?? (string) $settings->get('cr_number'),
+            'er_number' => $settings->erNumber() ?? (string) $settings->get('er_number'),
+            'cl_number' => $settings->clNumber() ?? (string) $settings->get('cl_number'),
             'alias_mobile' => $mobile !== null ? FawranSettings::displayMobile($mobile) : (string) $settings->get('alias_mobile'),
             'iban' => ($iban = $settings->iban()) !== null ? FawranSettings::groupIban($iban) : (string) $settings->get('iban'),
             'account_name' => (string) $settings->accountName(),
@@ -294,6 +321,16 @@ class FawranTransferIndex extends Component
             'min_order' => $settings->minOrder()?->toDecimal() ?? '',
             'max_order' => $settings->maxOrder()?->toDecimal() ?? '',
         ];
+    }
+
+    /** A CR, ER or CL number that is typed must be one (the number only; the bank app's own prefix is dropped). */
+    private function registrationRule(string $prefix): \Closure
+    {
+        return function ($attr, $v, $fail) use ($prefix) {
+            if (trim((string) $v) !== '' && FawranSettings::normalizeRegistration((string) $v, $prefix) === null) {
+                $fail(__('fawran.invalid_registration'));
+            }
+        };
     }
 
     private function mayVerify(): bool

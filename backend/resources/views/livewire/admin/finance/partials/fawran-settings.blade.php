@@ -20,12 +20,55 @@
                 <x-admin.field :label="__('fawran.bank_name')" for="fw-s-bank" error="s.bank_name">
                     <input id="fw-s-bank" type="text" wire:model.live.debounce.400ms="s.bank_name" maxlength="60" class="input">
                 </x-admin.field>
-                <x-admin.field :label="__('fawran.alias_mobile')" for="fw-s-mobile" error="s.alias_mobile" :hint="__('fawran.alias_mobile_hint')">
-                    <input id="fw-s-mobile" type="tel" inputmode="tel" wire:model.live.debounce.400ms="s.alias_mobile" maxlength="20" class="input tabular-nums" dir="ltr" placeholder="+974 5555 1234">
-                </x-admin.field>
-                <x-admin.field :label="__('fawran.iban')" for="fw-s-iban" error="s.iban" :hint="__('fawran.iban_hint')">
-                    <input id="fw-s-iban" type="text" wire:model.live.debounce.400ms="s.iban" maxlength="40" class="input font-mono uppercase" dir="ltr" placeholder="QA00 XXXX 0000 0000 0000 0000 0000 0">
-                </x-admin.field>
+            </div>
+
+            {{-- Where the customer finds the account in the bank app: the type (the bank app's tab), then the ways of that type (any one is enough). --}}
+            @php($fwType = ($s['account_type'] ?? 'individual') === 'corporate' ? 'corporate' : 'individual')
+            <fieldset>
+                <legend class="field-label">{{ __('fawran.account_type') }}</legend>
+                <p class="field-hint">{{ __('fawran.account_type_hint') }}</p>
+                @error('s.account_type')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+                <div class="mt-2 grid gap-2 sm:grid-cols-2" role="radiogroup">
+                    @foreach (\App\Domain\Payments\Services\FawranSettings::TYPES as $type)
+                        <label class="block cursor-pointer" wire:key="fw-type-{{ $type }}">
+                            <input type="radio" name="fw-account-type" value="{{ $type }}" wire:model.live="s.account_type" class="peer sr-only">
+                            <span class="block h-full min-h-11 rounded-xl border border-sand-200 p-3 transition peer-checked:border-brass-500 peer-checked:bg-brass-50 peer-focus-visible:outline-2 peer-focus-visible:outline-brass-500 dark:border-ink-700 dark:peer-checked:bg-brass-500/10">
+                                <span class="block text-sm font-medium">{{ __('fawran.type_'.$type) }}</span>
+                                <span class="mt-0.5 block text-xs text-ink-500">{{ __('fawran.type_'.$type.'_hint') }}</span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
+
+            <div>
+                <h3 class="field-label">{{ __('fawran.ways_title') }}</h3>
+                <div class="mt-2 grid gap-4 sm:grid-cols-2" wire:key="fw-ways-{{ $fwType }}">
+                    @if ($fwType === 'individual')
+                        <x-admin.field :label="__('fawran.alias_mobile')" for="fw-s-mobile" error="s.alias_mobile" :hint="__('fawran.alias_mobile_hint')">
+                            <input id="fw-s-mobile" type="tel" inputmode="tel" wire:model.live.debounce.400ms="s.alias_mobile" maxlength="20" class="input tabular-nums" dir="ltr" placeholder="+974 5555 1234" autocomplete="off">
+                        </x-admin.field>
+                        <x-admin.field :label="__('fawran.alias')" for="fw-s-alias" error="s.alias" :hint="__('fawran.alias_hint')">
+                            <input id="fw-s-alias" type="text" wire:model.live.debounce.400ms="s.alias" maxlength="60" class="input" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false">
+                        </x-admin.field>
+                        <x-admin.field :label="__('fawran.iban')" for="fw-s-iban" error="s.iban" :hint="__('fawran.iban_hint')">
+                            <input id="fw-s-iban" type="text" wire:model.live.debounce.400ms="s.iban" maxlength="40" class="input font-mono uppercase" dir="ltr" placeholder="QA00 XXXX 0000 0000 0000 0000 0000 0" autocomplete="off" spellcheck="false">
+                        </x-admin.field>
+                    @else
+                        <x-admin.field :label="__('fawran.cr_number')" for="fw-s-cr" error="s.cr_number" :hint="__('fawran.cr_number_hint')">
+                            <input id="fw-s-cr" type="text" wire:model.live.debounce.400ms="s.cr_number" maxlength="40" class="input tabular-nums uppercase" dir="ltr" autocomplete="off" spellcheck="false">
+                        </x-admin.field>
+                        <x-admin.field :label="__('fawran.er_number')" for="fw-s-er" error="s.er_number" :hint="__('fawran.er_number_hint')">
+                            <input id="fw-s-er" type="text" wire:model.live.debounce.400ms="s.er_number" maxlength="40" class="input tabular-nums uppercase" dir="ltr" autocomplete="off" spellcheck="false">
+                        </x-admin.field>
+                        <x-admin.field :label="__('fawran.iban')" for="fw-s-iban" error="s.iban" :hint="__('fawran.iban_hint')">
+                            <input id="fw-s-iban" type="text" wire:model.live.debounce.400ms="s.iban" maxlength="40" class="input font-mono uppercase" dir="ltr" placeholder="QA00 XXXX 0000 0000 0000 0000 0000 0" autocomplete="off" spellcheck="false">
+                        </x-admin.field>
+                        <x-admin.field :label="__('fawran.cl_number')" for="fw-s-cl" error="s.cl_number" :hint="__('fawran.cl_number_hint')">
+                            <input id="fw-s-cl" type="text" wire:model.live.debounce.400ms="s.cl_number" maxlength="40" class="input tabular-nums uppercase" dir="ltr" autocomplete="off" spellcheck="false">
+                        </x-admin.field>
+                    @endif
+                </div>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -64,11 +107,24 @@
         @unless ($preview['on'])<p class="badge-warning">{{ __('fawran.preview_off') }}</p>@endunless
         <div class="space-y-3 rounded-2xl border border-sand-200 bg-sand-50 p-4 text-sm dark:border-ink-700 dark:bg-ink-800/60">
             <p class="font-medium">{{ __('fawran.preview_intro', ['amount' => \App\Support\Money::of('39.00')->format()]) }}</p>
-            @if ($preview['mobile'])
-                <div><span class="block text-xs text-ink-500">{{ __('fawran.preview_to_mobile') }}</span><span class="font-mono text-base font-semibold tabular-nums" dir="ltr">{{ $preview['mobile'] }}</span></div>
-            @endif
-            @if ($preview['iban'])
-                <div><span class="block text-xs text-ink-500">{{ __('fawran.preview_to_iban') }}</span><span class="font-mono text-sm font-semibold break-all" dir="ltr">{{ $preview['iban'] }}</span></div>
+            @if ($preview['ways'] !== [])
+                {{-- The steps once when every way shares them (an individual account: one field in the bank app), else under each way. --}}
+                @php($fwSameSteps = count(array_unique(array_map(fn ($w) => implode('|', $w['steps']), $preview['ways']))) === 1)
+                <div class="space-y-2.5">
+                    @if (count($preview['ways']) > 1)<span class="block text-xs text-ink-500">{{ __('fawran.preview_any') }}</span>@endif
+                    @foreach ($preview['ways'] as $way)
+                        <div wire:key="fw-prev-{{ $way['type'] }}">
+                            <span class="block text-xs text-ink-500">{{ $way['label'] }}</span>
+                            <span class="block font-mono font-semibold tabular-nums break-all {{ $way['type'] === 'iban' ? 'text-sm' : 'text-base' }}" dir="ltr">{{ $way['value'] }}</span>
+                            @unless ($fwSameSteps)
+                                <span class="mt-0.5 block text-[11px] text-ink-500">{{ __('fawran.preview_steps') }}: <bdi>{{ implode(' › ', $way['steps']) }}</bdi></span>
+                            @endunless
+                        </div>
+                    @endforeach
+                    @if ($fwSameSteps)
+                        <p class="text-[11px] text-ink-500">{{ __('fawran.preview_steps') }}: <bdi>{{ implode(' › ', $preview['ways'][0]['steps']) }}</bdi></p>
+                    @endif
+                </div>
             @endif
             @if ($preview['name'] !== '')
                 <div><span class="block text-xs text-ink-500">{{ __('fawran.preview_name') }}</span><span class="font-semibold">{{ $preview['name'] }}</span></div>

@@ -48,8 +48,21 @@ shared by the server, the dashboard, the web store, the customer app and the sta
 `enabled` (default false) · `alias_mobile` (Qatar mobile registered for Fawran, optional) · `iban` (QA IBAN, optional, validated: `QA`, 2 check
 digits, 4 letters, 21 letters/digits; shown grouped by 4) · `account_name` · `bank_name` · `report_window_minutes` (default 30) ·
 `require_receipt` (default true) · `retry_window_hours` (default 24) · `staff_alert_minutes` (default 30) · `admin_alert_minutes` (default 120) · `min_order` / `max_order`
-(nullable). Fawran can be switched on only when `account_name` and at least one of `alias_mobile` / `iban` are filled. None of these are
-secrets; the owner types them in the dashboard.
+(nullable). None of these are secrets; the owner types them in the dashboard.
+
+### Where the money goes (approved 1 Jan 2027)
+
+The banks' "New Fawran beneficiary" screen has two tabs, and `account_type` (`individual`, the default, or `corporate`) says which one the
+customer opens:
+
+| Type | Ways to reach the account (any one is enough), in the bank app's order | Bank app |
+|---|---|---|
+| `individual` | `alias_mobile` (mobile), `alias` (3–40 letters, digits, `. _ - @`, no spaces), `iban` | one field "Mobile number/IBAN/Alias" |
+| `corporate` | `cr_number` (CR), `er_number` (ER), `iban`, `cl_number` (CL) | four tabs CR · ER · IBAN · CL, the number after a fixed "CR-" |
+
+CR, ER and CL numbers are stored as typed without spaces, upper case, Arabic digits as western ones and the bank app's own prefix (`CR-`) dropped:
+letters, digits, `-` or `/`, at most 25, with a digit. Fawran can be switched on only when `account_name` and at least one way of the chosen
+type are filled; values of the other type are kept (for a switch back) but neither count nor are shown. No migration: these are key-value settings.
 
 ## Customer API
 
@@ -60,6 +73,11 @@ objects `{amount, currency, formatted}` like cash on delivery's limits, `null` w
 and answers the usual `payment` object with `"action": "fawran_transfer"`, `"redirect_url": null` AND a `fawran` key holding the same block as the
 order detail below. (The same `payment` object read later says `"action": "none"` once nothing can be reported.)
 
+`pay_to.methods` is what the apps show: every way of the account's type that is filled, in the bank app's order, with its label, the value shown
+and the value copied, and the steps in the bank app (label and steps in the request's language). `alias_mobile` and `iban` stay for apps older
+than the list; `alias_mobile` is `null` for a corporate account. The company page (`fawran`) and the staff order payment (`fawran.pay_to`) send
+the same object.
+
 Order detail (`GET orders/{id}`) always has the key `fawran`: `null` for an order paid another way, else this block. `can_pay` (card payment) is
 always `false` for a Fawran order.
 
@@ -68,7 +86,10 @@ always `false` for a Fawran order.
   "state": "awaiting_transfer | awaiting_verification | verified | rejected | expired",
   "amount": { "amount": "39.00", "currency": "QAR", "formatted": "QAR 39.00" },
   "reference": "AB100024",
-  "pay_to": { "alias_mobile": "+974 5xxx xxxx" | null, "iban": "QA.. .... (grouped)" | null, "account_name": "...", "bank_name": "..." | null },
+  "pay_to": { "alias_mobile": "+974 5xxx xxxx" | null, "iban": "QA.. .... (grouped)" | null, "account_name": "...", "bank_name": "..." | null,
+              "account_type": "individual | corporate",
+              "methods": [ { "type": "mobile | alias | iban | cr | er | cl", "label": "CR number", "value": "12345 (shown)", "copy": "12345 (copied)",
+                             "steps": ["Fawran", "New beneficiary", "Corporate", "CR"] } ] },
   "report_due_at": "ISO-8601" | null,
   "require_receipt": true,
   "can_report": true,

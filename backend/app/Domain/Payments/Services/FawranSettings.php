@@ -9,8 +9,12 @@ use App\Support\Money;
  * The owner's Fawran settings (Dashboard > Payments > Fawran, keys payments.fawran.*, docs/api/FAWRAN.md). Every number has a factory default and a
  * hand-edited value that is not valid falls back to it, so a bad row can never stop checkout or the scheduler.
  *
- * Fawran is offered to customers only when it is switched on AND there is somewhere to send the money: an account name and at least one of the
- * Fawran mobile alias or the IBAN. The dashboard refuses to switch it on otherwise; {@see self::available()} checks it again at checkout.
+ * Fawran is offered to customers only when it is switched on AND there is somewhere to send the money: an account name and at least one way to
+ * reach the account of its type, as the banks' "New Fawran beneficiary" screen asks for it:
+ *  - an individual account: the Fawran mobile number, the Fawran alias or the IBAN (one field in the bank app: "Mobile number/IBAN/Alias");
+ *  - a corporate account: the CR, ER or CL number, or the IBAN (four tabs in the bank app: CR, ER, IBAN, CL).
+ * The dashboard refuses to switch it on otherwise; {@see self::available()} checks it again at checkout. Values of the other type are kept (the
+ * owner may switch back) but never shown.
  */
 final class FawranSettings
 {
@@ -18,7 +22,8 @@ final class FawranSettings
 
     /** Every key of the section, with its type (the settings page writes exactly these). */
     public const KEYS = [
-        'enabled' => 'bool', 'alias_mobile' => 'mobile', 'iban' => 'iban', 'account_name' => 'text', 'bank_name' => 'text',
+        'enabled' => 'bool', 'account_type' => 'type', 'alias_mobile' => 'mobile', 'alias' => 'alias', 'iban' => 'iban',
+        'cr_number' => 'registration', 'er_number' => 'registration', 'cl_number' => 'registration', 'account_name' => 'text', 'bank_name' => 'text',
         'report_window_minutes' => 'int', 'require_receipt' => 'bool', 'retry_window_hours' => 'int', 'staff_alert_minutes' => 'int',
         'admin_alert_minutes' => 'int', 'min_order' => 'money', 'max_order' => 'money',
     ];
@@ -27,6 +32,18 @@ final class FawranSettings
     public const LIMITS = [
         'report_window_minutes' => [5, 1440, 30], 'retry_window_hours' => [1, 168, 24],
         'staff_alert_minutes' => [5, 1440, 30], 'admin_alert_minutes' => [10, 4320, 120],
+    ];
+
+    public const INDIVIDUAL = 'individual';
+
+    public const CORPORATE = 'corporate';
+
+    public const TYPES = [self::INDIVIDUAL, self::CORPORATE];
+
+    /** The ways to reach the account, per type, in the order the bank app shows them. */
+    public const METHODS = [
+        self::INDIVIDUAL => ['mobile', 'alias', 'iban'],
+        self::CORPORATE => ['cr', 'er', 'iban', 'cl'],
     ];
 
     public function __construct(private readonly Settings $settings) {}
@@ -41,10 +58,18 @@ final class FawranSettings
         return filter_var($this->get('enabled'), FILTER_VALIDATE_BOOL);
     }
 
-    /** There is a name to pay and somewhere to send the money. */
+    /** There is a name to pay and somewhere to send the money (a way to reach the account of its type). */
     public function configured(): bool
     {
-        return $this->accountName() !== null && ($this->aliasMobile() !== null || $this->iban() !== null);
+        return $this->accountName() !== null && $this->methods() !== [];
+    }
+
+    /** Individual (the default) or corporate: which tab the customer opens in the bank app, and which details count. */
+    public function accountType(): string
+    {
+        $v = (string) $this->get('account_type');
+
+        return in_array($v, self::TYPES, true) ? $v : self::INDIVIDUAL;
     }
 
     /** Offered to customers: switched on and configured. */
@@ -65,6 +90,30 @@ final class FawranSettings
         $iban = self::normalizeIban((string) $this->get('iban'));
 
         return $iban !== '' && self::validIban($iban) ? $iban : null;
+    }
+
+    /** The Fawran alias (a short name registered with the bank instead of the number), or null when not set or not valid. */
+    public function alias(): ?string
+    {
+        return self::normalizeAlias((string) $this->get('alias'));
+    }
+
+    /** The CR (commercial registration) number of a corporate account, or null. */
+    public function crNumber(): ?string
+    {
+        return self::normalizeRegistration((string) $this->get('cr_number'), 'CR');
+    }
+
+    /** The ER number of a corporate account, or null. */
+    public function erNumber(): ?string
+    {
+        return self::normalizeRegistration((string) $this->get('er_number'), 'ER');
+    }
+
+    /** The CL number of a corporate account, or null. */
+    public function clNumber(): ?string
+    {
+        return self::normalizeRegistration((string) $this->get('cl_number'), 'CL');
     }
 
     public function accountName(): ?string
@@ -120,13 +169,16 @@ final class FawranSettings
     }
 
     /**
-     * Where the customer sends the money, as shown in the apps and on the order page.
+     * Where the customer sends the money, as shown in the apps and on the order page. `methods` is the list the apps show: each way to reach the
+     * account with its label, the value shown and the value copied, and the steps in the bank app (localised). `alias_mobile` and `iban` stay for
+     * apps older than the list (a corporate account has no mobile number: null).
      *
-     * @return array{alias_mobile: ?string, iban: ?string, account_name: ?string, bank_name: ?string}
+     * @return array{alias_mobile: ?string, iban: ?string, account_name: ?string, bank_name: ?string, account_type: string, methods: list<array{type: string, label: string, value: string, copy: string, steps: list<string>}>}
      */
     public function payTo(): array
     {
-        $mobile = $this->aliasMobile();
+        $type = $this->accountType();
+        $mobile = $type === self::INDIVIDUAL ? $this->aliasMobile() : null;
         $iban = $this->iban();
 
         return [
@@ -134,7 +186,57 @@ final class FawranSettings
             'iban' => $iban !== null ? self::groupIban($iban) : null,
             'account_name' => $this->accountName(),
             'bank_name' => $this->bankName(),
+            'account_type' => $type,
+            'methods' => $this->methods(),
         ];
+    }
+
+    /**
+     * The ways to reach the account of its type that are filled in and valid, in the bank app's order.
+     *
+     * @return list<array{type: string, label: string, value: string, copy: string, steps: list<string>}>
+     */
+    public function methods(): array
+    {
+        $type = $this->accountType();
+
+        return self::describe($type, [
+            'mobile' => $this->aliasMobile(), 'alias' => $this->alias(), 'iban' => $this->iban(),
+            'cr' => $this->crNumber(), 'er' => $this->erNumber(), 'cl' => $this->clNumber(),
+        ]);
+    }
+
+    /**
+     * The customer's list from values already normalised (the settings, or the dashboard form before it is saved).
+     *
+     * @param  array<string, ?string>  $values  by method: mobile, alias, iban, cr, er, cl
+     * @return list<array{type: string, label: string, value: string, copy: string, steps: list<string>}>
+     */
+    public static function describe(string $type, array $values): array
+    {
+        $type = in_array($type, self::TYPES, true) ? $type : self::INDIVIDUAL;
+        $out = [];
+        foreach (self::METHODS[$type] as $method) {
+            $v = $values[$method] ?? null;
+            if ($v === null || $v === '') {
+                continue;
+            }
+            [$shown, $copy] = match ($method) {
+                'mobile' => [self::displayMobile($v), $v],
+                'iban' => [self::groupIban($v), self::normalizeIban($v)],
+                default => [$v, $v],
+            };
+            $out[] = [
+                'type' => $method,
+                'label' => __('fawran.method.'.$method),
+                'value' => $shown,
+                'copy' => $copy,
+                'steps' => [__('fawran.bank_step.fawran'), __('fawran.bank_step.new_beneficiary'), __('fawran.bank_step.'.$type),
+                    $type === self::INDIVIDUAL ? __('fawran.bank_step.individual_field') : __('fawran.bank_step.tab_'.$method)],
+            ];
+        }
+
+        return $out;
     }
 
     // ── Formats ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -150,6 +252,31 @@ final class FawranSettings
         }
 
         return preg_match('/^[3567]\d{7}$/', $digits) ? $digits : null;
+    }
+
+    /**
+     * A Fawran alias as typed: spaces around it dropped, Arabic digits as western ones; null when empty or not an alias (3 to 40 letters, digits,
+     * dots, dashes, underscores or @, no spaces).
+     */
+    public static function normalizeAlias(string $value): ?string
+    {
+        $v = trim(self::westernDigits($value));
+
+        return preg_match('/^[\p{L}\p{N}._@\-]{3,40}$/u', $v) ? $v : null;
+    }
+
+    /**
+     * A CR, ER or CL number as typed: spaces out, upper case, Arabic digits as western ones, and the bank app's own prefix ("CR-") dropped, since
+     * the customer pastes only the number after it. Null when empty or not such a number (letters, digits, "-" or "/", at most 25, with a digit).
+     */
+    public static function normalizeRegistration(string $value, string $prefix): ?string
+    {
+        $v = strtoupper(preg_replace('/\s+/u', '', self::westernDigits($value)) ?? '');
+        if (str_starts_with($v, $prefix.'-') || str_starts_with($v, $prefix.':')) {
+            $v = substr($v, strlen($prefix) + 1);
+        }
+
+        return preg_match('/^[A-Z0-9][A-Z0-9\-\/]{0,24}$/', $v) && preg_match('/\d/', $v) ? $v : null;
     }
 
     public static function displayMobile(string $digits): string
