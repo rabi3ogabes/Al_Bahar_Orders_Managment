@@ -1,0 +1,25 @@
+# Runs as its own Docker app beside the shop, so a restart of one never touches the other.
+services:
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      # Upstream opens the dashboard to everyone when this is empty, so the app refuses to start without it.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      WHATSAPP_PROVIDER: baileys
+      DEV_MODE: ${DEV_MODE:-false}
+      # Al Bahar waits 10 s for an answer, so the pause between two sends is shorter than upstream's 2.5 to 7.5 s.
+      BAILEYS_MIN_DELAY_MS: "500"
+      BAILEYS_MAX_DELAY_MS: "1500"
+      # Upstream's caps for a newly linked number; raise them slowly in the gateway's dashboard.
+      BAILEYS_MAX_PER_HOUR: "30"
+      BAILEYS_DAILY_CAP: "150"
+    volumes:
+      - data:/app/data
+      - session:/app/auth_info
+
+volumes:
+  data:
+  session:

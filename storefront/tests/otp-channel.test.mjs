@@ -47,6 +47,13 @@ test('every word the code window uses exists in both languages, with the phone w
   assert.match(ar['auth.via_whatsapp'], /واتساب/);
 });
 
+test('while the owner paused code messages, both code steps name the default code instead of saying one was sent', () => {
+  for (const d of [en, ar]) assert.match(d['auth.default_code'], /\{code\}/);
+  const src = read('src/components/AuthFlow.tsx');
+  assert.equal((src.match(/\{defaultCode \? <Alert tone="info">\{t\('auth\.default_code', \{ code: defaultCode \}\)\}<\/Alert> : <>/g) ?? []).length, 2);
+  assert.match(src, /setDefaultCode\(r\.debug_code \?\? ''\)/, 'a later real code clears it');
+});
+
 test('the sign-in wording no longer promises a text message before the code is sent', () => {
   for (const k of ['auth.phone_hint', 'auth.use_code', 'auth.reset_hint']) assert.doesNotMatch(en[k], /\btext\b|SMS/i, k);
   for (const k of ['auth.phone_hint', 'auth.use_code', 'auth.reset_hint']) assert.doesNotMatch(ar[k], /نصية|الرسالة/, k);

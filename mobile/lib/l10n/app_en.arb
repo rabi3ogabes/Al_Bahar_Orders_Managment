@@ -249,7 +249,7 @@
   },
   "emailInvalid": "Please enter a valid email address.",
   "@emailInvalid": {},
-  "debugCodeHint": "Dev code: {code}",
+  "debugCodeHint": "Codes by message are paused for now. Your default sign-in code is {code}.",
   "@debugCodeHint": {
     "placeholders": {
       "code": {

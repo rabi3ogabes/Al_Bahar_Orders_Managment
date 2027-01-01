@@ -68,6 +68,7 @@ export default function AuthFlow({ reason, onClose }: { reason?: string; onClose
   const [wait, setWait] = useState(0);
   const [channel, setChannel] = useState<OtpChannel>('sms');
   const [canUseSms, setCanUseSms] = useState(false);
+  const [defaultCode, setDefaultCode] = useState(''); // the owner paused code messages: the server names the fixed code to type
   const [resetting, setResetting] = useState(false);
   const [referral, setReferral] = useState(() => storedReferral());
   const refOn = useQuery({ queryKey: ['referral-status'], staleTime: 5 * 60_000, queryFn: async () => (await get<{ data: { enabled: boolean } }>('/referrals/status')).data.enabled });
@@ -83,8 +84,8 @@ export default function AuthFlow({ reason, onClose }: { reason?: string; onClose
       const r = await auth.requestOtp(normalizePhone(phone), purpose, via);
       setWait(r.resend_in ?? 60);
       setChannel(otpChannel(r)); setCanUseSms(r.can_use_sms === true);
-      if (r.debug_code) setInfo(`${t('auth.dev_code')}: ${r.debug_code}`);
-      else if (via === 'sms') setInfo(t('auth.code_sent_sms'));
+      setDefaultCode(r.debug_code ?? '');
+      if (!r.debug_code && via === 'sms') setInfo(t('auth.code_sent_sms'));
       setCode(''); setStep(purpose === 'login' ? 'code' : 'reset');
     } catch (e) {
       if (e instanceof ApiError && smsAfterFailure(e.code, e.body)) setCanUseSms(true);
@@ -123,8 +124,10 @@ export default function AuthFlow({ reason, onClose }: { reason?: string; onClose
 
       {step === 'code' && (
         <form onSubmit={verify} className="space-y-5">
-          <ChannelNote channel={channel} />
-          <p className="text-sm text-muted">{t(channelCopy(channel).sent, { phone: normalizePhone(phone) })}</p>
+          {defaultCode ? <Alert tone="info">{t('auth.default_code', { code: defaultCode })}</Alert> : <>
+            <ChannelNote channel={channel} />
+            <p className="text-sm text-muted">{t(channelCopy(channel).sent, { phone: normalizePhone(phone) })}</p>
+          </>}
           <Input label={t('auth.code')} inputMode="numeric" autoComplete="one-time-code" autoFocus required maxLength={8} value={code} onChange={(e) => setCode(latinDigits(e.target.value).replace(/\D/g, ''))} className="[&_input]:text-center [&_input]:text-2xl [&_input]:tracking-[0.5em]" error={f('code')} />
           <Button type="submit" size="lg" block loading={busy} disabled={code.length < 4}>{t('auth.verify')}</Button>
           <div className="flex items-center justify-between text-sm">
@@ -162,8 +165,10 @@ export default function AuthFlow({ reason, onClose }: { reason?: string; onClose
 
       {step === 'reset' && (
         <form onSubmit={reset} className="space-y-4">
-          <ChannelNote channel={channel} />
-          <p className="text-sm text-muted">{t(channelCopy(channel).sent, { phone: normalizePhone(phone) })}</p>
+          {defaultCode ? <Alert tone="info">{t('auth.default_code', { code: defaultCode })}</Alert> : <>
+            <ChannelNote channel={channel} />
+            <p className="text-sm text-muted">{t(channelCopy(channel).sent, { phone: normalizePhone(phone) })}</p>
+          </>}
           <Input label={t('auth.code')} inputMode="numeric" autoComplete="one-time-code" required maxLength={8} value={code} onChange={(e) => setCode(latinDigits(e.target.value).replace(/\D/g, ''))} error={f('code')} />
           <Input label={t('auth.new_password')} type="password" autoComplete="new-password" required value={newPass} onChange={(e) => setNewPass(e.target.value)} hint={t('auth.password_rule')} error={f('password')} />
           <Button type="submit" size="lg" block loading={busy} disabled={code.length < 4 || newPass.length < 8}>{t('auth.save_password')}</Button>

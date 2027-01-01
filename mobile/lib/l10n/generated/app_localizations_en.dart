@@ -354,7 +354,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debugCodeHint(String code) {
-    return 'Dev code: $code';
+    return 'Codes by message are paused for now. Your default sign-in code is $code.';
   }
 
   @override

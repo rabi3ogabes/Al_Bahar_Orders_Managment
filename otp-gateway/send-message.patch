@@ -1,0 +1,21 @@
+diff --git a/src/index.js b/src/index.js
+index a25033b..42c2f6a 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -51,6 +51,7 @@ import {
+   checkRecipientCooldown,
+   startRecipientCooldown,
+ } from './otp.js';
++import { sendMessageHandler } from './send-message.js';
+ import {
+   initWhatsApp,
+   getWhatsAppStatus,
+@@ -403,6 +404,8 @@ app.post('/api/v1/apps/:slug/verify-otp', enforceApiIpAllowlist, verifyLimiter,
+   handleVerifyOtpForApp(req.targetApp, req.body?.phone, req.body?.otp, res);
+ });
+ 
++app.post('/api/v1/apps/:slug/send-message', enforceApiIpAllowlist, authenticateAppSlug, sendMessageHandler);
++
+ app.post('/api/v1/send-otp', enforceApiIpAllowlist, sendLimiter, authenticateByKeyOnly, (req, res) => {
+   handleSendOtpForApp(req.targetApp, req.body?.phone, res);
+ });

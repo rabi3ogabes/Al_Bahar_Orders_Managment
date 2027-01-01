@@ -118,7 +118,7 @@ class OtpRequestResult {
 
   bool get viaWhatsApp => channel == 'whatsapp';
 
-  /// Only present in local development builds of the backend.
+  /// The default code to type, named by the server only while the owner has paused code messages (or on a development server).
   final String? debugCode;
 }
 

@@ -407,7 +407,7 @@ export const en: Record<string, string> = {
   "auth.change_phone": "Change number",
   "auth.resend": "Resend code",
   "auth.resend_in": "Resend in {s}s",
-  "auth.dev_code": "Test code",
+  "auth.default_code": "Codes by message are paused for now. Your default sign-in code is {code}.",
   "auth.welcome_new": "Nice to meet you! Tell us a little about yourself.",
   "auth.name": "Full name",
   "auth.email_optional": "Email (optional)",

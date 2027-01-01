@@ -354,7 +354,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String debugCodeHint(String code) {
-    return 'رمز التطوير: $code';
+    return 'إرسال الرموز بالرسائل متوقف حالياً. رمز الدخول الافتراضي هو $code.';
   }
 
   @override
