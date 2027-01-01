@@ -2,8 +2,6 @@
 
 // تحويلات فوران (docs/api/FAWRAN.md): ما يقرؤه العميل والموظفون ولوحة التحكم.
 return [
-    'method' => 'تحويل فوران',
-
     'state' => [
         'awaiting_transfer' => 'بانتظار تحويلك',
         'awaiting_verification' => 'بانتظار التحقق',

@@ -165,33 +165,38 @@ void main() {
       },
     );
 
-    test('a row without a value is left out, a missing copy value copies what is shown, and each way shows once', () {
-      final to = FawranPayTo.fromJson({
-        'account_type': 'corporate',
-        'methods': [
-          {'type': 'CR', 'label': 'CR number', 'value': ' 12345 ', 'steps': null},
-          {'type': 'er', 'label': 'ER number', 'value': null},
-          {'type': 'cr', 'label': 'CR number', 'value': '99999', 'copy': '99999'},
-          {
-            'type': 'cl',
-            'label': 'CL number',
-            'value': '777',
-            'copy': '',
-            'steps': ['Fawran', null, '', 'CL'],
-          },
-        ],
-      });
-      expect(to.methods.map((m) => m.type), ['cr', 'cl']);
-      expect(to.methods.first.value, '12345');
-      expect(to.methods.first.copy, '12345');
-      expect(to.methods.first.steps, isEmpty);
-      expect(to.methods.last.copy, '777');
-      expect(to.methods.last.steps, ['Fawran', 'CL']);
-      expect(to.sharedSteps, isNull, reason: 'the first way has no steps');
-      expect(const FawranPayTo().isBlank, isTrue);
-      expect(const FawranPayTo().hasMethods, isFalse);
-      expect(FawranPayTo.fromJson(const {}).methods, isEmpty);
-    });
+    test(
+      'a row without a value or a type is left out, a missing copy value copies what is shown, and each way shows once',
+      () {
+        final to = FawranPayTo.fromJson({
+          'account_type': 'corporate',
+          'methods': [
+            {'type': 'CR', 'label': 'CR number', 'value': ' 12345 ', 'steps': null},
+            {'type': 'er', 'label': 'ER number', 'value': null},
+            {'type': '', 'label': '', 'value': '55551234'},
+            {'label': 'Something', 'value': '4444'},
+            {'type': 'cr', 'label': 'CR number', 'value': '99999', 'copy': '99999'},
+            {
+              'type': 'cl',
+              'label': 'CL number',
+              'value': '777',
+              'copy': '',
+              'steps': ['Fawran', null, '', 'CL'],
+            },
+          ],
+        });
+        expect(to.methods.map((m) => m.type), ['cr', 'cl']);
+        expect(to.methods.first.value, '12345');
+        expect(to.methods.first.copy, '12345');
+        expect(to.methods.first.steps, isEmpty);
+        expect(to.methods.last.copy, '777');
+        expect(to.methods.last.steps, ['Fawran', 'CL']);
+        expect(to.sharedSteps, isNull, reason: 'the first way has no steps');
+        expect(const FawranPayTo().isBlank, isTrue);
+        expect(const FawranPayTo().hasMethods, isFalse);
+        expect(FawranPayTo.fromJson(const {}).methods, isEmpty);
+      },
+    );
   });
 
   group('the order\'s fawran block', () {

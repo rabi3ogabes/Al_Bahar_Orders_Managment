@@ -11,6 +11,7 @@ void main() {
     WidgetTester tester, {
     TextDirection direction = TextDirection.ltr,
     String? error,
+    bool fillOnReturn = false,
   }) async {
     final controller = TextEditingController();
     final completed = <String>[];
@@ -27,6 +28,7 @@ void main() {
                 pasteLabel: 'Paste code',
                 pasteEmptyText: 'No code copied',
                 errorText: error,
+                fillFromClipboardOnReturn: fillOnReturn,
                 onCompleted: completed.add,
               ),
             ),
@@ -38,9 +40,15 @@ void main() {
     return (controller: controller, completed: completed);
   }
 
+  var reads = 0;
+
   void clipboard(WidgetTester tester, String? text) {
+    reads = 0;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.getData') return text == null ? null : {'text': text};
+      if (call.method == 'Clipboard.getData') {
+        reads++;
+        return text == null ? null : {'text': text};
+      }
       if (call.method == 'Clipboard.hasStrings') return {'value': text != null};
       return null;
     });
@@ -53,6 +61,16 @@ void main() {
       expect(OtpCodeInput.codeIn('رمز البحار: ٤٨٢٩١٣'), '482913');
       expect(OtpCodeInput.codeIn('order 1234567 and nothing else'), isNull);
       expect(OtpCodeInput.codeIn('no digits'), isNull);
+    });
+
+    test('a code written in groups counts, a phone number or a date never does', () {
+      expect(OtpCodeInput.codeIn('123 456'), '123456');
+      expect(OtpCodeInput.codeIn('Your code: 482-913.'), '482913');
+      expect(OtpCodeInput.codeIn('رمزك ٤٨٢ ٩١٣'), '482913');
+      expect(OtpCodeInput.codeIn('Call +974 5512 3456'), isNull);
+      expect(OtpCodeInput.codeIn('2027-01-01'), isNull);
+      expect(OtpCodeInput.codeIn('123 456 789'), isNull);
+      expect(OtpCodeInput.codeIn('code 482913, call 5512 3456'), '482913');
     });
   });
 
@@ -135,5 +153,66 @@ void main() {
     await pump(tester, error: 'This code is wrong.');
     expect(find.text('This code is wrong.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('back from WhatsApp (Android)', () {
+    setUp(OtpCodeInput.forgetCompletedCodes);
+
+    Future<void> leaveAndComeBack(WidgetTester tester) async {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump(OtpCodeInput.returnReadDelay + const Duration(milliseconds: 50));
+      await tester.pump();
+    }
+
+    testWidgets('the clipboard is not read when the screen opens (Android would say the app pasted from it)', (
+      tester,
+    ) async {
+      clipboard(tester, 'Your code is 482913');
+      await pump(tester, fillOnReturn: true);
+      await tester.pump(const Duration(seconds: 1));
+      expect(reads, 0);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('a code copied in another app is filled in on return, once', (tester) async {
+      final w = await pump(tester, fillOnReturn: true);
+      clipboard(tester, '*482913* is your verification code.');
+      await leaveAndComeBack(tester);
+      expect(w.controller.text, '482913');
+      expect(w.completed, ['482913']);
+
+      // Wrong code, boxes cleared: the same copied code is not put back by itself.
+      w.controller.clear();
+      await tester.pump();
+      await leaveAndComeBack(tester);
+      expect(w.controller.text, isEmpty);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('a code already used on another code screen is not filled in again (sign-in, then "Forgot password")', (
+      tester,
+    ) async {
+      final first = await pump(tester, fillOnReturn: true);
+      await tester.enterText(field, '482913');
+      await tester.pump();
+      expect(first.completed, ['482913']);
+
+      await tester.pumpWidget(const SizedBox());
+      final second = await pump(tester, fillOnReturn: true);
+      clipboard(tester, 'Your code is 482913');
+      await leaveAndComeBack(tester);
+      expect(second.controller.text, isEmpty);
+
+      clipboard(tester, 'Your code is 731055');
+      await leaveAndComeBack(tester);
+      expect(second.controller.text, '731055');
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
   });
 }

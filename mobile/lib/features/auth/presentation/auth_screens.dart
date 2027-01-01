@@ -789,6 +789,7 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
   final _code = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+  final _passwordFocus = FocusNode();
   Timer? _timer;
   int _resendIn = 0;
   String? _e164;
@@ -811,6 +812,7 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
     for (final c in [_phone, _code, _password, _confirm]) {
       c.dispose();
     }
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -946,7 +948,8 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
             pasteLabel: l10n.otpPasteCode,
             pasteEmptyText: l10n.otpPasteEmpty,
             errorText: _error?.fieldError('code'),
-            onCompleted: (_) => FocusScope.of(context).nextFocus(),
+            // Straight to the new password (the next control in reading order, "Paste code", goes away once the code is complete).
+            onCompleted: (_) => _passwordFocus.requestFocus(),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -978,6 +981,7 @@ class _PasswordResetScreenState extends ConsumerState<PasswordResetScreen>
             ),
           AppTextField(
             controller: _password,
+            focusNode: _passwordFocus,
             label: l10n.newPasswordLabel,
             helper: l10n.passwordTooShort,
             obscure: true,

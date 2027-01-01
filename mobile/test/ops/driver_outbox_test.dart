@@ -187,6 +187,131 @@ void main() {
     });
   });
 
+  group('a press while another send is on its way', () {
+    test('waits for that send, goes on its own and is answered "sent", never "no signal"', () async {
+      final wire = Wire()..gate = Completer<void>();
+      final box = DriverOutbox(store: MemoryOutboxStore(), send: wire.call);
+      await box.store.save([item('a1', 'A', 'pickup')]);
+      await box.load();
+
+      final round = box.flush(); // the signal came back: a1 is on its way
+      await Future<void>.delayed(Duration.zero);
+      final press = box.submit(item('b1', 'B', 'accept'));
+      await Future<void>.delayed(Duration.zero);
+      expect(wire.sent, ['a1']); // b1 is kept on the phone, not taken by that round
+      expect(box.items.map((i) => i.key), ['a1', 'b1']);
+
+      wire.gate!.complete();
+      expect(await press, OutboxSubmit.sent);
+      await round;
+      expect(wire.sent, ['a1', 'b1']);
+      expect(wire.maxInFlight, 1);
+      expect(box.items, isEmpty);
+    });
+
+    test('a refusal of that press still reaches the form, and nothing of it is kept', () async {
+      final wire = Wire()
+        ..gate = Completer<void>()
+        ..failures['b1'] = [apiError(ApiErrorKind.conflict, 409)];
+      final box = DriverOutbox(store: MemoryOutboxStore(), send: wire.call);
+      await box.store.save([item('a1', 'A', 'pickup')]);
+      await box.load();
+
+      final round = box.flush();
+      await Future<void>.delayed(Duration.zero);
+      final press = box.submit(item('b1', 'B', 'accept'));
+      wire.gate!.complete();
+      await expectLater(press, throwsA(isA<ApiException>()));
+      await round;
+      expect(box.items, isEmpty);
+    });
+
+    test('when that send finds no signal, the press is tried once, kept and answered "queued"', () async {
+      final now = DateTime.utc(2026, 11, 19, 9);
+      final wire = Wire()
+        ..gate = Completer<void>()
+        ..failures['a1'] = [offline]
+        ..failures['b1'] = [offline];
+      final box = DriverOutbox(store: MemoryOutboxStore(), send: wire.call, now: () => now);
+      await box.store.save([item('a1', 'A', 'pickup')]);
+      await box.load();
+
+      final round = box.flush();
+      await Future<void>.delayed(Duration.zero);
+      final press = box.submit(item('b1', 'B', 'accept'));
+      wire.gate!.complete();
+      expect(await press, OutboxSubmit.queued);
+      await round;
+      expect(wire.sent, ['a1', 'b1']);
+      expect(box.items.map((i) => i.key), ['a1', 'b1']);
+      expect(box.nextDue, now.add(const Duration(seconds: 5)));
+    });
+
+    test('behind a waiting step of the same job it is queued at once, in the order pressed', () async {
+      final wire = Wire()..gate = Completer<void>();
+      final box = DriverOutbox(store: MemoryOutboxStore(), send: wire.call);
+      await box.store.save([item('a1', 'A', 'pickup')]);
+      await box.load();
+
+      final round = box.flush();
+      await Future<void>.delayed(Duration.zero);
+      expect(await box.submit(item('a2', 'A', 'out-for-delivery')), OutboxSubmit.queued);
+      wire.gate!.complete();
+      await round;
+      await box.flush();
+      expect(wire.sent, ['a1', 'a2']);
+    });
+  });
+
+  group('the timer', () {
+    test('after no signal it rests before the steps not tried yet, instead of sending each at once', () async {
+      final now = DateTime.utc(2026, 11, 19, 9);
+      final wire = Wire()..failures['a1'] = [offline];
+      final box = DriverOutbox(store: MemoryOutboxStore(), send: wire.call, now: () => now);
+      await box.store.save([item('a1', 'A', 'pickup'), item('b1', 'B', 'pickup')]);
+      await box.load();
+
+      await box.flush();
+
+      expect(wire.sent, ['a1']); // no signal ends the round
+      expect(box.nextDue, now.add(const Duration(seconds: 5))); // not "now" for b1
+    });
+
+    test('a send asked for while a round runs is planned again when the round ends, never lost', () async {
+      final wire = Wire()
+        ..gate = Completer<void>()
+        ..failures['a1'] = [offline];
+      var changes = 0;
+      final box = DriverOutbox(store: MemoryOutboxStore(), send: wire.call, onChanged: (_) => changes++);
+      await box.store.save([item('a1', 'A', 'pickup'), item('b1', 'B', 'pickup')]);
+      await box.load();
+
+      final round = box.flush();
+      await Future<void>.delayed(Duration.zero);
+      final asked = box.flush(); // the controller's timer fires during the round: it only waits for it
+      final before = changes;
+      wire.gate!.complete();
+      await Future.wait([round, asked]);
+
+      // a1's failed try, then the list once more after the round: the controller plans its timer from nextDue again.
+      expect(changes - before, 2);
+      expect(box.nextDue, isNotNull);
+    });
+
+    test('a round nobody else asked for announces nothing extra', () async {
+      final wire = Wire()..failures['a1'] = [offline];
+      var changes = 0;
+      final box = DriverOutbox(store: MemoryOutboxStore(), send: wire.call, onChanged: (_) => changes++);
+      await box.store.save([item('a1', 'A', 'pickup')]);
+      await box.load();
+      final before = changes;
+
+      await box.flush();
+
+      expect(changes - before, 1); // only a1's failed try
+    });
+  });
+
   group('refusals', () {
     test('a refusal (4xx) stops only that job, keeps the reason, and the job goes on once it is discarded', () async {
       final deleted = <String>[];

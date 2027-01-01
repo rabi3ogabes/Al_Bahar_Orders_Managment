@@ -50,7 +50,8 @@ class FawranPayMethod {
     if (j == null) return null;
     final type = asString(j['type']).trim().toLowerCase();
     final value = asString(j['value']).trim();
-    if (value.isEmpty) return null;
+    // Nothing to show, or no way to name it (a row without a type would read "Copied " with no name).
+    if (value.isEmpty || type.isEmpty) return null;
     final copy = asString(j['copy']).trim();
     return FawranPayMethod(
       type: type,

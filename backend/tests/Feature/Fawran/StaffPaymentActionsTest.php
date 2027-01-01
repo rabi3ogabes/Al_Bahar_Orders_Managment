@@ -147,6 +147,18 @@ it('switches a Fawran order to cash on delivery: confirmed like a cash order, th
     expect(Payment::where('order_id', $order->id)->count())->toBe(2)->and(AuditLog::where('action', 'order.payment_method_changed')->count())->toBe(1);
 });
 
+it('tells a customer where to send the money when the shop\'s account is a company one with only a CR number, in their language', function () {
+    fawranOn(['account_type' => 'corporate', 'alias_mobile' => null, 'iban' => null, 'cr_number' => 'CR-12345']);
+    $this->w->customer->forceFill(['locale' => 'ar'])->save();
+    $order = cashOrder($this->w);
+    actingAsStaff($this->mgrA);
+
+    payAction($order, 'payment-method', ['method' => 'fawran'])->assertOk()->assertJsonPath('data.order.status', 'pending_payment');
+    $n = Notification::where('user_id', $this->w->customer->id)->where('event', 'order.payment_method_changed')->sole();
+    expect($n->body)->toContain(__('fawran.method.cr', [], 'ar').' 12345')
+        ->and($n->body)->not->toContain('إلى  ')->not->toContain('إلى و');
+});
+
 it('switches a cash order that was not started to Fawran: it waits for the transfer, with the time to pay, and is confirmed once paid', function () {
     $order = cashOrder($this->w);
     expect($order->status)->toBe(OrderStatus::Confirmed);

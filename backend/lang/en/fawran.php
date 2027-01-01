@@ -2,8 +2,6 @@
 
 // Fawran bank transfers (docs/api/FAWRAN.md): what the customer, the staff and the dashboard read.
 return [
-    'method' => 'Fawran bank transfer',
-
     'state' => [
         'awaiting_transfer' => 'Waiting for your transfer',
         'awaiting_verification' => 'Awaiting verification',

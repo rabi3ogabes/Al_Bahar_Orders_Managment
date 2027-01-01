@@ -246,8 +246,23 @@ class DriverOutbox {
 
   List<OutboxItem> _items = const [];
   bool _flushing = false;
+  Completer<void>? _idle;
   Future<void>? _round;
   bool _loaded = false;
+
+  /// Presses waiting for another send to end: no round takes them, each goes on its own afterwards (see [submit]).
+  final Set<String> _held = {};
+
+  /// A send was asked for (the controller's timer, say) while another ran and returned without sending: the timer is planned again when the
+  /// running one ends, so nothing waits until the app is reopened.
+  bool _missed = false;
+
+  /// After a try found no signal, the timer waits at least this long before the next round. The network coming back, the app coming to the
+  /// front and "Send now" do not wait.
+  DateTime? _quietUntil;
+
+  /// How long a fresh press waits for another send to end before it is left to the outbox.
+  static const waitForOtherSend = Duration(seconds: 12);
 
   /// The updates in the order the driver pressed them.
   List<OutboxItem> get items => _items;
@@ -259,11 +274,11 @@ class DriverOutbox {
   DateTime? get nextDue {
     DateTime? due;
     for (final i in _sendable()) {
-      final at = i.nextTryAt;
-      if (at == null) return _now();
+      final at = i.nextTryAt ?? _now();
       if (due == null || at.isBefore(due)) due = at;
     }
-    return due;
+    final quiet = _quietUntil;
+    return due != null && quiet != null && due.isBefore(quiet) ? quiet : due;
   }
 
   /// The wait before the next try after [attempts] failed tries: 5 s, 10 s, 20 s ... at most 5 min.
@@ -295,22 +310,47 @@ class DriverOutbox {
   /// A fresh press: saved first, then sent at once when nothing of the same job is waiting before it. A refusal of a fresh press is thrown (the
   /// form is still open and shows it, as before) and the update is not kept; no signal keeps it and answers [OutboxSubmit.queued].
   Future<OutboxSubmit> submit(OutboxItem item) async {
-    final others = _items.where((i) => i.key != item.key).toList();
-    if (_flushing || waitingForSignIn || others.any((i) => i.deliveryId == item.deliveryId)) {
+    var others = _items.where((i) => i.key != item.key).toList();
+    bool behind() => waitingForSignIn || others.any((i) => i.deliveryId == item.deliveryId);
+    if (_flushing && !behind()) {
+      // Another send is on its way (the outbox after the signal came back, or a step of another job): this press is kept on the phone, held out
+      // of that send, and goes on its own once it ends. The driver is told how his own step went, never "no signal" because another one was busy.
+      _held.add(item.key);
+      try {
+        await _write([...others, item]);
+        final until = DateTime.now().add(waitForOtherSend);
+        while (_flushing && _idle != null) {
+          final left = until.difference(DateTime.now());
+          if (left <= Duration.zero) break;
+          await _idle!.future.timeout(left, onTimeout: () {});
+        }
+      } finally {
+        _held.remove(item.key);
+      }
+      // Signed out meanwhile (the list was cleared): nothing is sent with another session.
+      if (!_items.any((i) => i.key == item.key)) return OutboxSubmit.queued;
+      others = _items.where((i) => i.key != item.key).toList();
+    }
+    if (_flushing || behind()) {
+      // Behind a step of the same job, or the driver must sign in again, or the other send still runs after the wait (it takes this one too).
       await _write([...others, item]);
       return OutboxSubmit.queued;
     }
     // The press claims its own send before it is written: writing tells the app the list changed, and the send that change starts (its timer,
     // while the phone's storage is still writing) must not take this update over and leave the driver told "no signal" for a step that went.
-    _flushing = true;
+    _busy(true);
     try {
       await _write([...others, item]);
       final outcome = await _try(item, fresh: true);
       return outcome == _Outcome.sent ? OutboxSubmit.sent : OutboxSubmit.queued;
     } finally {
-      _flushing = false;
-      // Anything pressed meanwhile goes now (one at a time).
-      if (_items.any((i) => i.state == OutboxState.waiting)) unawaited(flush());
+      _busy(false);
+      // Anything pressed meanwhile goes now (one at a time); a send asked for meanwhile is planned again.
+      if (_items.any((i) => i.state == OutboxState.waiting && !_held.contains(i.key))) {
+        unawaited(flush());
+      } else {
+        _replan();
+      }
     }
   }
 
@@ -320,11 +360,16 @@ class DriverOutbox {
   Future<void> flush({bool force = false}) async {
     final running = _round;
     if (running != null) {
+      if (!force) _missed = true;
       await running;
       if (force) await flush(force: true);
       return;
     }
-    if (_flushing) return; // a fresh press is on its way; it starts a round itself when it is done
+    if (_flushing) {
+      // A fresh press is on its way; it starts a round itself when it is done, or plans the timer again.
+      _missed = true;
+      return;
+    }
     final round = _flushRound(force);
     _round = round;
     try {
@@ -335,7 +380,7 @@ class DriverOutbox {
   }
 
   Future<void> _flushRound(bool force) async {
-    _flushing = true;
+    _busy(true);
     try {
       while (true) {
         final now = _now();
@@ -345,8 +390,27 @@ class DriverOutbox {
         if (outcome == _Outcome.offline || outcome == _Outcome.signIn) break;
       }
     } finally {
-      _flushing = false;
+      _busy(false);
+      _replan();
     }
+  }
+
+  void _busy(bool on) {
+    _flushing = on;
+    if (on) {
+      _idle ??= Completer<void>();
+    } else {
+      final idle = _idle;
+      _idle = null;
+      idle?.complete();
+    }
+  }
+
+  /// A send asked for while another ran was not made: the list is announced again, so the controller plans its timer from [nextDue].
+  void _replan() {
+    if (!_missed) return;
+    _missed = false;
+    _changed();
   }
 
   /// The driver signed in again: what waited for it is sent.
@@ -391,7 +455,7 @@ class DriverOutbox {
     for (final i in _items) {
       if (blocked.contains(i.deliveryId)) continue;
       blocked.add(i.deliveryId);
-      if (i.state == OutboxState.waiting) yield i;
+      if (i.state == OutboxState.waiting && !_held.contains(i.key)) yield i;
     }
   }
 
@@ -413,6 +477,9 @@ class DriverOutbox {
       }
       if (_transient(e)) {
         final attempts = item.attempts + 1;
+        // No signal: the timer rests a moment before the next round, so the steps not tried yet don't each go out at once into the same gap
+        // (and a timer planned now can't fire, unheard, while this round is still writing).
+        if (e.isNetwork) _quietUntil = _now().add(backoff(1));
         await _replace(item.copyWith(attempts: attempts, nextTryAt: _now().add(e.retryAfter ?? backoff(attempts))));
         return e.isNetwork ? _Outcome.offline : _Outcome.later;
       }
@@ -436,6 +503,7 @@ class DriverOutbox {
       await _replace(item.copyWith(state: OutboxState.refused, errorCode: 'not_sent'));
       return _Outcome.refused;
     }
+    _quietUntil = null; // the signal is there
     await _dropPhoto(item);
     await _write(_items.where((i) => i.key != item.key).toList());
     onSent?.call(item);

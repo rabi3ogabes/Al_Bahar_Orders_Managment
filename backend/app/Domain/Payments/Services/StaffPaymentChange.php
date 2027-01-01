@@ -213,9 +213,15 @@ final class StaffPaymentChange
             $data = ['order_number' => $o->number, 'total' => $due->format($locale), 'name' => Str::before((string) $o->customer_name, ' '),
                 'method' => __('status.'.$method, [], $locale), 'deep_link' => 'albahar://orders/'.$o->id, 'reference' => $o->id];
             if ($method === 'fawran') {
-                $payTo = $this->fawran->payTo();
-                // Where to send it: the Fawran mobile, else the IBAN (the owner may have set only one).
-                $data['pay_to'] = (string) ($payTo['alias_mobile'] ?? $payTo['iban'] ?? '');
+                // Where to send it: the first way to reach the account in the bank app's order. A mobile number reads on its own (as before);
+                // any other is named in the customer's language ("CR number 12345", "IBAN QA12 …"): a corporate account may have only a CR, ER
+                // or CL number, with no mobile and no IBAN.
+                $first = $this->fawran->methods()[0] ?? null;
+                $data['pay_to'] = match (true) {
+                    $first === null => '',
+                    $first['type'] === 'mobile' => $first['value'],
+                    default => __('fawran.method.'.$first['type'], [], $locale).' '.$first['value'],
+                };
                 $data['until'] = $until !== null ? (string) BusinessTime::local($until)?->locale($locale)->translatedFormat('j M, h:i A') : '';
                 $data['detail'] = __('payment_change.detail.fawran', ['pay_to' => $data['pay_to'],
                     'until' => $data['until'] !== '' ? __('payment_change.detail.fawran_until', ['until' => $data['until']], $locale) : ''], $locale);

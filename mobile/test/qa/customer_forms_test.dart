@@ -364,6 +364,31 @@ void main() {
       await teardown(t);
     });
 
+    testWidgets('password reset: the sixth digit takes the person straight to the new password', (t) async {
+      final h = await boot(
+        t,
+        routes({
+          'POST /auth/otp/request': (r) => ok({'sent': true, 'resend_in': 45, 'channel': 'whatsapp'}),
+        }),
+      );
+      await go(t, h, '/login/reset');
+      await type(t, en.phoneLabel, '55123456');
+      await tapText(t, en.sendResetCode);
+      final code = find.descendant(
+        of: find.byKey(const ValueKey('reset-otp-code')),
+        matching: find.byType(EditableText),
+      );
+      await t.enterText(code, '482913');
+      await t.pump();
+      await t.pump();
+      final password = find.descendant(
+        of: find.widgetWithText(TextFormField, en.newPasswordLabel),
+        matching: find.byType(EditableText),
+      );
+      expect(t.widget<EditableText>(password).focusNode.hasFocus, isTrue);
+      await teardown(t);
+    });
+
     testWidgets('password reset: WhatsApp failing on the first request offers SMS instead', (t) async {
       final h = await boot(
         t,

@@ -58,10 +58,23 @@ class OtpCodeInput extends StatefulWidget {
   /// Shows [label] above the boxes (for a form with other fields; a code screen's title already says it).
   final bool showLabel;
 
-  /// The code of [length] digits in [text] (a pasted message, say), standing on its own, or null.
+  /// Back from another app (WhatsApp, where the code was copied) the code is filled in. Android lets an app read the clipboard only once its
+  /// window has the focus again, so the read waits this long after coming back. A code filled in (or tried) once is never filled in again.
+  static const returnReadDelay = Duration(milliseconds: 350);
+
+  /// Tests only: forgets the codes completed so far.
+  @visibleForTesting
+  static void forgetCompletedCodes() => _OtpCodeInputState._spent.clear();
+
+  /// The code of [length] digits in [text] (a pasted message, say), standing on its own, or null. A code written in groups ("123 456",
+  /// "123-456") counts too, when exactly [length] digits stand together (a phone number or a date never does).
   static String? codeIn(String text, {int length = 6}) {
     final s = AsciiDigitsFormatter.convert(text);
-    return RegExp('(?<![0-9])[0-9]{$length}(?![0-9])').firstMatch(s)?.group(0);
+    final plain = RegExp('(?<![0-9])[0-9]{$length}(?![0-9])').firstMatch(s)?.group(0);
+    if (plain != null) return plain;
+    const gap = '[ \\-\u00a0]';
+    final grouped = RegExp('(?<![0-9]$gap?)[0-9](?:$gap?[0-9]){${length - 1}}(?!$gap?[0-9])').firstMatch(s)?.group(0);
+    return grouped?.replaceAll(RegExp('[^0-9]'), '');
   }
 
   @override
@@ -72,8 +85,11 @@ class _OtpCodeInputState extends State<OtpCodeInput> with WidgetsBindingObserver
   final _focus = FocusNode();
   late final AnimationController _caret = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
   late final AnimationController _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
-  String? _clipboardAtStart;
   String? _lastFromClipboard;
+
+  /// Every code completed on a code screen since the app started (sign-in, then "Forgot password"): one left on the clipboard is old and is
+  /// never filled in by itself. Android clears the clipboard after an hour, which covers a code from an earlier run.
+  static final Set<String> _spent = {};
   bool _leftTheApp = false;
   bool _pasteEmpty = false;
 
@@ -85,8 +101,8 @@ class _OtpCodeInputState extends State<OtpCodeInput> with WidgetsBindingObserver
     super.initState();
     widget.controller.addListener(_onText);
     _focus.addListener(_onFocus);
+    // The clipboard is never read when the screen opens: Android (12 and later) would tell the person the app pasted from it.
     WidgetsBinding.instance.addObserver(this);
-    if (_watchClipboard) unawaited(_rememberClipboard());
   }
 
   @override
@@ -111,13 +127,6 @@ class _OtpCodeInputState extends State<OtpCodeInput> with WidgetsBindingObserver
     super.dispose();
   }
 
-  /// A code already on the clipboard when the screen opens is an old one: it is never filled in by itself.
-  Future<void> _rememberClipboard() async {
-    if (!(await Clipboard.hasStrings())) return;
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    _clipboardAtStart = OtpCodeInput.codeIn(data?.text ?? '', length: widget.length);
-  }
-
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) _leftTheApp = true;
@@ -126,10 +135,18 @@ class _OtpCodeInputState extends State<OtpCodeInput> with WidgetsBindingObserver
 
   Future<void> _fillFromClipboard() async {
     _leftTheApp = false;
-    if (!widget.enabled || widget.controller.text.length == widget.length || !(await Clipboard.hasStrings())) return;
+    await Future<void>.delayed(OtpCodeInput.returnReadDelay);
+    if (!mounted || !widget.enabled || widget.controller.text.length == widget.length) return;
+    if (!(await Clipboard.hasStrings())) return;
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final code = OtpCodeInput.codeIn(data?.text ?? '', length: widget.length);
-    if (!mounted || code == null || code == _clipboardAtStart || code == _lastFromClipboard) return;
+    if (!mounted ||
+        code == null ||
+        code == _lastFromClipboard ||
+        _spent.contains(code) ||
+        widget.controller.text.length == widget.length) {
+      return;
+    }
     _lastFromClipboard = code;
     _set(code);
   }
@@ -162,6 +179,7 @@ class _OtpCodeInputState extends State<OtpCodeInput> with WidgetsBindingObserver
       c.selection = TextSelection.collapsed(offset: c.text.length);
     }
     if (_pasteEmpty) _pasteEmpty = false;
+    if (c.text.length == widget.length) _spent.add(c.text);
     if (mounted) setState(() {});
   }
 
