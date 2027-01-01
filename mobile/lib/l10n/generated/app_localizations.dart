@@ -7298,6 +7298,18 @@ abstract class AppLocalizations {
   /// **'Bank'**
   String get fawranBankLabel;
 
+  /// Above the ways to reach the shop's Fawran account (mobile number, alias, IBAN, CR number…) when there is more than one.
+  ///
+  /// In en, this message translates to:
+  /// **'Use any one of these:'**
+  String get fawranAnyOneOfThese;
+
+  /// Before the steps in the bank app's New Fawran beneficiary screen, e.g. Fawran › New beneficiary › Corporate › CR.
+  ///
+  /// In en, this message translates to:
+  /// **'In your bank app:'**
+  String get fawranInYourBankApp;
+
   /// No description provided for @fawranCopyValue.
   ///
   /// In en, this message translates to:

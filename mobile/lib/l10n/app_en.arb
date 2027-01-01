@@ -3506,6 +3506,14 @@
   "@fawranAccountNameLabel": {},
   "fawranBankLabel": "Bank",
   "@fawranBankLabel": {},
+  "fawranAnyOneOfThese": "Use any one of these:",
+  "@fawranAnyOneOfThese": {
+    "description": "Above the ways to reach the shop's Fawran account (mobile number, alias, IBAN, CR number…) when there is more than one."
+  },
+  "fawranInYourBankApp": "In your bank app:",
+  "@fawranInYourBankApp": {
+    "description": "Before the steps in the bank app's New Fawran beneficiary screen, e.g. Fawran › New beneficiary › Corporate › CR."
+  },
   "fawranCopyValue": "Copy {label}",
   "@fawranCopyValue": {
     "placeholders": {

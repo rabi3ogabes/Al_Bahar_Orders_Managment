@@ -1007,8 +1007,21 @@ class _PayTo extends StatelessWidget {
     return PanelSection(
       title: t.fawranPayToTitle,
       children: [
-        if (to.mobile != null) FawranField(label: t.fawranPayToMobile, value: to.mobile!, copy: true),
-        if (to.iban != null) FawranField(label: t.fawranPayToIban, value: to.iban!, copy: true),
+        for (final m in to.methods)
+          FawranField(
+            key: ValueKey('payment-pay-to-${m.type}'),
+            label: m.label.isNotEmpty
+                ? m.label
+                : switch (m.type) {
+                    'mobile' => t.fawranPayToMobile,
+                    'iban' => t.fawranPayToIban,
+                    _ => m.type.toUpperCase(),
+                  },
+            value: m.value,
+            copyValue: m.copy,
+            copy: true,
+            ltr: true,
+          ),
         if (to.accountName != null) FawranField(label: t.fawranPayToAccount, value: to.accountName!),
         if (to.bankName != null) FawranField(label: t.fawranPayToBank, value: to.bankName!),
       ],

@@ -306,7 +306,7 @@ class CompanyAccount {
   final String note;
 
   bool get hasOverdue => !overdue.isZero;
-  bool get hasPayTo => payTo != null && (payTo!.hasMobile || payTo!.hasIban);
+  bool get hasPayTo => payTo != null && payTo!.hasMethods;
 }
 
 @immutable

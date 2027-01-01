@@ -342,7 +342,31 @@ void main() {
       expect(a.openOrders.single.overdue, isTrue);
       expect(a.reference, '12345');
       expect(a.hasPayTo, isTrue);
+      expect(a.payTo!.methods.map((m) => m.type), ['mobile', 'iban'], reason: 'an older server: built from its fields');
       expect(CompanyAccount.fromJson({'how_to_pay': <String, dynamic>{}}).hasPayTo, isFalse);
+      // A corporate store account reached only by its CR number still has details to pay to.
+      final corporate = CompanyAccount.fromJson({
+        'how_to_pay': {
+          'fawran': {
+            'alias_mobile': null,
+            'iban': null,
+            'account_name': 'Al Bahar Trading W.L.L.',
+            'account_type': 'corporate',
+            'methods': [
+              {
+                'type': 'cr',
+                'label': 'CR number',
+                'value': '12345',
+                'copy': '12345',
+                'steps': ['Fawran', 'New beneficiary', 'Corporate', 'CR'],
+              },
+            ],
+          },
+        },
+      });
+      expect(corporate.hasPayTo, isTrue);
+      expect(corporate.payTo!.isCorporate, isTrue);
+      expect(corporate.payTo!.methods.single.copy, '12345');
     });
 
     test('the statement and its lines', () {

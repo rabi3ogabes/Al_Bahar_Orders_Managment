@@ -3,6 +3,25 @@ import 'package:albahar_customer/features/fawran/domain/fawran_models.dart';
 import 'package:albahar_customer/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
+/// The name of one way to reach the shop's account: the server's words, or the app's own for a row it built from an older server's fields.
+String fawranMethodLabel(AppLocalizations l10n, FawranPayMethod method) {
+  if (method.label.isNotEmpty) return method.label;
+  return switch (method.type) {
+    'mobile' => l10n.fawranMobileLabel,
+    'iban' => l10n.fawranIbanLabel,
+    _ => method.type.toUpperCase(),
+  };
+}
+
+/// The icon of one way to reach the shop's account.
+IconData fawranMethodIcon(String type) => switch (type) {
+  'mobile' => Icons.phone_iphone_rounded,
+  'alias' => Icons.alternate_email_rounded,
+  'iban' => Icons.account_balance_outlined,
+  'cr' || 'er' || 'cl' => Icons.business_rounded,
+  _ => Icons.account_balance_wallet_outlined,
+};
+
 /// An order's payment status in the customer's words. A Fawran order uses the words of the contract (docs/api/FAWRAN.md): "Waiting for
 /// your transfer" until it is reported, "Awaiting verification" while the branch checks it, "Paid" once confirmed and "Transfer not
 /// confirmed" after a rejection. Every other method keeps the plain words.

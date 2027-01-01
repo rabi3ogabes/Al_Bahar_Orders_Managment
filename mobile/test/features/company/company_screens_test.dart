@@ -284,6 +284,8 @@ void main() {
       expect(find.text(l10n.companyAccountOverdueTitle('QAR 300.00')), findsOneWidget);
       expect(find.byKey(const ValueKey('company-open-order-o1')), findsOneWidget);
       expect(find.text('12345'), findsWidgets, reason: 'the transfer reference');
+      expect(find.byKey(const ValueKey('fawran-copy-mobile')), findsOneWidget, reason: "the store's Fawran number");
+      expect(find.byKey(const ValueKey('fawran-copy-name')), findsOneWidget);
 
       await t.tap(
         find.descendant(of: find.byKey(const ValueKey('company-tabs')), matching: find.text(l10n.companyTabStatement)),

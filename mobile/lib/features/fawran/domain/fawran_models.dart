@@ -32,25 +32,129 @@ enum FawranState {
   bool get needsCustomer => this == awaitingTransfer || this == rejected;
 }
 
+/// One way to reach the shop's account in the bank app's "New Fawran beneficiary" screen (`pay_to.methods[]`): an individual account by
+/// its mobile number, alias or IBAN, a corporate one by its CR, ER or CL number or IBAN.
+@immutable
+class FawranPayMethod {
+  const FawranPayMethod({
+    required this.type,
+    this.label = '',
+    required this.value,
+    required this.copy,
+    this.steps = const [],
+  });
+
+  /// Null when the row has nothing to show.
+  static FawranPayMethod? maybe(Object? json) {
+    final j = asMapOrNull(json);
+    if (j == null) return null;
+    final type = asString(j['type']).trim().toLowerCase();
+    final value = asString(j['value']).trim();
+    if (value.isEmpty) return null;
+    final copy = asString(j['copy']).trim();
+    return FawranPayMethod(
+      type: type,
+      label: asString(j['label']).trim(),
+      value: value,
+      copy: copy.isNotEmpty ? copy : value,
+      steps: [
+        for (final s in asList(j['steps']))
+          if (asStringOrNull(s)?.trim() case final step? when step.isNotEmpty) step,
+      ],
+    );
+  }
+
+  /// The server's list, in its order (the bank app's), without rows that have nothing to show and once per type. Null when the server sent
+  /// no list (a server older than it): the caller builds one from the older fields.
+  static List<FawranPayMethod>? listFromJson(Object? json) {
+    if (json is! List) return null;
+    final seen = <String>{};
+    return [
+      for (final row in json)
+        if (maybe(row) case final m? when seen.add(m.type)) m,
+    ];
+  }
+
+  /// `mobile` | `alias` | `iban` | `cr` | `er` | `cl` (another word from a newer server is shown all the same).
+  final String type;
+
+  /// In the customer's language, as the server words it. Empty when the app built the row itself (an older server): the screen names it.
+  final String label;
+
+  /// What the screen shows, always left to right (`+974 5555 1234`, `QA58 DOHB …`).
+  final String value;
+
+  /// What the copy button puts on the clipboard (`55551234`, the IBAN without spaces).
+  final String copy;
+
+  /// Where to type it in the bank app, in order (`Fawran › New beneficiary › Corporate › CR`). Empty when the server did not say.
+  final List<String> steps;
+}
+
 /// The shop's account to send the money to (`fawran.pay_to`). None of it is secret: the owner types it in the dashboard.
 @immutable
 class FawranPayTo {
-  const FawranPayTo({this.aliasMobile, this.iban, this.accountName = '', this.bankName});
+  const FawranPayTo({
+    this.aliasMobile,
+    this.iban,
+    this.accountName = '',
+    this.bankName,
+    this.accountType = individual,
+    this.methods = const [],
+  });
 
-  factory FawranPayTo.fromJson(JsonMap j) => FawranPayTo(
-    aliasMobile: asStringOrNull(j['alias_mobile'])?.trim(),
-    iban: asStringOrNull(j['iban'])?.trim(),
-    accountName: asString(j['account_name']).trim(),
-    bankName: asStringOrNull(j['bank_name'])?.trim(),
-  );
+  factory FawranPayTo.fromJson(JsonMap j) {
+    final aliasMobile = asStringOrNull(j['alias_mobile'])?.trim();
+    final iban = asStringOrNull(j['iban'])?.trim();
+    final legacy = FawranPayTo(aliasMobile: aliasMobile, iban: iban);
+    final listed = FawranPayMethod.listFromJson(j['methods']);
+    return FawranPayTo(
+      aliasMobile: aliasMobile,
+      iban: iban,
+      accountName: asString(j['account_name']).trim(),
+      bankName: asStringOrNull(j['bank_name'])?.trim(),
+      accountType: asString(j['account_type']).trim() == corporate ? corporate : individual,
+      // An older server sends no list (an empty one is read the same way): the rows the app always showed, from the older fields.
+      methods: listed == null || listed.isEmpty ? legacy.legacyMethods : listed,
+    );
+  }
 
-  /// The mobile number registered for Fawran, as the server writes it (`+974 5xxx xxxx`).
+  static const individual = 'individual';
+  static const corporate = 'corporate';
+
+  /// The mobile number registered for Fawran, as the server writes it (`+974 5xxx xxxx`). Null for a corporate account.
   final String? aliasMobile;
 
   /// The IBAN as the server sends it (grouped by 4); see [ibanGrouped] / [ibanCompact].
   final String? iban;
   final String accountName;
   final String? bankName;
+
+  /// [individual] or [corporate]: which tab of the bank app's "New Fawran beneficiary" screen the customer opens.
+  final String accountType;
+
+  /// Every way to reach the account, in the bank app's order, each with its copy value and steps.
+  final List<FawranPayMethod> methods;
+
+  bool get isCorporate => accountType == corporate;
+  bool get hasMethods => methods.isNotEmpty;
+
+  /// Nothing at all to show.
+  bool get isBlank => methods.isEmpty && accountName.isEmpty && (bankName == null || bankName!.isEmpty);
+
+  /// The steps in the bank app when every way to reach the account shares them (an individual account: one field takes the number,
+  /// the alias or the IBAN), shown once under the list; null when they differ (a corporate account: one tab each) or none were sent.
+  List<String>? get sharedSteps {
+    if (methods.isEmpty || methods.first.steps.isEmpty) return null;
+    final first = methods.first.steps;
+    return methods.every((m) => listEquals(m.steps, first)) ? first : null;
+  }
+
+  /// The rows an older server's fields give: the mobile number and the IBAN, copied as the app always copied them.
+  List<FawranPayMethod> get legacyMethods => [
+    if (hasMobile) FawranPayMethod(type: 'mobile', value: aliasMobile!, copy: mobileCompact!),
+    if (hasIban) FawranPayMethod(type: 'iban', value: ibanGrouped!, copy: ibanCompact!),
+  ];
 
   bool get hasMobile => aliasMobile != null && aliasMobile!.isNotEmpty;
   bool get hasIban => iban != null && iban!.isNotEmpty;

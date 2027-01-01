@@ -13,6 +13,7 @@ import 'package:albahar_customer/ops/staff/fawran/staff_fawran.dart';
 import 'package:albahar_customer/ops/staff/staff_home.dart';
 import 'package:albahar_customer/ops/staff/staff_strings.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fakes.dart' hide error, page;
@@ -78,6 +79,7 @@ Map<String, dynamic> paymentJson({
   String? confirmLabel,
   String? waitingTransfer,
   List<Map<String, dynamic>>? changeTo,
+  Map<String, dynamic>? payTo,
 }) => {
   'order': {
     'id': id,
@@ -95,12 +97,9 @@ Map<String, dynamic> paymentJson({
   'fawran': {
     'confirm': {'allowed': confirm, 'reason': confirmReason, 'reason_label': confirmLabel},
     'waiting_transfer_id': waitingTransfer,
-    'pay_to': {
-      'mobile': '71810392',
-      'iban': 'QA00QNBA000000000000000000',
-      'account_name': 'Al Bahar',
-      'bank_name': 'QNB',
-    },
+    'pay_to':
+        payTo ??
+        {'mobile': '71810392', 'iban': 'QA00QNBA000000000000000000', 'account_name': 'Al Bahar', 'bank_name': 'QNB'},
   },
   'change_to':
       changeTo ??
@@ -120,6 +119,7 @@ OrderPayment _payment({
   String? confirmReason,
   String? waitingTransfer,
   List<Map<String, dynamic>>? changeTo,
+  Map<String, dynamic>? payTo,
 }) => OrderPayment.fromJson(
   paymentJson(
     id: id,
@@ -130,8 +130,34 @@ OrderPayment _payment({
     confirmReason: confirmReason,
     waitingTransfer: waitingTransfer,
     changeTo: changeTo,
+    payTo: payTo,
   ),
 );
+
+/// A corporate account as the server writes it: no mobile number; the CR number and the IBAN, each with its label and copy value.
+Map<String, dynamic> _corporatePayTo() => {
+  'alias_mobile': null,
+  'iban': 'QA58 DOHB 0000 1234 5678 90AB CDEF G',
+  'account_name': 'Al Bahar Trading W.L.L.',
+  'bank_name': 'Doha Bank',
+  'account_type': 'corporate',
+  'methods': [
+    {
+      'type': 'cr',
+      'label': 'CR number',
+      'value': '12345',
+      'copy': '12345',
+      'steps': ['Fawran', 'New beneficiary', 'Corporate', 'CR'],
+    },
+    {
+      'type': 'iban',
+      'label': 'IBAN',
+      'value': 'QA58 DOHB 0000 1234 5678 90AB CDEF G',
+      'copy': 'QA58DOHB00001234567890ABCDEFG',
+      'steps': ['Fawran', 'New beneficiary', 'Corporate', 'IBAN'],
+    },
+  ],
+};
 
 /// A customer's waiting transfer report for order o1.
 FawranTransfer _report() => FawranTransfer.fromJson({
@@ -291,6 +317,33 @@ void main() {
       expect(p.optionFor('pay_at_pickup')!.reason, 'delivery_order');
       expect(p.optionFor('pay_at_pickup')!.reasonLabel, 'Only for pickup orders');
       expect(p.optionFor('card'), isNull);
+    });
+
+    test("an order's payment reads every way to reach the account, or builds them from an older server's fields", () {
+      final corporate = OrderPayment.fromJson(paymentJson(payTo: _corporatePayTo())).payTo!;
+      expect(corporate.accountType, 'corporate');
+      expect(corporate.mobile, isNull);
+      expect(corporate.methods.map((m) => m.type), ['cr', 'iban']);
+      expect(corporate.methods.first.label, 'CR number');
+      expect(corporate.methods.first.copy, '12345');
+      expect(corporate.methods.last.value, 'QA58 DOHB 0000 1234 5678 90AB CDEF G');
+      expect(corporate.methods.last.copy, 'QA58DOHB00001234567890ABCDEFG');
+
+      final older = _payment().payTo!;
+      expect(older.accountType, 'individual');
+      expect(older.methods.map((m) => m.type), ['mobile', 'iban']);
+      expect(older.methods.map((m) => m.label), ['', ''], reason: 'the screen names them');
+      expect(older.methods.first.value, '71810392');
+      expect(older.methods.first.copy, '71810392', reason: 'copied as shown, as before the list');
+      expect(older.methods.last.copy, 'QA00QNBA000000000000000000');
+
+      final aliasKey = OrderPayment.fromJson(paymentJson(payTo: {'alias_mobile': '+974 5555 1234'})).payTo!;
+      expect(aliasKey.methods.single.value, '+974 5555 1234');
+      expect(
+        OrderPayment.fromJson(paymentJson(payTo: {'methods': <Object?>[]})).payTo,
+        isNull,
+        reason: 'nothing to show',
+      );
     });
 
     test("an order's payment survives nulls and missing keys", () {
@@ -831,6 +884,39 @@ void main() {
       await _tap(tester, find.byKey(const ValueKey('fawran-pay-submit')));
       expect(repo.fawranPayments.single.orderId, 'o1');
       expect(find.text('Payment confirmed. The order is paid and the customer was told.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a corporate account: each way to reach it with the server\'s label, copied as the server says', (
+      tester,
+    ) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text'] as String);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final repo = _repo(preparing: [fawranOrder()])
+        ..orderPayments['o1'] = _payment(number: 'AB100005', payTo: _corporatePayTo());
+      await _home(tester, repo);
+      await openOrder(tester);
+      await _tap(tester, find.byKey(const ValueKey('order-payment-options')));
+      expect(find.byKey(const ValueKey('payment-pay-to-cr')), findsOneWidget);
+      expect(find.byKey(const ValueKey('payment-pay-to-iban')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('payment-pay-to-mobile')),
+        findsNothing,
+        reason: 'a corporate account has no mobile number',
+      );
+      expect(find.text('CR number'), findsOneWidget);
+      expect(find.text('12345'), findsOneWidget);
+      expect(find.text('Al Bahar Trading W.L.L.'), findsOneWidget);
+      expect(find.text('Doha Bank'), findsOneWidget);
+
+      await _tap(tester, find.byKey(const ValueKey('fawran-copy-CR number')));
+      expect(copied.last, '12345');
+      await _tap(tester, find.byKey(const ValueKey('fawran-copy-IBAN')));
+      expect(copied.last, 'QA58DOHB00001234567890ABCDEFG', reason: 'the copy value, not the grouped IBAN shown');
       expect(tester.takeException(), isNull);
     });
 

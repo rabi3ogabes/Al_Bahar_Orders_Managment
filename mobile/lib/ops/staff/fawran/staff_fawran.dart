@@ -1234,11 +1234,25 @@ class _FawranRejectFormState extends ConsumerState<FawranRejectForm> {
 /// A label and its value on one line of a report's page, sharing the line so neither ever runs off it (large text, Arabic); the value
 /// wraps. With [copy], a copy button at the end (the bank reference, the phone number).
 class FawranField extends StatefulWidget {
-  const FawranField({super.key, required this.label, required this.value, this.emphasize = false, this.copy = false});
+  const FawranField({
+    super.key,
+    required this.label,
+    required this.value,
+    this.emphasize = false,
+    this.copy = false,
+    this.copyValue,
+    this.ltr = false,
+  });
   final String label;
   final String value;
   final bool emphasize;
   final bool copy;
+
+  /// What the copy button puts on the clipboard when it differs from what is shown (a number without its spaces); [value] otherwise.
+  final String? copyValue;
+
+  /// The value reads left to right in Arabic too (a number, an IBAN), still at the end of the line.
+  final bool ltr;
 
   @override
   State<FawranField> createState() => _FawranFieldState();
@@ -1255,7 +1269,7 @@ class _FawranFieldState extends State<FawranField> {
   }
 
   Future<void> _copy() async {
-    await Clipboard.setData(ClipboardData(text: widget.value));
+    await Clipboard.setData(ClipboardData(text: widget.copyValue ?? widget.value));
     Haptics.tap();
     if (!mounted) return;
     setState(() => _copied = true);
@@ -1283,7 +1297,11 @@ class _FawranFieldState extends State<FawranField> {
             flex: 3,
             child: Text(
               widget.value,
-              textAlign: TextAlign.end,
+              textDirection: widget.ltr ? TextDirection.ltr : null,
+              // The end of the line in the page's direction, whichever way the value itself reads.
+              textAlign: widget.ltr
+                  ? (Directionality.of(context) == TextDirection.rtl ? TextAlign.left : TextAlign.right)
+                  : TextAlign.end,
               style: style?.copyWith(fontWeight: widget.emphasize ? FontWeight.w700 : FontWeight.w500),
             ),
           ),

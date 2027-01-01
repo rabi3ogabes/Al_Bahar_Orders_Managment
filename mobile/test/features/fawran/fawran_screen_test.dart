@@ -103,6 +103,9 @@ class _Shop {
   String status = 'pending_payment';
   String paymentStatus = 'pending';
   Map<String, dynamic>? lastReport;
+
+  /// Where to send the money, when not the older server's mobile number and IBAN.
+  Map<String, dynamic>? payTo;
   FakeReply? reportReply;
   final reports = <RecordedRequest>[];
   final due = DateTime.now().toUtc().add(const Duration(minutes: 25));
@@ -116,12 +119,14 @@ class _Shop {
       'state': state,
       'amount': money('2450.00'),
       'reference': 'AB26o1',
-      'pay_to': {
-        'alias_mobile': '+974 5512 3456',
-        'iban': 'QA58DOHB00001234567890ABCDEFG',
-        'account_name': 'Al Bahar Home & Living',
-        'bank_name': 'Doha Bank',
-      },
+      'pay_to':
+          payTo ??
+          {
+            'alias_mobile': '+974 5512 3456',
+            'iban': 'QA58DOHB00001234567890ABCDEFG',
+            'account_name': 'Al Bahar Home & Living',
+            'bank_name': 'Doha Bank',
+          },
       'report_due_at': due.toIso8601String(),
       'server_now': DateTime.now().toUtc().toIso8601String(),
       'require_receipt': true,
@@ -216,6 +221,40 @@ Future<void> _tap(WidgetTester t, Finder target) async {
 
 Finder _key(String k) => find.byKey(ValueKey(k));
 
+/// One way to reach the account, as the server writes it.
+Map<String, dynamic> _method(String type, String label, String value, String copy, List<String> steps) => {
+  'type': type,
+  'label': label,
+  'value': value,
+  'copy': copy,
+  'steps': steps,
+};
+
+/// A corporate account: no mobile number; the CR number and the IBAN, each on its own tab of the bank app.
+Map<String, dynamic> _corporate({bool arabic = false}) => {
+  'alias_mobile': null,
+  'iban': 'QA58 DOHB 0000 1234 5678 90AB CDEF G',
+  'account_name': 'Al Bahar Trading W.L.L.',
+  'bank_name': 'Doha Bank',
+  'account_type': 'corporate',
+  'methods': [
+    _method(
+      'cr',
+      arabic ? 'رقم السجل التجاري (CR)' : 'CR number',
+      '12345',
+      '12345',
+      arabic ? ['فوران', 'مستفيد جديد', 'شركة', 'CR'] : ['Fawran', 'New beneficiary', 'Corporate', 'CR'],
+    ),
+    _method(
+      'iban',
+      arabic ? 'رقم الآيبان (IBAN)' : 'IBAN',
+      'QA58 DOHB 0000 1234 5678 90AB CDEF G',
+      'QA58DOHB00001234567890ABCDEFG',
+      arabic ? ['فوران', 'مستفيد جديد', 'شركة', 'IBAN'] : ['Fawran', 'New beneficiary', 'Corporate', 'IBAN'],
+    ),
+  ],
+};
+
 /// Fills the report: name, the last 4 digits and the receipt (the amount starts filled in).
 Future<void> _fill(WidgetTester t, {String hint = '4321'}) async {
   await t.enterText(_key('fawran-sender-name'), 'Mariam K');
@@ -242,6 +281,139 @@ void main() {
     expect(find.text(en.fawranCopiedValue(en.fawranIbanLabel)), findsOneWidget);
     await _tap(t, _key('fawran-copy-reference'));
     expect(_clipboard.last, 'AB26o1');
+    await _teardown(t);
+  });
+
+  testWidgets(
+    'a corporate account: a line per way to reach it, each with its own tab in the bank app, copied as the server says',
+    (t) async {
+      final shop = _Shop()..payTo = _corporate();
+      await _open(t, shop);
+      expect(_key('fawran-any-one'), findsOneWidget, reason: 'more than one way: any one will do');
+      expect(_key('fawran-copy-cr'), findsOneWidget);
+      expect(_key('fawran-copy-iban'), findsOneWidget);
+      expect(_key('fawran-copy-mobile'), findsNothing, reason: 'a corporate account has no mobile number');
+      expect(find.text('CR number'), findsOneWidget);
+      expect(_key('fawran-steps-cr'), findsOneWidget);
+      expect(_key('fawran-steps-iban'), findsOneWidget);
+      expect(_key('fawran-steps'), findsNothing, reason: 'the steps differ, so each line has its own');
+      expect(find.descendant(of: _key('fawran-steps-cr'), matching: find.text(en.fawranInYourBankApp)), findsOneWidget);
+      expect(find.descendant(of: _key('fawran-steps-cr'), matching: find.text('Corporate')), findsOneWidget);
+      expect(find.descendant(of: _key('fawran-steps-cr'), matching: find.text('CR')), findsOneWidget);
+      expect(find.descendant(of: _key('fawran-steps-iban'), matching: find.text('IBAN')), findsOneWidget);
+      expect(_key('fawran-copy-name'), findsOneWidget);
+      expect(_key('fawran-copy-bank'), findsOneWidget);
+      expect(_key('fawran-no-pay-to'), findsNothing);
+
+      await _tap(t, _key('fawran-copy-cr'));
+      expect(_clipboard.last, '12345');
+      expect(find.text(en.fawranCopiedValue('CR number')), findsOneWidget);
+      await _tap(t, _key('fawran-copy-iban'));
+      expect(_clipboard.last, 'QA58DOHB00001234567890ABCDEFG');
+      expect(t.takeException(), isNull);
+      await _teardown(t);
+    },
+  );
+
+  testWidgets('an individual account: the steps once under the list, and the mobile number copied as the server says', (
+    t,
+  ) async {
+    final steps = ['Fawran', 'New beneficiary', 'Individual', 'Mobile number/IBAN/Alias'];
+    final shop = _Shop()
+      ..payTo = {
+        'alias_mobile': '+974 5512 3456',
+        'iban': 'QA58 DOHB 0000 1234 5678 90AB CDEF G',
+        'account_name': 'Al Bahar Home & Living',
+        'bank_name': 'Doha Bank',
+        'account_type': 'individual',
+        'methods': [
+          _method('mobile', 'Fawran mobile number', '+974 5512 3456', '55123456', steps),
+          _method('alias', 'Fawran alias', 'albahar.home', 'albahar.home', steps),
+          _method('iban', 'IBAN', 'QA58 DOHB 0000 1234 5678 90AB CDEF G', 'QA58DOHB00001234567890ABCDEFG', steps),
+        ],
+      };
+    await _open(t, shop);
+    expect(_key('fawran-copy-mobile'), findsOneWidget);
+    expect(_key('fawran-copy-alias'), findsOneWidget);
+    expect(_key('fawran-copy-iban'), findsOneWidget);
+    expect(_key('fawran-steps'), findsOneWidget);
+    expect(_key('fawran-steps-mobile'), findsNothing);
+    expect(find.text('Mobile number/IBAN/Alias'), findsOneWidget, reason: 'shown once');
+    expect(find.text(en.fawranInYourBankApp), findsOneWidget);
+    expect(
+      t.getTopLeft(_key('fawran-steps')).dy,
+      greaterThan(t.getTopLeft(_key('fawran-copy-iban')).dy),
+      reason: 'under the list',
+    );
+    expect(t.getTopLeft(_key('fawran-steps')).dy, lessThan(t.getTopLeft(_key('fawran-copy-name')).dy));
+
+    await _tap(t, _key('fawran-copy-mobile'));
+    expect(_clipboard.last, '55123456');
+    await _tap(t, _key('fawran-copy-alias'));
+    expect(_clipboard.last, 'albahar.home');
+    await _teardown(t);
+  });
+
+  testWidgets(
+    'a single way to reach the account needs no "any one of these"; none at all says the details are missing',
+    (t) async {
+      final shop = _Shop()
+        ..payTo = {
+          'account_name': 'Al Bahar Trading W.L.L.',
+          'account_type': 'corporate',
+          'methods': [
+            _method('cr', 'CR number', '12345', '12345', ['Fawran', 'New beneficiary', 'Corporate', 'CR']),
+          ],
+        };
+      await _open(t, shop);
+      expect(_key('fawran-copy-cr'), findsOneWidget);
+      expect(_key('fawran-any-one'), findsNothing);
+      expect(_key('fawran-steps'), findsOneWidget, reason: 'one way: its steps are the list\'s');
+      expect(_key('fawran-no-pay-to'), findsNothing);
+      await _teardown(t);
+
+      final empty = _Shop()..payTo = {'account_name': 'Al Bahar', 'account_type': 'corporate', 'methods': <Object?>[]};
+      await _open(t, empty);
+      expect(_key('fawran-no-pay-to'), findsOneWidget);
+      expect(_key('fawran-copy-name'), findsOneWidget);
+      expect(_key('fawran-steps'), findsNothing);
+      await _teardown(t);
+    },
+  );
+
+  testWidgets('Arabic: the steps read right to left, the chevrons point left, and the numbers stay left to right', (
+    t,
+  ) async {
+    final shop = _Shop()..payTo = _corporate(arabic: true);
+    await _open(t, shop, locale: 'ar', size: const Size(320, 1400), scale: 1.3);
+    expect(_key('fawran-copy-cr'), findsOneWidget);
+    expect(find.text(ar.fawranAnyOneOfThese), findsOneWidget);
+    final steps = _key('fawran-steps-cr');
+    expect(steps, findsOneWidget);
+    Finder inSteps(String text) => find.descendant(of: steps, matching: find.text(text));
+    final label = t.getTopRight(inSteps(ar.fawranInYourBankApp));
+    final first = t.getTopRight(inSteps('فوران'));
+    final last = t.getTopRight(inSteps('CR'));
+    // The line may wrap on a small phone: compare places along the reading order (line by line, right to left).
+    bool before(Offset a, Offset b) => a.dy < b.dy - 4 || ((a.dy - b.dy).abs() <= 4 && a.dx > b.dx);
+    expect(before(label, first), isTrue, reason: 'the label comes first, on the right');
+    expect(before(first, last), isTrue, reason: 'Fawran before CR');
+    final chevron = find.descendant(of: steps, matching: find.byIcon(Icons.chevron_right_rounded));
+    expect(chevron, findsNWidgets(3));
+    expect(
+      t.widget<Icon>(chevron.first).icon!.matchTextDirection,
+      isTrue,
+      reason: 'drawn mirrored in Arabic, pointing the way the steps run',
+    );
+    expect(Directionality.of(t.element(chevron.first)), TextDirection.rtl);
+    final value = find.descendant(
+      of: _key('fawran-copy-iban'),
+      matching: find.text('QA58 DOHB 0000 1234 5678 90AB CDEF G'),
+    );
+    expect(Directionality.of(t.element(value)), TextDirection.ltr, reason: 'the IBAN reads left to right');
+    await _tap(t, _key('fawran-copy-cr'));
+    expect(_clipboard.last, '12345');
+    expect(t.takeException(), isNull);
     await _teardown(t);
   });
 

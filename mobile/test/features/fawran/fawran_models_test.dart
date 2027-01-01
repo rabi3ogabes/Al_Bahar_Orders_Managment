@@ -42,7 +42,158 @@ Map<String, dynamic> fawranBlock({
   'can_switch_to': switchTo,
 };
 
+List<String> _steps(String tab) => ['Fawran', 'New beneficiary', tab];
+
+/// A corporate account as the server writes it: no mobile number, one bank app tab per way to reach it.
+Map<String, dynamic> corporatePayTo() => {
+  'alias_mobile': null,
+  'iban': 'QA58 DOHB 0000 1234 5678 90AB CDEF G',
+  'account_name': 'Al Bahar Trading W.L.L.',
+  'bank_name': 'Doha Bank',
+  'account_type': 'corporate',
+  'methods': [
+    {
+      'type': 'cr',
+      'label': 'CR number',
+      'value': '12345',
+      'copy': '12345',
+      'steps': [..._steps('Corporate'), 'CR'],
+    },
+    {
+      'type': 'iban',
+      'label': 'IBAN',
+      'value': 'QA58 DOHB 0000 1234 5678 90AB CDEF G',
+      'copy': 'QA58DOHB00001234567890ABCDEFG',
+      'steps': [..._steps('Corporate'), 'IBAN'],
+    },
+  ],
+};
+
 void main() {
+  group('where to send the money (pay_to)', () {
+    test('reads every way to reach an individual account, in order, with the steps they share', () {
+      final to = FawranPayTo.fromJson({
+        'alias_mobile': '+974 5555 1234',
+        'iban': 'QA58 DOHB 0000 1234 5678 90AB CDEF G',
+        'account_name': 'Al Bahar Home & Living',
+        'bank_name': 'Doha Bank',
+        'account_type': 'individual',
+        'methods': [
+          for (final (type, label, value, copy) in [
+            ('mobile', 'Fawran mobile number', '+974 5555 1234', '55551234'),
+            ('alias', 'Fawran alias', 'albahar', 'albahar'),
+            ('iban', 'IBAN', 'QA58 DOHB 0000 1234 5678 90AB CDEF G', 'QA58DOHB00001234567890ABCDEFG'),
+          ])
+            {
+              'type': type,
+              'label': label,
+              'value': value,
+              'copy': copy,
+              'steps': [..._steps('Individual'), 'Mobile number/IBAN/Alias'],
+            },
+        ],
+      });
+      expect(to.isCorporate, isFalse);
+      expect(to.methods.map((m) => m.type), ['mobile', 'alias', 'iban']);
+      expect(to.methods.first.label, 'Fawran mobile number');
+      expect(to.methods.first.value, '+974 5555 1234');
+      expect(
+        to.methods.first.copy,
+        '55551234',
+        reason: 'the copy button copies what the server says, not what is shown',
+      );
+      expect(to.methods.last.copy, 'QA58DOHB00001234567890ABCDEFG');
+      expect(to.sharedSteps, ['Fawran', 'New beneficiary', 'Individual', 'Mobile number/IBAN/Alias']);
+      expect(to.hasMethods, isTrue);
+      expect(to.hasMobile, isTrue, reason: 'the older fields still read');
+    });
+
+    test('a corporate account has no mobile number, and each way has its own tab', () {
+      final to = FawranPayTo.fromJson(corporatePayTo());
+      expect(to.isCorporate, isTrue);
+      expect(to.hasMobile, isFalse);
+      expect(to.mobileCompact, isNull);
+      expect(to.methods.map((m) => m.type), ['cr', 'iban']);
+      expect(to.methods.first.copy, '12345');
+      expect(to.methods.first.steps, ['Fawran', 'New beneficiary', 'Corporate', 'CR']);
+      expect(to.sharedSteps, isNull, reason: 'shown under each line instead');
+      expect(to.accountName, 'Al Bahar Trading W.L.L.');
+      expect(to.isBlank, isFalse);
+    });
+
+    test(
+      'an older server without the list: the mobile number and the IBAN, as the app always showed them, and no steps',
+      () {
+        for (final j in [
+          fawranBlock()['pay_to'] as Map<String, dynamic>,
+          {...fawranBlock()['pay_to'] as Map<String, dynamic>, 'methods': <Object?>[]},
+          {
+            ...fawranBlock()['pay_to'] as Map<String, dynamic>,
+            'methods': [
+              null,
+              'cr',
+              {'type': 'cr', 'value': '  '},
+            ],
+          },
+        ]) {
+          final to = FawranPayTo.fromJson(j);
+          expect(to.methods.map((m) => m.type), ['mobile', 'iban']);
+          expect(to.methods.map((m) => m.label), ['', ''], reason: 'the screen names them');
+          expect(to.methods.first.value, '+974 5512 3456');
+          expect(to.methods.first.copy, '+97455123456');
+          expect(to.methods.last.value, 'QA58 DOHB 0000 1234 5678 90AB CDEF G');
+          expect(to.methods.last.copy, 'QA58DOHB00001234567890ABCDEFG');
+          expect(to.methods.every((m) => m.steps.isEmpty), isTrue);
+          expect(to.sharedSteps, isNull);
+          expect(to.isCorporate, isFalse);
+        }
+        expect(
+          fawranMethodLabel(_en, FawranPayTo.fromJson(fawranBlock()['pay_to'] as Map<String, dynamic>).methods.first),
+          _en.fawranMobileLabel,
+        );
+        expect(
+          fawranMethodLabel(_ar, const FawranPayMethod(type: 'iban', value: 'QA58', copy: 'QA58')),
+          _ar.fawranIbanLabel,
+        );
+        expect(
+          fawranMethodLabel(
+            _ar,
+            const FawranPayMethod(type: 'cr', label: 'رقم السجل التجاري (CR)', value: '1', copy: '1'),
+          ),
+          'رقم السجل التجاري (CR)',
+        );
+      },
+    );
+
+    test('a row without a value is left out, a missing copy value copies what is shown, and each way shows once', () {
+      final to = FawranPayTo.fromJson({
+        'account_type': 'corporate',
+        'methods': [
+          {'type': 'CR', 'label': 'CR number', 'value': ' 12345 ', 'steps': null},
+          {'type': 'er', 'label': 'ER number', 'value': null},
+          {'type': 'cr', 'label': 'CR number', 'value': '99999', 'copy': '99999'},
+          {
+            'type': 'cl',
+            'label': 'CL number',
+            'value': '777',
+            'copy': '',
+            'steps': ['Fawran', null, '', 'CL'],
+          },
+        ],
+      });
+      expect(to.methods.map((m) => m.type), ['cr', 'cl']);
+      expect(to.methods.first.value, '12345');
+      expect(to.methods.first.copy, '12345');
+      expect(to.methods.first.steps, isEmpty);
+      expect(to.methods.last.copy, '777');
+      expect(to.methods.last.steps, ['Fawran', 'CL']);
+      expect(to.sharedSteps, isNull, reason: 'the first way has no steps');
+      expect(const FawranPayTo().isBlank, isTrue);
+      expect(const FawranPayTo().hasMethods, isFalse);
+      expect(FawranPayTo.fromJson(const {}).methods, isEmpty);
+    });
+  });
+
   group('the order\'s fawran block', () {
     test('reads every field of the contract', () {
       final f = FawranInfo.maybe(fawranBlock())!;

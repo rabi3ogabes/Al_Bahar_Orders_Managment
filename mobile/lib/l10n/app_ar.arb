@@ -1450,6 +1450,8 @@
   "fawranIbanLabel": "رقم الآيبان (IBAN)",
   "fawranAccountNameLabel": "اسم الحساب",
   "fawranBankLabel": "البنك",
+  "fawranAnyOneOfThese": "استخدم أيًّا مما يلي:",
+  "fawranInYourBankApp": "في تطبيق البنك:",
   "fawranCopyValue": "نسخ {label}",
   "fawranCopiedValue": "تم نسخ {label}",
   "fawranReferenceTitle": "مرجع الطلب",

@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'package:albahar_customer/core/utils/json.dart';
+import 'package:albahar_customer/features/fawran/domain/fawran_models.dart' show FawranPayMethod;
 import 'package:albahar_customer/ops/staff/fawran/fawran_transfer_models.dart';
 import 'package:flutter/foundation.dart';
 
@@ -182,16 +183,34 @@ class PaymentChangeOption {
 /// Where the customer sends a Fawran transfer, so staff know which account to check.
 @immutable
 class FawranPayTo {
-  const FawranPayTo({this.mobile, this.iban, this.accountName, this.bankName});
+  const FawranPayTo({
+    this.mobile,
+    this.iban,
+    this.accountName,
+    this.bankName,
+    this.accountType = 'individual',
+    this.methods = const [],
+  });
 
   static FawranPayTo? maybe(Object? raw) {
     final m = asMapOrNull(raw);
     if (m == null) return null;
+    final mobile = _text(m['mobile'] ?? m['alias_mobile']);
+    final iban = _text(m['iban']);
+    final listed = FawranPayMethod.listFromJson(m['methods']);
     final to = FawranPayTo(
-      mobile: _text(m['mobile'] ?? m['alias_mobile']),
-      iban: _text(m['iban']),
+      mobile: mobile,
+      iban: iban,
       accountName: _text(m['account_name']),
       bankName: _text(m['bank_name']),
+      accountType: _text(m['account_type']) == 'corporate' ? 'corporate' : 'individual',
+      // An older server sends no list: the mobile number and the IBAN, shown and copied as the server wrote them (as before the list).
+      methods: listed != null && listed.isNotEmpty
+          ? listed
+          : [
+              if (mobile != null) FawranPayMethod(type: 'mobile', value: mobile, copy: mobile),
+              if (iban != null) FawranPayMethod(type: 'iban', value: iban, copy: iban),
+            ],
     );
     return to.isEmpty ? null : to;
   }
@@ -201,7 +220,13 @@ class FawranPayTo {
   final String? accountName;
   final String? bankName;
 
-  bool get isEmpty => mobile == null && iban == null && accountName == null && bankName == null;
+  /// `individual` | `corporate`.
+  final String accountType;
+
+  /// Every way to reach the account (the mobile number, the alias, the IBAN; the CR, ER or CL number of a company), in the bank app's order.
+  final List<FawranPayMethod> methods;
+
+  bool get isEmpty => methods.isEmpty && mobile == null && iban == null && accountName == null && bankName == null;
 }
 
 /// An order's payment as staff see it (`GET /admin/orders/{id}/payment`, also the answer of both payment actions): what is due and paid,

@@ -530,7 +530,7 @@ class _Steps extends StatelessWidget {
   }
 }
 
-/// Where to send the money: the Fawran mobile number and / or the IBAN, the account name and the bank, each with a copy button.
+/// Where to send the money: every way to reach the account, the account name and the bank, each with a copy button.
 class _PayTo extends StatelessWidget {
   const _PayTo({required this.payTo});
   final FawranPayTo payTo;
@@ -539,24 +539,66 @@ class _PayTo extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final p = context.palette;
+    return SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(header: true, child: Text(l10n.fawranPayToTitle, style: context.text.titleMedium)),
+          const Gap(AppSpace.xs),
+          if (!payTo.hasMethods)
+            Text(
+              l10n.fawranNoPayTo,
+              key: const ValueKey('fawran-no-pay-to'),
+              style: context.text.bodyMedium?.copyWith(color: p.danger),
+            ),
+          FawranPayToRows(payTo: payTo),
+        ],
+      ),
+    );
+  }
+}
+
+/// The shop's account, line by line (the payment page and the company account page): every way to reach it (the mobile number, the alias,
+/// the IBAN; for a company the CR, ER or CL number) with a copy button and where to type it in the bank app, then the account name and the
+/// bank. The steps are shown once under the list when every way shares them (an individual account: one field takes them all), else under
+/// each line (a corporate account: one tab each), so the customer knows which tab to open.
+class FawranPayToRows extends StatelessWidget {
+  const FawranPayToRows({super.key, required this.payTo});
+  final FawranPayTo payTo;
+
+  /// Lines the steps up with the copy row's label (its icon and the gap after it).
+  static const _labelInset = 20.0 + AppSpace.sm;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final methods = payTo.methods;
+    final shared = payTo.sharedSteps;
     final rows = <Widget>[
-      if (payTo.hasMobile)
-        FawranCopyRow(
-          key: const ValueKey('fawran-copy-mobile'),
-          label: l10n.fawranMobileLabel,
-          value: payTo.aliasMobile!,
-          copyValue: payTo.mobileCompact!,
-          icon: Icons.phone_iphone_rounded,
-          ltr: true,
-        ),
-      if (payTo.hasIban)
-        FawranCopyRow(
-          key: const ValueKey('fawran-copy-iban'),
-          label: l10n.fawranIbanLabel,
-          value: payTo.ibanGrouped!,
-          copyValue: payTo.ibanCompact!,
-          icon: Icons.account_balance_outlined,
-          ltr: true,
+      for (var i = 0; i < methods.length; i++)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FawranCopyRow(
+              key: ValueKey('fawran-copy-${methods[i].type}'),
+              label: fawranMethodLabel(l10n, methods[i]),
+              value: methods[i].value,
+              copyValue: methods[i].copy,
+              icon: fawranMethodIcon(methods[i].type),
+              ltr: true,
+            ),
+            if (shared == null && methods[i].steps.isNotEmpty)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: _labelInset, bottom: AppSpace.sm),
+                child: FawranBankSteps(key: ValueKey('fawran-steps-${methods[i].type}'), steps: methods[i].steps),
+              ),
+            if (shared != null && i == methods.length - 1)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpace.sm),
+                child: FawranBankSteps(key: const ValueKey('fawran-steps'), steps: shared),
+              ),
+          ],
         ),
       if (payTo.accountName.isNotEmpty)
         FawranCopyRow(
@@ -566,29 +608,59 @@ class _PayTo extends StatelessWidget {
           copyValue: payTo.accountName,
           icon: Icons.badge_outlined,
         ),
-      if (payTo.bankName != null && payTo.bankName!.isNotEmpty)
+      if (payTo.bankName case final bank? when bank.isNotEmpty)
         FawranCopyRow(
           key: const ValueKey('fawran-copy-bank'),
           label: l10n.fawranBankLabel,
-          value: payTo.bankName!,
-          copyValue: payTo.bankName!,
+          value: bank,
+          copyValue: bank,
           icon: Icons.apartment_rounded,
         ),
     ];
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(header: true, child: Text(l10n.fawranPayToTitle, style: context.text.titleMedium)),
-          const Gap(AppSpace.xs),
-          if (!payTo.hasMobile && !payTo.hasIban)
-            Text(
-              l10n.fawranNoPayTo,
-              key: const ValueKey('fawran-no-pay-to'),
-              style: context.text.bodyMedium?.copyWith(color: p.danger),
-            ),
-          for (var i = 0; i < rows.length; i++) ...[if (i > 0) Divider(height: 1, color: p.line), rows[i]],
-        ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (methods.length > 1)
+          Text(
+            l10n.fawranAnyOneOfThese,
+            key: const ValueKey('fawran-any-one'),
+            style: context.text.bodySmall?.copyWith(color: p.muted),
+          ),
+        for (var i = 0; i < rows.length; i++) ...[if (i > 0) Divider(height: 1, color: p.line), rows[i]],
+      ],
+    );
+  }
+}
+
+/// Where to type a detail in the bank app, as one small muted line: "In your bank app: Fawran › New beneficiary › Corporate › CR". The
+/// chevrons point the way the language reads (mirrored in Arabic), and the steps follow it; read aloud as one sentence.
+class FawranBankSteps extends StatelessWidget {
+  const FawranBankSteps({super.key, required this.steps});
+  final List<String> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final muted = context.text.bodySmall?.copyWith(color: p.muted);
+    final step = muted?.copyWith(color: p.ink, fontWeight: FontWeight.w600);
+    return Semantics(
+      container: true,
+      label: '${l10n.fawranInYourBankApp} ${steps.join(', ')}',
+      child: ExcludeSemantics(
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpace.xxs,
+          runSpacing: 2,
+          children: [
+            Text(l10n.fawranInYourBankApp, style: muted),
+            for (var i = 0; i < steps.length; i++) ...[
+              // Icons.chevron_right follows the reading direction: it points left in Arabic, where the steps run right to left.
+              if (i > 0) Icon(Icons.chevron_right_rounded, size: 16, color: p.muted),
+              Text(steps[i], style: step),
+            ],
+          ],
+        ),
       ),
     );
   }

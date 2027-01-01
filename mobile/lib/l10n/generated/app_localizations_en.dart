@@ -4116,6 +4116,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fawranBankLabel => 'Bank';
 
   @override
+  String get fawranAnyOneOfThese => 'Use any one of these:';
+
+  @override
+  String get fawranInYourBankApp => 'In your bank app:';
+
+  @override
   String fawranCopyValue(String label) {
     return 'Copy $label';
   }

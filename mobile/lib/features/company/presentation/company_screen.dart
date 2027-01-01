@@ -1275,31 +1275,8 @@ class _HowToPay extends StatelessWidget {
     final l10n = context.l10n;
     final to = account.payTo;
     final rows = <Widget>[
-      if (to != null && to.hasMobile)
-        FawranCopyRow(
-          label: l10n.fawranMobileLabel,
-          value: to.aliasMobile!,
-          copyValue: to.mobileCompact!,
-          icon: Icons.phone_iphone_rounded,
-          ltr: true,
-        ),
-      if (to != null && to.hasIban)
-        FawranCopyRow(
-          label: l10n.fawranIbanLabel,
-          value: to.ibanGrouped!,
-          copyValue: to.ibanCompact!,
-          icon: Icons.account_balance_outlined,
-          ltr: true,
-        ),
-      if (to != null && to.accountName.isNotEmpty)
-        FawranCopyRow(
-          label: l10n.fawranAccountNameLabel,
-          value: to.accountName,
-          copyValue: to.accountName,
-          icon: Icons.badge_outlined,
-        ),
-      if (to?.bankName case final bank? when bank.isNotEmpty)
-        FawranCopyRow(label: l10n.fawranBankLabel, value: bank, copyValue: bank, icon: Icons.apartment_rounded),
+      // Every way to reach the store's account, with where to type it in the bank app, then its name and bank (as on the payment page).
+      if (to != null && !to.isBlank) FawranPayToRows(payTo: to),
       if (account.reference.isNotEmpty)
         FawranCopyRow(
           label: l10n.companyAccountReference,
