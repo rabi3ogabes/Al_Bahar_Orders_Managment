@@ -14,12 +14,12 @@ import {
   qatarMonth, SPEND_BANDS, statementMonths, type ApplyDraft, type CompanyAccount, type CompanyApplication, type CompanyHome, type CompanyInfo, type CompanyInvitation,
   type CompanyMember, type CompanyMembers, type MemberRole, type Statement,
 } from '../lib/company';
-import { fawranMobile, groupIban, compactIban } from '../lib/fawran';
+import { readPayTo } from '../lib/fawran';
 import type { Address } from '../lib/types';
 import { Alert, Badge, Button, EmptyState, ErrorState, Input, Select, Skeleton } from '../components/ui';
 import { ConfirmDialog } from '../components/Dialogs';
 import { AddressWindow } from '../components/windows';
-import { CopyRow } from '../components/Fawran';
+import { CopyRow, PayToDetails } from '../components/FawranPayTo';
 
 /**
  * My account → Company (docs/api/COMPANY_ACCOUNTS.md). One page that follows where the customer stands: apply, wait for the review, fix what staff
@@ -387,8 +387,8 @@ function AccountPanel() {
   const a = q.data;
   const overdue = parseFloat(a.overdue.amount) > 0;
   const credit = parseFloat(a.credit.amount) > 0;
-  const fawran = a.how_to_pay.fawran;
-  const mobile = fawran?.alias_mobile ? fawranMobile(fawran.alias_mobile) : null;
+  // The same ways to pay, steps in the bank app and copy buttons as an order's Fawran panel; an older server's mobile number and IBAN become the list.
+  const payTo = a.how_to_pay.fawran ? readPayTo(a.how_to_pay.fawran) : null;
   return (
     <div className="space-y-6">
       {overdue && <Alert tone="danger"><p className="font-semibold">{t('company.account.overdue_title', { amount: a.overdue.formatted })}</p><p className="mt-0.5">{t('company.account.overdue_text')}</p></Alert>}
@@ -418,12 +418,9 @@ function AccountPanel() {
       <section className={card} data-testid="company-how-to-pay">
         <h3 className="flex items-center gap-2 text-2xl"><Landmark size={20} className="text-brass" aria-hidden />{t('company.account.how_to_pay')}</h3>
         <p className="mt-1 text-sm text-muted">{t('company.account.how_to_pay_text')}</p>
-        {fawran && (mobile || fawran.iban) ? (
-          <div className="mt-4 divide-y divide-line rounded-2xl border border-line bg-bg p-4">
-            {mobile && <CopyRow label={t('fawran.mobile')} display={mobile.display} value={mobile.copy} />}
-            {fawran.iban && <CopyRow label={t('fawran.iban')} display={groupIban(fawran.iban)} value={compactIban(fawran.iban)} mono />}
-            {fawran.account_name && <CopyRow label={t('fawran.account_name')} display={fawran.account_name} value={fawran.account_name} ltr={false} />}
-            {fawran.bank_name && <div className="py-3 last:pb-0"><p className="text-[12px] font-medium text-muted">{t('fawran.bank')}</p><p className="text-[15px] font-semibold"><bdi>{fawran.bank_name}</bdi></p></div>}
+        {payTo?.methods.length ? (
+          <div className="mt-4 rounded-2xl border border-line bg-bg p-4">
+            <PayToDetails payTo={payTo} />
           </div>
         ) : <p className="mt-4 rounded-2xl bg-sand/60 p-4 text-sm text-ink-soft">{t('company.account.no_details')}</p>}
         <div className="mt-4 rounded-2xl border border-brass/40 bg-brass-tint/40 p-4">

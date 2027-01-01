@@ -1,5 +1,6 @@
 /**
- * Browser check of Fawran bank transfer (docs/api/FAWRAN.md): the checkout option, the order page panel in every state, the report form (its checks,
+ * Browser check of Fawran bank transfer (docs/api/FAWRAN.md): the checkout option, the order page panel in every state (with every way to reach the
+ * account: an older server's mobile number and IBAN, a corporate account's CR/IBAN tabs, an individual's one field), the report form (its checks,
  * the receipt, the multipart request, the server's refusals), the live change to "confirmed", the switch to another way to pay, the order side
  * window and the orders list. English and Arabic, desktop and phone. Every response is mocked, so only the built store has to be served:
  *
@@ -65,7 +66,8 @@ function orderOf(lang, S) {
   const report = (status, extra = {}) => ({ submitted_at: S.submittedAt ?? minutes(-4), status, reject_reason: null, reject_reason_label: null, review_note: null, ...(S.bare ? {} : sent), ...extra });
   const fawran = st === 'switched' ? null : {
     state: st, amount: M(389), reference: 'AB100024',
-    pay_to: { alias_mobile: '+97433445566', iban: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', account_name: 'Al Bahar Home & Living W.L.L.', bank_name: 'Doha Bank' },
+    // An older server's two fields unless the scenario gives the newer `methods` list (`S.payTo`).
+    pay_to: S.payTo ?? { alias_mobile: '+97433445566', iban: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', account_name: 'Al Bahar Home & Living W.L.L.', bank_name: 'Doha Bank' },
     report_due_at: st === 'awaiting_transfer' ? S.due : st === 'rejected' ? minutes(24 * 60) : null,
     require_receipt: S.requireReceipt ?? true, can_report: st === 'awaiting_transfer' ? S.canReport ?? true : st === 'rejected',
     last_report: st === 'awaiting_transfer' ? null : st === 'awaiting_verification' ? report('submitted') : st === 'verified' ? report('verified')
@@ -305,6 +307,67 @@ try {
     const box = await dlg.boundingBox();
     check(id, 'a sheet from the bottom on a phone', !!box && Math.abs(box.y + box.height - 844) < 2 && box.width >= 389, JSON.stringify(box));
     await page.screenshot({ path: join(SHOTS, 'ar-form.png') });
+    check(id, 'no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+
+  /* ───── 3a. Every way to reach the account (pay_to.methods): a corporate account's tabs, an individual account's one field ───── */
+  {
+    const IBAN = { type: 'iban', value: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', copy: 'QA58DOHB00001234567890ABCDEFG' };
+    const corporate = {
+      alias_mobile: null, iban: IBAN.value, account_name: 'Al Bahar Trading W.L.L.', bank_name: 'Doha Bank', account_type: 'corporate',
+      methods: [
+        { type: 'cr', label: 'CR number', value: '12345', copy: '12345', steps: ['Fawran', 'New beneficiary', 'Corporate', 'CR'] },
+        { ...IBAN, label: 'IBAN', steps: ['Fawran', 'New beneficiary', 'Corporate', 'IBAN'] },
+      ],
+    };
+    const id = 'corporate account, en desktop';
+    const { ctx, page, errors } = await open(browser, { S: { payTo: corporate } }, `/orders/${OID}`);
+    await panel(page).first().waitFor();
+    const cr = page.getByTestId('fawran-method-cr');
+    check(id, 'the CR row with its label and number', (await cr.count()) === 1 && /CR number\s+12345/.test(await cr.innerText()), await cr.innerText().catch(() => ''));
+    const crSteps = await cr.getByTestId('fawran-steps-cr').innerText();
+    check(id, 'its own steps in the bank app, the words apart', crSteps.replace(/\s+/g, ' ').trim() === 'In your bank app: Fawran New beneficiary Corporate CR', crSteps);
+    check(id, 'the IBAN with its own steps', (await page.getByTestId('fawran-steps-iban').innerText()).includes('Corporate') && (await page.getByTestId('fawran-steps-iban').innerText()).includes('IBAN'));
+    check(id, 'no shared steps line, no mobile row', (await page.getByTestId('fawran-steps').count()) === 0 && (await page.getByTestId('fawran-method-mobile').count()) === 0);
+    check(id, '"any one of these"', (await page.getByText('Use any one of these, whichever your bank app offers.').count()) === 1);
+    await cr.getByRole('button', { name: 'Copy: CR number' }).click();
+    await page.getByTestId('fawran-method-iban').getByRole('button', { name: 'Copy: IBAN' }).click();
+    const copied = await page.evaluate(() => window.__copied);
+    check(id, 'copying the CR row copies 12345, the IBAN row the IBAN in one block', JSON.stringify(copied) === JSON.stringify(['12345', 'QA58DOHB00001234567890ABCDEFG']), JSON.stringify(copied));
+    check(id, 'the chevrons point right', (await cr.locator('svg.lucide-chevron-right').count()) === 3);
+    await page.screenshot({ path: join(SHOTS, 'en-corporate.png'), fullPage: true });
+    check(id, 'no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+  {
+    const steps = ['فوران', 'مستفيد جديد', 'فرد', 'رقم الجوال/الآيبان/الاسم المستعار'];
+    const individual = {
+      alias_mobile: '+974 5555 1234', iban: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', account_name: 'Al Bahar Home & Living W.L.L.', bank_name: 'Doha Bank', account_type: 'individual',
+      methods: [
+        { type: 'mobile', label: 'رقم جوال فوران', value: '+974 5555 1234', copy: '55551234', steps },
+        { type: 'alias', label: 'الاسم المستعار في فوران', value: 'ALBAHAR', copy: 'ALBAHAR', steps },
+        { type: 'iban', label: 'رقم الآيبان', value: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', copy: 'QA58DOHB00001234567890ABCDEFG', steps },
+      ],
+    };
+    const id = 'individual account, ar phone';
+    const { ctx, page, errors } = await open(browser, { lang: 'ar', S: { payTo: individual } }, `/orders/${OID}`, { w: 390, h: 844 });
+    await panel(page).first().waitFor();
+    check(id, 'three ways, in the server\'s order', (await page.locator('[data-testid^=fawran-method-]').evaluateAll((els) => els.map((e) => e.dataset.testid)).then((ids) => ids.join(','))) === 'fawran-method-mobile,fawran-method-alias,fawran-method-iban');
+    check(id, 'the steps once, under the list', (await page.getByTestId('fawran-steps').count()) === 1 && (await page.locator('[data-testid^=fawran-steps-]').count()) === 0);
+    check(id, 'in Arabic, the chevrons pointing left', (await page.getByTestId('fawran-steps').innerText()).startsWith('في تطبيق البنك:') && (await page.getByTestId('fawran-steps').locator('svg.lucide-chevron-left').count()) === 3);
+    const order = await page.getByTestId('fawran-steps').evaluate((el) => {
+      // Each step's first line piece against the previous step's last one: on the same line it is to the left; otherwise on a lower line.
+      const pieces = [...el.querySelectorAll('bdi')].map((b) => [...b.getClientRects()].map((r) => ({ top: Math.round(r.top), left: Math.round(r.left), right: Math.round(r.right) })));
+      const ok = pieces.every((p, i) => !i || p[0].top > pieces[i - 1].at(-1).top + 2 || p[0].right <= pieces[i - 1].at(-1).left + 1);
+      return { ok, pieces: JSON.stringify(pieces) };
+    });
+    check(id, 'the steps read right to left, in order', order.ok, order.pieces);
+    await page.getByTestId('fawran-method-alias').getByRole('button', { name: 'نسخ: الاسم المستعار في فوران' }).click();
+    check(id, 'the alias is copied', JSON.stringify(await page.evaluate(() => window.__copied)) === JSON.stringify(['ALBAHAR']));
+    check(id, 'no sideways scroll', await noScroll(page));
+    check(id, 'touch targets at least 44px', (await small(panel(page).first().getByRole('button'))).length === 0, (await small(panel(page).first().getByRole('button'))).join(', '));
+    await page.screenshot({ path: join(SHOTS, 'ar-individual.png'), fullPage: true });
     check(id, 'no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
     await ctx.close();
   }

@@ -1,4 +1,5 @@
 import type { Money, Price } from './types';
+import type { FawranPayMethod } from './fawran';
 
 /**
  * Company accounts (docs/api/COMPANY_ACCOUNTS.md): a business applies, staff approve it, colleagues join by phone, the company gets its own prices,
@@ -34,7 +35,14 @@ export interface CompanyInvitation { id: string; phone: string | null; role: Mem
 export interface CompanyHome { enabled: boolean; application: CompanyApplication | null; company: CompanyInfo | null; invitations: CompanyInvitation[]; spend_bands: string[] }
 export interface CompanyMember { id: string; user_id: string; name: string | null; phone: string | null; role: MemberRole; is_owner: boolean; is_me: boolean; joined_at: string | null }
 export interface CompanyMembers { members: CompanyMember[]; invitations: CompanyInvitation[]; max_members: number }
-export interface PayTo { alias_mobile: string | null; iban: string | null; account_name: string | null; bank_name: string | null }
+/**
+ * `how_to_pay.fawran` as the server sends it (the same shape as an order's Fawran `pay_to`). The page reads it with `readPayTo` (lib/fawran.ts),
+ * which checks every field and builds `methods` from `alias_mobile` and `iban` for an older server that sends none.
+ */
+export interface PayTo {
+  alias_mobile: string | null; iban: string | null; account_name: string | null; bank_name: string | null
+  account_type?: 'individual' | 'corporate' | null; methods?: FawranPayMethod[] | null
+}
 export interface CompanyAccount {
   balance: Money; credit: Money; overdue: Money; credit_limit: Money; available: Money; terms_days: number; on_account_enabled: boolean; oldest_due: string | null
   open_orders: { order_id: string; number: string; due_date: string; left: Money; overdue: boolean }[]

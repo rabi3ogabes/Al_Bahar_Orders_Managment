@@ -1,8 +1,8 @@
 import type { Money } from './types';
 
 /**
- * Fawran bank transfer (فوران), docs/api/FAWRAN.md. The customer sends the order total from their bank app to the store's Fawran mobile number
- * or IBAN, tells us they did (`POST orders/{id}/fawran-transfer`), and a person at the branch confirms it with the bank. The order page shows
+ * Fawran bank transfer (فوران), docs/api/FAWRAN.md. The customer sends the order total from their bank app to the store's Fawran account (its
+ * mobile number, alias or IBAN; for a corporate account its CR, ER or CL number or IBAN), tells us they did (`POST orders/{id}/fawran-transfer`), and a person at the branch confirms it with the bank. The order page shows
  * one panel driven by `order.fawran.state`. Pure helpers only (no React, no DOM, no runtime imports) so they are tested on their own
  * (tests/fawran.test.mjs).
  */
@@ -11,7 +11,29 @@ export const FAWRAN_STATES = ['awaiting_transfer', 'awaiting_verification', 'ver
 export type FawranState = (typeof FAWRAN_STATES)[number];
 export const REJECT_REASONS = ['not_received', 'wrong_amount', 'wrong_reference', 'unreadable_receipt', 'other'] as const;
 
-export interface FawranPayTo { alias_mobile: string | null; iban: string | null; account_name: string; bank_name: string | null }
+/**
+ * The ways the bank app reaches the store's account, in the server's order. An individual account: the mobile number, the alias or the IBAN
+ * (one field in the bank app's "New Fawran beneficiary" screen); a corporate one: the CR, ER or CL number or the IBAN (four tabs).
+ */
+export const PAY_METHOD_TYPES = ['mobile', 'alias', 'iban', 'cr', 'er', 'cl'] as const;
+export type FawranPayMethodType = (typeof PAY_METHOD_TYPES)[number];
+export interface FawranPayMethod {
+  /** One of `PAY_METHOD_TYPES`, or a newer one this store does not know (shown with the server's label). */
+  type: string
+  /** The server's words, already in the customer's language; null: use the store's own (`payMethodLabelKey`). */
+  label: string | null
+  /** What is shown (left to right); `copy` is what the copy button puts on the clipboard. */
+  value: string; copy: string
+  /** Where to type it in the bank app ("Fawran", "New beneficiary", "Corporate", "CR"), in the customer's language; empty when not known. */
+  steps: string[]
+}
+export interface FawranPayTo {
+  alias_mobile: string | null; iban: string | null; account_name: string; bank_name: string | null
+  /** null from an older server. */
+  account_type: 'individual' | 'corporate' | null
+  /** Never empty while there is a mobile number or an IBAN: an older server's two fields become the list. */
+  methods: FawranPayMethod[]
+}
 export interface FawranReport {
   submitted_at: string; status: 'submitted' | 'verified' | 'rejected' | string
   reject_reason?: string | null; reject_reason_label?: string | null; review_note?: string | null
@@ -58,11 +80,10 @@ export function readFawran(o: OrderLike): FawranInfo | null {
   if (!state || !isObj(raw)) return null;
   const amount = isObj(raw.amount) && typeof raw.amount.amount === 'string' ? (raw.amount as unknown as Money) : null;
   if (!amount) return null;
-  const p = isObj(raw.pay_to) ? raw.pay_to : {};
   const r = isObj(raw.last_report) ? (raw.last_report as unknown as FawranReport) : null;
   return {
     state, amount, reference: str(raw.reference) ?? '',
-    pay_to: { alias_mobile: str(p.alias_mobile), iban: str(p.iban), account_name: str(p.account_name) ?? '', bank_name: str(p.bank_name) },
+    pay_to: readPayTo(raw.pay_to),
     report_due_at: str(raw.report_due_at), require_receipt: raw.require_receipt !== false, can_report: raw.can_report === true,
     last_report: r && str(r.submitted_at) ? r : null,
     can_switch_to: Array.isArray(raw.can_switch_to) ? raw.can_switch_to.filter((x): x is string => typeof x === 'string') : [],
@@ -119,6 +140,65 @@ export function fawranMobile(s: string): { display: string; copy: string } {
   if (d.startsWith('974') && d.length === 11) d = d.slice(3);
   if (/^\d{8}$/.test(d)) return { display: `+974 ${d.slice(0, 4)} ${d.slice(4)}`, copy: d };
   return { display: s.trim(), copy: d };
+}
+
+/* ───────────── where to send it ───────────── */
+
+/** The store's own label of a way, for a server that sends none (the mobile number and the IBAN keep the words the store always used). */
+export const payMethodLabelKey = (type: FawranPayMethodType): string =>
+  type === 'mobile' ? 'fawran.mobile' : type === 'iban' ? 'fawran.iban' : `fawran.method.${type}`;
+const isMethodType = (v: string): v is FawranPayMethodType => (PAY_METHOD_TYPES as readonly string[]).includes(v);
+/** A non-empty text, trimmed; a number is taken as its digits (a CR number sent as a number). */
+const text = (v: unknown): string | null => (typeof v === 'number' && Number.isFinite(v) ? String(v) : str(v)?.trim() ?? null);
+
+/** What the copy button copies when the server does not say: the 8 local digits of a mobile number, an IBAN as one block, anything else as shown. */
+function copyOf(type: string, value: string): string {
+  const c = type === 'mobile' ? fawranMobile(value).copy : type === 'iban' ? compactIban(value) : value;
+  return c || value;
+}
+
+/** One entry of `methods`, or null when it cannot be shown (no value, or a newer kind of way with no words for it). */
+function readMethod(m: unknown): FawranPayMethod | null {
+  if (!isObj(m)) return null;
+  const type = text(m.type)?.toLowerCase();
+  const value = text(m.value);
+  const label = text(m.label);
+  if (!type || !value || (!label && !isMethodType(type))) return null;
+  const steps = Array.isArray(m.steps) ? m.steps.map(text).filter((s): s is string => !!s) : [];
+  return { type, label, value, copy: text(m.copy) ?? copyOf(type, value), steps };
+}
+
+/** An older server's two fields as the list: the mobile number, then the IBAN, shown and copied as the store always did, with no steps. */
+export function legacyMethods(aliasMobile: string | null, iban: string | null): FawranPayMethod[] {
+  const out: FawranPayMethod[] = [];
+  if (aliasMobile) { const m = fawranMobile(aliasMobile); out.push({ type: 'mobile', label: null, value: m.display, copy: m.copy, steps: [] }); }
+  if (iban) out.push({ type: 'iban', label: null, value: groupIban(iban), copy: compactIban(iban), steps: [] });
+  return out;
+}
+
+/**
+ * A `pay_to` (an order's `fawran` block, or the company account's "how to pay"), checked field by field. `methods` is the server's list in its
+ * order; without one that can be shown (an older server) it is built from `alias_mobile` and `iban`.
+ */
+export function readPayTo(raw: unknown): FawranPayTo {
+  const p = isObj(raw) ? raw : {};
+  const alias_mobile = str(p.alias_mobile), iban = str(p.iban);
+  const listed = Array.isArray(p.methods) ? p.methods.map(readMethod).filter((m): m is FawranPayMethod => !!m) : [];
+  return {
+    alias_mobile, iban, account_name: str(p.account_name) ?? '', bank_name: str(p.bank_name),
+    account_type: p.account_type === 'individual' || p.account_type === 'corporate' ? p.account_type : null,
+    methods: listed.length ? listed : legacyMethods(alias_mobile, iban),
+  };
+}
+
+/**
+ * The bank-app steps shown once under the list, when every way has the same ones (an individual account: one field takes them all). null: each
+ * way shows its own under its row (a corporate account: one tab each), and a way without steps shows none.
+ */
+export function sharedSteps(methods: FawranPayMethod[]): string[] | null {
+  const first = methods[0]?.steps ?? [];
+  if (!first.length) return null;
+  return methods.every((m) => m.steps.length === first.length && m.steps.every((s, i) => s === first[i])) ? first : null;
 }
 
 /* ───────────── the report form ───────────── */

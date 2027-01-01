@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, CircleAlert, CircleCheck, Copy, Hourglass, ImagePlus, Landmark, MessageCircle, Send, ShieldCheck, X, XCircle } from 'lucide-react';
+import { Check, CircleAlert, CircleCheck, Hourglass, ImagePlus, Landmark, MessageCircle, Send, ShieldCheck, X, XCircle } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
@@ -13,27 +13,29 @@ import { cx, money } from '../lib/format';
 import { plural } from '../lib/deals';
 import { deadlineFormat, isolate, switchCopy, type OfflineMethod } from '../lib/payFallback';
 import {
-  amountDiffers, compactIban, draftProblems, fawranClock, fawranMobile, fawranStateOf, groupIban, hintDigits, MAX_BANK_REFERENCE, MAX_SENDER_BANK,
-  MAX_SENDER_NAME, parseAmount, QATAR_BANKS, qatarLocalInput, readFawran, receiptProblem, REJECT_REASONS, rejectHintKey, REPORT_FIELDS, RECEIPT_MIMES, reportFailure,
-  reportParts, serverFieldErrors, serverReported, stateView, type FawranInfo, type FawranState, type ReportDraft, type ReportField,
+  amountDiffers, draftProblems, fawranClock, fawranStateOf, hintDigits, MAX_BANK_REFERENCE, MAX_SENDER_BANK, MAX_SENDER_NAME, parseAmount, QATAR_BANKS,
+  qatarLocalInput, readFawran, receiptProblem, REJECT_REASONS, rejectHintKey, REPORT_FIELDS, RECEIPT_MIMES, reportFailure, reportParts, serverFieldErrors,
+  serverReported, stateView, type FawranInfo, type FawranState, type ReportDraft, type ReportField,
 } from '../lib/fawran';
 import type { OrderDetail } from '../lib/types';
 import { Modal } from './Dialogs';
 import { DrawerLink } from './drawerLink';
+import { CopyRow, PayToDetails } from './FawranPayTo';
 import { PushPrompt } from './PushUI';
 import { Alert, Button, Input } from './ui';
 
 /**
  * Fawran bank transfer (docs/api/FAWRAN.md) on the order page and in the order side window: one panel that follows `order.fawran.state`.
  *
- *  awaiting_transfer      Where to send the money (amount, Fawran mobile and/or IBAN, account name, order reference, each with a copy button),
- *                         the time left, then "I've sent the transfer", which opens the report form.
+ *  awaiting_transfer      Where to send the money (amount, every way to reach the account with the steps in the bank app, account name, order
+ *                         reference, each with a copy button), the time left, then "I've sent the transfer", which opens the report form.
  *  awaiting_verification  "We received your transfer details": what the customer told us, and the order updating by itself (socket or poll).
  *  rejected               Why, what to do, send the details again, or pay another way while the items are still held.
  *  verified               A short success moment when it happens live, then a quiet "Paid by Fawran bank transfer".
  *  expired                The order was cancelled; whom to contact if the money was sent anyway.
  *
- * The pure rules (IBAN groups, the 4 digits, the amount, the receipt, the clock, the error words) are in lib/fawran.ts and tested there.
+ * The pure rules (IBAN groups, the ways to pay, the 4 digits, the amount, the receipt, the clock, the error words) are in lib/fawran.ts and tested
+ * there; where to send the money (copy rows, the ways to reach the account, the steps in the bank app) is in FawranPayTo.tsx.
  */
 
 export interface PayInsteadHandle { method: OfflineMethod | null; ask: (m: OfflineMethod, from?: HTMLElement | null) => void }
@@ -45,61 +47,6 @@ const memKey = (id: string) => `albahar.fawran.sent.${id}`;
 function remember(id: string, s: SentSummary) { try { sessionStorage.setItem(memKey(id), JSON.stringify(s)); } catch { /* private mode */ } }
 function recall(id: string): SentSummary | null {
   try { const v = sessionStorage.getItem(memKey(id)); return v ? (JSON.parse(v) as SentSummary) : null; } catch { return null; }
-}
-
-/* ───────────── copy to the clipboard ───────────── */
-async function copyText(value: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(value); return true; }
-  } catch { /* fall back below */ }
-  // Older browsers and plain-http previews: a hidden field next to the button (inside any open window, so its focus trap allows it).
-  const back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = value;
-    ta.setAttribute('readonly', '');
-    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
-    (back?.parentElement ?? document.body).appendChild(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
-    ta.remove();
-    back?.focus({ preventScroll: true });
-    return ok;
-  } catch { return false; }
-}
-
-/** A value with its label and a copy button that says "Copied" for a moment (and tells a screen reader). */
-export function CopyRow({ label, display, value, ltr = true, mono, big }: { label: string; display: ReactNode; value: string; ltr?: boolean; mono?: boolean; big?: boolean }) {
-  const { t } = useI18n();
-  const [done, setDone] = useState<'ok' | 'fail' | null>(null);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  const copy = async () => {
-    const ok = await copyText(value);
-    setDone(ok ? 'ok' : 'fail');
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setDone(null), ok ? 2200 : 6000);
-  };
-  return (
-    <div className="py-3 first:pt-0 last:pb-0">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[12px] font-medium text-muted">{label}</p>
-          <p translate="no" className={cx('select-all font-semibold text-ink [overflow-wrap:anywhere]', big ? 'font-display text-[34px] leading-tight' : 'text-[15px]', mono && 'font-mono tracking-wide')}>
-            {ltr ? <bdi dir="ltr">{display}</bdi> : <bdi>{display}</bdi>}
-          </p>
-        </div>
-        <button type="button" onClick={() => void copy()} aria-label={t('fawran.copy_label', { label })}
-          className={cx('inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass',
-            done === 'ok' ? 'border-success/40 bg-success/10 text-success' : 'border-line bg-paper text-ink hover:border-primary')}>
-          {done === 'ok' ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
-          <span aria-hidden className="max-[359px]:sr-only">{done === 'ok' ? t('fawran.copied') : t('fawran.copy')}</span>
-        </button>
-      </div>
-      {done === 'fail' && <p className="mt-1.5 text-[13px] text-danger">{t('fawran.copy_failed')}</p>}
-      <span className="sr-only" role="status">{done === 'ok' ? t('fawran.copied_sr', { label }) : done === 'fail' ? t('fawran.copy_failed') : ''}</span>
-    </div>
-  );
 }
 
 /* ───────────── the clock ───────────── */
@@ -165,8 +112,6 @@ function Countdown({ due, startedAt, holdKey, offset, onOver }: {
 /* ───────────── where to send it ───────────── */
 function SendDetails({ info }: { info: FawranInfo }) {
   const { t } = useI18n();
-  const mobile = info.pay_to.alias_mobile ? fawranMobile(info.pay_to.alias_mobile) : null;
-  const iban = info.pay_to.iban;
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-brass/40 bg-brass-tint/40 p-4">
@@ -175,18 +120,7 @@ function SendDetails({ info }: { info: FawranInfo }) {
       </div>
       <div className="rounded-2xl border border-line bg-paper p-4">
         <p className="eyebrow mb-1">{t('fawran.pay_to')}</p>
-        {mobile && iban && <p className="mb-2 text-[13px] text-muted">{t('fawran.either')}</p>}
-        <div className="divide-y divide-line">
-          {mobile && <CopyRow label={t('fawran.mobile')} display={mobile.display} value={mobile.copy} />}
-          {iban && <CopyRow label={t('fawran.iban')} display={groupIban(iban)} value={compactIban(iban)} mono />}
-          {info.pay_to.account_name && <CopyRow label={t('fawran.account_name')} display={info.pay_to.account_name} value={info.pay_to.account_name} ltr={false} />}
-          {info.pay_to.bank_name && (
-            <div className="py-3 last:pb-0">
-              <p className="text-[12px] font-medium text-muted">{t('fawran.bank')}</p>
-              <p className="text-[15px] font-semibold text-ink"><bdi>{info.pay_to.bank_name}</bdi></p>
-            </div>
-          )}
-        </div>
+        <PayToDetails payTo={info.pay_to} />
       </div>
       {info.reference && (
         <div className="rounded-2xl border border-line bg-paper p-4">

@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   amountDiffers, clockOffset, compactIban, draftProblems, FAWRAN_STATES, fawranClock, fawranMobile, fawranStateOf, fawranSwitchMethod, groupIban, hintDigits,
-  isAccountHint, isQatarIban, MAX_RECEIPT_BYTES, parseAmount, qatarLocalInput, readFawran, receiptProblem, REJECT_REASONS, rejectHintKey, reportFailure,
-  readMoment, reportParts, sentAtIso, serverFieldErrors, serverReported, stateView,
+  isAccountHint, isQatarIban, legacyMethods, MAX_RECEIPT_BYTES, PAY_METHOD_TYPES, parseAmount, payMethodLabelKey, qatarLocalInput, readFawran, readPayTo, receiptProblem,
+  REJECT_REASONS, rejectHintKey, reportFailure, readMoment, reportParts, sentAtIso, serverFieldErrors, serverReported, sharedSteps, stateView,
 } from '../src/lib/fawran.ts';
 import { PAY_REASONS, payReason, paymentStatusKey } from '../src/lib/payReasons.ts';
 import { switchCopy, switchToastKey } from '../src/lib/payFallback.ts';
@@ -59,6 +59,111 @@ test('the Fawran mobile is shown with the country code and copied as the 8 local
     assert.deepEqual(fawranMobile(raw), { display: '+974 5512 3456', copy: '55123456' }, raw);
   }
   assert.deepEqual(fawranMobile('+44 20 7946 0000'), { display: '+44 20 7946 0000', copy: '442079460000' }, 'not a Qatar number: shown as sent');
+});
+
+/* ───────────── the ways to reach the account ───────────── */
+
+// `pay_to.methods` as the server sends it (docs/api/FAWRAN.md): labels and steps already in the customer's language, in the server's order.
+const STEPS_IND_EN = ['Fawran', 'New beneficiary', 'Individual', 'Mobile number/IBAN/Alias'];
+const STEPS_IND_AR = ['فوران', 'مستفيد جديد', 'فرد', 'رقم الجوال/الآيبان/الاسم المستعار'];
+const corp = (tab) => ['Fawran', 'New beneficiary', 'Corporate', tab];
+const individualPayTo = (over = {}) => ({
+  alias_mobile: '+974 5555 1234', iban: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', account_name: 'Al Bahar Home & Living', bank_name: 'Doha Bank', account_type: 'individual',
+  methods: [
+    { type: 'mobile', label: 'Fawran mobile number', value: '+974 5555 1234', copy: '55551234', steps: STEPS_IND_EN },
+    { type: 'alias', label: 'Fawran alias', value: 'ALBAHAR', copy: 'ALBAHAR', steps: STEPS_IND_EN },
+    { type: 'iban', label: 'IBAN', value: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', copy: 'QA58DOHB00001234567890ABCDEFG', steps: STEPS_IND_EN },
+  ], ...over,
+});
+const corporatePayTo = (over = {}) => ({
+  alias_mobile: null, iban: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', account_name: 'Al Bahar Trading W.L.L.', bank_name: 'Doha Bank', account_type: 'corporate',
+  methods: [
+    { type: 'cr', label: 'CR number', value: '12345', copy: '12345', steps: corp('CR') },
+    { type: 'iban', label: 'IBAN', value: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', copy: 'QA58DOHB00001234567890ABCDEFG', steps: corp('IBAN') },
+  ], ...over,
+});
+
+test('the ways to reach the account are read in the server\'s order, with its labels, values, what to copy and the steps', () => {
+  const p = readPayTo(corporatePayTo());
+  assert.equal(p.account_type, 'corporate');
+  assert.equal(p.alias_mobile, null, 'a corporate account has no mobile number');
+  assert.deepEqual(p.methods, [
+    { type: 'cr', label: 'CR number', value: '12345', copy: '12345', steps: ['Fawran', 'New beneficiary', 'Corporate', 'CR'] },
+    { type: 'iban', label: 'IBAN', value: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', copy: 'QA58DOHB00001234567890ABCDEFG', steps: ['Fawran', 'New beneficiary', 'Corporate', 'IBAN'] },
+  ]);
+  const ind = readPayTo(individualPayTo());
+  assert.equal(ind.account_type, 'individual');
+  assert.deepEqual(ind.methods.map((m) => [m.type, m.copy]), [['mobile', '55551234'], ['alias', 'ALBAHAR'], ['iban', 'QA58DOHB00001234567890ABCDEFG']]);
+  // Arabic labels and steps are kept as the server wrote them.
+  const ar1 = readPayTo(corporatePayTo({ methods: [{ type: 'cr', label: 'رقم السجل التجاري (CR)', value: '12345', copy: '12345', steps: ['فوران', 'مستفيد جديد', 'شركة', 'CR'] }] }));
+  assert.deepEqual(ar1.methods[0], { type: 'cr', label: 'رقم السجل التجاري (CR)', value: '12345', copy: '12345', steps: ['فوران', 'مستفيد جديد', 'شركة', 'CR'] });
+  // The order's block goes through the same reading.
+  assert.deepEqual(readFawran(order({}, { pay_to: corporatePayTo() })).pay_to, p);
+  for (const t of ['mobile', 'alias', 'iban', 'cr', 'er', 'cl']) assert.ok(PAY_METHOD_TYPES.includes(t), t);
+});
+
+test('each way is checked on its own: one that cannot be shown is left out, a missing piece is filled in', () => {
+  const p = readPayTo(corporatePayTo({
+    account_type: 'something_new',
+    methods: [
+      null, 'cr', 42, [],
+      { type: 'er', label: 'ER number', value: '', copy: 'x', steps: [] }, // nothing to show
+      { type: 'cr', label: '  ', value: 12345, steps: 'Fawran > CR' }, // no label: the store's; a number; steps that are not a list
+      { type: 'CL', value: ' 55/2020 ', copy: '   ', steps: ['Fawran', '', 7, null, ' CL '] }, // upper case type, nothing to copy: the value
+      { type: 'mobile', value: '+974 5555 1234', steps: [] }, // nothing to copy: the 8 local digits
+      { type: 'iban', value: 'QA58 DOHB 0000 1234 5678 90AB CDEF G' }, // nothing to copy: one block
+      { type: 'wallet', label: 'Wallet ID', value: 'W-77', copy: 'W77', steps: [] }, // a newer way, with the server's words
+      { type: 'wallet2', value: 'W-78' }, // a newer way with no words for it
+    ],
+  }));
+  assert.equal(p.account_type, null, 'an account type this store does not know');
+  assert.deepEqual(p.methods, [
+    { type: 'cr', label: null, value: '12345', copy: '12345', steps: [] },
+    { type: 'cl', label: null, value: '55/2020', copy: '55/2020', steps: ['Fawran', '7', 'CL'] },
+    { type: 'mobile', label: null, value: '+974 5555 1234', copy: '55551234', steps: [] },
+    { type: 'iban', label: null, value: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', copy: 'QA58DOHB00001234567890ABCDEFG', steps: [] },
+    { type: 'wallet', label: 'Wallet ID', value: 'W-77', copy: 'W77', steps: [] },
+  ]);
+});
+
+test('an older server sends no methods: the list is the mobile number and the IBAN, shown and copied as before, with no steps', () => {
+  const legacy = { alias_mobile: '+97455123456', iban: 'qa58dohb00001234567890abcdefg', account_name: 'Al Bahar', bank_name: 'Doha Bank' };
+  const want = [
+    { type: 'mobile', label: null, value: '+974 5512 3456', copy: '55123456', steps: [] },
+    { type: 'iban', label: null, value: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', copy: 'QA58DOHB00001234567890ABCDEFG', steps: [] },
+  ];
+  const p = readPayTo(legacy);
+  assert.deepEqual(p, { ...legacy, account_type: null, methods: want });
+  assert.deepEqual(readPayTo({ ...legacy, methods: null }).methods, want, 'null');
+  assert.deepEqual(readPayTo({ ...legacy, methods: [] }).methods, want, 'an empty list');
+  assert.deepEqual(readPayTo({ ...legacy, methods: [{ type: 'cr' }, { value: 'x' }] }).methods, want, 'nothing in the list can be shown');
+  assert.deepEqual(readPayTo({ ...legacy, iban: null }).methods, want.slice(0, 1), 'mobile only');
+  assert.deepEqual(readPayTo({ ...legacy, alias_mobile: null }).methods, want.slice(1), 'IBAN only');
+  assert.deepEqual(legacyMethods(null, null), []);
+  assert.deepEqual(readPayTo(undefined), { alias_mobile: null, iban: null, account_name: '', bank_name: null, account_type: null, methods: [] });
+  // The order block of an older server (the contract's sample) reads the same way.
+  assert.deepEqual(readFawran(order()).pay_to.methods.map((m) => [m.type, m.value, m.copy]), [['mobile', '+974 5512 3456', '55123456'], ['iban', 'QA58 DOHB 0000 1234 5678 90AB CDEF G', 'QA58DOHB00001234567890ABCDEFG']]);
+  // The store's own words for a way without a label: the mobile number and the IBAN keep theirs, in both languages.
+  assert.equal(payMethodLabelKey('mobile'), 'fawran.mobile');
+  assert.equal(payMethodLabelKey('iban'), 'fawran.iban');
+  for (const t of PAY_METHOD_TYPES) for (const d of [en, ar]) assert.ok(d[payMethodLabelKey(t)]?.trim(), `${t} ${payMethodLabelKey(t)}`);
+  assert.equal(en[payMethodLabelKey('cr')], 'CR number');
+  assert.equal(ar[payMethodLabelKey('cr')], 'رقم السجل التجاري (CR)');
+});
+
+test('the bank-app steps: once under the list when every way shares them (individual), else under each way (corporate)', () => {
+  assert.deepEqual(sharedSteps(readPayTo(individualPayTo()).methods), STEPS_IND_EN);
+  assert.deepEqual(sharedSteps(readPayTo(individualPayTo({ methods: individualPayTo().methods.map((m) => ({ ...m, steps: STEPS_IND_AR })) })).methods), STEPS_IND_AR);
+  assert.equal(sharedSteps(readPayTo(corporatePayTo()).methods), null);
+  assert.deepEqual(sharedSteps(readPayTo(corporatePayTo({ methods: corporatePayTo().methods.slice(0, 1) })).methods), corp('CR'), 'one way: its steps once');
+  assert.equal(sharedSteps(readPayTo({ alias_mobile: '55123456', iban: 'QA58DOHB00001234567890ABCDEFG' }).methods), null, 'an older server: no steps');
+  assert.equal(sharedSteps([]), null);
+  const mixed = readPayTo(corporatePayTo({ methods: [{ ...corporatePayTo().methods[0], steps: [] }, corporatePayTo().methods[1]] })).methods;
+  assert.equal(sharedSteps(mixed), null, 'some ways without steps: each shows its own');
+  const sameLength = readPayTo(corporatePayTo({ methods: [corporatePayTo().methods[0], { ...corporatePayTo().methods[1], steps: corp('ER') }] })).methods;
+  assert.equal(sharedSteps(sameLength), null, 'the same number of steps is not the same steps');
+  for (const k of ['fawran.any_one', 'fawran.steps_label']) for (const d of [en, ar]) assert.ok(d[k]?.trim(), k);
+  assert.equal(tr('ar', 'fawran.steps_label'), 'في تطبيق البنك:');
 });
 
 /* ───────────── the report form ───────────── */
@@ -192,7 +297,7 @@ test('the block is read field by field; anything missing becomes a safe empty va
   assert.equal(info.can_report, true);
   assert.deepEqual(info.can_switch_to, ['cod', 'pay_at_pickup']);
   const thin = readFawran(order({}, { pay_to: { account_name: 'Al Bahar' }, can_switch_to: undefined, last_report: { status: 'submitted' }, require_receipt: undefined, can_report: undefined }));
-  assert.deepEqual(thin.pay_to, { alias_mobile: null, iban: null, account_name: 'Al Bahar', bank_name: null });
+  assert.deepEqual(thin.pay_to, { alias_mobile: null, iban: null, account_name: 'Al Bahar', bank_name: null, account_type: null, methods: [] });
   assert.deepEqual(thin.can_switch_to, []);
   assert.equal(thin.last_report, null, 'a report without a time is not shown');
   assert.equal(thin.require_receipt, true, 'when in doubt the receipt is asked for');
@@ -349,7 +454,7 @@ test('every Fawran sentence exists in English and Arabic, with the same placehol
 });
 
 test('every key the Fawran screens use is written in both languages', () => {
-  const src = ['src/components/Fawran.tsx', 'src/pages/Checkout.tsx']
+  const src = ['src/components/Fawran.tsx', 'src/components/FawranPayTo.tsx', 'src/pages/Checkout.tsx']
     .map((f) => readFileSync(fileURLToPath(new URL(`../${f}`, import.meta.url)), 'utf8')).join('\n');
   const used = new Set([...src.matchAll(/'((?:fawran|pay|checkout|payment)\.[a-z0-9_.]+[a-z0-9_])'/g)].map((m) => m[1]));
   // Keys built at run time are checked above (states, reasons, hints); these are the literal ones.

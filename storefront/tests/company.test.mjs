@@ -8,6 +8,7 @@ import {
   regularLineTotal, SPEND_BANDS, statementMonths,
 } from '../src/lib/company.ts';
 import { companyAccountsEnabled, parseCachedConfig } from '../src/lib/appConfigCore.ts';
+import { readPayTo, sharedSteps } from '../src/lib/fawran.ts';
 import { payReason, paymentStatusKey } from '../src/lib/payReasons.ts';
 import { translate } from '../src/lib/i18nCore.ts';
 import { en } from '../src/locales/en.ts';
@@ -186,4 +187,25 @@ test('the checkout offers paying on account and sends the company choice with th
   const account = read('../src/pages/Account.tsx');
   assert.match(account, /'\/account\/company'/);
   assert.match(read('../src/App.tsx'), /path="company"/);
+});
+
+test('how to pay the account: the same ways, bank-app steps and copy buttons as an order; an older server\'s mobile number and IBAN as the list', () => {
+  const howToPay = {
+    alias_mobile: null, iban: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', account_name: 'Al Bahar Trading W.L.L.', bank_name: 'Doha Bank', account_type: 'corporate',
+    methods: [
+      { type: 'cr', label: 'CR number', value: '12345', copy: '12345', steps: ['Fawran', 'New beneficiary', 'Corporate', 'CR'] },
+      { type: 'iban', label: 'IBAN', value: 'QA58 DOHB 0000 1234 5678 90AB CDEF G', copy: 'QA58DOHB00001234567890ABCDEFG', steps: ['Fawran', 'New beneficiary', 'Corporate', 'IBAN'] },
+    ],
+  };
+  const p = readPayTo(howToPay);
+  assert.deepEqual(p.methods.map((m) => [m.type, m.label, m.copy]), [['cr', 'CR number', '12345'], ['iban', 'IBAN', 'QA58DOHB00001234567890ABCDEFG']]);
+  assert.equal(sharedSteps(p.methods), null, 'a corporate account: each way has its own tab');
+  const older = readPayTo({ alias_mobile: '+97455123456', iban: null, account_name: null, bank_name: null });
+  assert.deepEqual(older.methods.map((m) => [m.type, m.value, m.copy]), [['mobile', '+974 5512 3456', '55123456']]);
+  assert.equal(older.account_name, '', 'no account name: nothing to copy');
+  assert.deepEqual(readPayTo({ alias_mobile: null, iban: null, account_name: 'X', bank_name: null }).methods, [], 'nothing to pay to: the page says so');
+  const page = read('../src/pages/Company.tsx');
+  assert.match(page, /readPayTo\(a\.how_to_pay\.fawran\)/);
+  assert.match(page, /<PayToDetails payTo=\{payTo\} \/>/, 'the same list as the order panel');
+  assert.match(page, /payTo\?\.methods\.length \?/, 'no way to pay: the "no details" sentence');
 });
