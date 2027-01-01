@@ -15,7 +15,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
         "livewire/livewire": "^4.4.9",
-        "openspout/openspout": "^4.33.2",
+        "openspout/openspout": "^4.33.3",
         "predis/predis": "^3.8.2"
     },
     "require-dev": {
@@ -89,11 +89,6 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
-        },
-        "audit": {
-            "ignore": {
-                "PKSA-ksz1-8djv-qfc9": "openspout XLSX reader: slow parsing of malformed number formats (medium, GHSA-2fvc-2hc6-3v92). No fixed release yet (all versions up to 4.33.2 and 5.20.2 affected). Only signed-in staff with catalog or finance rights upload XLSX, size-capped. Remove this line and update openspout once a fix ships."
-            }
         }
     },
     "minimum-stability": "stable",
